@@ -9,20 +9,24 @@ const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(moduleDir, '..');
 const repoRoot = path.resolve(packageRoot, '..', '..');
 
-function loadToolingBridge() {
+function loadCompilerModule(specifier, sourcePath) {
+  let filename;
   try {
-    return require('@ccslabs/xtend-compiler/tooling-bridge');
-  } catch (_) {
-    return require(path.join(repoRoot, 'tools', 'tooling-bridge.js'));
+    filename = require.resolve(specifier);
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error;
+    filename = path.join(repoRoot, 'tools', sourcePath);
   }
+  // Loading must surface missing transitive dependencies in a packaged compiler.
+  return require(filename);
+}
+
+function loadToolingBridge() {
+  return loadCompilerModule('@ccslabs/xtend-compiler/tooling-bridge', 'tooling-bridge.js');
 }
 
 function loadRepairReporter() {
-  try {
-    return require('@ccslabs/xtend-compiler/rmt-linter/reporter');
-  } catch (_) {
-    return require(path.join(repoRoot, 'tools', 'rmt-linter', 'reporter.js'));
-  }
+  return loadCompilerModule('@ccslabs/xtend-compiler/rmt-linter/reporter', 'rmt-linter/reporter.js');
 }
 
 function sha256(value) {

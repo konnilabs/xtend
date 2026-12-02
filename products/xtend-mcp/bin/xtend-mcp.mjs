@@ -2,11 +2,12 @@
 
 import path from 'node:path';
 
+import { XTEND_MCP_VERSION } from '../src/server.mjs';
 import { startXtendMcpHttp, startXtendMcpStdio } from '../src/transports.mjs';
 
 function usage() {
   return [
-    'XTend MCP 0.1',
+    `XTend MCP ${XTEND_MCP_VERSION}`,
     '',
     'Usage:',
     '  xtend-mcp stdio [--workspace <root>] [--allow-workspace-write] [--knowledge-dir <dir>]',
@@ -74,7 +75,7 @@ async function main() {
     return;
   }
   if (options.version) {
-    process.stdout.write('0.1.0\n');
+    process.stdout.write(`${XTEND_MCP_VERSION}\n`);
     return;
   }
   assertRuntime();
@@ -86,7 +87,7 @@ async function main() {
     console.error(JSON.stringify({
       schema: 'xtend.mcp.connection.v1',
       transport: 'stdio',
-      version: '0.1.0',
+      version: XTEND_MCP_VERSION,
       workspaceWrites: options.allowWorkspaceWrite
     }));
     return;
@@ -101,7 +102,7 @@ async function main() {
   console.error(JSON.stringify({
     schema: 'xtend.mcp.connection.v1',
     transport: 'streamable-http',
-    version: '0.1.0',
+    version: XTEND_MCP_VERSION,
     url: handle.url,
     healthUrl: handle.healthUrl,
     bearerToken: handle.token,

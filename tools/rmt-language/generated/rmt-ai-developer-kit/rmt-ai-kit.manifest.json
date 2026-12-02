@@ -141,8 +141,8 @@
     },
     {
       "path": "docs/de/release-0-9.md",
-      "sha256": "b25ef63992e3ed5256f54e5df2a007ed686374c8365a1bf74a8dfd3ccd749ff4",
-      "bytes": 4890
+      "sha256": "170d0819607b0f6ccf6c359daf00338d369d58a28a5ebca996d493a6a28ffd08",
+      "bytes": 4246
     },
     {
       "path": "docs/de/rmt-app-platform-tooling.md",
@@ -231,8 +231,8 @@
     },
     {
       "path": "docs/en/release-0-9.md",
-      "sha256": "247727a47265f3fe291fb5a14ffcd629170f83866d043f6b0d79b78c490a3acd",
-      "bytes": 4640
+      "sha256": "bcee1af4fb68dc9c44aa401bcc6df8311e5b0b27d5237346f3b688c787ff8747",
+      "bytes": 3964
     },
     {
       "path": "docs/en/rmt-classic-contract.md",
@@ -286,8 +286,8 @@
     },
     {
       "path": "xtend-maraca/index.d.ts",
-      "sha256": "3f3756ca963dc9be0e6e8f7ad5b2f13492e329c54ce44ae46b86b70326a1ef75",
-      "bytes": 70544
+      "sha256": "863de20e80704dc901be60d794ad11bb6e2e93dde394cad090c70a40825c26c3",
+      "bytes": 72800
     }
   ],
   "rootDir": ""

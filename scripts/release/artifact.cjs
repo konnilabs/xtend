@@ -23,9 +23,9 @@ function artifactFile(directory, file) {
 }
 async function inspectTarball(file) {
   const files = [], names = new Set();
-  let manifestBytes, total = 0, inspectionError;
-  await tar.t({ file, strict: true, onReadEntry(entry) {
-    try {
+  let manifestBytes;
+  let total = 0;
+  await tar.list({ file, strict: true, async onEntry(entry) {
     check(entry.path.startsWith('package/'), `Archive path outside package/: ${entry.path}`);
     const name = entry.path.slice(8).replace(/\/$/, '');
     if (!name && entry.type === 'Directory') return;
@@ -33,22 +33,25 @@ async function inspectTarball(file) {
     check(!name.split('/').some(part => ['.git', '.npmrc', 'node_modules'].includes(part)), `Forbidden archive file: ${name}`);
     check(['File', 'Directory'].includes(entry.type), `Archive links/special files forbidden: ${name}`);
     if (entry.type === 'Directory') return;
-    check(!names.has(name), `Duplicate archive file: ${name}`); names.add(name);
+    check(!names.has(name), `Duplicate archive file: ${name}`);
+    names.add(name);
+    check(Number.isSafeInteger(entry.size) && entry.size >= 0, `Invalid archive file size: ${name}`);
     total += entry.size;
     check(files.length < 50000 && total <= 512 * 1024 * 1024, 'Archive exceeds inspection budget');
-    const record = { path: name, size: entry.size, integrity: null };
+    const manifestChunks = name === 'package.json' ? [] : null;
+    if (manifestChunks) check(entry.size <= 4 * 1024 * 1024, 'Oversized package.json');
     const hash = crypto.createHash('sha512');
-    entry.on('data', chunk => hash.update(chunk));
-    entry.on('end', () => { record.integrity = `sha512-${hash.digest('base64')}`; });
-    files.push(record);
-    if (name === 'package.json') {
-      check(entry.size <= 4 * 1024 * 1024, 'Oversized package.json');
-      const chunks = []; entry.on('data', chunk => chunks.push(chunk));
-      entry.on('end', () => { manifestBytes = Buffer.concat(chunks); });
+    let bytesRead = 0;
+    for await (const chunk of entry.body) {
+      bytesRead += chunk.length;
+      check(bytesRead <= entry.size, `Archive file size mismatch: ${name}`);
+      hash.update(chunk);
+      if (manifestChunks) manifestChunks.push(Buffer.from(chunk));
     }
-    } catch (error) { inspectionError ||= error; entry.resume(); }
+    check(bytesRead === entry.size, `Archive file size mismatch: ${name}`);
+    files.push({ path: name, size: entry.size, integrity: `sha512-${hash.digest('base64')}` });
+    if (manifestChunks) manifestBytes = Buffer.concat(manifestChunks);
   } });
-  if (inspectionError) throw inspectionError;
   check(manifestBytes, 'Archive package.json missing');
   return { manifest: JSON.parse(manifestBytes.toString('utf8')), files: files.sort((a, b) => a.path.localeCompare(b.path)) };
 }

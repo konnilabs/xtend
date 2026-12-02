@@ -41,15 +41,15 @@
   ],
   "sizes": {
     "react": {
-      "frameworkBytes": 1713633,
+      "frameworkBytes": 1704092,
       "xtensionRuntimeBytes": 181197
     },
     "vue": {
-      "frameworkBytes": 1712053,
+      "frameworkBytes": 1702630,
       "xtensionRuntimeBytes": 179959
     },
     "mixed": {
-      "frameworkBytes": 1758938,
+      "frameworkBytes": 1741789,
       "xtensionRuntimeBytes": 200074
     }
   },
@@ -59,15 +59,15 @@
     "xtend-maraca/xtension-composition-contract.mjs": "362f901e3ab0a1bf783fe76426d3f6db31b06678a865db1e976c82c6a938f918",
     "xtend-maraca/xtension-composition-runtime.mjs": "adcaa75c87fcb20bec7f8bfbdbbb0c2da11351baaf9afd301cf004006d7e5add",
     "xtend-maraca/xtension-composition.d.ts": "96e17c6feba12a9f1a725e11df78bb5d6bde2c0ec6035df54b5981d83fc3fd2a",
-    "xtend-maraca/xtension-composition-runtime.d.ts": "f43d892fb5217d6a7e0d91f9d8316ef759a4c8d7f6e382a2a3f02f1d68ac94b7",
+    "xtend-maraca/xtension-composition-runtime.d.ts": "2e4b5d450ceb2fbc0a62d04b8c7f9f060e9c9875db2aa0719c60dea51ad036f6",
     "xtend-maraca/xtension-size-budget.js": "61f22885757a9015fc9c74e5de6a4dc4b7763770b9d29a454604b35ed1992767",
     "xtend-maraca/browser-composition-runtime.mjs": "64be74d76654c82a6a2b8dece7c70223e060d30f2244686cbeed88fbc20a00a1",
-    "xtend-maraca/plan-runtime.mjs": "d1e0cb46f64eb9e1c63d120a53df71d10f3c6dc54c5b450bec6dc9b81512e6c5",
+    "xtend-maraca/plan-runtime.mjs": "a04f7d8b0ea295c3e6b25b0433e2cd658712168e30fb52a5f8cca7db671e0118",
     "development/rmtx-a04/loading-inspect.cjs": "77ddb03ff81670070ec9a4c461fe606bd3121af90e7c25445dff3d49129bb854",
     "development/rmtx-a04/integration-reference.cjs": "58ff4d03422edf792c84ba9166830de20c412b12aabe802b223f346c1f4773a8",
     "scripts/test_xtensions_runtime_adapters.cjs": "d9df3dfd883ea4e46c87bb94359b4728602ca15d1c535205fcaa5755a42a39b8",
     "tests/xtensions/integrated-composition-acceptance.js": "dd939eaa421e398354a4a1b78c20e7edaa896b991fb7105bd1bfa11381bd1d68",
-    "tests/xtensions/xtensions_runtime_gate_suite.js": "57fa5396efbe58a213494b8e3c94740c4f8c98d3779e193265dfdc21f36074c4",
+    "tests/xtensions/xtensions_runtime_gate_suite.js": "314787f8eff29d10e0b5abff1461326fe35c98ede61443eace7488ed18dd7bbd",
     "tests/xtensions/xtensions_consumer_package_suite.js": "70830eff9f88790b5c7d46d6b710ae03719976d6c26f5076a9c98a5b83e19ffd",
     "tests/types/xtensions_integrated_composition.mts": "0e7de34ce7c4324143fabf822ac6c83aba229f90f9368ac5b65250311bd2b601"
   }

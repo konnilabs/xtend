@@ -4,6 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const os = require('os');
 const vm = require('vm');
+const { createRequire } = require('module');
 const {
   CSS_PROVIDER_SOURCE_BLOCKED_CODE,
   CSS_PROVIDER_UNAVAILABLE_CODE,
@@ -6006,7 +6007,18 @@ function buildNativeViewRuntimeAsset(plan) {
   const tool = requireOptional('esbuild', plan.rootDir);
   if (!tool.available) throw new TypeError('Native RMTX requires the explicit esbuild native projection toolchain.');
   const file = require.resolve(plan.schema === MARACA_RMTX_MANAGED_BUILD_PLAN_SCHEMA ? '@ccslabs/xtend-compiler/xtensions/native-managed-view-projection' : plan.schema === MARACA_RMTX_ORCHESTRATED_BUILD_PLAN_SCHEMA ? '@ccslabs/xtend-compiler/xtensions/native-surface-projection' : '@ccslabs/xtend-compiler/xtensions/native-view-projection', { paths: [plan.rootDir, __dirname] });
-  const fabric = require.resolve('@ccslabs/xtend/fabric', { paths: [plan.rootDir, __dirname] });
+  const fabricSpecifier = '@ccslabs/xtend/fabric';
+  let fabric;
+  try {
+    fabric = require.resolve(fabricSpecifier, { paths: [plan.rootDir, __dirname] });
+  } catch (error) {
+    // In a clean source checkout the root package is a self-reference rather
+    // than a separately installed peer. Resolve its public export from there.
+    const workspaceManifest = path.join(__dirname, '../package.json');
+    if (error.code !== 'MODULE_NOT_FOUND' || !fs.existsSync(workspaceManifest)
+      || readJson(workspaceManifest).name !== '@ccslabs/xtend') throw error;
+    fabric = createRequire(workspaceManifest).resolve(fabricSpecifier);
+  }
   const capture = plan.schema === MARACA_RMTX_MANAGED_BUILD_PLAN_SCHEMA ? captureManagedNativeRuntime(plan,file) : null;
   let output;
   try { output = tool.module.buildSync({ stdin: { contents: `import * as api from ${JSON.stringify(capture?.entry || file)}; import fabric from ${JSON.stringify(fabric)}; export const createNativeFabric = fabric.createXtendFabric; export default Object.freeze(api);`, resolveDir: path.dirname(file) },

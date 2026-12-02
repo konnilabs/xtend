@@ -17,10 +17,14 @@ function packCandidates({output,profile,demoSha,development=false}={}) {
  if(fs.existsSync(output))throw Error('Candidate output must be fresh');fs.mkdirSync(output,{recursive:true});
  // Pack only tracked bytes of the asserted SHA, including in development mode.
  // npm's published globs must never import ignored/untracked worktree files.
- const snapshot=fs.mkdtempSync(path.join(os.tmpdir(),'xtend-core-pack-'));
+ const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'xtend-core-pack-'));
  try {
- const archive=execFileSync('git',['archive','--format=tar',coreSha],{cwd:root,maxBuffer:256*1024*1024});
- execFileSync('tar',['-xf','-','-C',snapshot],{input:archive,stdio:['pipe','pipe','pipe'],timeout:60000});
+ const snapshot = path.join(temporary, 'source');
+ const archive = path.join(temporary, 'source.tar');
+ fs.mkdirSync(snapshot);
+ execFileSync('git', ['archive', '--format=tar', '--output', archive, coreSha], { cwd: root });
+ execFileSync('tar', ['-xf', archive, '-C', snapshot], { timeout: 60000 });
+ fs.unlinkSync(archive);
  const manifest=JSON.parse(fs.readFileSync(path.join(snapshot,'package.json')));
  const packages=[];
  for(const directory of ['.',...manifest.workspaces]) {
@@ -38,6 +42,6 @@ function packCandidates({output,profile,demoSha,development=false}={}) {
  const php=buildLaravelPackage({rootDir:snapshot,output:path.join(output,'xtend-laravel'),archiveTool:process.platform==='darwin'?'php':'tar'});
  const result={...(core?{schema:'xtend.product-candidates.v2',profile:PROFILE}:{schema:'xtend.product-candidates.v1',demoSha}),coreSha,development,packages,php:{file:path.basename(php.archive),sha256:php.sha256,sources:php.files}};
  verifyCandidates(result,core?{coreSha,profile:PROFILE,directory:output}:{coreSha,demoSha,directory:output});fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify(result,null,2)+'\n');return result;
- } finally {fs.rmSync(snapshot,{recursive:true,force:true});}
+ } finally {fs.rmSync(temporary,{recursive:true,force:true});}
 }
 module.exports={packCandidates};

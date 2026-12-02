@@ -6097,7 +6097,7 @@
       "id": "xtend-maraca-browser-host-adapter",
       "sourcePath": "xtend-maraca/browser-host-adapter.mjs",
       "sourceMode": "canonical",
-      "sourceSha256": "0968244bd1c44c0372f6b921438f14f46731b3ad9404b59c8ae58e98fb38eaf9",
+      "sourceSha256": "8b41c3f0d86a6b820c925df95d113be622d101dc4d143a7602bfc83cb65bca07",
       "mvcRole": "adapter",
       "adapterDirection": "host",
       "provides": [

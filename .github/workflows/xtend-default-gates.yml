@@ -415,6 +415,7 @@ jobs:
             .xtend-test-results/runtime/xtend-node-runtime-${{ matrix.runtime_lane }}.json
             .xtend-test-results/runtime/xtend-node-warnings-${{ matrix.runtime_lane }}.jsonl
             .xtend-test-results/xtend-pr-gate-report.json
+            .xtend-test-results/core-source-validation.json
             .xtend-test-results/xtend-mcp-gate-report.json
             .xtend-test-results/xtend-schema-inventory-report.json
             .xtend-test-results/xtend-xtensions-framework-adapters-report.json
@@ -716,6 +717,7 @@ jobs:
             .xtend-test-results/runtime/xtend-node-runtime-${{ matrix.runtime_lane }}.json
             .xtend-test-results/runtime/xtend-node-warnings-${{ matrix.runtime_lane }}.jsonl
             .xtend-test-results/xtend-release-gate-report.json
+            .xtend-test-results/core-source-validation.json
             .xtend-test-results/xtend-mcp-gate-report.json
             .xtend-test-results/xtend-schema-inventory-report.json
             .xtend-test-results/xtend-xtensions-framework-adapters-report.json
@@ -1277,11 +1279,12 @@ jobs:
         with:
           name: xtend-mcp-vsix-${{ matrix.os }}
           path: |
-            tools/rmt-editor/vscode/xtend-rmt-language-0.1.0-rc.1.vsix
+            tools/rmt-editor/vscode/xtend-rmt-language-0.3.1.vsix
             .xtend-test-results/runtime/xtend-node-runtime-node-24-lts.json
             .xtend-test-results/runtime/xtend-node-warnings-node-24-lts.jsonl
             .xtend-test-results/xtend-mcp-vsix-smoke.json
             .xtend-test-results/xtend-rmt-editor-vsix-smoke.json
+          include-hidden-files: true
           if-no-files-found: error
 
   development-core-node-rmt:

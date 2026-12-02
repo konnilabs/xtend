@@ -71,6 +71,7 @@ Events:
 - `xplayer-pip`
 - `xplayer-caption`
 - `xplayer-mute`
+- `player-error` reports a media failure in managed mode with `detail.operation` and `detail.error`.
 
 Methods:
 - `snapshot()`

@@ -203,6 +203,17 @@ function docsPathsForBasename(basename) {
   };
 }
 
+function readComponentSource(rootDir, sourcePath) {
+  const entrypoint = readTextIfExists(rootDir, sourcePath);
+  if (!sourcePath.endsWith('.js')) return entrypoint;
+  const definitionPath = sourcePath.replace(/\.js$/u, '.definition.js');
+  const reference = './' + path.basename(definitionPath);
+  const reexportsDefinition = entrypoint.includes(`export * from '${reference}'`)
+    || entrypoint.includes(`export * from "${reference}"`);
+  if (!reexportsDefinition) return entrypoint;
+  return entrypoint + '\n' + fs.readFileSync(path.join(rootDir, definitionPath), 'utf8');
+}
+
 function createComponentDocsInventory(options = {}) {
   const rootDir = resolveRootDir(options.rootDir);
   const menu = readJson(rootDir, 'docs/menu.json');
@@ -223,7 +234,7 @@ function createComponentDocsInventory(options = {}) {
       const declarationPath = coverage && coverage.paths ? coverage.paths.types : `components/${basename}.d.ts`;
       const fixturePath = coverage && coverage.paths ? coverage.paths.fixture : `tests/components/fixtures/${basename}.component.html`;
       const docs = docsPathsForBasename(basename);
-      const sourceText = readTextIfExists(rootDir, sourcePath);
+      const sourceText = readComponentSource(rootDir, sourcePath);
       const declarationText = readTextIfExists(rootDir, declarationPath);
       const docsEn = readTextIfExists(rootDir, docs.en);
       const docsDe = readTextIfExists(rootDir, docs.de);

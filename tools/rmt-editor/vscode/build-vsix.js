@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
+const { resolveNpmCli } = require('../../../scripts/release/toolchain.cjs');
 
 const EXTENSION_DIR = __dirname;
 const REPO_ROOT = path.resolve(EXTENSION_DIR, '../../..');
@@ -13,6 +14,20 @@ const STAGE_DIR = path.join(BUILD_ROOT, 'stage');
 const EXTENSION_STAGE_DIR = path.join(STAGE_DIR, 'extension');
 const LEGACY_DEPENDENCY_VSIX = path.join(EXTENSION_DIR, 'xtend-rmt-language-0.0.0-enterprise-readiness.vsix');
 const EXPECTED_MCP_VERSION = '0.2.0';
+const XTEND_PEER = '@ccslabs/xtend';
+const XTEND_PEER_RUNTIME = [
+  'api.js',
+  'components',
+  'fabric',
+  'security',
+  'tools/rmt-language',
+  'tools/xtensions',
+  'xtend-builder',
+  'xtend-maraca',
+  'xtendrmt'
+];
+const ENTRIES_EXCLUDED_FROM_PEER = new Set(['node_modules', '.git', '.xtend-test-results']);
+const packlists = new Map();
 
 const FILES_TO_STAGE = [
   'extension.js',
@@ -41,6 +56,7 @@ const REPO_DIRECTORIES_TO_STAGE = [
 ];
 
 const MCP_LOCAL_PACKAGES = new Map([
+  [XTEND_PEER, '.'],
   ['@ccslabs/xtend-compiler', 'tools'],
   ['@ccslabs/xtend-maraca', 'xtend-maraca'],
   ['@ccslabs/xtend-rmt', 'xtendrmt']
@@ -107,23 +123,60 @@ function packageSource(packageName, resolvingFrom = REPO_ROOT) {
   }
 }
 
-function copyPublishedPackage(sourceRoot, targetRoot) {
-  const pkg = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'package.json'), 'utf8'));
-  const declaredEntries = Array.isArray(pkg.files) && pkg.files.length > 0
-    ? [...pkg.files, 'package.json']
-    : fs.readdirSync(sourceRoot).filter((entry) => entry !== 'node_modules');
-  const entries = declaredEntries.flatMap((entry) => {
-    if (entry === '*.d.ts') return fs.readdirSync(sourceRoot).filter((fileName) => fileName.endsWith('.d.ts'));
-    return [entry];
+function publishedPackageEntries(sourceRoot) {
+  const identity = fs.realpathSync(sourceRoot);
+  if (packlists.has(identity)) return packlists.get(identity);
+  const npmCli = resolveNpmCli({});
+  const output = execFileSync(process.execPath, [
+    npmCli, 'pack', '--dry-run', '--ignore-scripts', '--offline', '--json', '--workspaces=false', identity
+  ], {
+    cwd: BUILD_ROOT,
+    encoding: 'utf8',
+    timeout: 60000,
+    maxBuffer: 8 * 1024 * 1024
   });
+  const [inventory] = JSON.parse(output);
+  const entries = inventory.files.map(({ path: entry }) => entry);
+  if (!entries.includes('package.json')) throw new Error(`Invalid npm pack file list for ${sourceRoot}`);
+  packlists.set(identity, entries);
+  return entries;
+}
+
+function copyPublishedPackage(sourceRoot, targetRoot) {
+  const entries = publishedPackageEntries(sourceRoot);
+  const packageRoot = fs.realpathSync(sourceRoot);
   ensureDir(targetRoot);
-  new Set(entries).forEach((entry) => {
-    const source = path.join(sourceRoot, entry);
-    if (!fs.existsSync(source)) return;
+  for (const entry of entries) {
+    if (entry.includes('\\') || entry.split('/').some(part => !part || part === '.' || part === '..')) {
+      throw new Error(`Unexpected npm pack member: ${entry}`);
+    }
+    const source = fs.realpathSync(path.join(packageRoot, entry));
+    if (!source.startsWith(packageRoot + path.sep) || !fs.statSync(source).isFile()) {
+      throw new Error(`npm pack member escapes its package or is not a file: ${entry}`);
+    }
     const target = path.join(targetRoot, entry);
     ensureDir(path.dirname(target));
-    fs.cpSync(source, target, { recursive: true });
-  });
+    fs.copyFileSync(source, target);
+  }
+  return JSON.parse(fs.readFileSync(path.join(targetRoot, 'package.json'), 'utf8'));
+}
+
+function copyXtendRuntimePeer(sourceRoot, targetRoot) {
+  const pkg = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'package.json'), 'utf8'));
+  ensureDir(targetRoot);
+  fs.copyFileSync(path.join(sourceRoot, 'package.json'), path.join(targetRoot, 'package.json'));
+  // Maraca uses the peer manifest and Source8 verifies the native catalog's
+  // referenced source bytes. Copy the runtime trees, excluding editor builds
+  // and historical VSIX files from the full root package.
+  for (const entry of XTEND_PEER_RUNTIME) {
+    if (!pkg.files.includes(entry)) throw new Error(`XTend runtime peer entry is not published: ${entry}`);
+    const destination = path.join(targetRoot, entry);
+    ensureDir(path.dirname(destination));
+    fs.cpSync(path.join(sourceRoot, entry), destination, {
+      recursive: true,
+      filter: (source) => !ENTRIES_EXCLUDED_FROM_PEER.has(path.basename(source)) && !source.endsWith('.vsix')
+    });
+  }
   return pkg;
 }
 
@@ -141,15 +194,27 @@ function stageRuntimePackage(packageName, seen = new Map(), resolvingFrom = REPO
   seen.set(targetRoot, sourceIdentity);
   ensureDir(path.dirname(targetRoot));
   fs.rmSync(targetRoot, { recursive: true, force: true });
-  const pkg = MCP_LOCAL_PACKAGES.has(packageName)
-    ? copyPublishedPackage(sourceRoot, targetRoot)
-    : (fs.cpSync(sourceRoot, targetRoot, { recursive: true }), JSON.parse(fs.readFileSync(path.join(sourceRoot, 'package.json'), 'utf8')));
+  let pkg;
+  if (packageName === XTEND_PEER) {
+    pkg = copyXtendRuntimePeer(sourceRoot, targetRoot);
+  } else if (MCP_LOCAL_PACKAGES.has(packageName)) {
+    pkg = copyPublishedPackage(sourceRoot, targetRoot);
+  } else {
+    fs.cpSync(sourceRoot, targetRoot, { recursive: true });
+    pkg = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'package.json'), 'utf8'));
+  }
   const optional = new Set(Object.keys(pkg.optionalDependencies || {}));
-  for (const dependency of Object.keys({ ...(pkg.dependencies || {}), ...(pkg.optionalDependencies || {}) })) {
-    const installed = fs.existsSync(path.join(packageSource(dependency, sourceIdentity), 'package.json'));
-    // Local compiler/bundler peers remain optional for read-only MCP operations;
-    // an installed external SDK package must have its full required closure.
-    if (!installed && (optional.has(dependency) || MCP_LOCAL_PACKAGES.has(packageName))) continue;
+  const dependencies = new Set([...Object.keys(pkg.dependencies || {}), ...optional]);
+  // The compiler and Maraca declare their companion XTend packages as peers.
+  // Stage these even when they are not direct dependencies of the MCP package.
+  for (const [peer, version] of Object.entries(pkg.peerDependencies || {})) {
+    if (!MCP_LOCAL_PACKAGES.has(peer)) continue;
+    const peerManifest = JSON.parse(fs.readFileSync(path.join(packageSource(peer), 'package.json'), 'utf8'));
+    if (peerManifest.version !== version) throw new Error(`XTend MCP peer ${peer} must match ${version}`);
+    dependencies.add(peer);
+  }
+  for (const dependency of dependencies) {
+    if (optional.has(dependency) && !fs.existsSync(path.join(packageSource(dependency, sourceIdentity), 'package.json'))) continue;
     stageRuntimePackage(dependency, seen, sourceIdentity, targetRoot);
   }
 }
@@ -157,6 +222,11 @@ function stageRuntimePackage(packageName, seen = new Map(), resolvingFrom = REPO
 function stageMcpPackage() {
   const sourceRoot = path.join(REPO_ROOT, 'products', 'xtend-mcp');
   const targetRoot = path.join(EXTENSION_STAGE_DIR, 'products', 'xtend-mcp');
+  execFileSync(process.execPath, [path.join(sourceRoot, 'scripts', 'build-knowledge.mjs'), '--check', '--quiet'], {
+    cwd: REPO_ROOT,
+    stdio: ['ignore', 'ignore', 'inherit'],
+    timeout: 60000
+  });
   const pkg = copyPublishedPackage(sourceRoot, targetRoot);
   if (pkg.version !== EXPECTED_MCP_VERSION) {
     throw new Error(`VSIX expects XTend MCP ${EXPECTED_MCP_VERSION}, found ${pkg.version}.`);

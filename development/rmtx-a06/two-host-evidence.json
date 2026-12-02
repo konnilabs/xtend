@@ -54,7 +54,7 @@
     "tools/xtensions/component-interface.js": "9c0b45fdea6f8dc98563144a9bc000c997800a2f0f57f433b9e352539cdbcae2",
     "tools/xtensions/component-interface.d.ts": "4fb0bb4ab3163c856c0ef7d78d6a888b3a1d94b35c4dbaf0172aef6a8a61dc3c",
     "tools/xtensions/component-interface.v1.schema.json": "ee6e3c40c66f69e2b39ecf6b7031a9bd16afc576fc5e0884e286eade49399f36",
-    "tools/xtensions/component-interface-build.js": "8a9fbbccf7b12b68f054f5a2a5a62b4aefe726eec2f598bf1b173d91ecd9af9a",
+    "tools/xtensions/component-interface-build.js": "5631e5423e4d5d3d2d62127634c1ad0a38463343f2c311f20850d4fd0a2b2e69",
     "tests/xtensions/component-interface.test.cjs": "fd8e92a0a4c6866352bfa0bcb684286ac81d0e1552bb52a1dd38b0b78769da2d",
     "tests/types/xtensions_component_interface.tsx": "24ffa5e0cf31bdf69194d2ca7267b3c2b3ec6113f1d64654fdea75e1fa03d9e1",
     "tests/types/xtensions_component_candidate.d.ts": "e6d5f4c3aca47c1e0b0910c6851890973618d22c6266878661fe3d870bc3c013",

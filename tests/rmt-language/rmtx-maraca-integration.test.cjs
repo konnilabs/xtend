@@ -8,6 +8,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const maraca = require('../../xtend-maraca');
 const { compileRmtxSource } = require('../../tools/rmt-language/rmtx-compiler');
 const { compileRmtClassicSource } = require('../../tools/rmt-language/classic-compiler');
+const { materializePackedDependencies } = require('../utils/packed-dependencies.cjs');
 const root = path.resolve(__dirname, '../..');
 const source = `import { RMT, input } from '@ccslabs/xtend/rmt-language/rmtx';
 export default (
@@ -81,25 +82,40 @@ test('Classic defaults remain Classic and an extension does not silently select 
 });
 
 let packaging;
+function extractPackedPackage({ consumer, archive, report, source }) {
+  const directory = path.join(consumer, 'node_modules', report.name);
+  fs.mkdirSync(directory, { recursive: true });
+  execFileSync('tar', ['-xzf', archive, '--strip-components=1', '-C', directory]);
+  return { directory, report, source, manifest: JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8')) };
+}
+function installPackedDependencies(consumerRoot, packages) {
+  const typeScriptRoot = path.dirname(fs.realpathSync(require.resolve('typescript/package.json')));
+  materializePackedDependencies({
+    consumerRoot,
+    packages: packages.map(({ directory, manifest, source }) => ({ name: manifest.name, target: directory, source })),
+    sourceRoots: [root, typeScriptRoot]
+  });
+}
 function packedPackages() {
   if (packaging) return packaging;
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'xtend-rmtx-pack-'));
-  const nodeModules = path.join(temporary, 'node_modules', '@ccslabs');
-  fs.mkdirSync(nodeModules, { recursive: true });
   const packages = [];
-  for (const [name, location] of [['xtend', root], ['xtend-compiler', path.join(root, 'tools')], ['xtend-maraca', path.join(root, 'xtend-maraca')]]) {
-    const output = execFileSync('npm', ['pack', location, '--ignore-scripts', '--json', '--pack-destination', temporary], {
-      cwd: temporary, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
-      env: { ...process.env, PATH: path.dirname(process.execPath) + path.delimiter + process.env.PATH, npm_config_cache: path.join(temporary, 'npm-cache'), npm_config_offline: 'true' }, timeout: 180000, stdio: ['ignore', 'pipe', 'pipe']
-    });
-    const [report] = JSON.parse(output);
-    const directory = path.join(nodeModules, name);
-    fs.mkdirSync(directory);
-    execFileSync('tar', ['-xzf', path.join(temporary, report.filename), '--strip-components=1', '-C', directory]);
-    packages.push({ directory, report, manifest: JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8')) });
+  try {
+    for (const source of [root, path.join(root, 'tools'), path.join(root, 'xtend-maraca')]) {
+      const output = execFileSync('npm', ['pack', source, '--ignore-scripts', '--json', '--pack-destination', temporary], {
+        cwd: temporary, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
+        env: { ...process.env, PATH: path.dirname(process.execPath) + path.delimiter + process.env.PATH, npm_config_cache: path.join(temporary, 'npm-cache'), npm_config_offline: 'true' }, timeout: 180000, stdio: ['ignore', 'pipe', 'pipe']
+      });
+      const [report] = JSON.parse(output);
+      packages.push(extractPackedPackage({ consumer: temporary, archive: path.join(temporary, report.filename), report, source }));
+    }
+    installPackedDependencies(temporary, packages);
+    packaging = { temporary, packages };
+    return packaging;
+  } catch (error) {
+    fs.rmSync(temporary, { recursive: true, force: true });
+    throw error;
   }
-  packaging = { temporary, packages };
-  return packaging;
 }
 test.after(() => { if (packaging) fs.rmSync(packaging.temporary, { recursive: true, force: true }); });
 
@@ -251,9 +267,10 @@ test('the compiler tarball alone carries the complete opt-in Source4 frontend an
   const entry = packages.find(value => value.manifest.name === '@ccslabs/xtend-compiler');
   const standaloneRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'xtend-compiler-only-'));
   t.after(() => fs.rmSync(standaloneRoot, { recursive: true, force: true }));
-  const isolated = path.join(standaloneRoot, 'node_modules', '@ccslabs', 'xtend-compiler');
-  fs.mkdirSync(isolated, { recursive: true });
-  execFileSync('tar', ['-xzf', path.join(temporary, entry.report.filename), '--strip-components=1', '-C', isolated]);
+  const extracted = extractPackedPackage({ consumer: standaloneRoot, archive: path.join(temporary, entry.report.filename),
+    report: entry.report, source: entry.source });
+  installPackedDependencies(standaloneRoot, [extracted]);
+  const isolated = extracted.directory;
   assert.equal(fs.existsSync(path.join(isolated, '..', 'xtend')), false);
   for (const file of ['rmt-language/action-input-contract.js', 'rmt-language/action-input-contract.d.ts',
     'rmt-language/contracts/action-input-contract.v1.schema.json', 'rmt-language/rmtx-host-scopes.js',
@@ -410,8 +427,10 @@ test('the compiler tarball alone includes Source5 native lowering, the projector
   const { temporary, packages } = packedPackages(), entry = packages.find(value => value.manifest.name === '@ccslabs/xtend-compiler');
   const standalone = fs.mkdtempSync(path.join(os.tmpdir(), 'xtend-native-compiler-only-'));
   t.after(() => fs.rmSync(standalone, { recursive: true, force: true }));
-  const isolated = path.join(standalone, 'node_modules', '@ccslabs', 'xtend-compiler'); fs.mkdirSync(isolated, { recursive: true });
-  execFileSync('tar', ['-xzf', path.join(temporary, entry.report.filename), '--strip-components=1', '-C', isolated]);
+  const extracted = extractPackedPackage({ consumer: standalone, archive: path.join(temporary, entry.report.filename),
+    report: entry.report, source: entry.source });
+  installPackedDependencies(standalone, [extracted]);
+  const isolated = extracted.directory;
   assert.equal(fs.existsSync(path.join(isolated, '..', 'xtend')), false); assert.equal(fs.existsSync(path.join(isolated, '..', 'xtend-maraca')), false);
   for (const file of ['rmt-language/rmtx-native-view.js', 'rmt-language/rmtx-native-view.d.ts', 'xtensions/native-view-projection.js', 'xtensions/native-view-projection.d.ts', 'xtensions/native-data.js', 'xtensions/repeat-scopes.js']) assert(entry.report.files.some(value => value.path === file), file);
   const compiler = require(path.join(isolated, 'rmt-language/rmtx-compiler.js')).createRmtxCompiler({ syntaxVersion: '5.0.0' });

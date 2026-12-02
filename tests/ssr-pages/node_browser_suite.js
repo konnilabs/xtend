@@ -5,7 +5,7 @@ const {createServer}=require('node:http');
 const {once}=require('node:events');
 const {runFixture}=require('../../tools/browser-hypervisor');
 const {createSuiteContext}=require('../utils/assertions');
-const {createBrowserManifest}=require('./browser_manifest');
+const {BROWSER_COMPONENT_ASSETS,createBrowserManifest}=require('./browser_manifest');
 async function runNodePageBrowserSuite(options={}) {
   const rootDir=options.rootDir || path.resolve(__dirname,'../..');
   const context=createSuiteContext({id:'ssr-pages-browser',label:'Shared page lifecycle in Chromium'});
@@ -43,7 +43,7 @@ async function runNodePageBrowserSuite(options={}) {
       const name=new URL(req.url,'http://localhost').pathname;
       if(name==='/test/version'){manifest.version=req.method==='DELETE'?'browser-v1':'browser-v2';res.end();return;}
       let file;if(name==='/browser_entry.mjs')file=path.join(__dirname,'browser_entry.mjs');
-      else if(['/runtime/xrouter.js','/runtime/xtend-state.js'].includes(name))file=path.join(rootDir,'components',path.basename(name));
+      else if(BROWSER_COMPONENT_ASSETS.some(asset=>name===`/runtime/${asset}`))file=path.join(rootDir,'components',path.basename(name));
       else if(/^\/runtime\/[a-z0-9-]+\.(?:m?js)$/u.test(name))file=path.join(rootDir,'xtendrmt',name.slice('/runtime/'.length));
       if(file){res.setHeader('Content-Type','text/javascript');res.end(fs.readFileSync(file));return;}
       // Browser asset requests must never enter a controller that consumes flash.

@@ -50,10 +50,14 @@ Für produktive Oberflächen sollten IDs stabil bleiben, wenn State-Keys oder Di
 ## API-Referenz
 
 Attribute:
-- Keine komponentenspezifischen Attribute außer Standard-HTML-Attributen.
+- `value` setzt das ausgewählte Kalenderdatum im Format `YYYY-MM-DD`.
+- `min` und `max` begrenzen im verwalteten Modus die auswählbaren Daten.
+- `locale` bestimmt im verwalteten Modus Beschriftung und Wochenbeginn, etwa `de-DE`.
+- `name`, `disabled` und `required` steuern die Formularanbindung.
 
 Events:
 - `date-select`
+- `calendar-view-changed` meldet die Navigation im Kalender mit `detail.viewDate`.
 
 Methoden:
 - `checkValidity()`

@@ -168,9 +168,10 @@ jobs:
         with:
           name: xtend-optional-macos-mcp-vsix-${{ matrix.os }}
           path: |
-            tools/rmt-editor/vscode/xtend-rmt-language-0.1.0-rc.1.vsix
+            tools/rmt-editor/vscode/xtend-rmt-language-0.3.1.vsix
             .xtend-test-results/runtime/xtend-node-runtime-node-24-lts.json
             .xtend-test-results/runtime/xtend-node-warnings-node-24-lts.jsonl
             .xtend-test-results/xtend-mcp-vsix-smoke.json
             .xtend-test-results/xtend-rmt-editor-vsix-smoke.json
+          include-hidden-files: true
           if-no-files-found: error

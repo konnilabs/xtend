@@ -15,7 +15,7 @@
   },
   {
    "path": "scripts/pack-candidates.cjs",
-   "sha256": "6b5a538dd9b7b72ca55ecbe2733ee22a0a571ec25579e30cab1ec0273b14ba8e"
+   "sha256": "78127b089f8127860e05993e86a860db4346e812e5f19b3544265a60cbe434f6"
   },
   {
    "path": "scripts/release/profile.cjs",

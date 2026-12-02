@@ -1,4 +1,17 @@
 'use strict';
+
+// The Classic router bootstrap imports these split component modules at the
+// same /runtime path in the Node, PHP CLI, and FPM browser fixtures.
+const BROWSER_COMPONENT_ASSETS = Object.freeze([
+  'xrouter.js',
+  'xrouter.definition.js',
+  'xrouter-url-state.js',
+  'native-managed.js',
+  'native-platform.js',
+  'xtend-state.js',
+  'xtend-state.definition.js'
+]);
+
 async function createBrowserManifest() {
   const {createPortableRenderArtifact} = await import('../../xtendrmt/rmt-portable-render.js');
   const literal = value => ({op:'literal',value});
@@ -17,4 +30,4 @@ async function createBrowserManifest() {
     }
   };
 }
-module.exports={createBrowserManifest};
+module.exports={BROWSER_COMPONENT_ASSETS,createBrowserManifest};

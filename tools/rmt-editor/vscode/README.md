@@ -8,7 +8,7 @@
 - Language IDs: `rmt` (Classic), `rmtx` (declarative TSX syntax)
 - File extensions: `.rmt` (Classic), `.rmtx` (RMTX)
 
-Version **0.3.0** contributes the native `.rmt` and `.rmtx` language IDs, semantic RMTX project tooling, Classic-aware TextMate grammar, snippets, a real `vscode-languageclient` wrapper, XTend CLI tasks, a VS Code problem matcher, Debug Console launch templates, and the bundled XTend MCP 0.2 server.
+Version **0.3.1** contributes the native `.rmt` and `.rmtx` language IDs, semantic RMTX project tooling, Classic-aware TextMate grammar, snippets, a real `vscode-languageclient` wrapper, XTend CLI tasks, a VS Code problem matcher, Debug Console launch templates, and the bundled XTend MCP 0.2 server. The bundled server includes the compiler and Maraca dependencies needed to diagnose, compile, and plan mixed Classic and RMTX projects.
 
 For **RMT Classic**, the RMT Language Server remains the only source of truth for diagnostics, completion, hover, symbols, definitions and code actions. The extension does not implement RMT analysis and does not import XTend UI runtime modules.
 

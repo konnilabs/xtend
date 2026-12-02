@@ -2,7 +2,7 @@
   "name": "xtend-rmt-language",
   "displayName": "XTend RMT Classic & RMTX",
   "description": "Semantic RMT Classic and RMTX language tooling, original-source navigation and diagnostics, and the bundled XTend MCP server.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": false,
   "publisher": "CCS Networks",
   "license": "Apache-2.0",
@@ -44,7 +44,7 @@
   ],
   "main": "./extension.js",
   "scripts": {
-    "package": "node build-vsix.js --out xtend-rmt-language-0.3.0.vsix"
+    "package": "node build-vsix.js"
   },
   "files": [
     "extension.js",

@@ -4,7 +4,7 @@
  "repository": "konnilabs/xtend",
  "status": "reviewed-core-owned-projection",
  "inventoryFile": "tests/schemas/core-release-inventory.json",
- "inventorySha256": "fa8d4ba941592b57bc65392770569af81c70b720427cd26578f54b8066a31b95",
+ "inventorySha256": "62d739d45fd6a090231098a149e33e177a8f3365eaf749ef385944da78e3c830",
  "sourceMembershipSha256": "cbc4d3ff740b89422d35c9bece73d07a33cf93cabe58291891e5695de94cdb3e",
  "reviewProposal": "development/core-projection-review.json.gz",
  "profileRegistry": {
@@ -107,7 +107,7 @@
      },
      {
       "path": "scripts/release/artifact.cjs",
-      "sha256": "029e81490cef0cb827e5549581a8778514f18028795b5e315c4d6dd0c1051756"
+      "sha256": "3f573c521acce744132066707faa66deec1e862c4b87c27c44b3d8972975fdcd"
      },
      {
       "path": "scripts/release/candidates.cjs",
@@ -119,7 +119,7 @@
      },
      {
       "path": "scripts/release/pipeline.cjs",
-      "sha256": "76a7305ffe7c6affc8229b5da802a3873a0d85131b9b31b420feb0830b1d1a71"
+      "sha256": "3d07eafd4ea3386696081d6d2cf1e9525e85d909c00289eacf0970232cb710cf"
      },
      {
       "path": "scripts/release/profile.cjs",
@@ -180,7 +180,7 @@
      },
      {
       "path": "scripts/release/artifact.cjs",
-      "sha256": "029e81490cef0cb827e5549581a8778514f18028795b5e315c4d6dd0c1051756"
+      "sha256": "3f573c521acce744132066707faa66deec1e862c4b87c27c44b3d8972975fdcd"
      },
      {
       "path": "scripts/release/consumer.cjs",
@@ -245,7 +245,7 @@
      },
      {
       "path": "scripts/release/artifact.cjs",
-      "sha256": "029e81490cef0cb827e5549581a8778514f18028795b5e315c4d6dd0c1051756"
+      "sha256": "3f573c521acce744132066707faa66deec1e862c4b87c27c44b3d8972975fdcd"
      },
      {
       "path": "scripts/release/core-auth.cjs",
@@ -599,7 +599,7 @@
     },
     {
      "path": "development/XTend-0.9-RMTX-und-XTensions-2.0-Bestandsaufnahme.md",
-     "sha256": "b76c45b79a5995522ef12f5b87fe8b4dd3a1fc65e18aaefa8182741a6488641a"
+     "sha256": "056971bd418deee4110514b5b51d99803d0ffd877cb41ab2d182de91da4c45a7"
     },
     {
      "path": "development/rmtx-a01/README.md",
@@ -627,7 +627,7 @@
     },
     {
      "path": "package.json",
-     "sha256": "613813363d5701cef9ae3d284b14ad9a5cab8d4d53a245c4707f6fe76cc0fb43"
+     "sha256": "bcd7d8641421fd22af3d484800ed142b9b1e80480fb6f4c6d1a1013b8adb3d5b"
     },
     {
      "path": "scripts/generate_rmt_classic_contract.js",

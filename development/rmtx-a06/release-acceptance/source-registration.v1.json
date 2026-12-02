@@ -598,7 +598,7 @@
     },
     {
      "path": "development/rmtx-a02/url-history/integration-evidence.json",
-     "sha256": "6cd625a10fd12f0bea25e34f078bced5cea23c13061357c265646bb9f6383dcc"
+     "sha256": "6cd3459ce76495aaef3e4bb356e81fdbd7c1f85d85a193dbffd59ebaa844173a"
     },
     {
      "path": "development/rmtx-a02/url-history/integration-inspect.cjs",
@@ -742,7 +742,7 @@
     },
     {
      "path": "tests/rmt-language/rmtx-maraca-integration.test.cjs",
-     "sha256": "f854dc895241c34de4db80bcacac3e8f3e611807a7705a04571d27e5ae55592f"
+     "sha256": "166415981d10fe3b58fe565adbc81883be41480bfaf68e46446107cd0cf66559"
     },
     {
      "path": "tests/rmt-language/rmtx-orchestration.test.cjs",

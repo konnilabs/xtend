@@ -222,7 +222,7 @@
   },
   "dependencies": {
     "rollup": "^4.60.4",
-    "terser": "^5.48.0",
+    "terser": "^5.51.3",
     "typescript": "^5.9.3"
   },
   "peerDependencies": {

@@ -50,10 +50,14 @@ For production screens, keep IDs stable when state keys or diagnostics include `
 ## API reference
 
 Attributes:
-- No component-specific attributes beyond standard HTML attributes.
+- `value` sets the selected calendar date in `YYYY-MM-DD` format.
+- `min` and `max` bound the selectable dates in managed mode.
+- `locale` controls labels and the first day of the week in managed mode, for example `en-GB`.
+- `name`, `disabled`, and `required` control form integration.
 
 Events:
 - `date-select`
+- `calendar-view-changed` reports calendar navigation with `detail.viewDate`.
 
 Methods:
 - `checkValidity()`

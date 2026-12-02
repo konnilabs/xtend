@@ -47,6 +47,17 @@ function extractRmtBlocks(markdown) {
   return blocks;
 }
 
+function readSharedComponentDefinition(context, rootDir, stem, tag, className) {
+  const bootstrap = readText(`components/${stem}.js`, rootDir);
+  const definition = `${stem}.definition.js`;
+  const register = ["'", '"'].some((quote) => bootstrap.includes(`defineManagedComponent(${quote}${tag}${quote}, ${className})`));
+  const sharesDefinition = ["'", '"'].some((quote) =>
+    bootstrap.includes(`import { ${className} } from ${quote}./${definition}${quote}`)
+    && bootstrap.includes(`export * from ${quote}./${definition}${quote}`));
+  context.assert(register && sharesDefinition, `${tag} bootstrap registers and re-exports its shared component definition`);
+  return readText(`components/${definition}`, rootDir);
+}
+
 function runRmtPlaygroundDocsSuite(options = {}) {
   const rootDir = resolveRootDir(options.rootDir || path.resolve(__dirname, '..', '..'));
   const context = createSuiteContext({
@@ -55,32 +66,37 @@ function runRmtPlaygroundDocsSuite(options = {}) {
   });
   const packageManifest = require("../utils/test-catalog").resolveManifestProfiles(readJson('package.json', rootDir));
   const menu = readJson('docs/menu.json', rootDir);
+  const navigation = readJson('docs/navigation.json', rootDir);
   const runner = require("../utils/test-catalog").readRunnerCatalog(rootDir);
   const pageLoader = [
     readText('docs/utils/pageloader.js', rootDir),
     readText('docs/utils/page/route-controller.mjs', rootDir)
   ].join('\n');
   const indexPhp = readText('docs/index.php', rootDir);
-  const xTextarea = readText('components/xtextarea.js', rootDir);
-  const xSurfaceManager = readText('components/xsurfacemanager.js', rootDir);
-  const xSurfaceWindow = readText('components/xsurfacewindow.js', rootDir);
-  const xSidePanel = readText('components/xsidepanel.js', rootDir);
-  const menuSlugs = menu.map((entry) => entry.slug);
-  const firstLearnIndex = menuSlugs.indexOf('learn-rmt');
-  const lastStartIndex = Math.max(...menu.map((entry, index) => entry.group === 'start' ? index : -1));
-  const firstRmtReferenceIndex = menuSlugs.indexOf('xtendrmt-overview');
+  const xTextarea = readSharedComponentDefinition(context, rootDir, 'xtextarea', 'x-textarea', 'XTextarea');
+  const xSurfaceManager = readSharedComponentDefinition(context, rootDir, 'xsurfacemanager', 'x-surface-manager', 'XSurfaceManager');
+  const xSurfaceWindow = readSharedComponentDefinition(context, rootDir, 'xsurfacewindow', 'x-surface-window', 'XSurfaceWindow');
+  const xSidePanel = readSharedComponentDefinition(context, rootDir, 'xsidepanel', 'x-side-panel', 'XSidePanel');
+  // The rendered navigation uses trunk order. A new menu child can appear
+  // anywhere in the flat metadata without moving its parent trunk.
+  const trunkIds = navigation.trunks.map((trunk) => trunk.id);
+  const startIndex = trunkIds.indexOf('start');
+  const learnIndex = trunkIds.indexOf('learn-rmt');
+  const rmtOverviewTrunk = menu.find((entry) => entry.slug === 'xtendrmt-overview')?.trunk;
+  const rmtOverviewIndex = trunkIds.indexOf(rmtOverviewTrunk);
+  const referenceIndex = trunkIds.indexOf('reference');
   const loaderSyntax = syntaxCheckFile('docs/utils/pageloader.js', { rootDir, extension: '.js' });
   const suiteSyntax = syntaxCheckFile('tests/docs/rmt_playground_docs_suite.js', { rootDir, extension: '.js' });
 
   context.assert(loaderSyntax.ok, `Docs page loader syntax passes${loaderSyntax.ok ? '' : ` (${loaderSyntax.message})`}`);
   context.assert(suiteSyntax.ok, `RMT playground docs suite syntax passes${suiteSyntax.ok ? '' : ` (${suiteSyntax.message})`}`);
-  context.assert(firstLearnIndex > lastStartIndex, 'Learn RMT menu tree is ordered after Start');
-  context.assert(firstLearnIndex >= 0 && firstLearnIndex < firstRmtReferenceIndex, 'Learn RMT menu tree is ordered before RMT reference docs');
+  context.assert(startIndex >= 0 && startIndex < learnIndex, 'Learn RMT navigation trunk is ordered after Start');
+  context.assert(learnIndex >= 0 && learnIndex < rmtOverviewIndex && learnIndex < referenceIndex, 'Learn RMT navigation trunk is ordered before RMT overview and reference docs');
 
   LEARN_RMT_SLUGS.forEach((slug, expectedIndex) => {
     const entry = menu.find((candidate) => candidate.slug === slug);
     context.assert(Boolean(entry), `Docs menu exposes ${slug}`);
-    context.assert(entry && entry.group === 'learn-rmt', `${slug} belongs to learn-rmt group`);
+    context.assert(entry && entry.group === 'learn-rmt' && entry.trunk === 'learn-rmt', `${slug} belongs to learn-rmt group and trunk`);
     context.assert(entry && entry.labels && entry.labels.de && entry.labels.en, `${slug} has bilingual menu labels`);
     if (expectedIndex === 0) {
       context.assert(entry && !entry.parent, 'Learn RMT root is a top-level menu entry');

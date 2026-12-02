@@ -249,7 +249,12 @@ function producer(t, fault) {
     if (name === './toolchain.cjs') return { resolveNpmCli: () => npmCli };
     if (name !== 'node:child_process') return realRequire(name);
     return { spawnSync: require('node:child_process').spawnSync, execFileSync(program, args, options) {
-      if (program === 'git' && args[0] === 'archive') { assert.equal(args.at(-1), 'a'.repeat(40)); return archive; }
+      if (program === 'git' && args[0] === 'archive') {
+        assert.deepEqual(args.slice(0, 3), ['archive', '--format=tar', '--output']);
+        assert.equal(args.at(-1), 'a'.repeat(40));
+        fs.writeFileSync(args[3], archive);
+        return Buffer.alloc(0);
+      }
       if (program === 'git' && args[0] === 'ls-files') return 'sentinel.txt\0';
       if (program === 'tar') return execFileSync(program, args, options);
       assert.equal(program, process.execPath); seen.push(args);

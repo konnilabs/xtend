@@ -71,6 +71,7 @@ Events:
 - `xplayer-pip`
 - `xplayer-caption`
 - `xplayer-mute`
+- `player-error` meldet im verwalteten Modus einen Medienfehler mit `detail.operation` und `detail.error`.
 
 Methoden:
 - `snapshot()`

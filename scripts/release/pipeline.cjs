@@ -29,16 +29,20 @@ function pinnedRuntime() {
 function buildCommittedSource(sourceSha) {
   const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'xtend-release-build-')));
   try {
-    const archive = execFileSync('git', ['archive', '--format=tar', sourceSha], { cwd: rootDir, maxBuffer: 256 * 1024 * 1024 });
-    execFileSync('tar', ['-xf', '-', '-C', temporary], { input: archive });
+    const snapshot = path.join(temporary, 'source');
+    const archive = path.join(temporary, 'source.tar');
+    fs.mkdirSync(snapshot);
+    execFileSync('git', ['archive', '--format=tar', '--output', archive, sourceSha], { cwd: rootDir });
+    execFileSync('tar', ['-xf', archive, '-C', snapshot]);
+    fs.unlinkSync(archive);
     const tracked = git(['ls-files', '-z']).split('\0').filter(Boolean);
-    const before = new Map(tracked.filter(file => fs.statSync(path.join(temporary, file)).isFile()).map(file => [file, digest(fs.readFileSync(path.join(temporary, file)))]));
-    fs.symlinkSync(path.join(rootDir, 'node_modules'), path.join(temporary, 'node_modules'), 'dir');
+    const before = new Map(tracked.filter(file => fs.statSync(path.join(snapshot, file)).isFile()).map(file => [file, digest(fs.readFileSync(path.join(snapshot, file)))]));
+    fs.symlinkSync(path.join(rootDir, 'node_modules'), path.join(snapshot, 'node_modules'), 'dir');
     const commands = buildCommands();
     const npmCli = resolveNpmCli();
     for (const command of commands) execFileSync(process.execPath, command[0] === 'scripts' ? [npmCli, 'run', command[1]] : command.slice(1),
-      { cwd: temporary, stdio: 'pipe', timeout: 300000, maxBuffer: 16 * 1024 * 1024 });
-    const changed = [...before].filter(([file, hash]) => !fs.existsSync(path.join(temporary, file)) || digest(fs.readFileSync(path.join(temporary, file))) !== hash).map(([file]) => file);
+      { cwd: snapshot, stdio: 'pipe', timeout: 300000, maxBuffer: 16 * 1024 * 1024 });
+    const changed = [...before].filter(([file, hash]) => !fs.existsSync(path.join(snapshot, file)) || digest(fs.readFileSync(path.join(snapshot, file))) !== hash).map(([file]) => file);
     check(changed.length === 0, `Committed generated artifacts are stale; review and commit regeneration before release: ${changed.join(', ')}`);
     return { commands, mcpKnowledgeGenerated: true, mcpKnowledgeChecked: true };
   } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
@@ -56,7 +60,7 @@ async function prepare({ directory, selection }) {
   require('./feature-scope.cjs').assertReleaseFeaturePlan(rootDir, { sourceSha });
   const preparedAt = new Date().toISOString();
   const build = { schema: 'xtend.release.build.v1', sourceSha, toolchain, ...buildCommittedSource(sourceSha) };
-  // The sole production packer: unchanged reviewed packCandidates function.
+  // The sole production packer uses the canonical committed source snapshot.
   require('../pack-candidates.cjs').packCandidates({ output: directory, profile: PROFILE });
   let manifest = await adaptCandidates({ directory, sourceSha, rootDir, selection, buildEvidence: build,
     registry: npmAdapters({ npmCli: resolveNpmCli(), cwd: rootDir }).registry });

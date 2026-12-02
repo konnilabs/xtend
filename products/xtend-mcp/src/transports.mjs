@@ -5,7 +5,7 @@ import { createMcpHandler } from '@modelcontextprotocol/server';
 import { localhostHostValidation, localhostOriginValidation, toNodeHandler } from '@modelcontextprotocol/node';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 
-import { createXtendMcpServerFactory } from './server.mjs';
+import { createXtendMcpServerFactory, XTEND_MCP_VERSION } from './server.mjs';
 
 function tokenMatches(header, expected) {
   const prefix = 'Bearer ';
@@ -49,7 +49,7 @@ export async function startXtendMcpHttp(options = {}) {
   const server = createHttpServer((request, response) => {
     const requestUrl = new URL(request.url || '/', `http://${request.headers.host || '127.0.0.1'}`);
     if (request.method === 'GET' && requestUrl.pathname === '/health') {
-      jsonResponse(response, 200, { schema: 'xtend.mcp.health.v1', ok: true, version: '0.1.0' });
+      jsonResponse(response, 200, { schema: 'xtend.mcp.health.v1', ok: true, version: XTEND_MCP_VERSION });
       return;
     }
     if (requestUrl.pathname !== '/mcp') {
