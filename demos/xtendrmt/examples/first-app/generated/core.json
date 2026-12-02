@@ -331,7 +331,8 @@
       "reducers": [
         {
           "target": "state.demoStatus.text",
-          "value": "Settings saved"
+          "value": "Settings saved",
+          "valueKind": "literal"
         }
       ],
       "emits": [
@@ -339,7 +340,9 @@
           "event": "settingsSaved",
           "payload": [
             {
-              "value": "input.id"
+              "name": "id",
+              "value": "input.id",
+              "valueKind": "reference"
             }
           ]
         }
@@ -775,7 +778,8 @@
         "reducers": [
           {
             "target": "state.demoStatus.text",
-            "value": "Settings saved"
+            "value": "Settings saved",
+            "valueKind": "literal"
           }
         ],
         "emits": [
@@ -783,7 +787,9 @@
             "event": "settingsSaved",
             "payload": [
               {
-                "value": "input.id"
+                "name": "id",
+                "value": "input.id",
+                "valueKind": "reference"
               }
             ]
           }

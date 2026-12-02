@@ -1,3 +1,4 @@
+const { readComponentSource } = require('./helpers/component-source.cjs');
 const path = require('path');
 const {
   createSuiteContext,
@@ -15,7 +16,7 @@ function runXSurfaceRegionComponentSuite(options = {}) {
     label: 'x-surface-region component contract'
   });
 
-  const source = readText('components/xsurfaceregion.js', rootDir);
+  const source = readComponentSource('components/xsurfaceregion.js', rootDir);
   const types = readText('components/xsurfaceregion.d.ts', rootDir);
   const docs = readText('docs/components/xsurfaceregion.md', rootDir);
   const fixture = readText('tests/components/fixtures/xsurfaceregion.component.html', rootDir);

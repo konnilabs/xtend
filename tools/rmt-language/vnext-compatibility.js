@@ -497,7 +497,7 @@ function createAppPlatformPrimitiveAuthoringDraft(document = {}) {
     if (action.statusState) lines.push(`    status state.${primitiveName(action.statusState, 'actionStatus')}`);
     if (action.datasource) lines.push(`    effect fetch datasource ${primitiveName(action.datasource, 'items')}`);
     if (action.resultState) lines.push(`    reduce state.${primitiveName(action.resultState, 'result')} = result.records`);
-    lines.push(`    emit ${id}.completed with action ${id}`);
+    lines.push(`    emit ${id}.completed with action ${quoteString(id)}`);
     lines.push('  }');
     lines.push('');
   });

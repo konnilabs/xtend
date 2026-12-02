@@ -148,16 +148,16 @@ function runSupplyChainVerification(options = {}) {
     }
   ));
   checks.push(createCheck(
-    'root package limits runtime dependencies to pinned sanitizer exceptions',
+    'root package limits runtime dependencies to pinned sanitizer and RMTX compiler exceptions',
     classification.unapprovedRuntimeDependencies.length === 0,
     {
       runtimeDependencies: classification.runtimeDependencies
     }
   ));
   checks.push(createCheck(
-    'TypeScript compiler is classified as allowed dev tooling',
-    classification.allowedDevToolingDependencies.some((dependency) => (
-      dependency.name === 'typescript' && dependency.section === 'devDependencies'
+    'TypeScript is classified as the pinned packaged RMTX compiler dependency',
+    classification.allowedSecurityRuntimeDependencies.some((dependency) => (
+      dependency.name === 'typescript' && dependency.section === 'dependencies'
     ))
   ));
   checks.push(createCheck(

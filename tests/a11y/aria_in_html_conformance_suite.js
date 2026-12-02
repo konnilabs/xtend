@@ -1,3 +1,4 @@
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const {
   createSuiteContext,
   printSuiteReport
@@ -70,11 +71,11 @@ function runAriaInHtmlConformanceSuite(options = {}) {
     context.assert(REQUIRED_PHASES.every((phase) => snapshot.phases.includes(phase)), `${component} declares SSR, pre-hydration and post-hydration phases`);
     context.assert(typeof snapshot.semanticFingerprint === 'string' && snapshot.semanticFingerprint.length > 0, `${component} keeps a phase-stable semantic intent`);
     context.assert(snapshot.caseRefs.every((caseRef) => positiveCases.some((sample) => sample.id === caseRef)), `${component} binds only passing conformance cases`);
-    const source = readText(snapshot.source, rootDir);
+    const source = readComponentSource(snapshot.source, rootDir);
     snapshot.sourceEvidence.forEach((token) => context.assertIncludes(source, token, `${component} source preserves reviewed markup evidence: ${token}`));
   });
 
-  const summarySource = readText('components/xsummary.js', rootDir);
+  const summarySource = readComponentSource('components/xsummary.js', rootDir);
   context.assertIncludes(summarySource, '<details part="container">', 'x-summary keeps native details ownership');
   context.assertIncludes(summarySource, '<summary part="summary">', 'x-summary keeps a native direct-child summary');
   context.assert(!summarySource.includes('<summary part="summary" role='), 'x-summary does not override the direct-child summary role');

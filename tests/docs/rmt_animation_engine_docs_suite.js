@@ -1,4 +1,5 @@
 'use strict';
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const { EXPECTED_CANONICAL_SLUG_COUNT } = require('../../scripts/verify_docs_public_quality');
 
 const fs = require('fs');
@@ -71,7 +72,7 @@ function runRmtAnimationEngineDocsSuite(options = {}) {
   const source = readText(SOURCE_PATH, rootDir);
   const pageLoader = readText('docs/utils/page/route-controller.mjs', rootDir);
   const demoModule = readText('docs/utils/animation-engine-demo.mjs', rootDir);
-  const xUtilsSource = readText('components/xutils.js', rootDir);
+  const xUtilsSource = readComponentSource('components/xutils.js', rootDir);
   const builderSource = readText('scripts/build_docs_animation_engine_demo.js', rootDir);
   const browserSmoke = readText('scripts/smoke_docs_animation_engine_demo.mjs', rootDir);
   const runner = require("../utils/test-catalog").readRunnerCatalog(rootDir);

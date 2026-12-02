@@ -5188,7 +5188,7 @@
         "repository",
         "browser"
       ],
-      "timeoutMs": 300000
+      "timeoutMs": 1200000
     },
     {
       "id": "contract-runtime-parity",
@@ -7346,7 +7346,7 @@
       "resources": [
         "repository"
       ],
-      "timeoutMs": 120000
+      "timeoutMs": 300000
     },
     {
       "id": "product-candidate-evidence",

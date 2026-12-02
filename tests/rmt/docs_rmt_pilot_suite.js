@@ -1,3 +1,4 @@
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const vm = require('vm');
 const {
   createSuiteContext,
@@ -120,8 +121,8 @@ function runDocsRmtPilotSuite(options = {}) {
   context.assert(routeController.includes('scheduleDocsVisibleOrIntentIsland'), 'Deferred demos use the visible-or-intent island contract');
   context.assert(playgroundIsland.includes('export function createPlaygroundIsland') && playgroundIsland.includes('dispose()'), 'Playground island exposes a factory and idempotent disposer');
   const xtendLoader = readText('xtend-loader.js', rootDir);
-  const xrouterSource = readText('components/xrouter.js', rootDir);
-  const xcodeSource = readText('components/xcode.js', rootDir);
+  const xrouterSource = readComponentSource('components/xrouter.js', rootDir);
+  const xcodeSource = readComponentSource('components/xcode.js', rootDir);
   const xtendCss = readText('xtend.css', rootDir);
   const parsedownAdapter = readText('docs/utils/parsedown.php', rootDir);
   const parsedownDocs = readText('docs/en/xtendrmt-parsedown-scheduling.md', rootDir);

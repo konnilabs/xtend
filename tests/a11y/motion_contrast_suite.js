@@ -1,3 +1,4 @@
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const {
   createSuiteContext,
   printSuiteReport
@@ -151,7 +152,7 @@ function runMotionContrastSuite(options = {}) {
   context.assert(brokenValidation.ok === false, 'Motion/Contrast validator rejects invalid media and Fabric mapping');
 
   COMPONENT_POLICY_CONTRACTS.forEach((target) => {
-    const source = readText(target.path, rootDir);
+    const source = readComponentSource(target.path, rootDir);
     context.assert(source.includes('xtendMotionContrastPolicy'), `${target.tag} declares static motion/contrast metadata`);
     context.assert(source.includes(MOTION_CONTRAST_POLICY_SCHEMA), `${target.tag} declares motion/contrast policy schema`);
     context.assert(source.includes(MOTION_POLICY_SCHEMA), `${target.tag} declares motion policy schema`);

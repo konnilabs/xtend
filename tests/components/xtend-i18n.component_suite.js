@@ -1,3 +1,4 @@
+const { readComponentSource } = require('./helpers/component-source.cjs');
 const {
   createSuiteContext,
   printSuiteReport
@@ -18,7 +19,7 @@ function runXtendI18nComponentSuite(options = {}) {
     label: 'xtend-i18n infrastructure boundary contract'
   });
   const manifest = readJson('components/manifest.json', rootDir);
-  const source = readText('components/xtend-i18n.js', rootDir);
+  const source = readComponentSource('components/xtend-i18n.js', rootDir);
   const types = readText('components/xtend-i18n.d.ts', rootDir);
   const fixture = readText('tests/components/fixtures/xtend-i18n.component.html', rootDir);
   const docsDe = readText('docs/de/components/xtend-i18n.md', rootDir);

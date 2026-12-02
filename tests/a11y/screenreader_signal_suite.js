@@ -1,3 +1,4 @@
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const {
   createSuiteContext,
   printSuiteReport
@@ -150,7 +151,7 @@ function runScreenreaderSignalSuite(options = {}) {
   context.assert(brokenValidation.ok === false, 'Screenreader validator rejects invalid live-region and lane mapping');
 
   COMPONENT_SIGNAL_CONTRACTS.forEach((target) => {
-    const source = readText(target.path, rootDir);
+    const source = readComponentSource(target.path, rootDir);
     context.assert(source.includes('xtendScreenreaderSignals'), `${target.tag} declares static screenreader signal metadata`);
     context.assert(source.includes(SCREENREADER_SIGNALS_SCHEMA), `${target.tag} declares screenreader signal schema`);
     context.assert(source.includes('a11y.user-blocking.announce'), `${target.tag} declares A11y announcement schedule`);

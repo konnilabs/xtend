@@ -1,3 +1,4 @@
+const { componentRegistersCustomElement, readComponentSource } = require('./helpers/component-source.cjs');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -81,8 +82,8 @@ function runSurfaceManagerRuntimeSuite(options = {}) {
   const metadata = packageManifest.xtend && packageManifest.xtend.surfaceManagerWindowRuntime;
   const scaffoldConfig = readText('xtend-builder/scaffold.config.js', rootDir);
   const runner = require("../utils/test-catalog").readRunnerCatalog(rootDir);
-  const managerRuntime = readText('components/xsurfacemanager.js', rootDir);
-  const windowRuntime = readText('components/xsurfacewindow.js', rootDir);
+  const managerRuntime = readComponentSource('components/xsurfacemanager.js', rootDir);
+  const windowRuntime = readComponentSource('components/xsurfacewindow.js', rootDir);
   const managerTypes = readText('components/xsurfacemanager.d.ts', rootDir);
   const windowTypes = readText('components/xsurfacewindow.d.ts', rootDir);
   const sourceText = SOURCE_ARTIFACTS.map((filePath) => readText(filePath, rootDir)).join('\n');
@@ -147,10 +148,10 @@ function runSurfaceManagerRuntimeSuite(options = {}) {
   context.assert(manifest['x-surface-manager'] === './xsurfacemanager.js', 'Manifest loads x-surface-manager locally');
   context.assert(manifest['x-surface-window'] === './xsurfacewindow.js', 'Manifest loads x-surface-window locally');
 
+  context.assert(componentRegistersCustomElement('components/xsurfacemanager.js', 'x-surface-manager', rootDir), 'x-surface-manager runtime registers the Custom Element');
   assertTextIncludesAll(context, managerRuntime, [
-    "import { xtendState } from './xtend-state.js';",
+    "import { xtendState } from './xtend-state.definition.js';",
     "import surfaceControllerModule from './xsurfacemanager-controller.js';",
-    "customElements.define('x-surface-manager'",
     'attachShadow({ mode: \'open\' })',
     'xtend.surface.manager.v1',
     'xtend.surface.controller.v2',
@@ -180,8 +181,8 @@ function runSurfaceManagerRuntimeSuite(options = {}) {
     'no-rmt-kernel-import-of-xtend-types'
   ], 'x-surface-manager runtime');
 
+  context.assert(componentRegistersCustomElement('components/xsurfacewindow.js', 'x-surface-window', rootDir), 'x-surface-window runtime registers the Custom Element');
   assertTextIncludesAll(context, windowRuntime, [
-    "customElements.define('x-surface-window'",
     'attachShadow({ mode: \'open\' })',
     'xtend.surface.record.v1',
     'surface-window-command',

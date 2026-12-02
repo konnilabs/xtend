@@ -1,7 +1,7 @@
 {
  "status": "reviewed-core-owned-projection",
  "inventoryFile": "tests/schemas/core-release-inventory.json",
- "inventorySha256": "569347a4e3678fb71f1d2dbb16af2964e7b8867beca4c331fadc0a51475dfb12",
+ "inventorySha256": "5b424383f9047b5a48c1f20ba52e428bbe185d9b610385b360b6f7a023e17152",
  "productivePaths": [
   ".codex",
   ".comments/XScaler ATC.png.xml",
@@ -3828,6 +3828,8 @@
   "tests/migration/electron-ci-attestation-wiring.test.cjs",
   "tests/migration/electron-downstream-evidence.test.cjs",
   "tests/migration/fixtures/command-runtime-d1.mjs.gz",
+  "tests/migration/fixtures/core-pair-v1-inventory.json.gz",
+  "tests/migration/fixtures/core-pair-v1-maraca.d.ts.gz",
   "tests/migration/fixtures/emitted-contracts/evidence-actual-c6-d3-fail.json",
   "tests/migration/fixtures/emitted-contracts/evidence-pass.json",
   "tests/migration/fixtures/emitted-contracts/execution-controlled-fail.json",
@@ -3931,6 +3933,7 @@
   "tests/performance/hydrangea/docs-browser.cjs",
   "tests/performance/hydrangea/evidence/baseline.json",
   "tests/performance/hydrangea/evidence/compiler-phases.json",
+  "tests/performance/hydrangea/evidence/contracts-v4.json",
   "tests/performance/hydrangea/evidence/contracts.json",
   "tests/performance/hydrangea/evidence/docs-browser.json",
   "tests/performance/hydrangea/evidence/http-cold.json",
@@ -5324,7 +5327,7 @@
   "xtendrmt/rmt-surface-transition-runtime.js",
   "xtendrmt/rmt.schema.json"
  ],
- "authorityDecisionSha256": "61c9736f735b077344f973585549abf6ffc07732453acde31ca3834d896b754e",
+ "authorityDecisionSha256": "a837635b91b46b614bca928f878b51ba4a470b03706292bf3cbf6d188d0632d0",
  "note": "Draft Core source projection for explicit Source8 managed native catalog2. Source1–7, historical authority/release sets and publication guards are retained; new partial contracts receive no invented authority or lock. Root review and final post-capture validation remain required.",
  "coreCandidateAuthoritySha256": "718a479863b185fc3c5c702f1b31e2ca2ceb4a23281b3ce669f1d47446fe82d3"
 }

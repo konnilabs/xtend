@@ -83,6 +83,7 @@ function collectRmtAuthoringFiles(rootDir) {
   const ignoredDirs = new Set([
     '.git',
     '.next',
+    '.xtend-test-results',
     'coverage',
     'dist',
     'node_modules'

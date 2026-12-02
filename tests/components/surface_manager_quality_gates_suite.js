@@ -1,3 +1,4 @@
+const { readComponentSource } = require('./helpers/component-source.cjs');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -90,12 +91,12 @@ function runSurfaceManagerQualityGatesSuite(options = {}) {
   const runner = require("../utils/test-catalog").readRunnerCatalog(rootDir);
   const browserSuite = readText('tests/browser/browser_smoke_suite.js', rootDir);
   const browserFixture = readText(SURFACE_MANAGER_QUALITY_BROWSER_FIXTURE, rootDir);
-  const managerRuntime = readText('components/xsurfacemanager.js', rootDir);
-  const windowRuntime = readText('components/xsurfacewindow.js', rootDir);
-  const sidePanelRuntime = readText('components/xsidepanel.js', rootDir);
-  const modalRuntime = readText('components/xmodal.js', rootDir);
-  const dialogRuntime = readText('components/xdialog.js', rootDir);
-  const drawerRuntime = readText('components/xdrawer.js', rootDir);
+  const managerRuntime = readComponentSource('components/xsurfacemanager.js', rootDir);
+  const windowRuntime = readComponentSource('components/xsurfacewindow.js', rootDir);
+  const sidePanelRuntime = readComponentSource('components/xsidepanel.js', rootDir);
+  const modalRuntime = readComponentSource('components/xmodal.js', rootDir);
+  const dialogRuntime = readComponentSource('components/xdialog.js', rootDir);
+  const drawerRuntime = readComponentSource('components/xdrawer.js', rootDir);
   const overlayBridgeRuntime = readText('components/xsurfaceoverlay-bridge.js', rootDir);
   const planningDoc = readText(SURFACE_MANAGER_QUALITY_GATES_PLAN, rootDir);
   const contractDoc = readText(SURFACE_MANAGER_QUALITY_GATES_CONTRACT, rootDir);

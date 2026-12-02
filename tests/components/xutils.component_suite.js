@@ -1,3 +1,4 @@
+const { readComponentSource } = require('./helpers/component-source.cjs');
 const {
   createSuiteContext,
   printSuiteReport
@@ -18,7 +19,7 @@ function runXUtilsComponentSuite(options = {}) {
     label: 'x-utils utility boundary contract'
   });
   const manifest = readJson('components/manifest.json', rootDir);
-  const source = readText('components/xutils.js', rootDir);
+  const source = readComponentSource('components/xutils.js', rootDir);
   const types = readText('components/xutils.d.ts', rootDir);
   const fixture = readText('tests/components/fixtures/xutils.component.html', rootDir);
   const docs = readText('docs/components/xutils.md', rootDir);

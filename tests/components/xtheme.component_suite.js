@@ -1,3 +1,4 @@
+const { readComponentSource } = require('./helpers/component-source.cjs');
 const {
   createSuiteContext,
   printSuiteReport
@@ -22,7 +23,7 @@ function runXThemeComponentSuite(options = {}) {
   });
 
   const manifest = readJson('components/manifest.json', rootDir);
-  const source = readText('components/xtheme.js', rootDir);
+  const source = readComponentSource('components/xtheme.js', rootDir);
   const types = readText('components/xtheme.d.ts', rootDir);
   const fixture = readText('tests/components/fixtures/xtheme.component.html', rootDir);
   const docs = readText('docs/components/xtheme.md', rootDir);

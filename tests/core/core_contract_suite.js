@@ -10,6 +10,7 @@ const {
 const {
   syntaxCheckFile
 } = require('../utils/process');
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 
 function runCoreContractSuite(options = {}) {
   const rootDir = options.rootDir || path.resolve(__dirname, '..', '..');
@@ -20,7 +21,10 @@ function runCoreContractSuite(options = {}) {
   const { assert } = context;
 
   function assertFileIncludes(relativePath, pattern, description) {
-    return context.assertIncludes(readText(relativePath, rootDir), pattern, description);
+    const source = /^components\/[^/]+\.js$/u.test(relativePath)
+      ? readComponentSource(relativePath, rootDir)
+      : readText(relativePath, rootDir);
+    return context.assertIncludes(source, pattern, description);
   }
 
   function assertSyntaxCheck(relativePath, extension = '.js') {
@@ -64,7 +68,7 @@ function runCoreContractSuite(options = {}) {
 
   assertFileIncludes('components/xtoast.js', 'toast-dismissed', 'XToast emittiert toast-dismissed');
   assertFileIncludes('components/xtoast.js', 'prefers-reduced-motion', 'XToast respektiert prefers-reduced-motion');
-  assert(!readText('components/xtoast.js', rootDir).includes('window.showToast'), 'XToast enthaelt keinen versteckten globalen Helper');
+  assert(!readComponentSource('components/xtoast.js', rootDir).includes('window.showToast'), 'XToast enthaelt keinen versteckten globalen Helper');
 
   assertFileIncludes('components/xalert.js', 'xtend.component.x-alert.', 'XAlert spiegelt seinen Zustand in den kanonischen State');
   assertFileIncludes('components/xalert.js', 'alert-dismissed', 'XAlert emittiert alert-dismissed');

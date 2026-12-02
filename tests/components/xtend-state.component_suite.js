@@ -1,4 +1,7 @@
+const assert = require('node:assert/strict');
 const vm = require('vm');
+const typescript = require('typescript');
+const { readComponentSourceFiles } = require('./helpers/component-source.cjs');
 const {
   createSuiteContext,
   printSuiteReport
@@ -30,7 +33,7 @@ function createStorage(initial = {}) {
   };
 }
 
-function loadClassicRuntime(source, storage = createStorage()) {
+function loadClassicRuntime(modules, storage = createStorage()) {
   const browserEvents = [];
   const windowTarget = {
     XTend: {},
@@ -45,25 +48,31 @@ function loadClassicRuntime(source, storage = createStorage()) {
       this.detail = init.detail;
     }
   }
-  const executableSource = source
-    .replace(/^export\s*\{[\s\S]*?\};?\s*$/gmu, '')
-    .concat('\nglobalThis.__xtendStateUnderTest = xtendState;')
-    .concat('\nglobalThis.__singletonIdentity = window.XTend.state === xtendState;');
-  const sandbox = {
+  const sandbox = vm.createContext({
     console: { log() {}, error() {} },
     CustomEvent: TestCustomEvent,
-    globalThis: null,
     localStorage: storage,
-    module: { exports: {} },
     sessionStorage: createStorage(),
     window: windowTarget
+  });
+  const run = (file, loadDependency) => {
+    const exports = {};
+    file.script.runInContext(sandbox)(exports, { exports }, loadDependency);
+    return exports;
   };
-  sandbox.globalThis = sandbox;
-  vm.runInNewContext(executableSource, sandbox, { filename: 'components/xtend-state.js' });
+  const definition = run(modules.definition, (specifier) => {
+    assert.fail(`Review the state definition dependency ${specifier}`);
+  });
+  const definitionKeepsNamespaceUntouched = !Object.hasOwn(windowTarget.XTend, 'state');
+  const entry = run(modules.entry, (specifier) => {
+    assert.equal(specifier, './xtend-state.definition.js', 'Review the Classic state entry dependency');
+    return definition;
+  });
   return {
     browserEvents,
-    runtime: sandbox.__xtendStateUnderTest,
-    singletonIdentity: sandbox.__singletonIdentity,
+    definitionKeepsNamespaceUntouched,
+    runtime: entry.xtendState,
+    singletonIdentity: windowTarget.XTend.state === entry.xtendState && entry.xtendState === definition.xtendState,
     storage,
     windowTarget
   };
@@ -76,7 +85,18 @@ function runXTendStateComponentSuite(options = {}) {
     label: 'XTend State boundary component contract'
   });
   const manifest = readJson('components/manifest.json', rootDir);
-  const source = readText('components/xtend-state.js', rootDir);
+  const sources = readComponentSourceFiles('components/xtend-state.js', rootDir);
+  const source = sources.map((file) => file.source).join('\n');
+  const [entry, definition] = sources.map(({ path, source }) => {
+    const { outputText } = typescript.transpileModule(source, {
+      fileName: path,
+      compilerOptions: { module: typescript.ModuleKind.CommonJS, target: typescript.ScriptTarget.ES2022 }
+    });
+    const script = new vm.Script(`(function(exports, module, require) {\n${outputText}\n})`, { filename: path });
+    return { path, script };
+  });
+  assert.equal(definition?.path, 'components/xtend-state.definition.js', 'Review the shared State definition');
+  const modules = { entry, definition };
   const types = readText('components/xtend-state.d.ts', rootDir);
   const fixture = readText('tests/components/fixtures/xtend-state.component.html', rootDir);
   const docs = readText('docs/en/components/xtend-state.md', rootDir);
@@ -103,8 +123,9 @@ function runXTendStateComponentSuite(options = {}) {
   context.assertIncludes(types, "'xtend-state:lifecycle'", 'Classic state types expose the canonical lifecycle event');
   context.assertIncludes(types, 'export declare const xtendState: XTendStateRuntime', 'Classic state types expose the singleton');
 
-  const contract = loadClassicRuntime(source);
+  const contract = loadClassicRuntime(modules);
   const { runtime } = contract;
+  context.assert(contract.definitionKeepsNamespaceUntouched, 'shared state definition leaves the browser namespace untouched before Classic bootstrap');
   context.assert(contract.singletonIdentity === true, 'browser namespace and ESM binding share one singleton');
   runtime.clear();
   const observed = [];
@@ -124,18 +145,18 @@ function runXTendStateComponentSuite(options = {}) {
   context.assert(diagnostics.source === 'xtend-state' && diagnostics.operationCounts.set >= 3, 'diagnostics retain operation counters under the new source');
   context.assert(contract.browserEvents.length > 0 && contract.browserEvents.every((event) => event.type === 'xtend-state:lifecycle'), 'Classic runtime emits only the canonical browser lifecycle event');
 
-  const persisted = loadClassicRuntime(source);
+  const persisted = loadClassicRuntime(modules);
   persisted.runtime.set('saved', true);
   persisted.runtime.saveToStorage();
   context.assert(persisted.storage.getItem('xtend-state-data') === '{"saved":true}', 'default persistence writes the new storage key');
 
   const legacyStorage = createStorage({ 'xstate-data': '{"migrated":42}' });
-  const migrated = loadClassicRuntime(source, legacyStorage);
+  const migrated = loadClassicRuntime(modules, legacyStorage);
   context.assert(migrated.runtime.loadFromStorage() === true && migrated.runtime.get('migrated') === 42, 'valid legacy data migrates once');
   context.assert(legacyStorage.getItem('xtend-state-data') === '{"migrated":42}' && legacyStorage.getItem('xstate-data') === null, 'legacy data is removed only after the new value is written');
 
   const invalidStorage = createStorage({ 'xtend-state-data': '{broken' });
-  const invalid = loadClassicRuntime(source, invalidStorage);
+  const invalid = loadClassicRuntime(modules, invalidStorage);
   context.assert(invalid.runtime.loadFromStorage() === false, 'malformed persisted JSON is rejected');
 
   const failingStorage = createStorage({ 'xstate-data': '{"preserved":true}' });
@@ -144,7 +165,7 @@ function runXTendStateComponentSuite(options = {}) {
     if (key === 'xtend-state-data') throw new Error('quota');
     originalSetItem.call(failingStorage, key, value);
   };
-  const failedMigration = loadClassicRuntime(source, failingStorage);
+  const failedMigration = loadClassicRuntime(modules, failingStorage);
   context.assert(failedMigration.runtime.loadFromStorage() === false, 'failed migration writes do not load partial state');
   context.assert(failingStorage.getItem('xstate-data') === '{"preserved":true}' && failingStorage.getItem('xtend-state-data') === null, 'failed migration writes preserve the legacy value');
 

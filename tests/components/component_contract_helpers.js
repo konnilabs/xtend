@@ -1,4 +1,4 @@
-const { readComponentSource } = require('./helpers/component-source.cjs');
+const { componentRegistersCustomElement, readComponentSource } = require('./helpers/component-source.cjs');
 const path = require('path');
 const {
   createSuiteContext,
@@ -100,12 +100,12 @@ function runComponentContractSuite(config, options = {}) {
   );
   context.assert(syntaxCheck.ok, `${config.tag} source passes syntax check${syntaxCheck.ok ? '' : ` (${syntaxCheck.message})`}`);
   context.assert(
-    includesAny(source, [
-      `customElements.define('${config.tag}'`,
-      `customElements.define("${config.tag}"`
-    ]),
+    componentRegistersCustomElement(config.sourcePath, config.tag, rootDir),
     `${config.tag} registers its Custom Element`
   );
+  (config.registeredChildren || []).forEach((tag) => {
+    context.assert(componentRegistersCustomElement(config.sourcePath, tag, rootDir), `${config.tag} ships ${tag} child component`);
+  });
   context.assert(
     includesAny(source, [
       "attachShadow({ mode: 'open' })",

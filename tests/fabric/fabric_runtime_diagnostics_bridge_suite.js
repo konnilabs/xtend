@@ -9,6 +9,7 @@ const {
 const {
   syntaxCheckFile
 } = require('../utils/process');
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const {
   CONTRACTS,
   createXtendFabric
@@ -56,7 +57,7 @@ function runFabricRuntimeDiagnosticsBridgeSuite(options = {}) {
   const { assert } = context;
   const source = readText('fabric/xtend-fabric.js', rootDir);
   const apiSource = readText('api.js', rootDir);
-  const stateSource = readText('components/xtend-state.js', rootDir);
+  const stateSource = readComponentSource('components/xtend-state.js', rootDir);
   const rmtSource = readText('xtendrmt/rmt-runtime.esm.js', rootDir);
   const syntax = syntaxCheckFile('fabric/xtend-fabric.js', { rootDir, extension: '.js' });
 

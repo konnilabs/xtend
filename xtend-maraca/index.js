@@ -6091,9 +6091,16 @@ async function minifyCopiedMaracaRuntimeAssets(plan, files) {
     if (!result || typeof result.code !== 'string') {
       throw new Error(`Terser did not return code for ${file.fileName}`);
     }
-    fs.writeFileSync(file.path, result.code + '\n');
-    file.bytes = fs.statSync(file.path).size;
-    if (Object.prototype.hasOwnProperty.call(file, 'sha256')) file.sha256 = crypto.createHash('sha256').update(fs.readFileSync(file.path)).digest('hex');
+    const output = result.code + '\n';
+    fs.writeFileSync(file.path, output);
+    file.bytes = Buffer.byteLength(output);
+    const hasSha256 = Object.hasOwn(file, 'sha256');
+    const hasIntegrity = Object.hasOwn(file, 'integrity');
+    if (hasSha256 || hasIntegrity) {
+      const digest = hashText(output);
+      if (hasSha256) file.sha256 = digest;
+      if (hasIntegrity) file.integrity = `sha256:${digest}`;
+    }
   }
 }
 
@@ -7702,7 +7709,14 @@ async function buildMaracaBundleAsync(input = {}, options = {}) {
   try {
     rollupResult = await createRollupBundleFiles(plan, rawSource);
     // Copied ESM assets are outside Rollup's chunk minification pass.
-    await minifyCopiedMaracaRuntimeAssets(plan, [nativeViewRuntimeAsset, nativeLifecycleRuntimeAsset, planRuntimeAsset, ...browserRuntimeAssets, ...(plan.xtensionComposition || isNativePlan(plan) ? [kernelRuntimeAsset, ...kernelResumeRuntimeAssets, ...kernelControllerRuntimeAssets] : [])]);
+    await minifyCopiedMaracaRuntimeAssets(plan, [
+      nativeViewRuntimeAsset,
+      nativeLifecycleRuntimeAsset,
+      planRuntimeAsset,
+      ...browserRuntimeAssets,
+      kernelRuntimeAsset,
+      ...(plan.xtensionComposition || isNativePlan(plan) ? [...kernelResumeRuntimeAssets, ...kernelControllerRuntimeAssets] : [])
+    ]);
   } catch (error) {
     return {
       schema: MARACA_BUNDLE_REPORT_SCHEMA,

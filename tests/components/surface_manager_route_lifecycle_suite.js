@@ -1,3 +1,4 @@
+const { readComponentSource } = require('./helpers/component-source.cjs');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -62,10 +63,10 @@ function runSurfaceManagerRouteLifecycleSuite(options = {}) {
   const plan = createSurfaceManagerRouteLifecyclePlan({ rootDir });
   const validation = validateSurfaceManagerRouteLifecyclePlan(plan);
   const report = createSurfaceManagerRouteLifecycleReport({ rootDir, plan });
-  const managerRuntime = readText('components/xsurfacemanager.js', rootDir);
+  const managerRuntime = readComponentSource('components/xsurfacemanager.js', rootDir);
   const managerTypes = readText('components/xsurfacemanager.d.ts', rootDir);
-  const sidePanelRuntime = readText('components/xsidepanel.js', rootDir);
-  const xrouterRuntime = readText('components/xrouter.js', rootDir);
+  const sidePanelRuntime = readComponentSource('components/xsidepanel.js', rootDir);
+  const xrouterRuntime = readComponentSource('components/xrouter.js', rootDir);
   const fixture = readText(SURFACE_MANAGER_ROUTE_LIFECYCLE_FIXTURE, rootDir);
   const docs = readText(SURFACE_MANAGER_ROUTE_LIFECYCLE_DOCS, rootDir);
   const backlog = readText(SURFACE_MANAGER_ROUTE_LIFECYCLE_BACKLOG, rootDir);

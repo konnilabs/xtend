@@ -62,7 +62,7 @@ template learn.rmt.generic {
   }
 }`;
 
-function runPlaygroundEndpoint(rootDir, method, body, contentLengthOverride = null, endpoint = 'compile') {
+function runPlaygroundEndpoint(rootDir, method, body, contentLengthOverride = null, endpoint = 'compile', env = {}) {
   const source = String(body || '');
   const contentLength = contentLengthOverride == null ? Buffer.byteLength(source) : Number(contentLengthOverride);
   const code = [
@@ -82,7 +82,9 @@ function runPlaygroundEndpoint(rootDir, method, body, contentLengthOverride = nu
     timeout: 10000,
     env: {
       ...process.env,
-      XTEND_DOCS_RMT_PLAYGROUND_BODY: source
+      XTEND_DOCS_TOOLING_NODE: process.execPath,
+      XTEND_DOCS_RMT_PLAYGROUND_BODY: source,
+      ...env
     }
   });
 }
@@ -123,12 +125,8 @@ function runRmtPlaygroundSecuritySuite(options = {}) {
   const lspBridge = readText('scripts/rmt_playground_lsp_bridge.js', rootDir);
   const maracaBridge = readText('scripts/rmt_playground_maraca_preview_bridge.js', rootDir);
   const toolingBridge = readText('tools/tooling-bridge.js', rootDir);
-  const maracaRuntime = readText('xtend-maraca/index.js', rootDir);
-  const vnextCompiler = readText('tools/rmt-language/vnext-compiler.js', rootDir);
-  const vnextTooling = readText('tools/rmt-language/vnext-tooling.js', rootDir);
   const customerServiceKernelSource = readText('tests/docs/fixtures/rmt-playground-customer-service-kernel.rmt', rootDir);
   const playgroundClient = extractPlaygroundClientBlock(pageLoader);
-  const legacyNodeSyntaxPattern = /\?\.[A-Za-z_$[(]|\?\?/u;
   const indexSyntax = spawnSync('php', ['-l', path.join(rootDir, 'docs/index.php')], {
     cwd: rootDir,
     encoding: 'utf8'
@@ -137,7 +135,7 @@ function runRmtPlaygroundSecuritySuite(options = {}) {
   const lspBridgeSyntax = syntaxCheckFile('scripts/rmt_playground_lsp_bridge.js', { rootDir, extension: '.js' });
   const maracaBridgeSyntax = syntaxCheckFile('scripts/rmt_playground_maraca_preview_bridge.js', { rootDir, extension: '.js' });
   const suiteSyntax = syntaxCheckFile('tests/docs/rmt_playground_security_suite.js', { rootDir, extension: '.js' });
-  const legacyNodeBridgeSmoke = spawnSync(process.execPath, ['tests/docs/fixtures/rmt_playground_legacy_runtime_smoke.cjs'], {
+  const bridgeSmoke = spawnSync(process.execPath, ['tests/docs/fixtures/rmt_playground_legacy_runtime_smoke.cjs'], {
     cwd: rootDir,
     encoding: 'utf8',
     timeout: 10000
@@ -148,7 +146,9 @@ function runRmtPlaygroundSecuritySuite(options = {}) {
   context.assert(lspBridgeSyntax.ok, `RMT playground LSP bridge syntax passes${lspBridgeSyntax.ok ? '' : ` (${lspBridgeSyntax.message})`}`);
   context.assert(maracaBridgeSyntax.ok, `RMT playground Maraca preview bridge syntax passes${maracaBridgeSyntax.ok ? '' : ` (${maracaBridgeSyntax.message})`}`);
   context.assert(suiteSyntax.ok, `RMT playground security suite syntax passes${suiteSyntax.ok ? '' : ` (${suiteSyntax.message})`}`);
-  context.assert(legacyNodeBridgeSmoke.status === 0, `All playground bridge operations and transitive dependencies remain compatible with the Docs server runtime${legacyNodeBridgeSmoke.status === 0 ? '' : ` (${legacyNodeBridgeSmoke.stderr || 'bridge smoke failed'})`}`);
+  const bridgeEvidence = parseEndpointJson(bridgeSmoke);
+  context.assert(bridgeSmoke.status === 0 && bridgeEvidence.nodeVersion === process.version && bridgeEvidence.dependencyCount > 0, `All playground operations execute through their actual dependencies on the configured Node runtime${bridgeSmoke.status === 0 ? '' : ` (${bridgeSmoke.stderr || 'bridge smoke failed'})`}`);
+  context.assert(packageManifest.engines.node === '>=24' && indexPhp.includes("getenv('XTEND_DOCS_TOOLING_NODE')"), 'PHP provides an explicit compiler executable with the supported Node floor');
   context.assert(indexPhp.includes('REQUEST_METHOD') && indexPhp.includes('POST'), 'Compile endpoint enforces POST');
   context.assert(indexPhp.includes('CONTENT_LENGTH'), 'Compile endpoint checks request body size');
   context.assert(indexPhp.includes('64 * 1024'), 'Compile endpoint limits source size to 64 KB');
@@ -161,9 +161,8 @@ function runRmtPlaygroundSecuritySuite(options = {}) {
   context.assert(indexPhp.includes('docsRmtPlaygroundProjectSafePreview') && indexPhp.includes("'operation' => 'safe-preview'"), 'Compile endpoint projects structured component previews through the official safe-preview bridge');
   context.assert(indexPhp.includes("'renderMode' => 'dom_descriptor'"), 'Compile endpoint marks component previews as DOM descriptors');
   context.assert(lspBridge.includes('executeToolingBridgeOperation') && lspBridge.includes("operation: 'language-diagnostics'"), 'LSP compatibility bridge delegates to the official tooling bridge');
-  context.assert(!legacyNodeSyntaxPattern.test(vnextCompiler) && !legacyNodeSyntaxPattern.test(vnextTooling) && !legacyNodeSyntaxPattern.test(toolingBridge) && !legacyNodeSyntaxPattern.test(maracaRuntime), 'RMT Playground compiler and Maraca plan paths avoid optional chaining and nullish coalescing for the Docs server runtime');
   context.assert(maracaBridge.includes('executeToolingBridgeOperation') && maracaBridge.includes("operation: 'maraca-plan'"), 'Maraca compatibility bridge delegates planning and sanitization to the official tooling bridge');
-  context.assert(!toolingBridge.includes('.replaceAll(') && toolingBridge.includes('.split(normalizedRoot).join(\'[repo]\')'), 'Tooling bridge path redaction remains compatible with the older Node runtime supported by the Docs server');
+  context.assert(toolingBridge.includes('.split(normalizedRoot).join(\'[repo]\')'), 'Tooling bridge redacts the local repository path');
   context.assert(pageLoader.includes("import(docsVersionedModuleUrl('/xtendrmt/rmt-dom-descriptor-renderer.js'))") && pageLoader.includes('docsRmtDescriptorRenderer.render('), 'Preview client uses the cache-versioned stable DOM descriptor renderer export');
   context.assert(pageLoader.includes("import(docsVersionedModuleUrl('/xtend-maraca/plan-runtime.mjs'))"), 'Preview client cache-busts the Maraca plan runtime with the Docs asset version');
   context.assert(indexPhp.includes("__DIR__ . '/../xtend-maraca/plan-runtime.mjs'") && indexPhp.includes("__DIR__ . '/../xtendrmt/rmt-dom-descriptor-renderer.js'"), 'Docs asset version tracks imported framework runtime modules');
@@ -194,7 +193,7 @@ function runRmtPlaygroundSecuritySuite(options = {}) {
   context.assert(genericSurface && genericSurface.componentPreview && genericSurface.componentPreview.tag === 'x-progress', 'Endpoint returns generic x-progress descriptor preview data');
   context.assert(genericSurface && genericSurface.componentPreview && genericSurface.componentPreview.descriptor.attributes.value === '72', 'Endpoint maps generic component state into descriptor attributes');
 
-  const maracaPayload = parseEndpointJson(runPlaygroundEndpoint(rootDir, 'POST', JSON.stringify({
+  const maracaRequest = JSON.stringify({
     source: customerServiceKernelSource,
     locale: 'en',
     playgroundMode: 'maraca-preview',
@@ -205,7 +204,8 @@ function runRmtPlaygroundSecuritySuite(options = {}) {
       validation: 'auto',
       transitions: 'auto'
     }
-  })));
+  });
+  const maracaPayload = parseEndpointJson(runPlaygroundEndpoint(rootDir, 'POST', maracaRequest, null, 'compile', { XTEND_RMT_JIT_MODE: 'legacy' }));
   context.assert(maracaPayload.ok === true, 'Customer Service Kernel source compiles through the playground endpoint');
   context.assert(maracaPayload.maraca && maracaPayload.maraca.ok === true, 'Endpoint appends a successful Maraca preview plan');
   context.assert(maracaPayload.maraca && maracaPayload.maraca.summary && maracaPayload.maraca.summary.surfaceCount === 15, 'Maraca preview reports 15 surfaces');
@@ -221,6 +221,10 @@ function runRmtPlaygroundSecuritySuite(options = {}) {
   context.assert(customerServiceTransitions.every((transition) => transition.durationMs === 420 && transition.easing === 'linear'), 'Customer Service Kernel keeps the 420 ms linear motion profile');
   context.assert(customerServiceTransitions.every((transition) => transition.reducedMotion === 'fade'), 'Customer Service Kernel delegates reduced motion to the browser preference with the fade policy');
   context.assert(!/\/home\/|workpackage|WP-/iu.test(JSON.stringify(maracaPayload.maraca || {})), 'Maraca preview response strips local paths and internal workpackage identifiers');
+
+  const jitPayload = parseEndpointJson(runPlaygroundEndpoint(rootDir, 'POST', maracaRequest, null, 'compile', { XTEND_RMT_JIT_MODE: 'hydrangea' }));
+  context.assert(jitPayload.ok === true && jitPayload.coreJson === maracaPayload.coreJson, 'Configured Node compiles the same Classic source through the PHP Hydrangea route');
+  context.assert(jitPayload.maraca && jitPayload.maraca.ok === true && jitPayload.maraca.summary.surfaceCount === 15, 'Configured Node plans the actual Maraca preview through PHP Hydrangea');
 
   const brokenSource = 'template learn.rmt.playground { surface preview.card kind card component x-status { lane visible weight 80 { hydrate preview-card from selector preview.message } }';
   const lspPayload = parseEndpointJson(runPlaygroundEndpoint(rootDir, 'POST', JSON.stringify({ source: brokenSource, locale: 'en' }), null, 'diagnostics'));

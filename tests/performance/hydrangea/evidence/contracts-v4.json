@@ -1,0 +1,42 @@
+{
+  "vnext-valid-minimal.rmt": {
+    "compile": "e28c07bc7fe21788bf6d36cf26c5024377a2b3a3f7fac9d7bcf43eb085827aca",
+    "safePreview": "dc71a2f21c63c057591306fa7ea31a79a0c485e14e3b29d59e6d2bfb5928a8c2",
+    "maraca": "97d9cfdd6aa3f1ada92a2fca0163c90d84842c9cd0bc313a20acd3fd143fc20d"
+  },
+  "kernel-orchestration-contract.rmt": {
+    "compile": "d27d1447e4b7f70d196e595bdd1f2ec8e3941e254ae989a09ca3711e61e06f12",
+    "safePreview": "080858b88649dc6d75c7a3e5ccc741b6e31a8c3d4bc37213a92a64dfd333d8dd",
+    "maraca": "bbc17cf50b409151897861ab4cc234c211496ea03235dec7c3352a8c5957b636"
+  },
+  "maraca-orchestration-app.rmt": {
+    "compile": "f8e8168307e15f9c87ed9ed6c3d7dcce9501bbf9b06e309b0d96241a6101ca9d",
+    "safePreview": "43f58465b2d359e783e4a2ee23b29a8e43d08ad3f4376d4997e340db40a6a121",
+    "maraca": "de2d5b0092764f2278403b990cbfddbae7cebbaf9dba018b1ba8ee2a797fd657"
+  },
+  "maraca-validation-app.rmt": {
+    "compile": "27941f11f6ad53933645ee2b762aa127ef5d85f1ad4e381dfdedcbf10be89ab0",
+    "safePreview": "595e93ceb618cff743e022d1eb9c737c2feb8242b52ec35e9c3e87847de73344",
+    "maraca": "56fcbe3e066e25a953fee576ee4bfd93b5abbd57473790c9c6a5016f2a218552"
+  },
+  "maraca-transitions-app.rmt": {
+    "compile": "ce5912445d5fbd8e423c33271517050c96c23499ad3b5c4a7ded026fb372498b",
+    "safePreview": "ccbc9cdad99a256bf5672d649efb517989a5a4fc7855a49d8e9bec1364b0acda",
+    "maraca": "ce20f26f5647a8a76c2c5a1840087b5ab84af2c082974887e07bf8c13b2fa300"
+  },
+  "incomplete": {
+    "compile": "8819d89bbf2c8bddf4addceb8dccff43f00a1924c18451601a8d8ab9b7c358d5",
+    "safePreview": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+    "maraca": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  "import": {
+    "compile": "78d4a9af33d0dc80df74a339610f5d95067ff4f1ccf7628b0c30496ae2371932",
+    "safePreview": "dc71a2f21c63c057591306fa7ea31a79a0c485e14e3b29d59e6d2bfb5928a8c2",
+    "maraca": "d799d515deff86d35b7a22a7702716c49f4d27256cf3da5a378211d1fe9c875a"
+  },
+  "near-limit": {
+    "compile": "e28c07bc7fe21788bf6d36cf26c5024377a2b3a3f7fac9d7bcf43eb085827aca",
+    "safePreview": "dc71a2f21c63c057591306fa7ea31a79a0c485e14e3b29d59e6d2bfb5928a8c2",
+    "maraca": "e6712f50888b2ea8fd2aee7f1290435f19c8852cfa58213bc21b3cfb0381c004"
+  }
+}

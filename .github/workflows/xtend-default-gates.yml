@@ -850,18 +850,20 @@ jobs:
         run: npm run ci:dependency-locks:check
 
       - name: Resolve and verify immutable producer execution
+        id: imported_execution
         env:
           GH_TOKEN: ${{ github.token }}
           NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
         run: node scripts/test-runner/imported-ci.js
 
       - name: Run RMT vNext primitive gate report
+        if: ${{ !cancelled() && steps.imported_execution.outcome == 'success' }}
         env:
           NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
         run: node scripts/run_xtend_tests.js --verify rmt-vnext-primitives --from .xtend-test-results/xtend-test-execution.json --imported-ci .xtend-test-results/imported-ci-binding.json
 
       - name: Run Native-First and RMT Owned release report
-        if: always()
+        if: ${{ !cancelled() && steps.imported_execution.outcome == 'success' }}
         env:
           NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
         run: node scripts/run_xtend_tests.js --verify native-first-rmt-owned-release --from .xtend-test-results/xtend-test-execution.json --imported-ci .xtend-test-results/imported-ci-binding.json

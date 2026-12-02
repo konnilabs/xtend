@@ -1,3 +1,4 @@
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -344,7 +345,7 @@ async function runSourceToSeaAssertions(context, rootDir) {
     'components/xmenu.js',
     'components/xstatus.js'
   ].forEach((relativePath) => {
-    const source = readText(relativePath, rootDir);
+    const source = readComponentSource(relativePath, rootDir);
     context.assert(source.includes('createXtendRmtCommandDetail'), `${relativePath} uses the shared command helper`);
     context.assert(!/function\s+createRmtCommandDetail/u.test(source), `${relativePath} does not carry private command envelope construction`);
   });

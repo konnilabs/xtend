@@ -1,3 +1,4 @@
+const { readComponentSource } = require('./helpers/component-source.cjs');
 const path = require('path');
 const {
   createSuiteContext,
@@ -206,7 +207,7 @@ function runFormControlsUxSuite(options = {}) {
 
   FORM_CONTROL_PROFILES.forEach((profile) => {
     const paths = componentPaths[profile.tag];
-    const source = readText(paths.source, rootDir);
+    const source = readComponentSource(paths.source, rootDir);
     const types = readText(paths.types, rootDir);
     const docs = readText(paths.docs, rootDir);
 
@@ -225,7 +226,7 @@ function runFormControlsUxSuite(options = {}) {
     context.assert(docs.includes(paths.stateKey), `${profile.tag} docs describe state key ${paths.stateKey}`);
   });
 
-  const formSource = readText('components/xform.js', rootDir);
+  const formSource = readComponentSource('components/xform.js', rootDir);
   context.assert(formSource.includes('x-writer'), 'x-form discovers x-writer as rich text control');
   context.assert(formSource.includes('x-toggle'), 'x-form discovers x-toggle as switch control');
   context.assert(formSource.includes('date-select'), 'x-form listens to date-select events');

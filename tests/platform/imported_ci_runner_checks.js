@@ -148,6 +148,13 @@ async function runImportedCiRunnerChecks({ check, temp, rootDir }) {
     assert(consumer.includes('actions: read')); assert(consumer.includes('GH_TOKEN: ${{ github.token }}'));
     assert(consumer.includes('run: node scripts/test-runner/imported-ci.js'));
     assert(!consumer.includes('actions/download-artifact@')); assert.equal((consumer.match(/--imported-ci /g) || []).length, 2);
+    const steps = consumer.split('\n      - name: ');
+    const importer = steps.find(step => step.includes('run: node scripts/test-runner/imported-ci.js'));
+    assert(importer.includes('id: imported_execution'));
+    for (const step of steps.filter(step => step.includes('--imported-ci '))) {
+      assert(step.includes("if: ${{ !cancelled() && steps.imported_execution.outcome == 'success' }}"),
+        'Each report requires the immutable execution while preserving both checks after a successful import');
+    }
     assert.equal((workflow.match(/name: xtend-shared-execution-.*github.run_attempt/g) || []).length, 3);
     const rmtxProducer = workflow.split('  rmtx-release-acceptance:\n')[1].split(/\n  [\w-]+:\n/)[0];
     assert(!rmtxProducer.includes('actions: read'), 'The report producer acquires no Imported-CI consumer permission');

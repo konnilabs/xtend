@@ -9,6 +9,7 @@ const {
 const {
   syntaxCheckFile
 } = require('../utils/process');
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const {
   CONTRACTS,
   ROUTE_FIBER_OPERATION_PROFILES,
@@ -32,7 +33,7 @@ async function runFabricRouteFiberSuite(options = {}) {
   });
   const { assert } = context;
   const source = readText('fabric/xtend-fabric.js', rootDir);
-  const routerSource = readText('components/xrouter.js', rootDir);
+  const routerSource = readComponentSource('components/xrouter.js', rootDir);
   const syntax = syntaxCheckFile('fabric/xtend-fabric.js', { rootDir, extension: '.js' });
 
   assert(syntax.ok, `Fabric runtime syntax check passes${syntax.ok ? '' : ` (${syntax.message})`}`);

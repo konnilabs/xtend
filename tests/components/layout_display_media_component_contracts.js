@@ -1,3 +1,4 @@
+const { componentRegistersCustomElement, readComponentSource } = require('./helpers/component-source.cjs');
 const {
   createSuiteContext,
   printSuiteReport
@@ -95,10 +96,6 @@ const layoutDisplayMediaComponentConfigs = {
   }
 };
 
-function includesAny(content, patterns = []) {
-  return patterns.some((pattern) => content.includes(pattern));
-}
-
 function runLayoutDisplayMediaComponentSuite(tag, options = {}) {
   const config = layoutDisplayMediaComponentConfigs[tag];
   if (!config) throw new Error(`Unknown layout display media component suite: ${tag}`);
@@ -108,7 +105,7 @@ function runLayoutDisplayMediaComponentSuite(tag, options = {}) {
     label: `${tag} layout display media component contract`
   });
   const manifest = readJson('components/manifest.json', rootDir);
-  const source = readText(config.source, rootDir);
+  const source = readComponentSource(config.source, rootDir);
   const fixture = readText(config.fixture, rootDir);
   const docs = readText(config.docs, rootDir);
   const types = readText(config.types, rootDir);
@@ -116,7 +113,7 @@ function runLayoutDisplayMediaComponentSuite(tag, options = {}) {
 
   context.assert(manifest[tag] === `./${config.fileName}`, `${tag} manifest entry points to ${config.fileName}`);
   context.assert(syntax.ok, `${tag} source passes syntax check${syntax.ok ? '' : ` (${syntax.message})`}`);
-  context.assert(includesAny(source, [`customElements.define('${tag}'`, `customElements.define("${tag}"`]), `${tag} registers its Custom Element`);
+  context.assert(componentRegistersCustomElement(config.source, tag, rootDir), `${tag} registers its Custom Element`);
   context.assert(source.includes('attachShadow({ mode: "open" })') || source.includes("attachShadow({ mode: 'open' })"), `${tag} creates open shadow DOM`);
   context.assert(source.includes('xtendLayoutDisplayMediaUxProfile'), `${tag} exposes Layout Display Media UX profile`);
   context.assert(source.includes('xtendScaffoldPerformanceProfile'), `${tag} exposes performance profile`);

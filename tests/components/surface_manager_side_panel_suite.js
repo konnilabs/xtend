@@ -1,3 +1,4 @@
+const { componentRegistersCustomElement, readComponentSource } = require('./helpers/component-source.cjs');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -83,8 +84,8 @@ function runSurfaceManagerSidePanelSuite(options = {}) {
   const metadata = packageManifest.xtend && packageManifest.xtend.surfaceManagerSidePanelRuntime;
   const scaffoldConfig = readText('xtend-builder/scaffold.config.js', rootDir);
   const runner = require("../utils/test-catalog").readRunnerCatalog(rootDir);
-  const managerRuntime = readText('components/xsurfacemanager.js', rootDir);
-  const panelRuntime = readText('components/xsidepanel.js', rootDir);
+  const managerRuntime = readComponentSource('components/xsurfacemanager.js', rootDir);
+  const panelRuntime = readComponentSource('components/xsidepanel.js', rootDir);
   const panelTypes = readText('components/xsidepanel.d.ts', rootDir);
   const sourceText = SOURCE_ARTIFACTS.map((filePath) => readText(filePath, rootDir)).join('\n');
   const panelFixture = readText('tests/components/fixtures/xsidepanel.component.html', rootDir);
@@ -160,8 +161,8 @@ function runSurfaceManagerSidePanelSuite(options = {}) {
     'no-rmt-kernel-import-of-xtend-types'
   ], 'x-surface-manager side-panel bridge');
 
+  context.assert(componentRegistersCustomElement('components/xsidepanel.js', 'x-side-panel', rootDir), 'x-side-panel runtime registers the Custom Element');
   assertTextIncludesAll(context, panelRuntime, [
-    "customElements.define('x-side-panel'",
     'attachShadow({ mode: \'open\' })',
     'xtend.surface.record.v1',
     'type: \'side-panel\'',

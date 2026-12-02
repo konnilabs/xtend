@@ -1,3 +1,4 @@
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -140,16 +141,16 @@ function runComponentUxBrowserSmokeSuite(options = {}) {
   context.assertIncludes(browserSuite, COMPONENT_UX_BROWSER_SMOKE_RESULT_KEY, 'Browser suite registers Epic 11 UX compatibility result key');
   context.assertIncludes(browserSuite, 'assertEpic11UxCompatibilityFixtureContract', 'Browser suite exposes Epic 11 UX compatibility contract assertion');
 
-  context.assertIncludes(readText('components/xinput.js', rootDir), 'input-changed', 'x-input exposes productive input synchronization event');
-  context.assertIncludes(readText('components/xform.js', rootDir), 'getFormData()', 'x-form exposes productive form aggregation API');
-  context.assertIncludes(readText('components/xmodal.js', rootDir), "event.key === 'Escape'", 'x-modal supports productive Escape dismissal');
-  context.assertIncludes(readText('components/xrouter.js', rootDir), 'router-rendered', 'x-router exposes rendered route state');
-  context.assertIncludes(readText('components/xtabs.js', rootDir), 'aria-controls', 'x-tabs exposes tab-panel ARIA wiring');
-  context.assertIncludes(readText('components/xtabs.js', rootDir), 'Home', 'x-tabs supports Home keyboard navigation');
-  context.assertIncludes(readText('components/xtabs.js', rootDir), 'End', 'x-tabs supports End keyboard navigation');
-  context.assertIncludes(readText('components/xstatus.js', rootDir), 'aria-live', 'x-status exposes live region semantics');
-  context.assertIncludes(readText('components/xprogress.js', rootDir), 'role="progressbar"', 'x-progress exposes progressbar semantics');
-  context.assertIncludes(readText('components/xplayer.js', rootDir), 'xtendLayoutDisplayMediaUxProfile', 'x-player exposes layout/display/media UX profile');
+  context.assertIncludes(readComponentSource('components/xinput.js', rootDir), 'input-changed', 'x-input exposes productive input synchronization event');
+  context.assertIncludes(readComponentSource('components/xform.js', rootDir), 'getFormData()', 'x-form exposes productive form aggregation API');
+  context.assertIncludes(readComponentSource('components/xmodal.js', rootDir), "event.key === 'Escape'", 'x-modal supports productive Escape dismissal');
+  context.assertIncludes(readComponentSource('components/xrouter.js', rootDir), 'router-rendered', 'x-router exposes rendered route state');
+  context.assertIncludes(readComponentSource('components/xtabs.js', rootDir), 'aria-controls', 'x-tabs exposes tab-panel ARIA wiring');
+  context.assertIncludes(readComponentSource('components/xtabs.js', rootDir), 'Home', 'x-tabs supports Home keyboard navigation');
+  context.assertIncludes(readComponentSource('components/xtabs.js', rootDir), 'End', 'x-tabs supports End keyboard navigation');
+  context.assertIncludes(readComponentSource('components/xstatus.js', rootDir), 'aria-live', 'x-status exposes live region semantics');
+  context.assertIncludes(readComponentSource('components/xprogress.js', rootDir), 'role="progressbar"', 'x-progress exposes progressbar semantics');
+  context.assertIncludes(readComponentSource('components/xplayer.js', rootDir), 'xtendLayoutDisplayMediaUxProfile', 'x-player exposes layout/display/media UX profile');
 
   context.assertIncludes(doc, COMPONENT_UX_BROWSER_SMOKE_SCHEMA, 'Browser smoke contract document declares schema');
   context.assertIncludes(doc, COMPONENT_UX_BROWSER_SMOKE_LOCAL_GATE, 'Browser smoke contract document declares local gate');

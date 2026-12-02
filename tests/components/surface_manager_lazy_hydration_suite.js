@@ -1,3 +1,4 @@
+const { readComponentSource } = require('./helpers/component-source.cjs');
 const fs = require('fs');
 const path = require('path');
 const {
@@ -65,7 +66,7 @@ function runSurfaceManagerLazyHydrationSuite(options = {}) {
   const plan = createSurfaceManagerLazyLoadingPlan({ rootDir });
   const validation = validateSurfaceManagerLazyLoadingPlan(plan);
   const report = createSurfaceManagerLazyLoadingReport({ rootDir, plan });
-  const managerRuntime = readText('components/xsurfacemanager.js', rootDir);
+  const managerRuntime = readComponentSource('components/xsurfacemanager.js', rootDir);
   const managerTypes = readText('components/xsurfacemanager.d.ts', rootDir);
   const loaderRuntime = readText('xtend-loader.js', rootDir);
   const fixture = readText(SURFACE_MANAGER_LAZY_LOADING_FIXTURE, rootDir);

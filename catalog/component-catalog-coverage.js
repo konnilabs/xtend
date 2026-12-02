@@ -100,9 +100,16 @@ function fileExists(rootDir, relativePath) {
   return fs.existsSync(path.join(rootDir, relativePath));
 }
 
-function readTextIfExists(rootDir, relativePath) {
+function readComponentSource(rootDir, relativePath) {
   const absolutePath = path.join(rootDir, relativePath);
-  return fs.existsSync(absolutePath) ? fs.readFileSync(absolutePath, 'utf8') : '';
+  if (!fs.existsSync(absolutePath)) return '';
+  const entrypoint = fs.readFileSync(absolutePath, 'utf8');
+  if (!relativePath.endsWith('.js')) return entrypoint;
+  const definitionPath = absolutePath.replace(/\.js$/u, '.definition.js');
+  const definition = './' + path.basename(definitionPath);
+  const usesDefinition = [`'${definition}'`, `"${definition}"`].some((specifier) =>
+    entrypoint.includes(`export * from ${specifier}`) || entrypoint.includes(`import(${specifier})`));
+  return usesDefinition ? entrypoint + '\n' + fs.readFileSync(definitionPath, 'utf8') : entrypoint;
 }
 
 function readJson(rootDir, relativePath) {
@@ -197,7 +204,7 @@ function resolveNextAction(coverage, context = {}) {
 
 function createCoverageEntry(rootDir, tag, manifestSource) {
   const paths = createExpectedPaths(tag, manifestSource);
-  const sourceText = readTextIfExists(rootDir, paths.source);
+  const sourceText = readComponentSource(rootDir, paths.source);
   const coverage = {
     source: fileExists(rootDir, paths.source),
     docs: hasPublicDocs(rootDir, paths, tag),

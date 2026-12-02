@@ -1,3 +1,4 @@
+const { componentRegistersCustomElement, readComponentSource } = require('./helpers/component-source.cjs');
 const {
   createSuiteContext,
   printSuiteReport
@@ -18,7 +19,7 @@ function runXKeymapComponentSuite(options = {}) {
     label: 'x-keymap component contract'
   });
   const manifest = readJson('components/manifest.json', rootDir);
-  const source = readText('components/xkeymap.js', rootDir);
+  const source = readComponentSource('components/xkeymap.js', rootDir);
   const types = readText('components/xkeymap.d.ts', rootDir);
   const fixture = readText('tests/components/fixtures/xkeymap.component.html', rootDir);
   const docsDe = readText('docs/de/components/xkeymap.md', rootDir);
@@ -30,7 +31,7 @@ function runXKeymapComponentSuite(options = {}) {
 
   context.assert(manifest['x-keymap'] === './xkeymap.js', 'x-keymap manifest entry points to local source');
   context.assert(syntaxCheck.ok, `x-keymap source passes syntax check${syntaxCheck.ok ? '' : ` (${syntaxCheck.message})`}`);
-  context.assertIncludes(source, "customElements.define('x-keymap'", 'x-keymap registers its Custom Element');
+  context.assert(componentRegistersCustomElement('components/xkeymap.js', 'x-keymap', rootDir), 'x-keymap registers its Custom Element');
   context.assertIncludes(source, 'xtend.xkeymap.surface-contract.v1', 'x-keymap declares surface contract');
   context.assertIncludes(source, 'xtend.rmt.component-contract.v1', 'x-keymap declares RMT metadata');
   context.assertIncludes(source, 'xtend.performance.component-profile.v1', 'x-keymap declares performance profile');

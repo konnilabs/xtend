@@ -146,27 +146,25 @@ function verifyStateBranding(options = {}) {
   const files = [];
   SCAN_ROOTS.forEach((relativePath) => collectFiles(rootDir, relativePath, files));
   const violations = [];
+  const stateDefinition = 'components/xtend-state.definition.js';
+  const expectedStorageMigration = `const LEGACY_STATE_STORAGE_KEY = '${REMOVED_LOWER_BRAND}-data';`;
 
   files.sort().forEach((relativePath) => {
-    if (relativePath === 'components/xtend-state.js') return;
     const content = fs.readFileSync(path.join(rootDir, relativePath), 'utf8');
     const generatedContent = relativePath === 'scripts/release/core-projection-policy.json'
       ? stripHistoricalMembershipReference(content, rootDir)
       : relativePath.startsWith('docs/generated/search/') ? stripAllowedDocsSearchMigration(content) : content;
     const scannedContent = relativePath.startsWith('docs/generated/')
       ? stripAllowedStorageMigration(generatedContent)
-      : generatedContent;
+      : relativePath === stateDefinition
+        ? generatedContent.replace(expectedStorageMigration, ' '.repeat(expectedStorageMigration.length))
+        : generatedContent;
     const index = findRemovedBrand(scannedContent);
     if (index >= 0) violations.push(`${relativePath}:${lineAt(content, index)}`);
   });
 
-  const classicPath = path.join(rootDir, 'components/xtend-state.js');
-  const classicSource = fs.readFileSync(classicPath, 'utf8');
-  const expectedStorageMigration = `const LEGACY_STATE_STORAGE_KEY = '${REMOVED_LOWER_BRAND}-data';`;
-  const sanitizedClassicSource = classicSource.replace(expectedStorageMigration, '');
-  const classicIndex = findRemovedBrand(sanitizedClassicSource);
-  if (!classicSource.includes(expectedStorageMigration) || classicIndex >= 0) {
-    violations.push(`components/xtend-state.js:${classicIndex >= 0 ? lineAt(sanitizedClassicSource, classicIndex) : 1}`);
+  if (!fs.readFileSync(path.join(rootDir, stateDefinition), 'utf8').includes(expectedStorageMigration)) {
+    violations.push(`${stateDefinition}:1`);
   }
 
   const removedPaths = [

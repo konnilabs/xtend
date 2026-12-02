@@ -1,3 +1,4 @@
+const { readComponentSource } = require('./helpers/component-source.cjs');
 const path = require('path');
 const {
   createSuiteContext,
@@ -169,7 +170,7 @@ function runNavigationRoutingUxSuite(options = {}) {
 
   NAVIGATION_ROUTING_PROFILES.forEach((profile) => {
     const paths = componentPaths[profile.tag];
-    const source = readText(paths.source, rootDir);
+    const source = readComponentSource(paths.source, rootDir);
     const types = readText(paths.types, rootDir);
     const docs = readText(paths.docs, rootDir);
 

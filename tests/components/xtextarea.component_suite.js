@@ -1,3 +1,4 @@
+const { readComponentSource } = require('./helpers/component-source.cjs');
 const {
   printPriorityComponentReport,
   runPriorityComponentSuite
@@ -20,7 +21,7 @@ function runXTextareaComponentSuite(options = {}) {
   const contract = readText('src/components/x-textarea/x-textarea.contract.ts', rootDir);
   const rmt = readText('src/components/x-textarea/x-textarea.rmt.ts', rootDir);
   const sourceFixture = readText('src/components/x-textarea/x-textarea.fixture.ts', rootDir);
-  const runtime = readText('components/xtextarea.js', rootDir);
+  const runtime = readComponentSource('components/xtextarea.js', rootDir);
   const types = readText('components/xtextarea.d.ts', rootDir);
   const fixture = readText('tests/components/fixtures/xtextarea.component.html', rootDir);
   const maracaRuntime = readText('xtend-maraca/index.js', rootDir);

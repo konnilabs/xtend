@@ -3,7 +3,21 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const api=require('../../tools/schema-inventory/index.cjs'),contract=require('../../tools/schema-inventory/current-pair-contract.cjs');
 const root=path.resolve(__dirname,'../..'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const ledgerBytes=zlib.gunzipSync(fs.readFileSync(path.join(root,'tools/schema-inventory/ownership-ledger.json.gz'))),ledger=JSON.parse(ledgerBytes),ids=require('../../tools/schema-inventory/selection.json');
-const projection=contract.readProjection(root),transition=contract.assertDecision().transition;
+const decision=contract.assertDecision(),transition=decision.transition;
+// Exact Core inputs from 773445180b65c5a253553c1f31ec8b2912d73cfe, checked by the
+// existing decision. Live paired evidence uses separately authenticated sources.
+const checkpoint={
+  [decision.coreInventoryFile]:zlib.gunzipSync(fs.readFileSync(path.join(__dirname,'fixtures/core-pair-v1-inventory.json.gz'))),
+  [transition.sourcePath]:zlib.gunzipSync(fs.readFileSync(path.join(__dirname,'fixtures/core-pair-v1-maraca.d.ts.gz')))
+};
+const checkpointRoot=fs.mkdtempSync(path.join(os.tmpdir(),'core-pair-checkpoint-'));
+test.after(()=>fs.rmSync(checkpointRoot,{recursive:true,force:true}));
+for(const [relative,bytes] of Object.entries(checkpoint)) {
+  const file=path.join(checkpointRoot,relative);
+  fs.mkdirSync(path.dirname(file),{recursive:true});
+  fs.writeFileSync(file,bytes);
+}
+const projection=contract.readProjection(checkpointRoot);
 const current=projection.entries.find(e=>e.schemaId===transition.schemaId).shapeFingerprints.find(f=>f.hash===transition.current.hash);
 test('current overlay rejects unreviewed bytes and paths; historical binding is preserved',t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'current-overlay-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
@@ -54,10 +68,10 @@ test('projection and source substitutions reject without changing historical or 
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'current-pair-'));t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
  const file=path.join(temp,contract.assertDecision().coreInventoryFile),source=path.join(temp,transition.sourcePath);
  fs.mkdirSync(path.dirname(file),{recursive:true});fs.mkdirSync(path.dirname(source),{recursive:true});
- fs.copyFileSync(path.join(root,contract.assertDecision().coreInventoryFile),file);fs.copyFileSync(path.join(root,transition.sourcePath),source);
+ fs.writeFileSync(file,checkpoint[decision.coreInventoryFile]);fs.writeFileSync(source,checkpoint[transition.sourcePath]);
  assert.equal(contract.readProjection(temp).inventoryVersion,2);
  fs.appendFileSync(source,'\n');assert.throws(()=>contract.readProjection(temp),/transition source/);
- fs.copyFileSync(path.join(root,transition.sourcePath),source);fs.appendFileSync(file,'\n');assert.throws(()=>contract.readProjection(temp),/projection changed/);
+ fs.writeFileSync(source,checkpoint[transition.sourcePath]);fs.appendFileSync(file,'\n');assert.throws(()=>contract.readProjection(temp),/projection changed/);
 });
 function report(){
  const {core,demo}=fixture(),coreSha='a'.repeat(40),demoSha='b'.repeat(40),item={name:'@ccslabs/xtend',version:'0.8.0',sha256:'c'.repeat(64)};

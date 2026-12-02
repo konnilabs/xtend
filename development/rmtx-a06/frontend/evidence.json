@@ -61,6 +61,6 @@
     "tools/rmt-language/vnext-compiler.js": "ebf054eb7abaf839be7a609cce2e4c570e30a64effe69c1a96c98e96f8dc2071",
     "tools/xtensions/state-binding-artifact.js": "fd4435ffb4b1034adb76cda66a2dea7cfb439cd76ad947a128fa698d6735f907",
     "xtend-maraca/index.d.ts": "863de20e80704dc901be60d794ad11bb6e2e93dde394cad090c70a40825c26c3",
-    "xtend-maraca/index.js": "25bad6628280fdc8dea288851be15ce78e6456510edb74645b54c08732dc33f0"
+    "xtend-maraca/index.js": "efd82c2cbbc0009d96549060f4db0694042877864dd9058783c0936127949a7d"
   }
 }

@@ -1,3 +1,4 @@
+const { readComponentSource } = require('./helpers/component-source.cjs');
 const path = require('path');
 const {
   createSuiteContext,
@@ -15,7 +16,7 @@ function runXSurfacePortalComponentSuite(options = {}) {
     label: 'x-surface-portal component contract'
   });
 
-  const source = readText('components/xsurfaceportal.js', rootDir);
+  const source = readComponentSource('components/xsurfaceportal.js', rootDir);
   const types = readText('components/xsurfaceportal.d.ts', rootDir);
   const docs = readText('docs/components/xsurfaceportal.md', rootDir);
   const fixture = readText('tests/components/fixtures/xsurfaceportal.component.html', rootDir);

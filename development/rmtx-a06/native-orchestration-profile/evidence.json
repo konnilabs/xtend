@@ -31,7 +31,7 @@
     ]
   },
   "sources": {
-    ".github/workflows/xtend-default-gates.yml": "85b942c9f6e4364061c091075fb74b5d87e58a1a6ae82284d37cf9392271fb67",
+    ".github/workflows/xtend-default-gates.yml": "d20dffa1b41c97e50542ee949aefc102fc6343bb3356ee1645fe2fb4e123dcac",
     ".github/workflows/xtend-migration-completion.yml": "01ab431cd6c2658a4e346a59bda0cd6117aab169addf580b026bd33d1265d659",
     ".github/workflows/xtend-nightly-build.yml": "e71009ac2150cbcbcd6b3f1aff8503a2f4fb75f7febc10b2cacc0a9f92abc30a",
     "components/xheader.js": "e3b641a542ffa413d47b29482f580daeecb0da824ff81c6cb4a295f4b831a712",
@@ -77,7 +77,7 @@
     "package.json": "bcd7d8641421fd22af3d484800ed142b9b1e80480fb6f4c6d1a1013b8adb3d5b",
     "scripts/check_release_preparation.cjs": "1eb7f652f9cdbed339d31ce0e21c07a90fa831b46b2fbc542ec319e00d38a10a",
     "scripts/sync_rmt_compiler_contracts.cjs": "1764f0adb1e20edde7979fae5dce6784bd01b08772df48c3acd1c309033412cc",
-    "scripts/test-runner/catalog.json": "06e17bbdee744f104943a6b2baa8860452a0c5c3e9a49998360cf75f5f4a8151",
+    "scripts/test-runner/catalog.json": "45d415e5206baa6f48e1f56d41f6429cb826674db1167d2ef4e350051fc00ec8",
     "tests/maraca/rmtx-lifecycle.test.mjs": "ffc9507839f857126b98d9c88eb95ce9bcdc44127d6829e811b17075b823239e",
     "tests/maraca/rmtx-native-boundaries.test.mjs": "4d0504d1a94109a96cf1abdcf08ee21ff2d5674ac5fa2fd8d1078f48f32914cc",
     "tests/maraca/rmtx-orchestration.test.mjs": "b81d16152d0cb333d7cf465dbd6ca411fecd1d60360c3f45d18c2dabfe064662",
@@ -216,7 +216,7 @@
     "xtend-maraca/browser-host-adapter.mjs": "8b41c3f0d86a6b820c925df95d113be622d101dc4d143a7602bfc83cb65bca07",
     "xtend-maraca/fastpass-contract.js": "af8e26104243deea58ccf3a334d67ecb3286617146257074a29eeb7866a3b1a3",
     "xtend-maraca/index.d.ts": "863de20e80704dc901be60d794ad11bb6e2e93dde394cad090c70a40825c26c3",
-    "xtend-maraca/index.js": "25bad6628280fdc8dea288851be15ce78e6456510edb74645b54c08732dc33f0",
+    "xtend-maraca/index.js": "efd82c2cbbc0009d96549060f4db0694042877864dd9058783c0936127949a7d",
     "xtend-maraca/native-lifecycle-runtime.d.ts": "f99abd455f3c7860734b1f23d6277f361a3f6abf6ec379f3f091add13db7000a",
     "xtend-maraca/native-lifecycle-runtime.mjs": "7264946de304ad9ec2543b36eac5f70ac16eae9d606309cd517cd1e5451b64b8",
     "xtend-maraca/native-orchestration-runtime.d.ts": "ed1a648b21eaf190c6381fc1fc24b5dbc6799e9f61fe70775395a70c49b28c6e",

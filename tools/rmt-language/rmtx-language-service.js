@@ -16,7 +16,8 @@ const ROOTS = new Set(['model', 'selectors', 'item', 'input', 'params', 'result'
 const sourcePath = input => input.filePath || (input.uri?.startsWith('file:') ? fileURLToPath(input.uri) : null);
 const normalize = (input, rootDir) => {
   input = typeof input === 'string' ? { text: input } : input || {};
-  const filePath = sourcePath(input) || path.join(rootDir, `__untitled_${Buffer.from(input.uri || 'rmtx').toString('hex')}.rmtx`);
+  const extension = input.languageId === 'rmt' ? '.rmt' : '.rmtx';
+  const filePath = sourcePath(input) || path.join(rootDir, `__untitled_${Buffer.from(input.uri || 'rmtx').toString('hex')}${extension}`);
   return { ...input, text: String(input.text || ''), filePath: path.resolve(filePath), uri: input.uri || pathToFileURL(path.resolve(filePath)).href,
     languageId: input.languageId || (/\.rmtx$/iu.test(filePath) ? 'rmtx' : 'rmt'), version: input.version ?? 0 };
 };

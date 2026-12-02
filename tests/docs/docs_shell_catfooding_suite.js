@@ -1,4 +1,5 @@
 'use strict';
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const { EXPECTED_CANONICAL_SLUG_COUNT } = require('../../scripts/verify_docs_public_quality');
 
 const fs = require('fs');
@@ -253,7 +254,7 @@ function runXtendLoaderSkeletonProfilesSuite(options = {}) {
   const context = createSuiteContext({ id: 'xtend-loader-skeleton-profiles', label: 'XTend Loader skeleton profiles' });
   const loader = readText('xtend-loader.js', rootDir);
   const types = readText('xtend-loader.d.ts', rootDir);
-  const router = readText('components/xrouter.js', rootDir);
+  const router = readComponentSource('components/xrouter.js', rootDir);
   const docsRuntime = readText('docs/utils/docs-shell-runtime.mjs', rootDir);
   const pageLoader = readText('docs/utils/page/route-controller.mjs', rootDir);
   const docsHost = readText('docs/index.php', rootDir);
@@ -371,9 +372,9 @@ function runDocsShellCatfoodingSuite(options = {}) {
   const docsDevRouter = readText('docs/dev-router.php', rootDir);
   const germanComponentsIndex = readText('docs/de/components/index.php', rootDir);
   const englishComponentsIndex = readText('docs/en/components/index.php', rootDir);
-  const routerSource = readText('components/xrouter.js', rootDir);
-  const dialogSource = readText('components/xdialog.js', rootDir);
-  const modalSource = readText('components/xmodal.js', rootDir);
+  const routerSource = readComponentSource('components/xrouter.js', rootDir);
+  const dialogSource = readComponentSource('components/xdialog.js', rootDir);
+  const modalSource = readComponentSource('components/xmodal.js', rootDir);
   const workflow = readText('.github/workflows/xtend-default-gates.yml', rootDir);
   const nightlyWorkflow = readText('.github/workflows/xtend-nightly-build.yml', rootDir);
   const browserSmoke = readText('scripts/smoke_docs_shell_catfooding.mjs', rootDir);

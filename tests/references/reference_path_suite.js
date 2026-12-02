@@ -7165,7 +7165,14 @@ function assertCiDefaultGatesReference(context, rootDir) {
   context.assert(require("../utils/test-catalog").workflowHasScript(workflow, "test:xtend-dev-surface:report"), 'CI workflow runs XTend Dev Surface report gate');
   context.assert((workflow.match(/--verify docs-framework-ownership --from/gu) || []).length === 2, 'CI workflow runs the standalone Docs framework ownership report for PR and release jobs');
   context.assert((workflow.match(/- name: Run public docs quality report\s+if: \$\{\{ !cancelled\(\) && steps\.install_1\.outcome == 'success'/gu) || []).length === 2, 'CI workflow preserves both public docs quality reports after aggregate gate failures');
-  context.assertIncludes(workflow, '- name: Run Native-First and RMT Owned release report\n        if: always()', 'CI workflow preserves Native-First release evidence after primitive gate failures');
+  const importedExecutionCondition = "        if: ${{ !cancelled() && steps.imported_execution.outcome == 'success' }}";
+  context.assert(
+    workflow.includes('- name: Resolve and verify immutable producer execution\n        id: imported_execution')
+      && workflow.includes(`- name: Run RMT vNext primitive gate report\n${importedExecutionCondition}`)
+      && workflow.includes(`- name: Run Native-First and RMT Owned release report\n${importedExecutionCondition}`)
+      && workflow.includes('- name: Upload Native-First RMT Owned release JSON report\n        if: always()'),
+    'CI workflow preserves Native-First release evidence after primitive gate failures'
+  );
   context.assertIncludes(workflow, 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a', 'CI workflow pins the upload-artifact action');
   context.assertIncludes(workflow, '.xtend-test-results/xtend-pr-gate-report.json', 'CI workflow uploads PR JSON report');
   context.assertIncludes(workflow, '.xtend-test-results/xtend-release-gate-report.json', 'CI workflow uploads full release JSON report');

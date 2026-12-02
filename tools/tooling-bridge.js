@@ -155,10 +155,17 @@ async function executeJitCompile(payload, rootDir, advanced = false) {
       const before = elapsed();
       result.maraca = await stage(async () => {
         kernel = await require('./rmt-jit-kernel-cache').prepareRmtJitKernelCache({ rootDir });
+        const compileClassic = (input, options) => {
+          const classic = require('./rmt-language/classic-compiler');
+          if (Object.hasOwn(options, 'xtensionBindings') || Object.hasOwn(options, 'contractVersion')) {
+            return classic.compileRmtClassicSource(input, options);
+          }
+          return { ...session.compileSource(input, options), schema: classic.RMT_CLASSIC_COMPILE_RESULT_SCHEMA };
+        };
         const plan = loadMaraca()[advanced ? 'createMaracaProjectBuildPlan' : 'createMaracaBuildPlan']({ sourceText: source, virtualSourcePath: filePath, ...payload.maraca,
           ...(advanced ? { project: true, sourceSyntax: sourceSyntax(payload), rmtxSyntaxVersion: projectOptions(payload, rootDir).rmtxSyntaxVersion,
             ...(projectOptions(payload, rootDir).rmtxProvidersFile ? { rmtxProvidersFile: projectOptions(payload, rootDir).rmtxProvidersFile } : {}) } : {}) }, { rootDir,
-          compileSource: advanced ? session.compileProjectSource : session.compileSource, kernelSourceArtifacts: kernel, inspectToolchain: false });
+          compileSource: advanced ? session.compileProjectSource : compileClassic, kernelSourceArtifacts: kernel, inspectToolchain: false });
         const clean = scrubBridgeValue(plan, rootDir);
         return { ok: clean.ok !== false, status: clean.status, diagnostics: normalizeDiagnostics(advanced ? plan.diagnostics : clean.diagnostics, advanced), result: clean };
       });

@@ -14,7 +14,8 @@ Führe die Cachevorbereitung mit dem Benutzer aus, unter dem die PHP-/Node-Bridg
 
 ```sh
 export XTEND_RMT_JIT_CACHE_DIR="$HOME/.cache/xtend-rmt-jit"
-node tools/rmt-jit-cache-cli.js
+export XTEND_DOCS_TOOLING_NODE=/opt/node24/bin/node
+"$XTEND_DOCS_TOOLING_NODE" tools/rmt-jit-cache-cli.js
 export XTEND_RMT_JIT_MODE=hydrangea
 ```
 
@@ -22,7 +23,7 @@ Die Befehle gelten im Framework-Checkout. Das Compiler-Paket bietet zusätzlich 
 
 Der PHP-Host muss die Umgebungsvariablen erben. Prüfe auf dem Zielhost Dateirechte, PHP-FPM-Konfiguration, Prozesslimits und den vollständigen Browserablauf vor einer Umstellung. `XTEND_RMT_JIT_MODE=legacy` mit anschließendem Neustart beziehungsweise Reload des Hosts schaltet die Backend-Pipeline zurück. Der Schalter nimmt die gemeinsame Browser-Anfragekoordination nicht zurück.
 
-Die öffentlichen Pakete benötigen Node **24 oder neuer**. Der spezielle Docs-Bridge-Smoke für Node 12.22.12 ist ein begrenzter Kompatibilitätsnachweis für diesen Hostpfad; er erweitert die Paketunterstützung nicht.
+Die Docs-Compiler-Bridge von 0.9 benötigt Node **24 oder neuer**. Sowohl die Classic-Route als auch Hydrangea verwenden `XTEND_DOCS_TOOLING_NODE`, sofern gesetzt. Ansonsten wird `node` über den `PATH` des PHP-Prozesses aufgelöst. Installiere auf älteren Systemen eine unterstützte Node-Version und aktualisiere die PHP-FPM-Umgebung vor dem Upgrade. Startet PHP die Bridge mit einer älteren Laufzeit, meldet sie `bridge-runtime-unsupported`. Der Smoke mit Node 12.22.12 dokumentiert die frühere Bridge-Version.
 
 ## Bridge-Vertrag
 

@@ -922,7 +922,8 @@ async function runMaracaBundleSuite(options = {}) {
   context.assert(bundleFiles.some((file) => file.fileName.includes('x-status')), 'bundle writes an x-status lazy chunk');
   context.assert(bundleFiles.some((file) => file.fileName.includes('x-toast')), 'bundle writes an x-toast lazy chunk');
   context.assert(bundleFiles.some((file) => file.fileName.includes('x-progress')), 'bundle writes an x-progress lazy chunk');
-  context.assert(!appBundleText.includes('x-modal'), 'bundle excludes unused x-modal module from app chunks');
+  context.assert(!bundleFiles.some((file) => file.modules.some((module) => /(?:^|\/)components\/xmodal(?:\.definition)?\.js$/u.test(module.id))),
+    'bundle excludes unused x-modal module from app chunks');
   context.assert(!bundleFiles.some((file) => file.fileName.includes('x-button')), 'bundle excludes unused x-button lazy chunk');
   context.assert(entrySource.includes('window.XTendMaraca'), 'entry exposes the documented XTendMaraca bridge');
   context.assert(entrySource.includes('MARACA_ORCHESTRATION'), 'entry includes orchestration bootstrap metadata');
@@ -1125,6 +1126,8 @@ async function runMaracaOrchestrationSuite(options = {}) {
     }
   });
   const compositionRenderer = { commit() { return null; }, dispose() { return false; } };
+  const compositionPresentation = { invoke() {} };
+  const compositionPostCommit = () => {};
   const initialCompositionBootPromise = compositionRuntime.boot({
     actionHistoryLimit: 0, commandHistoryLimit: 7, diagnosticLimit: 5, actionResultDiagnostics: 'none', stateProjectionWriteHistoryLimit: 0, stateProjectionReadHistoryLimit: 4,
     root: compositionRootTarget,
@@ -1132,6 +1135,8 @@ async function runMaracaOrchestrationSuite(options = {}) {
     surfaceController: explicitSurfaceController,
     surfaceControllerId: 'demo.surface-controller',
     surfaceStateProjection: compatibilitySurfaceStateProjection,
+    presentationEffectPort: compositionPresentation,
+    postCommitEffects: compositionPostCommit,
     registerServiceWorker: false
   });
   await compositionBootStarted;
@@ -1166,10 +1171,15 @@ async function runMaracaOrchestrationSuite(options = {}) {
     'browser composition exposes the exact injected ESM App Runtime provider without requiring a global mirror');
   context.assert(loadedCompositionModules.surfaceController === surfaceControllerProvider,
     'browser composition exposes the exact XTendSurfaceController provider through its module-loader port');
-  context.assert(capturedRuntimeConfiguration.surfaceController === explicitSurfaceController
+  context.assert(capturedRuntimeConfiguration.domRenderer === compositionRenderer
+    && typeof capturedRuntimeConfiguration.kernelController?.snapshot === 'function'
+    && capturedRuntimeConfiguration.surfaceController === explicitSurfaceController
     && capturedRuntimeConfiguration.surfaceControllerId === 'demo.surface-controller'
-    && capturedRuntimeConfiguration.surfaceStateProjection === compatibilitySurfaceStateProjection,
-  'browser composition preserves explicit Surface Controller and compatibility projection ports for Plan Runtime');
+    && capturedRuntimeConfiguration.surfaceStateProjection === compatibilitySurfaceStateProjection
+    && capturedRuntimeConfiguration.presentationEffectPort === compositionPresentation
+    && typeof capturedRuntimeConfiguration.invokeComponentCommand === 'function'
+    && capturedRuntimeConfiguration.postCommitEffects === compositionPostCommit,
+  'composition root injects the shared renderer, kernel, Surface Controller, presentation, and additive host hooks');
   context.assert(initialCompositionBoot.duplicateBootIgnored !== true
     && concurrentCompositionBoot.duplicateBootIgnored === true
     && repeatedCompositionBoot.duplicateBootIgnored === true
@@ -1458,7 +1468,9 @@ async function runMaracaOrchestrationSuite(options = {}) {
   context.assert(report && report.kernel && report.kernel.summary.scheduleCount >= 10, 'bundle report summarizes detailed kernel schedules including hydration endpoints');
   context.assert(report && report.orchestration && report.orchestration.summary.reducerCount >= 3, 'bundle report summarizes reducer patch plan');
   context.assert(report && report.orchestration && report.orchestration.diagnostics.every((diagnostic) => diagnostic.severity !== 'error'), 'bundle report diagnostics are non-blocking for complete fixture');
-  context.assert(entrySource.includes('createMaracaBrowserCompositionRoot') && compositionRuntimeSource.includes('dependencies.createPlanRuntime('), 'thin bundle delegates boot to the canonical composition root and Plan Runtime');
+  context.assert(entrySource.includes('createMaracaBrowserCompositionRoot(MARACA_BOOT_CONFIGURATION, createMaracaDependencies(overrides))')
+    && entrySource.includes('createPlanRuntime: createMaracaPlanRuntime'),
+  'thin bundle delegates boot to the canonical composition root and Plan Runtime');
   context.assert(browserHostAdapterSource.includes('function createKernelController'), 'browser host adapter initializes the injected kernel controller port');
   context.assert(browserHostAdapterSource.includes('function createHydrationPort'), 'browser host adapter owns component hydration and viewport observation');
   context.assert(entrySource.includes('MARACA_HYDRATION'), 'bundle embeds hydration plan');
@@ -1485,20 +1497,10 @@ async function runMaracaOrchestrationSuite(options = {}) {
   context.assert(bundleFiles.some((file) => file.fileName === 'runtime/xtend-maraca-plan-runtime.mjs'), 'bundle report includes the canonical Maraca Plan Runtime asset');
   context.assert(planRuntimeSource === canonicalPlanRuntimeSource, 'packaged Plan Runtime is copied byte-for-byte from the canonical source');
   context.assert(!entrySource.includes('function createOrchestrationController') && !entrySource.includes('function createHydrationController'), 'bundle contains no second application or hydration controller');
-  context.assert((compositionRuntimeSource.match(/dependencies\.createPlanRuntime\(/gu) || []).length === 1
-    && compositionRuntimeSource.includes('createRuntimeConfiguration(config, options, host,'),
+  context.assert(compositionRuntimeCreateCount === 1
+    && Object.isFrozen(capturedRuntimeConfiguration)
+    && Object.isFrozen(capturedRuntimeConfiguration.plan.orchestration.artifact),
   'canonical composition root creates the Plan Runtime exactly once from immutable configuration');
-  context.assert(compositionRuntimeSource.includes('domRenderer: handles.renderer')
-    && compositionRuntimeSource.includes('kernelController: handles.kernel')
-    && compositionRuntimeSource.includes("surfaceController: host.runtimeApi('XTendSurfaceController')")
-    && compositionRuntimeSource.includes('surfaceController: options.surfaceController || null')
-    && compositionRuntimeSource.includes('surfaceControllerId: options.surfaceControllerId')
-    && compositionRuntimeSource.includes('surfaceStateProjection: options.surfaceStateProjection || null')
-    && compositionRuntimeSource.includes("XTendRmtAppRuntime: Object.freeze(['xtendrmt/rmt-app-runtime.js', 'XTendRmtAppRuntime'])")
-    && compositionRuntimeSource.includes('createInjectedRuntimeApis(dependencies)')
-    && compositionRuntimeSource.includes('invokeComponentCommand: (record) => host.invokeComponentCommand')
-    && compositionRuntimeSource.includes('postCommitEffects: options.postCommitEffects || null'),
-  'composition root injects the shared renderer, kernel, Surface Controller, presentation, and additive host hooks');
   context.assert(planRuntimeSource.includes("facade: 'xtend.maraca.scheduled-app-runtime.v1'"), 'canonical Plan Runtime owns the scheduled app-runtime facade');
   context.assert(planRuntimeSource.includes('handleStreamPatch(patchInput, reducerOptions = {})'), 'canonical Plan Runtime owns the scheduled stream lifecycle facade');
   context.assert(planRuntimeSource.includes("'operation:xtend.maraca/orchestration/event'"), 'canonical Plan Runtime schedules app commands on the orchestration event lane');
@@ -1576,16 +1578,17 @@ async function runMaracaOrchestrationSuite(options = {}) {
   'canonical Plan Runtime gives Actions a read-only Model port and commits their operations through one Model command transaction');
   context.assert(planRuntimeSource.includes('materializeSurfaces('), 'canonical Plan Runtime retains Surface Resource Graph materialization');
   const controllerOrdering = [
-    ['async function commitCommand', 'materializeSurfaces(prepared.transaction.next', 'stateDomCommit(prepared.commandId'],
-    ['async function dispatchStreamPatchNow', 'materializeSurfaces(transaction.next', "stateDomCommit('xtend.stream.patch'"],
+    ['async function commitCommand', 'materializeSurfaces(', 'stateDomCommit(prepared.commandId'],
+    ['async function dispatchStreamPatchNow', 'materializeSurfaces(', "stateDomCommit('xtend.stream.patch'"],
     ['async function renderView', 'materializeSurfaces(stateSnapshot', 'const report = fullRender'],
-    ['async function boot()', 'materializeSurfaces(initialStateSnapshot', 'let initialCommit']
+    ['async function boot()', 'materializeInitialSurfaces();', "fullRender({ operation: 'maraca.boot' }"]
   ];
   context.assert(controllerOrdering.every(([scope, lifecycleCall, domCall]) => {
     const scopeStart = planRuntimeSource.indexOf(scope);
+    const scopeEnd = planRuntimeSource.indexOf('\n  }', scopeStart);
     const lifecycleIndex = planRuntimeSource.indexOf(lifecycleCall, scopeStart);
     const domIndex = planRuntimeSource.indexOf(domCall, scopeStart);
-    return scopeStart >= 0 && lifecycleIndex > scopeStart && domIndex > lifecycleIndex;
+    return scopeStart >= 0 && lifecycleIndex > scopeStart && domIndex > lifecycleIndex && domIndex < scopeEnd;
   }), 'Surface lifecycle authority succeeds before every command, stream, refresh, or boot DOM projection');
   context.assert(planRuntimeSource.includes("const SYSTEM_REFRESH_COMMAND = 'xtend.system.refresh'")
     && planRuntimeSource.includes('if (commandId === SYSTEM_REFRESH_COMMAND)')
@@ -1609,7 +1612,7 @@ async function runMaracaOrchestrationSuite(options = {}) {
     && !planRuntimeSource.includes("'x-surface-manager'")
     && !planRuntimeSource.includes("'x-player'")
     && !planRuntimeSource.includes("'x-lightbox'")
-    && planRuntimeSource.includes('presentationEffectPort.invoke(effect, effectContext)')
+    && /\bpresentationEffectPort\.invoke\(\s*effect,\s*effectContext\s*\)/u.test(planRuntimeSource)
     && mediaEffectSource.includes('function runRemotePlay')
     && mediaEffectSource.includes('function runLightbox'),
   'concrete media and lightbox semantics live only behind the canonical PresentationEffectPort');
@@ -2538,8 +2541,9 @@ async function runMaracaValidationSuite(options = {}) {
   context.assert(entrySource.includes('createRmtFormValidationEvaluator')
     && entrySource.includes('createRmtFormValidationViewProjector'),
   'bundle creates separate validation evaluator and View projector ports');
-  context.assert(compositionRuntimeSource.includes("XTendRmtFormValidationRuntime: Object.freeze(['xtendrmt/rmt-form-validation-runtime.js', 'XTendRmtFormValidationRuntime'])")
-    && !entrySource.includes('globalTarget.XTendRmtFormValidationRuntime = api'),
+  context.assert(compositionRuntimeSource.includes('XTendRmtFormValidationRuntime: "xtendrmt/rmt-form-validation-runtime.js"')
+    && compositionRuntimeSource.includes("validation: host.runtimeApi('XTendRmtFormValidationRuntime')")
+    && !/\bglobal(?:Target|This)\.XTendRmtFormValidationRuntime\s*=/u.test(entrySource),
   'bundle injects form validation without materializing a global runtime mirror');
   context.assert(planRuntimeSource.includes('evaluateCommandValidation(commandId, metadata, null, { preflight: true })')
     && planRuntimeSource.includes('function validationSelection(commandId, changedStates = [], options = {})')

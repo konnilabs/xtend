@@ -491,7 +491,9 @@
           "event": "inspectorCommanded",
           "payload": [
             {
-              "value": "input.id"
+              "name": "id",
+              "value": "input.id",
+              "valueKind": "reference"
             }
           ]
         }
@@ -520,7 +522,9 @@
           "event": "editorCommanded",
           "payload": [
             {
-              "value": "input.id"
+              "name": "id",
+              "value": "input.id",
+              "valueKind": "reference"
             }
           ]
         }
@@ -549,7 +553,9 @@
           "event": "propertiesCommanded",
           "payload": [
             {
-              "value": "input.id"
+              "name": "id",
+              "value": "input.id",
+              "valueKind": "reference"
             }
           ]
         }
@@ -1126,7 +1132,9 @@
             "event": "inspectorCommanded",
             "payload": [
               {
-                "value": "input.id"
+                "name": "id",
+                "value": "input.id",
+                "valueKind": "reference"
               }
             ]
           }
@@ -1148,7 +1156,9 @@
             "event": "editorCommanded",
             "payload": [
               {
-                "value": "input.id"
+                "name": "id",
+                "value": "input.id",
+                "valueKind": "reference"
               }
             ]
           }
@@ -1170,7 +1180,9 @@
             "event": "propertiesCommanded",
             "payload": [
               {
-                "value": "input.id"
+                "name": "id",
+                "value": "input.id",
+                "valueKind": "reference"
               }
             ]
           }

@@ -2132,11 +2132,13 @@
       "reducers": [
         {
           "target": "state.demo.runtime.metrics.activeRoute",
-          "value": "input.route"
+          "value": "input.route",
+          "valueKind": "reference"
         },
         {
           "target": "state.demo.runtime.metrics.status",
-          "value": "primitive-matrix-refreshed"
+          "value": "primitive-matrix-refreshed",
+          "valueKind": "literal"
         }
       ],
       "emits": [
@@ -2144,7 +2146,9 @@
           "event": "demo.primitive.refreshed",
           "payload": [
             {
-              "value": "input.route"
+              "name": "route",
+              "value": "input.route",
+              "valueKind": "reference"
             }
           ]
         }
@@ -2170,11 +2174,13 @@
       "reducers": [
         {
           "target": "state.demo.player.session.mediaId",
-          "value": "input.mediaId"
+          "value": "input.mediaId",
+          "valueKind": "reference"
         },
         {
           "target": "state.demo.player.session.status",
-          "value": "playing"
+          "value": "playing",
+          "valueKind": "literal"
         }
       ],
       "emits": [
@@ -2182,7 +2188,9 @@
           "event": "demo.player.requested",
           "payload": [
             {
-              "value": "input.mediaId"
+              "name": "mediaId",
+              "value": "input.mediaId",
+              "valueKind": "reference"
             }
           ]
         }
@@ -2208,11 +2216,13 @@
       "reducers": [
         {
           "target": "state.demo.player.session.mediaId",
-          "value": "input.mediaId"
+          "value": "input.mediaId",
+          "valueKind": "reference"
         },
         {
           "target": "state.demo.player.session.status",
-          "value": "paused"
+          "value": "paused",
+          "valueKind": "literal"
         }
       ],
       "emits": [
@@ -2220,7 +2230,9 @@
           "event": "demo.player.paused",
           "payload": [
             {
-              "value": "input.mediaId"
+              "name": "mediaId",
+              "value": "input.mediaId",
+              "valueKind": "reference"
             }
           ]
         }
@@ -2246,7 +2258,8 @@
       "reducers": [
         {
           "target": "state.demo.runtime.metrics.status",
-          "value": "template-pilot-inspected"
+          "value": "template-pilot-inspected",
+          "valueKind": "literal"
         }
       ],
       "emits": [
@@ -2254,7 +2267,9 @@
           "event": "xtendrmt.template.pilot.inspected",
           "payload": [
             {
-              "value": "input.templateRef"
+              "name": "templateRef",
+              "value": "input.templateRef",
+              "valueKind": "reference"
             }
           ]
         }
@@ -2280,7 +2295,8 @@
       "reducers": [
         {
           "target": "state.demo.flagship.evidence.status",
-          "value": "source-to-sea-inspected"
+          "value": "source-to-sea-inspected",
+          "valueKind": "literal"
         }
       ],
       "emits": [
@@ -2288,7 +2304,9 @@
           "event": "demo.flagship.sourceToSea.inspected",
           "payload": [
             {
-              "value": "input.primitiveId"
+              "name": "primitiveId",
+              "value": "input.primitiveId",
+              "valueKind": "reference"
             }
           ]
         }
@@ -2314,7 +2332,8 @@
       "reducers": [
         {
           "target": "state.demo.enterprise.contract.status",
-          "value": "audit-requested"
+          "value": "audit-requested",
+          "valueKind": "literal"
         }
       ],
       "emits": [
@@ -2322,7 +2341,9 @@
           "event": "demo.enterprise.audit.requested",
           "payload": [
             {
-              "value": "input.surfaceRef"
+              "name": "surfaceRef",
+              "value": "input.surfaceRef",
+              "valueKind": "reference"
             }
           ]
         }
@@ -2348,7 +2369,8 @@
       "reducers": [
         {
           "target": "state.demo.enterprise.contract.eventGovernance",
-          "value": "typed-cross-surface-event-published"
+          "value": "typed-cross-surface-event-published",
+          "valueKind": "literal"
         }
       ],
       "emits": [
@@ -2356,7 +2378,9 @@
           "event": "demo.governance.published",
           "payload": [
             {
-              "value": "input.eventName"
+              "name": "eventName",
+              "value": "input.eventName",
+              "valueKind": "reference"
             }
           ]
         }
@@ -2382,7 +2406,8 @@
       "reducers": [
         {
           "target": "state.demo.nativeFirst.coverage.runtimeParity",
-          "value": true
+          "value": true,
+          "valueKind": "literal"
         }
       ],
       "emits": [
@@ -2390,7 +2415,9 @@
           "event": "demo.nativeFirst.verified",
           "payload": [
             {
-              "value": "input.recipeRef"
+              "name": "recipeRef",
+              "value": "input.recipeRef",
+              "valueKind": "reference"
             }
           ]
         }
@@ -5238,11 +5265,13 @@
         "reducers": [
           {
             "target": "state.demo.runtime.metrics.activeRoute",
-            "value": "input.route"
+            "value": "input.route",
+            "valueKind": "reference"
           },
           {
             "target": "state.demo.runtime.metrics.status",
-            "value": "primitive-matrix-refreshed"
+            "value": "primitive-matrix-refreshed",
+            "valueKind": "literal"
           }
         ],
         "emits": [
@@ -5250,7 +5279,9 @@
             "event": "demo.primitive.refreshed",
             "payload": [
               {
-                "value": "input.route"
+                "name": "route",
+                "value": "input.route",
+                "valueKind": "reference"
               }
             ]
           }
@@ -5269,11 +5300,13 @@
         "reducers": [
           {
             "target": "state.demo.player.session.mediaId",
-            "value": "input.mediaId"
+            "value": "input.mediaId",
+            "valueKind": "reference"
           },
           {
             "target": "state.demo.player.session.status",
-            "value": "playing"
+            "value": "playing",
+            "valueKind": "literal"
           }
         ],
         "emits": [
@@ -5281,7 +5314,9 @@
             "event": "demo.player.requested",
             "payload": [
               {
-                "value": "input.mediaId"
+                "name": "mediaId",
+                "value": "input.mediaId",
+                "valueKind": "reference"
               }
             ]
           }
@@ -5300,11 +5335,13 @@
         "reducers": [
           {
             "target": "state.demo.player.session.mediaId",
-            "value": "input.mediaId"
+            "value": "input.mediaId",
+            "valueKind": "reference"
           },
           {
             "target": "state.demo.player.session.status",
-            "value": "paused"
+            "value": "paused",
+            "valueKind": "literal"
           }
         ],
         "emits": [
@@ -5312,7 +5349,9 @@
             "event": "demo.player.paused",
             "payload": [
               {
-                "value": "input.mediaId"
+                "name": "mediaId",
+                "value": "input.mediaId",
+                "valueKind": "reference"
               }
             ]
           }
@@ -5331,7 +5370,8 @@
         "reducers": [
           {
             "target": "state.demo.runtime.metrics.status",
-            "value": "template-pilot-inspected"
+            "value": "template-pilot-inspected",
+            "valueKind": "literal"
           }
         ],
         "emits": [
@@ -5339,7 +5379,9 @@
             "event": "xtendrmt.template.pilot.inspected",
             "payload": [
               {
-                "value": "input.templateRef"
+                "name": "templateRef",
+                "value": "input.templateRef",
+                "valueKind": "reference"
               }
             ]
           }
@@ -5358,7 +5400,8 @@
         "reducers": [
           {
             "target": "state.demo.flagship.evidence.status",
-            "value": "source-to-sea-inspected"
+            "value": "source-to-sea-inspected",
+            "valueKind": "literal"
           }
         ],
         "emits": [
@@ -5366,7 +5409,9 @@
             "event": "demo.flagship.sourceToSea.inspected",
             "payload": [
               {
-                "value": "input.primitiveId"
+                "name": "primitiveId",
+                "value": "input.primitiveId",
+                "valueKind": "reference"
               }
             ]
           }
@@ -5385,7 +5430,8 @@
         "reducers": [
           {
             "target": "state.demo.enterprise.contract.status",
-            "value": "audit-requested"
+            "value": "audit-requested",
+            "valueKind": "literal"
           }
         ],
         "emits": [
@@ -5393,7 +5439,9 @@
             "event": "demo.enterprise.audit.requested",
             "payload": [
               {
-                "value": "input.surfaceRef"
+                "name": "surfaceRef",
+                "value": "input.surfaceRef",
+                "valueKind": "reference"
               }
             ]
           }
@@ -5412,7 +5460,8 @@
         "reducers": [
           {
             "target": "state.demo.enterprise.contract.eventGovernance",
-            "value": "typed-cross-surface-event-published"
+            "value": "typed-cross-surface-event-published",
+            "valueKind": "literal"
           }
         ],
         "emits": [
@@ -5420,7 +5469,9 @@
             "event": "demo.governance.published",
             "payload": [
               {
-                "value": "input.eventName"
+                "name": "eventName",
+                "value": "input.eventName",
+                "valueKind": "reference"
               }
             ]
           }
@@ -5439,7 +5490,8 @@
         "reducers": [
           {
             "target": "state.demo.nativeFirst.coverage.runtimeParity",
-            "value": true
+            "value": true,
+            "valueKind": "literal"
           }
         ],
         "emits": [
@@ -5447,7 +5499,9 @@
             "event": "demo.nativeFirst.verified",
             "payload": [
               {
-                "value": "input.recipeRef"
+                "name": "recipeRef",
+                "value": "input.recipeRef",
+                "valueKind": "reference"
               }
             ]
           }

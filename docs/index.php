@@ -1734,7 +1734,13 @@ function docsRenderDescriptor($descriptor) {
     return (string) ($result['html'] ?? '');
 }
 
-function docsRunRmtNodeBridge($bridgePath, $repoRoot, $payload, $schema, $invalidCode, $invalidMessage, $nodeBinary = 'node', $timeoutSeconds = 3) {
+function docsRmtNodeBinary($override = null) {
+    if ($override !== null) return (string) $override;
+    $configured = trim((string) getenv('XTEND_DOCS_TOOLING_NODE'));
+    return $configured === '' ? 'node' : $configured;
+}
+
+function docsRunRmtNodeBridge($bridgePath, $repoRoot, $payload, $schema, $invalidCode, $invalidMessage, $nodeBinary = null, $timeoutSeconds = 3) {
     $decodedPayload = json_decode((string) $payload, true);
     $operation = strpos((string) $schema, 'lsp') !== false ? 'language-diagnostics' : 'compile';
     $response = xtendToolingBridgeRequest((string) $bridgePath, (string) $repoRoot, [
@@ -1742,7 +1748,7 @@ function docsRunRmtNodeBridge($bridgePath, $repoRoot, $payload, $schema, $invali
         'requestId' => uniqid('docs-tooling-', true),
         'operation' => $operation,
         'payload' => is_array($decodedPayload) ? $decodedPayload : []
-    ], ['nodeBinary' => $nodeBinary, 'timeoutSeconds' => $timeoutSeconds]);
+    ], ['nodeBinary' => docsRmtNodeBinary($nodeBinary), 'timeoutSeconds' => $timeoutSeconds]);
     if (!is_array($response)) return null;
     $result = isset($response['result']) && is_array($response['result']) ? $response['result'] : $response;
     $result['toolingBridgeSchema'] = $response['bridgeSchema'] ?? 'xtend.compiler.tooling-bridge.v1';
@@ -1774,7 +1780,7 @@ function docsRmtPlaygroundAcquireConcurrencySlot($name, $schema, $maxConcurrent 
     ], 429);
 }
 
-function docsCreateRmtCompilerBridge($bridgePath, $repoRoot, $nodeBinary = 'node') {
+function docsCreateRmtCompilerBridge($bridgePath, $repoRoot, $nodeBinary = null) {
     return function ($source, array $context = []) use ($bridgePath, $repoRoot, $nodeBinary) {
         if (!is_readable($bridgePath) || !function_exists('xtendToolingBridgeRequest')) {
             return docsRmtCompilerBridgeError(
@@ -1835,7 +1841,7 @@ function docsCreatePrecompiledRmtCompilerBridge($corePath, $expectedSourceSha256
     };
 }
 
-function docsCreateRmtMaracaPreviewBridge($bridgePath, $repoRoot, $nodeBinary = 'node') {
+function docsCreateRmtMaracaPreviewBridge($bridgePath, $repoRoot, $nodeBinary = null) {
     return function ($source, array $context = []) use ($bridgePath, $repoRoot, $nodeBinary) {
         $featureOptions = is_array($context['maraca'] ?? null) ? $context['maraca'] : [];
         $response = xtendToolingBridgeRequest((string) $bridgePath, (string) $repoRoot, [
@@ -1853,7 +1859,7 @@ function docsCreateRmtMaracaPreviewBridge($bridgePath, $repoRoot, $nodeBinary = 
                     'components' => $context['components'] ?? 'document'
                 ], $featureOptions)
             ]
-        ], ['nodeBinary' => $nodeBinary, 'timeoutSeconds' => $context['timeoutSeconds'] ?? 3]);
+        ], ['nodeBinary' => docsRmtNodeBinary($nodeBinary), 'timeoutSeconds' => $context['timeoutSeconds'] ?? 3]);
         return docsRmtPlaygroundMaracaFromBridge($response, $featureOptions);
     };
 }
@@ -1887,7 +1893,7 @@ function docsRmtPlaygroundMaracaFromBridge($response, $featureOptions = []) {
     ];
 }
 
-function docsCreateRmtLspBridge($bridgePath, $repoRoot, $nodeBinary = 'node') {
+function docsCreateRmtLspBridge($bridgePath, $repoRoot, $nodeBinary = null) {
     return function ($source, array $context = []) use ($bridgePath, $repoRoot, $nodeBinary) {
         if (!is_readable($bridgePath) || !function_exists('xtendToolingBridgeRequest')) {
             return [
@@ -2010,7 +2016,7 @@ function docsRmtPlaygroundProjectSafePreview($repoRoot, $bridgePath, $coreDocume
             ],
             'project' => ['baseUrl' => 'https://xtend.invalid/']
         ]
-    ], ['timeoutSeconds' => 3, 'concurrencyLimit' => 2, 'outputLimit' => 16777216]);
+    ], ['nodeBinary' => docsRmtNodeBinary(), 'timeoutSeconds' => 3, 'concurrencyLimit' => 2, 'outputLimit' => 16777216]);
     $projection = isset($response['result']) && is_array($response['result']) ? $response['result'] : null;
     return $projection && isset($projection['descriptor']) && is_array($projection['descriptor']) ? $projection : null;
 }
@@ -2496,7 +2502,7 @@ function docsRmtPlaygroundHandleCompile($repoRoot, $bridgePath, $maracaBridgePat
                     'profile' => 'debug', 'lazy' => 'component', 'css' => 'external', 'stack' => 'runtime', 'components' => 'document'
                 ], $maracaOptions) : false
             ]
-        ], ['timeoutSeconds' => 3, 'concurrencyLimit' => 2, 'outputLimit' => 16777216]);
+        ], ['nodeBinary' => docsRmtNodeBinary(), 'timeoutSeconds' => 3, 'concurrencyLimit' => 2, 'outputLimit' => 16777216]);
         $jit = is_array($jitResponse['result'] ?? null) ? $jitResponse['result'] : [];
         foreach ($jit['cacheDiagnostics'] ?? [] as $cacheDiagnostic) {
             error_log('Hydrangea: ' . (string) ($cacheDiagnostic['code'] ?? 'cache_unavailable'));

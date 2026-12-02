@@ -20,7 +20,7 @@ const LOCKFILE_CANDIDATES = [
 
 const ALLOWED_DEV_TOOLING_DEPENDENCIES = Object.freeze([
   { name: 'semver', section: 'devDependencies', versionRange: '7.8.5', purpose: 'release-internal-dependency-satisfiability', runtime: false },
-  { name: 'tar', section: 'devDependencies', versionRange: '7.5.22', purpose: 'read-only-release-tarball-inspection', runtime: false },
+  { name: 'tar', section: 'devDependencies', versionRange: '8.0.2', purpose: 'read-only-release-tarball-inspection', runtime: false },
   {
     name: 'acorn',
     section: 'devDependencies',
@@ -58,12 +58,13 @@ const ALLOWED_DEV_TOOLING_DEPENDENCIES = Object.freeze([
   }
 ]);
 
-// Reviewed exceptions for the parser-based sanitizer. All other new runtime
-// dependencies remain forbidden, and these exact versions require a lockfile.
+// Reviewed sanitizer and compiler runtime exceptions require exact lockfile pins.
 const ALLOWED_SECURITY_RUNTIME_DEPENDENCIES = Object.freeze([
   {name: 'jsdom', section: 'dependencies', versionRange: '30.1.2', purpose: 'node-html-sanitizer-parser', runtime: true},
-  {name: 'dompurify', section: 'dependencies', versionRange: '3.4.16', purpose: 'shared-html-sanitizer', runtime: true}
+  {name: 'dompurify', section: 'dependencies', versionRange: '3.4.16', purpose: 'shared-html-sanitizer', runtime: true},
+  {name: 'typescript', section: 'dependencies', versionRange: '5.9.3', purpose: 'packaged-rmtx-compiler-and-project-tooling', runtime: true}
 ]);
+const RMTX_COMPILER_PACKAGES = new Set(['@ccslabs/xtend', '@ccslabs/xtend-compiler']);
 
 // Legacy version-sync train: deliberately remains the seven Core packages.
 // Public release coverage is independently derived from the central inventory.
@@ -279,7 +280,9 @@ function classifyPackageSupplyChain(packageManifest = {}, lockfiles = []) {
       || dependency.section === 'peerDependencies'
   ));
   const allowedSecurityRuntimeDependencies = runtimeDependencies.filter(dependency =>
-    ALLOWED_SECURITY_RUNTIME_DEPENDENCIES.some(allowed => allowed.name === dependency.name && allowed.section === dependency.section && allowed.versionRange === dependency.version)
+    ALLOWED_SECURITY_RUNTIME_DEPENDENCIES.some(allowed => allowed.name === dependency.name
+      && allowed.section === dependency.section && allowed.versionRange === dependency.version
+      && (allowed.name !== 'typescript' || RMTX_COMPILER_PACKAGES.has(packageManifest.name)))
   );
   const unapprovedRuntimeDependencies = runtimeDependencies.filter(dependency => !allowedSecurityRuntimeDependencies.includes(dependency));
   const unapprovedDependencies = dependencies.filter((dependency) => (

@@ -6,6 +6,9 @@ const os = require('os');
 const path = require('path');
 const { createSuiteContext, printSuiteReport } = require('../utils/assertions');
 const { readJson, readText, resolveRepoPath, resolveRootDir } = require('../utils/files');
+const { componentRegistersCustomElement, readComponentSource, readComponentSourceFiles } = require('../components/helpers/component-source.cjs');
+
+const isComponentSource = (file) => /^components\/[^/]+\.js$/u.test(file);
 
 // Only these immutable pre-migration records may use the historical source.
 // Fingerprints bind complete parsed records plus review ID, intake and timestamp;
@@ -198,7 +201,15 @@ function validateObservatoryDocuments(options) {
         errors.push(`review ${label} references altered historical XTend source`);
         return;
       }
-      if (!repoSymbol.symbol || !fs.readFileSync(absolutePath, 'utf8').includes(repoSymbol.symbol)) errors.push(`review ${label} references a non-existent XTend symbol`);
+      const source = !archived && isComponentSource(repoSymbol.path)
+        ? readComponentSource(repoSymbol.path, rootDir)
+        : fs.readFileSync(absolutePath, 'utf8');
+      if (repoSymbol.symbol && source.includes(repoSymbol.symbol)) return;
+      // The historical anchor names the registration operation. Verify it even
+      // when the entry delegates registration to the shared Classic registrar.
+      if (repoSymbol.path === 'components/xsurfacewindow.js' && repoSymbol.symbol === 'customElements.define'
+        && componentRegistersCustomElement(repoSymbol.path, 'x-surface-window', rootDir)) return;
+      errors.push(`review ${label} references a non-existent XTend symbol`);
     });
     if (!Array.isArray(record.radarRefs)) errors.push(`review ${label} has no radarRefs array`);
     if (record.outcome === 'investigation-only' && record.radarRefs && record.radarRefs.length !== 0) errors.push(`investigation ${label} must not create a radar primitive`);
@@ -313,7 +324,13 @@ function assertHistoricalArchiveNegatives(context, base) {
     const sourcePaths = new Set(base.runs.flatMap((run) => run.review.records.flatMap((record) =>
       (record.repoSymbols || []).map((symbol) => symbol.path))));
     sourcePaths.delete('products/xtend-llm/src/llm/transformers-worker.mjs');
-    sourcePaths.forEach((sourcePath) => {
+    const requiredFiles = new Set([...sourcePaths, 'components/native-managed.js']);
+    for (const sourcePath of sourcePaths) {
+      if (isComponentSource(sourcePath)) {
+        readComponentSourceFiles(sourcePath, base.rootDir).forEach(({ path: file }) => requiredFiles.add(file));
+      }
+    }
+    requiredFiles.forEach((sourcePath) => {
       const target = resolveRepoPath(sourcePath, temporaryRoot);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.copyFileSync(resolveRepoPath(sourcePath, base.rootDir), target);

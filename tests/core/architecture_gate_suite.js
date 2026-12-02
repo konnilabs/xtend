@@ -10,6 +10,7 @@ const {
 const {
   verifyStateBranding
 } = require('../../scripts/verify_state_branding');
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 
 const DOCUMENTATION_GATES = [
   {
@@ -268,36 +269,42 @@ function assertDocumentationGates(context, rootDir) {
 
 function assertRuntimeComplianceGates(context, rootDir) {
   RUNTIME_COMPLIANCE_GATES.forEach((gate) => {
-    const content = readText(gate.path, rootDir);
+    const content = readRuntimeSource(gate.path, rootDir);
     assertContracts(context, content, gate.contracts, gate.label);
   });
 }
 
 function assertStateKeyGates(context, rootDir) {
   STATE_KEY_GATES.forEach((gate) => {
-    const source = readText(gate.sourcePath, rootDir);
+    const source = readRuntimeSource(gate.sourcePath, rootDir);
 
     assertContracts(context, source, gate.sourceContracts, `${gate.label} source`);
   });
 }
 
+function readRuntimeSource(relativePath, rootDir) {
+  return /^components\/[^/]+\.js$/u.test(relativePath)
+    ? readComponentSource(relativePath, rootDir)
+    : readText(relativePath, rootDir);
+}
+
 function assertAntiPatternGates(context, rootDir) {
   PRIORITIZED_CORE_FILES.forEach((relativePath) => {
-    const content = readText(relativePath, rootDir);
+    const content = readRuntimeSource(relativePath, rootDir);
     FORBIDDEN_PRIORITY_PATTERNS.forEach((contract) => {
       assertAbsent(context, content, contract.pattern, `${relativePath}: ${contract.message}`);
     });
   });
 
   COMPONENT_GLOBAL_HELPER_TARGETS.forEach((relativePath) => {
-    const content = readText(relativePath, rootDir);
+    const content = readRuntimeSource(relativePath, rootDir);
     GLOBAL_HELPER_PATTERNS.forEach((pattern) => {
       assertAbsent(context, content, pattern, `${relativePath}: does not define unnamespaced global helper ${pattern}`);
     });
   });
 
   SYNCHRONOUS_STATE_COMPONENTS.forEach((relativePath) => {
-    const content = readText(relativePath, rootDir);
+    const content = readRuntimeSource(relativePath, rootDir);
     TIMER_FORBIDDEN_PATTERNS.forEach((pattern) => {
       assertAbsent(context, content, pattern, `${relativePath}: does not use ${pattern} workaround for open-state synchronization`);
     });

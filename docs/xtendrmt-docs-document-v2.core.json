@@ -989,7 +989,8 @@
       "reducers": [
         {
           "target": "state.docs.shell.request.status",
-          "value": "route-requested"
+          "value": "route-requested",
+          "valueKind": "literal"
         }
       ],
       "emits": [
@@ -997,7 +998,9 @@
           "event": "docs.route.requested",
           "payload": [
             {
-              "value": "input.path"
+              "name": "path",
+              "value": "input.path",
+              "valueKind": "reference"
             }
           ]
         }
@@ -1023,7 +1026,8 @@
       "reducers": [
         {
           "target": "state.docs.shell.request.status",
-          "value": "search-requested"
+          "value": "search-requested",
+          "valueKind": "literal"
         }
       ],
       "emits": [
@@ -1031,7 +1035,9 @@
           "event": "docs.search.requested",
           "payload": [
             {
-              "value": "input.query"
+              "name": "query",
+              "value": "input.query",
+              "valueKind": "reference"
             }
           ]
         }
@@ -3542,7 +3548,8 @@
         "reducers": [
           {
             "target": "state.docs.shell.request.status",
-            "value": "route-requested"
+            "value": "route-requested",
+            "valueKind": "literal"
           }
         ],
         "emits": [
@@ -3550,7 +3557,9 @@
             "event": "docs.route.requested",
             "payload": [
               {
-                "value": "input.path"
+                "name": "path",
+                "value": "input.path",
+                "valueKind": "reference"
               }
             ]
           }
@@ -3569,7 +3578,8 @@
         "reducers": [
           {
             "target": "state.docs.shell.request.status",
-            "value": "search-requested"
+            "value": "search-requested",
+            "valueKind": "literal"
           }
         ],
         "emits": [
@@ -3577,7 +3587,9 @@
             "event": "docs.search.requested",
             "payload": [
               {
-                "value": "input.query"
+                "name": "query",
+                "value": "input.query",
+                "valueKind": "reference"
               }
             ]
           }

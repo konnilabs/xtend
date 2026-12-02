@@ -102,7 +102,7 @@
     },
     {
      "path": "development/rmtx-a06/release-acceptance/release-qualification.md",
-     "sha256": "298d41038c2dbbfe9ee5a77bff2457d64b241f69bef222ddbd9cc64942378af3"
+     "sha256": "684e4de350a212f8d9fc50a5beadd58394d897ddae07d20a0f679c8a257d965b"
     },
     {
      "path": "scripts/release/core-auth.cjs",

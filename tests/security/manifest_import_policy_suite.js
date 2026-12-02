@@ -7,6 +7,7 @@ const {
   readText,
   resolveRootDir
 } = require('../utils/files');
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const {
   IMPORT_POLICY_CONTRACT,
   LOADER_POLICY_CONTRACT,
@@ -31,7 +32,7 @@ function runManifestImportPolicySuite(options = {}) {
   const packageManifest = require("../utils/test-catalog").resolveManifestProfiles(readJson('package.json', rootDir));
   const currentManifest = readJson('components/manifest.json', rootDir);
   const policySource = readText('security/manifest-import-policy.js', rootDir);
-  const routerSource = readText('components/xrouter.js', rootDir);
+  const routerSource = readComponentSource('components/xrouter.js', rootDir);
   const loaderSource = readText('xtend-loader.js', rootDir);
   const verifySource = readText('scripts/verify_manifest_import_policy.js', rootDir);
   const policy = createManifestImportPolicy();

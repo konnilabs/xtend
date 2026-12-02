@@ -1,3 +1,4 @@
+const { readComponentSource } = require('./helpers/component-source.cjs');
 const {
   createSuiteContext,
   printSuiteReport
@@ -203,7 +204,7 @@ function runAccessibilityHydrationSuite(options = {}) {
   });
 
   COMPONENT_GATES.forEach((target) => {
-    const source = readText(target.sourcePath, rootDir);
+    const source = readComponentSource(target.sourcePath, rootDir);
     assertContracts(context, source, target.accessibilityContracts, `${target.tag} accessibility`);
     assertContracts(context, source, target.hydrationContracts, `${target.tag} hydration`);
 

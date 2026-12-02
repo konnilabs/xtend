@@ -1,3 +1,4 @@
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const path = require('path');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
@@ -97,7 +98,7 @@ function runDocsPhpSsrPerformanceBudgetSuite(options = {}) {
   const packageManifest = require("../utils/test-catalog").resolveManifestProfiles(readJson('package.json', rootDir));
   const runner = require("../utils/test-catalog").readRunnerCatalog(rootDir);
   const indexPhp = readText('docs/index.php', rootDir);
-  const xlinkSource = readText('components/xlink.js', rootDir);
+  const xlinkSource = readComponentSource('components/xlink.js', rootDir);
   const result = runDocsIndex(rootDir, {});
   const html = result.stdout || '';
   const ssrBody = extractSsrBody(html);

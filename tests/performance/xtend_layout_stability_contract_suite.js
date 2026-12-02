@@ -1,3 +1,4 @@
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const path = require('path');
 const {
   createSuiteContext,
@@ -52,7 +53,7 @@ function runXtendLayoutStabilityContractSuite(options = {}) {
   context.assert(loaderSource.includes("skeleton.style.alignContent = 'start'") && loaderSource.includes('inset: 0 0 auto 0;'), 'SkeletonLoader freezes overlay grid tracks at the target start edge');
 
   LAYOUT_CRITICAL_COMPONENTS.forEach((component) => {
-    const source = readText(component.path, rootDir);
+    const source = readComponentSource(component.path, rootDir);
     context.assert(source.includes('static get xtendLayoutStabilityProfile'), `${component.tag} exposes xtendLayoutStabilityProfile`);
     context.assert(source.includes(XTEND_LAYOUT_STABILITY_SCHEMA), `${component.tag} uses layout stability schema`);
     context.assert(source.includes('hydrationShiftPolicy') && source.includes('no-geometry-shift'), `${component.tag} declares no-geometry-shift policy`);
@@ -62,14 +63,14 @@ function runXtendLayoutStabilityContractSuite(options = {}) {
     context.assert(source.includes('contain-intrinsic-size'), `${component.tag} exposes intrinsic size reservation`);
   });
 
-  const headerSource = readText('components/xheader.js', rootDir);
+  const headerSource = readComponentSource('components/xheader.js', rootDir);
   context.assert(headerSource.includes('--xtend-header-outer-spacing: 0.5em 0.5em 1.5em;'), 'x-header owns outer spacing inside its reserved host geometry');
   context.assert(headerSource.includes('padding: var(--xtend-header-outer-spacing);') && headerSource.includes('margin: 0;'), 'x-header prevents root margins from escaping the layout reserve');
   context.assert(headerSource.includes('var(--header-reserved-block-size, var(--xtend-layout-reserved-block-size, 7.5rem))'), 'x-header default reserve includes controls and outer spacing');
-  const heroSource = readText('components/xhero.js', rootDir);
+  const heroSource = readComponentSource('components/xhero.js', rootDir);
   context.assert(heroSource.includes('margin: 0;'), 'x-hero keeps outer spacing on the host side of its layout reserve');
   context.assert(heroSource.includes('var(--hero-padding-compact, var(--hero-padding, 2.2rem 0.5rem))') && heroSource.includes('var(--hero-content-padding-compact, var(--hero-content-padding, 1.2rem 0.5rem))'), 'x-hero preserves host-owned spacing tokens at compact breakpoints');
-  const routerSource = readText('components/xrouter.js', rootDir);
+  const routerSource = readComponentSource('components/xrouter.js', rootDir);
   context.assert(routerSource.includes('#outlet[data-xtend-skeleton-active="true"][data-xtend-skeleton-mode="overlay"]') && routerSource.includes("layoutMode: 'overlay'") && routerSource.includes('z-index: var(--xtend-skeleton-z-index, 1);'), 'x-router consumes the shared overlay skeleton contract inside its shadow root');
   context.assert(routerSource.includes('#outlet[data-xtend-skeleton-active="true"][data-xtend-skeleton-mode="overlay"] > :not([data-xtend-skeleton-loader])') && routerSource.includes('visibility: hidden;') && routerSource.includes('pointer-events: none;'), 'x-router keeps materialized route content non-visible and inert until its overlay skeleton is cleared');
 

@@ -1,3 +1,4 @@
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -247,7 +248,7 @@ async function runRmtDomCompatParitySuite(options = {}) {
   const browserSource = readText(RMT_RUNTIME_BROWSER, rootDir);
   const typesSource = readText(RMT_CORE_TYPES, rootDir);
   const controllerSource = readText(SURFACE_CONTROLLER_RUNTIME, rootDir);
-  const managerSource = readText(SURFACE_MANAGER_RUNTIME, rootDir);
+  const managerSource = readComponentSource(SURFACE_MANAGER_RUNTIME, rootDir);
   const sourceController = readText(SURFACE_CONTROLLER_SOURCE, rootDir);
   const sourceRecord = readText(SURFACE_RECORD_SOURCE, rootDir);
   const runnerSource = require("../utils/test-catalog").readRunnerCatalog(rootDir);

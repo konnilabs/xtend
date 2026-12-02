@@ -1,3 +1,4 @@
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const path = require('path');
 const {
   createSuiteContext,
@@ -101,7 +102,7 @@ function assertSourcesExposeProfile(context, rootDir, components, schema, label)
       'x-surface-manager': 'components/xsurfacemanager.js',
       'x-lightbox': 'components/xlightbox.js'
     }[tag] || relativePath;
-    const source = readText(fallbackPath, rootDir);
+    const source = readComponentSource(fallbackPath, rootDir);
     context.assertIncludes(source, 'xtend.rmt.component-contract.v1', `${tag} exposes RMT component contract`);
     context.assertIncludes(source, schema, `${tag} exposes ${label}`);
   });

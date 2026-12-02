@@ -13,6 +13,7 @@ const {
 const {
   syntaxCheckFile
 } = require('../utils/process');
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 
 const RMT_COMPONENT_CAPABILITY_REGISTRY_PATH = 'xtendrmt/rmt-component-capability-registry.js';
 const RMT_COMPONENT_CAPABILITY_REGISTRY_TYPES = 'xtendrmt/rmt-component-capability-registry.d.ts';
@@ -37,7 +38,7 @@ function assertTextIncludesAll(context, text, expected, label) {
 function createSourceTexts(manifest, rootDir) {
   return Object.fromEntries(Object.entries(manifest).map(([tag, modulePath]) => [
     tag,
-    readText(path.join('components', modulePath.replace(/^\.\//u, '')), rootDir)
+    readComponentSource(path.join('components', modulePath.replace(/^\.\//u, '')), rootDir)
   ]));
 }
 

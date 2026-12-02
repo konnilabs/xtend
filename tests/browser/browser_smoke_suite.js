@@ -1,3 +1,4 @@
+const { componentRegistersCustomElement, readComponentSource } = require('../components/helpers/component-source.cjs');
 const http = require('http');
 const { normalizeEngine, runFixture } = require('../../tools/browser-hypervisor');
 const {
@@ -180,7 +181,7 @@ function createStaticServer(rootDir, defaultFixturePath = CUSTOM_ELEMENT_FIXTURE
 
 function assertCustomElementFixtureContract(context, rootDir) {
   const fixture = readText(CUSTOM_ELEMENT_FIXTURE_PATH, rootDir);
-  const componentSource = readText(XALERT_COMPONENT_PATH, rootDir);
+  const componentSource = readComponentSource(XALERT_COMPONENT_PATH, rootDir);
   context.assert(fixture.includes('<x-alert'), 'Browser fixture contains an XTend custom element');
   context.assert(fixture.includes('/components/xalert.js'), 'Browser fixture loads the x-alert component script');
   context.assert(fixture.includes('__xtendBrowserSmokeResult'), 'Browser fixture exposes a smoke result object');
@@ -188,7 +189,7 @@ function assertCustomElementFixtureContract(context, rootDir) {
   context.assert(fixture.includes("recordCheck('shadow root rendered'"), 'Browser fixture verifies shadow DOM rendering');
   context.assert(fixture.includes("recordCheck('body visible'"), 'Browser fixture verifies visible UI activation');
   context.assert(fixture.includes("recordCheck('state synchronized'"), 'Browser fixture verifies state synchronization');
-  context.assert(componentSource.includes("customElements.define('x-alert'"), 'x-alert source registers the Custom Element');
+  context.assert(componentRegistersCustomElement(XALERT_COMPONENT_PATH, 'x-alert', rootDir), 'x-alert source registers the Custom Element');
   context.assert(componentSource.includes("attachShadow({ mode: 'open' })"), 'x-alert source creates open shadow DOM');
   context.assert(componentSource.includes('xtend.component.x-alert.'), 'x-alert source uses the canonical state key');
   context.assert(componentSource.includes('alert-dismissed'), 'x-alert source exposes its dismissal event contract');
@@ -235,11 +236,11 @@ function assertCoreFlowFixtureContract(context, rootDir) {
   const manifest = readJson(CORE_FLOW_MANIFEST_PATH, rootDir);
   const loaderSource = readText('xtend-loader.js', rootDir);
   const apiSource = readText('api.js', rootDir);
-  const routerSource = readText('components/xrouter.js', rootDir);
-  const themeSource = readText('components/xtheme.js', rootDir);
-  const dialogSource = readText('components/xdialog.js', rootDir);
-  const modalSource = readText('components/xmodal.js', rootDir);
-  const toastSource = readText('components/xtoast.js', rootDir);
+  const routerSource = readComponentSource('components/xrouter.js', rootDir);
+  const themeSource = readComponentSource('components/xtheme.js', rootDir);
+  const dialogSource = readComponentSource('components/xdialog.js', rootDir);
+  const modalSource = readComponentSource('components/xmodal.js', rootDir);
+  const toastSource = readComponentSource('components/xtoast.js', rootDir);
 
   context.assert(fixture.includes('/xtend-loader.js'), 'Core flow fixture loads the XTend loader');
   context.assert(fixture.includes('type="module" src="/xtend-loader.js"'), 'Core flow fixture loads the canonical ESM XTend loader');
@@ -298,9 +299,7 @@ function assertCoreFlowFixtureContract(context, rootDir) {
 function assertRmtXRouterXtendFixtureContract(context, rootDir) {
   const fixture = readText(RMT_XROUTER_XTEND_FIXTURE_PATH, rootDir);
   const rmtRuntime = readText('xtendrmt/rmt-runtime.browser.js', rootDir);
-  const routerSource = readText('components/xrouter.js', rootDir);
-  const sectionSource = readText('components/xsection.js', rootDir);
-  const cardsSource = readText('components/xcards.js', rootDir);
+  const routerSource = readComponentSource('components/xrouter.js', rootDir);
 
   context.assert(fixture.includes('/xtendrmt/rmt-runtime.browser.js'), 'XTendRMT browser fixture loads the browser runtime bundle');
   context.assert(fixture.includes('/components/xrouter.js'), 'XTendRMT browser fixture loads XRouter');
@@ -326,8 +325,8 @@ function assertRmtXRouterXtendFixtureContract(context, rootDir) {
   context.assert(rmtRuntime.includes('createRmtStateSchedulerDiagnosticsBridge'), 'RMT browser runtime exposes productive bridge factory');
   context.assert(routerSource.includes('registerRoutes(routes = [], options = {})'), 'XRouter source supports runtime route registration');
   context.assert(routerSource.includes('xrouter-routes-registered'), 'XRouter source emits runtime route registration signal');
-  context.assert(sectionSource.includes('customElements.define("x-section"'), 'x-section source registers the Custom Element');
-  context.assert(cardsSource.includes('customElements.define("x-card"'), 'x-card source registers the Custom Element');
+  context.assert(componentRegistersCustomElement('components/xsection.js', 'x-section', rootDir), 'x-section source registers the Custom Element');
+  context.assert(componentRegistersCustomElement('components/xcards.js', 'x-card', rootDir), 'x-card source registers the Custom Element');
 }
 
 function assertRmtFirstDemoFixtureContract(context, rootDir) {
@@ -405,13 +404,13 @@ function assertRmtLifecycleDemoFixtureContract(context, rootDir) {
 
 function assertSurfaceManagerQualityFixtureContract(context, rootDir) {
   const fixture = readText(SURFACE_MANAGER_QUALITY_SMOKE_FIXTURE_PATH, rootDir);
-  const managerSource = readText('components/xsurfacemanager.js', rootDir);
-  const windowSource = readText('components/xsurfacewindow.js', rootDir);
-  const sidePanelSource = readText('components/xsidepanel.js', rootDir);
+  const managerSource = readComponentSource('components/xsurfacemanager.js', rootDir);
+  const windowSource = readComponentSource('components/xsurfacewindow.js', rootDir);
+  const sidePanelSource = readComponentSource('components/xsidepanel.js', rootDir);
   const overlayBridgeSource = readText('components/xsurfaceoverlay-bridge.js', rootDir);
-  const modalSource = readText('components/xmodal.js', rootDir);
-  const dialogSource = readText('components/xdialog.js', rootDir);
-  const drawerSource = readText('components/xdrawer.js', rootDir);
+  const modalSource = readComponentSource('components/xmodal.js', rootDir);
+  const dialogSource = readComponentSource('components/xdialog.js', rootDir);
+  const drawerSource = readComponentSource('components/xdrawer.js', rootDir);
 
   context.assert(fixture.includes('xtend.surface.quality-gates.browser-smoke.v1'), 'SurfaceManager quality fixture exposes stable browser contract');
   context.assert(fixture.includes('__xtendSurfaceQualitySmokeResult'), 'SurfaceManager quality fixture exposes smoke result');
@@ -464,7 +463,7 @@ function assertSurfaceManagerQualityFixtureContract(context, rootDir) {
 function assertSurfaceManagerBrowserLabFixtureContract(context, rootDir) {
   const fixture = readText(SURFACE_MANAGER_BROWSER_LAB_FIXTURE_PATH, rootDir);
   const baseline = readJson('tests/browser/visual-baselines/surface-manager-browser-lab.dom-baseline.json', rootDir);
-  const managerSource = readText('components/xsurfacemanager.js', rootDir);
+  const managerSource = readComponentSource('components/xsurfacemanager.js', rootDir);
   const loaderSource = readText('xtend-loader.js', rootDir);
 
   context.assert(fixture.includes('xtend.surface.browser-lab.v1'), 'SurfaceManager Browser Lab fixture exposes stable browser contract');
@@ -513,10 +512,10 @@ function assertSurfaceManagerBrowserLabFixtureContract(context, rootDir) {
 
 function assertEpic18VendorBugfixFixtureContract(context, rootDir) {
   const fixture = readText(EPIC18_VENDOR_BUGFIX_FIXTURE_PATH, rootDir);
-  const tooltipSource = readText('components/xtooltip.js', rootDir);
-  const playerSource = readText('components/xplayer.js', rootDir);
-  const windowSource = readText('components/xsurfacewindow.js', rootDir);
-  const sidePanelSource = readText('components/xsidepanel.js', rootDir);
+  const tooltipSource = readComponentSource('components/xtooltip.js', rootDir);
+  const playerSource = readComponentSource('components/xplayer.js', rootDir);
+  const windowSource = readComponentSource('components/xsurfacewindow.js', rootDir);
+  const sidePanelSource = readComponentSource('components/xsidepanel.js', rootDir);
   const controllerSource = readText('components/xsurfacemanager-controller.js', rootDir);
 
   context.assert(fixture.includes('xtend.epic18.vendor-component-bugfix.browser-smoke.v1'), 'Epic 18 vendor fixture exposes stable browser contract');
@@ -563,12 +562,12 @@ function assertEpic18VendorBugfixFixtureContract(context, rootDir) {
 
 function assertA11yFocusKeyboardFixtureContract(context, rootDir) {
   const fixture = readText(A11Y_FOCUS_KEYBOARD_FIXTURE_PATH, rootDir);
-  const linkSource = readText('components/xlink.js', rootDir);
-  const modalSource = readText('components/xmodal.js', rootDir);
-  const dialogSource = readText('components/xdialog.js', rootDir);
-  const inputSource = readText('components/xinput.js', rootDir);
-  const formSource = readText('components/xform.js', rootDir);
-  const tabsSource = readText('components/xtabs.js', rootDir);
+  const linkSource = readComponentSource('components/xlink.js', rootDir);
+  const modalSource = readComponentSource('components/xmodal.js', rootDir);
+  const dialogSource = readComponentSource('components/xdialog.js', rootDir);
+  const inputSource = readComponentSource('components/xinput.js', rootDir);
+  const formSource = readComponentSource('components/xform.js', rootDir);
+  const tabsSource = readComponentSource('components/xtabs.js', rootDir);
 
   context.assert(fixture.includes('xtend.a11y.browser-keyboard-smoke.v1'), 'A11y keyboard fixture exposes stable browser contract');
   context.assert(fixture.includes('/xtend-loader.js'), 'A11y keyboard fixture loads the XTend loader');
@@ -609,13 +608,13 @@ function assertA11yFocusKeyboardFixtureContract(context, rootDir) {
 function assertEpic11UxCompatibilityFixtureContract(context, rootDir) {
   const fixture = readText(EPIC11_UX_COMPATIBILITY_FIXTURE_PATH, rootDir);
   const manifest = readJson(CORE_FLOW_MANIFEST_PATH, rootDir);
-  const inputSource = readText('components/xinput.js', rootDir);
-  const formSource = readText('components/xform.js', rootDir);
-  const modalSource = readText('components/xmodal.js', rootDir);
-  const routerSource = readText('components/xrouter.js', rootDir);
-  const statusSource = readText('components/xstatus.js', rootDir);
-  const progressSource = readText('components/xprogress.js', rootDir);
-  const playerSource = readText('components/xplayer.js', rootDir);
+  const inputSource = readComponentSource('components/xinput.js', rootDir);
+  const formSource = readComponentSource('components/xform.js', rootDir);
+  const modalSource = readComponentSource('components/xmodal.js', rootDir);
+  const routerSource = readComponentSource('components/xrouter.js', rootDir);
+  const statusSource = readComponentSource('components/xstatus.js', rootDir);
+  const progressSource = readComponentSource('components/xprogress.js', rootDir);
+  const playerSource = readComponentSource('components/xplayer.js', rootDir);
 
   context.assert(fixture.includes('xtend.epic11.component-ux-browser-smokes.v1'), 'Epic 11 UX fixture exposes stable browser contract');
   context.assert(fixture.includes('/xtend-loader.js'), 'Epic 11 UX fixture loads the XTend loader');

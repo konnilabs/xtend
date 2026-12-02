@@ -1,3 +1,4 @@
+const { readComponentSource } = require('../components/helpers/component-source.cjs');
 const path = require('path');
 const {
   createSuiteContext,
@@ -134,11 +135,11 @@ function runNativeFirstOverlayFocusSuite(options = {}) {
     'components/xsurfaceportal.js',
     'components/xsurfacemanager.js'
   ].forEach((filePath) => {
-    const source = readText(filePath, rootDir);
+    const source = readComponentSource(filePath, rootDir);
     context.assertIncludes(source, 'xtend.rmt.component-contract.v1', `${filePath} exposes RMT component metadata`);
   });
 
-  const manager = readText('components/xsurfacemanager.js', rootDir);
+  const manager = readComponentSource('components/xsurfacemanager.js', rootDir);
   assertIncludesAll(context, manager, [
     'xtend.surface.stack-policy.v1',
     'applyStackPolicy',

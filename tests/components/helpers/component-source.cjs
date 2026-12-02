@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { sourceRegistersCustomElement } = require('../../schemas/custom-element-registration.cjs');
 
 // Contract checks must inspect the class implementation after the legacy entry
 // was split. Follow only explicit local definition/core imports, never infer an
@@ -37,4 +38,24 @@ function resolveComponentImplementationPath(relativePath, rootDir = path.resolve
   return path.resolve(rootDir, implementation ? implementation.path : relativePath);
 }
 
-module.exports = { readComponentSource, readComponentSourceFiles, resolveComponentImplementationPath };
+function componentRegistersCustomElement(relativePath, tag, rootDir = path.resolve(__dirname, '../../..')) {
+  const [entry, ...definitions] = readComponentSourceFiles(relativePath, rootDir);
+  const sources = new Map(definitions.map(({ path, source }) => [path, source]));
+  const registrarPath = 'components/native-managed.js';
+  return sourceRegistersCustomElement({
+    typescript: require('typescript'),
+    sourcePath: entry.path,
+    source: entry.source,
+    tag,
+    readSource: (file) => file === registrarPath
+      ? fs.readFileSync(path.resolve(rootDir, registrarPath), 'utf8')
+      : sources.get(file)
+  });
+}
+
+module.exports = {
+  componentRegistersCustomElement,
+  readComponentSource,
+  readComponentSourceFiles,
+  resolveComponentImplementationPath
+};

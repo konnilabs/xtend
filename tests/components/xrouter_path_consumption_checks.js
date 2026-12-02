@@ -1,27 +1,40 @@
 'use strict';
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
+const typescript = require('typescript');
+const { componentRegistersCustomElement, resolveComponentImplementationPath } = require('./helpers/component-source.cjs');
 
 function runXRouterPathConsumptionChecks({ rootDir }) {
   const passes = [], failures = [];
-  const source = fs.readFileSync(path.join(rootDir, 'components/xrouter.js'), 'utf8');
-  const importLine = "import { xtendState } from './xtend-state.js';";
-  assert(source.startsWith(importLine), 'Review the component module boundary before testing');
-  let XRouter;
-  // Exercise the actual class. Only its state import and DOM registration are
-  // isolated; matching and SSR methods are neither copied nor reimplemented.
-  vm.runInNewContext(source.slice(importLine.length), {
-    HTMLElement: class {}, URL, xtendState: {},
-    customElements: {
-      define(name, ctor) {
-        assert(['x-route', 'x-router'].includes(name));
-        if (name === 'x-router') XRouter = ctor;
-      }
-    }
+  const entry = 'components/xrouter.js';
+  const fileName = resolveComponentImplementationPath(entry, rootDir);
+  const source = fs.readFileSync(fileName, 'utf8');
+  const dependencies = new Map([
+    ['./native-managed.js', { markManagedComponentClass() {} }],
+    ['./native-platform.js', { managedPlatformProfile() {} }],
+    ['./xrouter-url-state.js', {}],
+    ['./xtend-state.definition.js', { xtendState: {} }]
+  ]);
+  const exports = {};
+  const { outputText } = typescript.transpileModule(source, {
+    fileName,
+    compilerOptions: { module: typescript.ModuleKind.CommonJS, target: typescript.ScriptTarget.ES2022 }
   });
-  assert(XRouter, 'Actual router class must register');
+  // Run the deployed route and SSR implementation with an isolated DOM and
+  // reviewed module dependencies. Check real Classic registration separately.
+  vm.runInNewContext(outputText, {
+    HTMLElement: class {},
+    URL,
+    exports,
+    require(specifier) {
+      assert(dependencies.has(specifier), `Review the router test dependency ${specifier}`);
+      return dependencies.get(specifier);
+    }
+  }, { filename: fileName });
+  const { XRouter } = exports;
+  assert.equal(typeof XRouter, 'function', 'Actual router class must be exported');
+  assert(componentRegistersCustomElement(entry, 'x-router', rootDir), 'Actual router class must register');
   const route = (path, component, extra = {}) => ({
     path, component, ...extra, tagName: 'X-ROUTE',
     getAttribute(name) {

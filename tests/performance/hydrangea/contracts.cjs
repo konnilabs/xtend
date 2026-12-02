@@ -36,14 +36,15 @@ async function legacy(source) {
 }
 async function main() {
   const capture = process.argv.includes('--capture');
-  const expectedPath = path.join(__dirname, 'evidence/contracts.json');
+  // The earlier capture remains the reference for the vNext compiler envelope.
+  const expectedPath = path.join(__dirname, 'evidence/contracts-v4.json');
   const expected = capture ? {} : JSON.parse(fs.readFileSync(expectedPath));
   for (const fixture of fixtures) {
     const old = await legacy(fixture.source);
     const hashes = Object.fromEntries(Object.entries(old).map(([key, value]) => [key, digest(value)]));
     if (capture) expected[fixture.name] = hashes;
     else {
-      assert.deepStrictEqual(hashes, expected[fixture.name], fixture.name + ': legacy contract changed');
+      assert.deepStrictEqual(hashes, expected[fixture.name], fixture.name + ': Classic contract changed');
       const assembler = require('../../../xtend-builder/generators/rmt-kernel-lab');
       const assembleOne = assembler.createRmtKernelSourceArtifact;
       let unsharedAssemblies = 0;

@@ -386,7 +386,7 @@ async function runDocsPhpSsrPrehydrationSuite(options = {}) {
   const runner = require("../utils/test-catalog").readRunnerCatalog(rootDir);
   const indexPhp = readText('docs/index.php', rootDir);
   const pageLoader = readText('docs/utils/page/route-controller.mjs', rootDir);
-  const routerSource = readText('components/xrouter.js', rootDir);
+  const routerSource = readText('components/xrouter.definition.js', rootDir);
   const ssrCodeEnhancementSource = (pageLoader.match(
     /function scheduleDocsSsrCodeEnhancement\([\s\S]*?(?=\nfunction bindDocsDemoInteractions)/u
   ) || [''])[0];
@@ -676,7 +676,9 @@ async function runDocsPhpSsrPrehydrationSuite(options = {}) {
   });
   context.assert(!pageLoader.includes("removeAttribute('data-xrouter-adoption-pending')"), 'Page controller leaves adoption-pending release exclusively to XRouter');
   context.assert(routerSource.includes('_releasePrerenderedRoutePending(candidate)') && routerSource.includes('xrouter-adoption-pending-released'), 'XRouter owns the exactly-once pending release API');
-  context.assert(routerSource.indexOf('const result = await adopt(adoptionContext);') < routerSource.indexOf('this._releasePrerenderedRoutePending(candidate);'), 'XRouter releases pending only after successful adoption');
+  const adoptionCall = routerSource.indexOf('const result = await adopt(adoptionContext);');
+  const pendingRelease = routerSource.indexOf('this._releasePrerenderedRoutePending(candidate);');
+  context.assert(adoptionCall >= 0 && pendingRelease > adoptionCall, 'XRouter releases pending only after successful adoption');
   context.assert(pageLoader.includes('data-rmt-ssr-reused'), 'Page loader marks reused SSR shells');
   context.assert(pageLoader.includes('createRmtDocsShell'), 'Page loader keeps the client fallback shell');
   context.assert(pageLoader.includes("data-docs-shell-reused', 'ssr'"), 'Page loader prefers SSR shell reuse before fallback');
