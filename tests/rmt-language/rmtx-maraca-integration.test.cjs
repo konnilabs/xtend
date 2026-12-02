@@ -235,8 +235,9 @@ test('generated RMTX dependency closure runs the actual packed standalone CLI wi
   fs.cpSync(path.dirname(require.resolve('typescript/package.json')), path.join(modules, 'typescript'), { recursive: true });
   const guard = path.join(app, 'assert-no-checkout.cjs');
   fs.writeFileSync(guard, `process.once('exit',()=>{const app=${JSON.stringify(app)};const leak=Object.keys(require.cache).find(file=>!file.startsWith(app+require('node:path').sep));if(leak){console.error('Unexpected module outside the scaffold closure: '+leak);process.exitCode=1;}});`);
-  const checked = spawnSync(process.execPath, ['--require', guard, path.join(cliDirectory, 'scaffold.js'), 'rmt', 'check', 'src/app.rmtx', '--project', '--source-syntax', 'rmtx', '--rmtx-syntax-version', '8.0.0', '--json'],
-    { cwd: app, encoding: 'utf8', timeout: 30000, env: { ...process.env, NODE_PATH: '' } });
+  // The parent keeps CI's warning policy. The packed consumer must start without checkout preloads.
+  const checked = spawnSync(process.execPath, ['--no-global-search-paths', '--require', guard, path.join(cliDirectory, 'scaffold.js'), 'rmt', 'check', 'src/app.rmtx', '--project', '--source-syntax', 'rmtx', '--rmtx-syntax-version', '8.0.0', '--json'],
+    { cwd: app, encoding: 'utf8', timeout: 30000, env: { ...process.env, NODE_PATH: '', NODE_OPTIONS: '' } });
   assert.equal(checked.status, 0, checked.stderr + checked.stdout);
   const result = JSON.parse(checked.stdout);
   assert.equal(result.schema, 'xtend.rmt.project-check.v1'); assert.equal(result.ok, true);

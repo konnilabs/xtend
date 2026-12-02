@@ -742,7 +742,7 @@
     },
     {
      "path": "tests/rmt-language/rmtx-maraca-integration.test.cjs",
-     "sha256": "166415981d10fe3b58fe565adbc81883be41480bfaf68e46446107cd0cf66559"
+     "sha256": "82533f2746390733e89fb45bcb06e2eb2642d59292f33eb699a40b5862d10346"
     },
     {
      "path": "tests/rmt-language/rmtx-orchestration.test.cjs",

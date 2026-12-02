@@ -75,7 +75,7 @@
     "tests/rmt-language/rmtx-extended-operators.test.cjs": "526e78ba7560cf44e4218932c98ef770c084a8b8e353296ead94c417ef41bfa2",
     "tests/rmt-language/rmtx-inline-components.test.cjs": "d66011cef63bba174d902817e3e237462f28b784c1a73762ded7885368a4f743",
     "tests/rmt-language/rmtx-lifecycle.test.cjs": "7534a57982b623e3cfe412bfb68b079a9bbeb474a10eef14daf119814442c178",
-    "tests/rmt-language/rmtx-maraca-integration.test.cjs": "166415981d10fe3b58fe565adbc81883be41480bfaf68e46446107cd0cf66559",
+    "tests/rmt-language/rmtx-maraca-integration.test.cjs": "82533f2746390733e89fb45bcb06e2eb2642d59292f33eb699a40b5862d10346",
     "tests/rmt-language/rmtx-native-view.test.cjs": "5f22012ce4f75e63171399fa9857116ec1164c51ba1d3fc968665343dd585185",
     "tests/rmt-language/rmtx-operator-profiles.test.cjs": "c3af3164ca9818ca5de7d24730a77af289f054be922440180299cec40ddba1cb",
     "tests/rmt-language/rmtx-orchestration.test.cjs": "b95d92df75056d67cfa915acb068192048353c3863cfa141d74512712ce5b1b3",

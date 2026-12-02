@@ -41,7 +41,7 @@
     "tests/release/preparation-gates.test.cjs": "8d338556bf0e0324e2df6a1c3288a4ed059eafa6e2bed036a6c0d46812c28544",
     "tests/rmt-language/backend-ast-result.test.cjs": "42a0f3a7b56c698dbc7492eab5010d48a6a769ffb190eea174a2d32054017b17",
     "tests/rmt-language/rmtx-frontend.test.cjs": "ee3912e8a2ac05dc87d7dc1013e22b7a8a1a8a9939fdb3fcd19a8fb14466e0dc",
-    "tests/rmt-language/rmtx-maraca-integration.test.cjs": "166415981d10fe3b58fe565adbc81883be41480bfaf68e46446107cd0cf66559",
+    "tests/rmt-language/rmtx-maraca-integration.test.cjs": "82533f2746390733e89fb45bcb06e2eb2642d59292f33eb699a40b5862d10346",
     "tests/xtensions/xtensions_runtime_gate_suite.js": "314787f8eff29d10e0b5abff1461326fe35c98ede61443eace7488ed18dd7bbd",
     "tools/package.json": "05b600248508118d8d29b43f0c71aa1b07649277d30aa2d2016f660bfe31e101",
     "tools/rmt-language/classic-ast-contract.js": "3e17596b6615c7ca5528bb5a72551143e1d3403d8a8c606cf83569d71a3c79d4",
