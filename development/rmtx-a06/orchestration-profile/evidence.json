@@ -93,7 +93,7 @@
     "package.json": "f7c173d0fbf1ee9a050874bd865b4f438525c7e1be39fdf7eb137c826d2a2cd3",
     "scripts/check_release_preparation.cjs": "1eb7f652f9cdbed339d31ce0e21c07a90fa831b46b2fbc542ec319e00d38a10a",
     "scripts/sync_rmt_compiler_contracts.cjs": "1764f0adb1e20edde7979fae5dce6784bd01b08772df48c3acd1c309033412cc",
-    "scripts/test-runner/catalog.json": "45d415e5206baa6f48e1f56d41f6429cb826674db1167d2ef4e350051fc00ec8",
+    "scripts/test-runner/catalog.json": "2191f83df20479474b93c53caa114d9d0ff4513eb519185f6395e354214857a4",
     "tests/release/preparation-gates.test.cjs": "8d338556bf0e0324e2df6a1c3288a4ed059eafa6e2bed036a6c0d46812c28544",
     "tests/rmt-language/action-input-contract.test.cjs": "b3a2bf518adb2bf03836224d5537872e1a316d9f8a41f71922706cfd4f7cc27d",
     "tests/rmt-language/fixtures/rmtx-host-scopes-consumer.ts": "e6baa9ecd6005848764d20b35fba324606ee30583f44a928d8d7cc4d31994a56",

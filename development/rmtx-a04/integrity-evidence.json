@@ -78,7 +78,7 @@
     ".github/workflows/xtend-default-gates.yml": "12daa6eaba2b18e1c2638f0f0faca5cf15d75715d2f381d58f0c711d2262cdb1",
     ".github/workflows/xtend-migration-completion.yml": "01ab431cd6c2658a4e346a59bda0cd6117aab169addf580b026bd33d1265d659",
     ".github/workflows/xtend-nightly-build.yml": "e71009ac2150cbcbcd6b3f1aff8503a2f4fb75f7febc10b2cacc0a9f92abc30a",
-    "scripts/test-runner/catalog.json": "45d415e5206baa6f48e1f56d41f6429cb826674db1167d2ef4e350051fc00ec8",
+    "scripts/test-runner/catalog.json": "2191f83df20479474b93c53caa114d9d0ff4513eb519185f6395e354214857a4",
     "xtend-maraca/index.js": "efd82c2cbbc0009d96549060f4db0694042877864dd9058783c0936127949a7d",
     "xtend-maraca/xtension-deployment.js": "5af715278000c4a104e4e43e8c26da10d78279bb314d7f725e3966c6a37d2228",
     "xtend-maraca/xtension-composition.js": "2993a3229d76a4f4cb275d7e82033b1269d5b11157116bc05117bea4eca2aa15",

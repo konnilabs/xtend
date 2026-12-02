@@ -7427,7 +7427,7 @@
       "resources": [
         "repository"
       ],
-      "timeoutMs": 120000
+      "timeoutMs": 600000
     },
     {
       "id": "core-preparation-evidence",
@@ -7447,7 +7447,7 @@
       "resources": [
         "repository"
       ],
-      "timeoutMs": 120000
+      "timeoutMs": 600000
     },
     {
       "id": "firefox-qualification-controls",

@@ -59,7 +59,7 @@
     "development/rmtx-a06/scoped-reference.cjs": "23a6501789126f50650f41bd67075a97391746b960097203874f00090365bf19",
     "development/rmtx-a06/two-host-reference.cjs": "64084cf748ed44586bb0eecd3a8e15fcbc4b7e967ca0c4e1b96ad00b3c7fcc08",
     "scripts/check_release_preparation.cjs": "1eb7f652f9cdbed339d31ce0e21c07a90fa831b46b2fbc542ec319e00d38a10a",
-    "scripts/test-runner/catalog.json": "45d415e5206baa6f48e1f56d41f6429cb826674db1167d2ef4e350051fc00ec8",
+    "scripts/test-runner/catalog.json": "2191f83df20479474b93c53caa114d9d0ff4513eb519185f6395e354214857a4",
     "tests/release/preparation-gates.test.cjs": "8d338556bf0e0324e2df6a1c3288a4ed059eafa6e2bed036a6c0d46812c28544",
     "tests/rmt-language/fixtures/rmtx-host-scopes-consumer.ts": "e6baa9ecd6005848764d20b35fba324606ee30583f44a928d8d7cc4d31994a56",
     "tests/rmt-language/rmtx-host-scopes.test.cjs": "6bb83de69b8858179c7924ac6f2ea10ac6695fead9f88fbda61e09e0fafed6a1",

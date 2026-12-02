@@ -77,7 +77,7 @@
     "package.json": "f7c173d0fbf1ee9a050874bd865b4f438525c7e1be39fdf7eb137c826d2a2cd3",
     "scripts/check_release_preparation.cjs": "1eb7f652f9cdbed339d31ce0e21c07a90fa831b46b2fbc542ec319e00d38a10a",
     "scripts/sync_rmt_compiler_contracts.cjs": "1764f0adb1e20edde7979fae5dce6784bd01b08772df48c3acd1c309033412cc",
-    "scripts/test-runner/catalog.json": "45d415e5206baa6f48e1f56d41f6429cb826674db1167d2ef4e350051fc00ec8",
+    "scripts/test-runner/catalog.json": "2191f83df20479474b93c53caa114d9d0ff4513eb519185f6395e354214857a4",
     "tests/maraca/rmtx-lifecycle.test.mjs": "ffc9507839f857126b98d9c88eb95ce9bcdc44127d6829e811b17075b823239e",
     "tests/maraca/rmtx-native-boundaries.test.mjs": "4d0504d1a94109a96cf1abdcf08ee21ff2d5674ac5fa2fd8d1078f48f32914cc",
     "tests/maraca/rmtx-orchestration.test.mjs": "b81d16152d0cb333d7cf465dbd6ca411fecd1d60360c3f45d18c2dabfe064662",
