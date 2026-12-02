@@ -12906,6 +12906,7 @@
       ],
       "requires": [
         "full-release-gates",
+        "rmtx-release-acceptance",
         "rmt-vnext-primitive-gates",
         "package-structure",
         "conditional-network-evidence",

@@ -12,6 +12,13 @@ function source(file){
  // Explicit current shared-validator integrations for the legacy audit. These
  // strengthen its source pin and transfer raw attestation bytes; no payload is
  // relabeled and no Core pipeline gains a Demo dependency.
+ if(file==='scripts/release/artifact.cjs'){
+   const readerStart=code.indexOf('async function inspectTarball(file) {');
+   const readerEnd=code.indexOf('function checkEntrypoints(manifest, files) {',readerStart);
+   if(readerStart<0||readerEnd<=readerStart)throw Error('Historical tarball reader anchor changed');
+   replace(code.slice(readerStart,readerEnd),"const { inspectTarball } = require(__filename);\n\n");
+   replace("const tar = require('tar');\n",'');
+ }
  if(file==='scripts/release/candidates.cjs'){
    const needle="  const pin = JSON.parse(fs.readFileSync(path.join(rootDir, 'product-demos.lock.json')));";
    replace(needle,needle+"\n  require('../../tools/schema-inventory/source-provider.cjs').verifyProductDemoPin(pin);");

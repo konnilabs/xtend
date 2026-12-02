@@ -13,11 +13,13 @@ const historicalPaths = [
 ];
 const historical = historicalPaths[0];
 const policyPath = 'scripts/release/core-projection-policy.json';
+const stateDefinition = 'components/xtend-state.definition.js';
 function fixture(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'branding-membership-')));
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
   const write = (file, content) => {fs.mkdirSync(path.dirname(path.join(root, file)), {recursive: true}); fs.writeFileSync(path.join(root, file), content);};
-  write('components/xtend-state.js', `const LEGACY_STATE_STORAGE_KEY = '${removed}-data';`);
+  write('components/xtend-state.js', "export * from './xtend-state.definition.js';");
+  write(stateDefinition, `const LEGACY_STATE_STORAGE_KEY = '${removed}-data';`);
   historicalPaths.forEach(file => write(file, 'Historical development note'));
   const policy = {productivePaths: [...historicalPaths]};
   const check = () => {write(policyPath, JSON.stringify(policy, null, 2)); return verifyStateBranding({rootDir: root});};
@@ -33,6 +35,8 @@ for (const [name, mutate] of [
   ['active field', f => {f.policy.description=removed;}],
   ['active source path', f => {f.policy.productivePaths.push(`src/${removed}.js`);f.write(`src/${removed}.js`,'const active = true;');}],
   ['active runtime source', f => {f.write('src/runtime.js',`const name = '${removed}';`);}],
+  ['missing state definition', f => {fs.unlinkSync(path.join(f.root,stateDefinition));}],
+  ['duplicate migration literal', f => {fs.appendFileSync(path.join(f.root,stateDefinition),`\nconst name = '${removed}-data';`);}],
   ['other metadata field', f => {f.policy.otherPaths=[historical];}],
   ['missing historical target', f => {fs.unlinkSync(path.join(f.root,historical));}],
   ['different historical path', f => {const p=`development/other-${removed}.md`;f.write(p,'note');f.policy.productivePaths.push(p);}],

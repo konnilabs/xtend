@@ -1,7 +1,7 @@
 {
  "status": "reviewed-core-owned-projection",
  "inventoryFile": "tests/schemas/core-release-inventory.json",
- "inventorySha256": "5b424383f9047b5a48c1f20ba52e428bbe185d9b610385b360b6f7a023e17152",
+ "inventorySha256": "42025412f1ab84beecc33a672c0d6bd9f64a22ecc55c6f64801abd2794410b7b",
  "productivePaths": [
   ".codex",
   ".comments/XScaler ATC.png.xml",
@@ -5327,7 +5327,7 @@
   "xtendrmt/rmt-surface-transition-runtime.js",
   "xtendrmt/rmt.schema.json"
  ],
- "authorityDecisionSha256": "a837635b91b46b614bca928f878b51ba4a470b03706292bf3cbf6d188d0632d0",
+ "authorityDecisionSha256": "0e3a58cbb316191d5d10737fcbb11853bc5e293c7d5639fb887d37ad62a13745",
  "note": "Draft Core source projection for explicit Source8 managed native catalog2. Source1–7, historical authority/release sets and publication guards are retained; new partial contracts receive no invented authority or lock. Root review and final post-capture validation remain required.",
  "coreCandidateAuthoritySha256": "718a479863b185fc3c5c702f1b31e2ca2ceb4a23281b3ce669f1d47446fe82d3"
 }

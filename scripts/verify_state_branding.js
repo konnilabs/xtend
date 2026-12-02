@@ -163,7 +163,8 @@ function verifyStateBranding(options = {}) {
     if (index >= 0) violations.push(`${relativePath}:${lineAt(content, index)}`);
   });
 
-  if (!fs.readFileSync(path.join(rootDir, stateDefinition), 'utf8').includes(expectedStorageMigration)) {
+  if (!files.includes(stateDefinition)
+    || !fs.readFileSync(path.join(rootDir, stateDefinition), 'utf8').includes(expectedStorageMigration)) {
     violations.push(`${stateDefinition}:1`);
   }
 

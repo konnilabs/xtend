@@ -118,6 +118,7 @@ test('release workflow preserves all original gates, canonical packer, direct np
  const job=name=>{const at=workflow.indexOf('  '+name+':\n');assert.ok(at>=0);const next=workflow.slice(at+1).search(/^  [a-z][a-z0-9-]*:\s*$/m);return next<0?workflow.slice(at):workflow.slice(at,at+1+next);};
  const publish=job('npm-publish-latest');assert.match(publish,/environment: npm-publish/);
  for(const gate of [...gates,'release-seal'])assert.ok(publish.includes('      - '+gate+'\n'));
+ assert.ok(publish.includes("needs['rmtx-release-acceptance'].result == 'success'"));
  assert.match(publish,/github.repository == 'konnilabs\/xtend'/);assert.match(publish,/github.ref == 'refs\/heads\/main'/);
  assert.match(workflow,/xtend-npm-publish-global/);assert.match(workflow,/cancel-in-progress: \$\{\{ github.event_name == 'pull_request' \}\}/);
  assert.match(workflow,/publish_to_npm:[\s\S]*?default: false/);

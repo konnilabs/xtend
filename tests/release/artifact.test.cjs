@@ -2,11 +2,70 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const tar = require('tar');
 const { packedFixture, write } = require('./fixtures.cjs');
 const { digest, inspectTarball, checkEntrypoints } = require('../../scripts/release/artifact.cjs');
 const { runConsumers } = require('../../scripts/release/consumer.cjs');
+const { resolveNpmCli } = require('../../scripts/release/toolchain.cjs');
+
+test('historical and current verifiers share the streamed reader for an actual npm pack', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'xtend-actual-packed-stream-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const project = path.join(directory, 'project');
+  fs.mkdirSync(project);
+  const manifest = { name: 'xtend-packed-stream-fixture', version: '1.0.0', files: ['empty.txt', 'payload.bin'] };
+  write(path.join(project, 'package.json'), manifest);
+  fs.writeFileSync(path.join(project, 'README.md'), 'Streaming fixture\n');
+  fs.writeFileSync(path.join(project, 'empty.txt'), '');
+  fs.writeFileSync(path.join(project, 'payload.bin'), Buffer.alloc(128 * 1024 + 17, 0x7f));
+  const npm = resolveNpmCli({ explicit: process.env.XTEND_RELEASE_TEST_NPM_CLI });
+  const [packed] = JSON.parse(execFileSync(process.execPath,
+    [npm, 'pack', '--ignore-scripts', '--offline', '--json', '--pack-destination', directory],
+    { cwd: project, encoding: 'utf8', timeout: 30000 }));
+
+  const historical = require('./legacy-runtime.cjs').load('scripts/release/artifact.cjs');
+  assert.equal(historical.inspectTarball, inspectTarball);
+  const inspected = await historical.inspectTarball(path.join(directory, packed.filename));
+  assert.deepEqual(inspected.manifest, manifest);
+  assert.deepEqual(inspected.files, ['empty.txt', 'package.json', 'payload.bin', 'README.md']
+    .sort((a, b) => a.localeCompare(b)).map(name => {
+      const bytes = fs.readFileSync(path.join(project, name));
+      return { path: name, size: bytes.length, integrity: digest(bytes) };
+    }));
+});
+
+test('streamed inspection rejects empty, missing, truncated, duplicate and forbidden archive entries', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'xtend-archive-admission-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const manifestPath = 'package/package.json', payloadPath = 'package/payload.bin';
+  fs.mkdirSync(path.join(directory, 'package'));
+  write(path.join(directory, manifestPath), { name: 'xtend-admission-fixture', version: '1.0.0' });
+  const payload = Buffer.alloc(16 * 1024, 0xab);
+  fs.writeFileSync(path.join(directory, payloadPath), payload);
+  fs.writeFileSync(path.join(directory, 'package/.npmrc'), 'fixture\n');
+  fs.writeFileSync(path.join(directory, 'outside.txt'), 'fixture\n');
+  const file = path.join(directory, 'fixture.tar');
+
+  fs.writeFileSync(file, Buffer.alloc(1024));
+  await assert.rejects(inspectTarball(file), /TAR_BAD_ARCHIVE: Unrecognized archive format/);
+  await tar.c({ cwd: directory, file }, [payloadPath]);
+  await assert.rejects(inspectTarball(file), /Archive package\.json missing/);
+  await tar.c({ cwd: directory, file }, [manifestPath, payloadPath]);
+  const payloadOffset = fs.readFileSync(file).indexOf(payload);
+  assert.ok(payloadOffset > 0);
+  fs.truncateSync(file, payloadOffset + 1024);
+  await assert.rejects(inspectTarball(file), /truncat|size mismatch/iu);
+  await tar.c({ cwd: directory, file }, [manifestPath, payloadPath, payloadPath]);
+  await assert.rejects(inspectTarball(file), /Duplicate archive file: payload\.bin/);
+  await tar.c({ cwd: directory, file }, [manifestPath, 'package/.npmrc']);
+  await assert.rejects(inspectTarball(file), /Forbidden archive file: \.npmrc/);
+  await tar.c({ cwd: directory, file }, [manifestPath, 'outside.txt']);
+  await assert.rejects(inspectTarball(file), /Archive path outside package\//);
+});
+
 test('ten real fixture .tgz files verify size/SHA-512, source, toolchain, edges, files and bound canary', async t => {
   const f = await packedFixture(t); assert.equal(f.artifact.packages.length, 10);
   assert.ok(f.artifact.packages.every(p => p.files.every(file => file.integrity.startsWith('sha512-'))));

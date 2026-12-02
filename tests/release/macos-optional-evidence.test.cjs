@@ -13,7 +13,7 @@ const optionalWorkflow = read(optionalFile);
 const smokeIds = ['node-native-toolchain-smoke', 'xtend-mcp-vscode-smoke'];
 const optionalIds = ['optional-macos-native-toolchain', 'optional-macos-mcp-vscode'];
 const nodePins = ['24.18.0', '26.5.0'];
-const releaseIds = ['full-release-gates', 'rmt-vnext-primitive-gates', 'package-structure',
+const releaseIds = ['rmtx-release-acceptance', 'full-release-gates', 'rmt-vnext-primitive-gates', 'package-structure',
   'conditional-network-evidence', ...smokeIds, 'laravel-release-gates', 'core-source-artifact',
   'release-prepare', 'core-installed-consumers', 'core-security-browser'];
 const developmentIds = ['core-source-artifact', 'pr-fast-gates', 'rmt-vnext-primitive-gates',
@@ -114,12 +114,17 @@ for (const id of ['development-core-node-rmt', 'release-seal', 'npm-publish-late
     assert.throws(() => assertRequired(requiredWorkflow.replace(job, mutant)), /macOS|optional|absent/);
   });
 }
-for (const id of ['development-core-node-rmt', 'release-seal', 'npm-publish-latest']) for (const smoke of smokeIds) {
-  test('rejects removal of ' + smoke + ' from ' + id, () => {
+const releasePrerequisites = [...smokeIds, 'rmtx-release-acceptance'];
+for (const [id, prerequisites] of [
+  ['development-core-node-rmt', smokeIds],
+  ['release-seal', releasePrerequisites],
+  ['npm-publish-latest', releasePrerequisites]
+]) for (const prerequisite of prerequisites) {
+  test('rejects removal of ' + prerequisite + ' from ' + id, () => {
     const job = jobs(requiredWorkflow)[id];
-    const mutant = job.replace(', ' + smoke, '').replace('      - ' + smoke + '\n', '');
+    const mutant = job.replace(', ' + prerequisite, '').replace('      - ' + prerequisite + '\n', '');
     assert.notEqual(mutant, job);
-    assert.throws(() => assertRequired(requiredWorkflow.replace(job, mutant)));
+    assert.throws(() => assertRequired(requiredWorkflow.replace(job, mutant)), /must retain exact required gates/);
   });
 }
 for (const [label, mutate] of [

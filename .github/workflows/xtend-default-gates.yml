@@ -1333,6 +1333,7 @@ jobs:
           needs['release-seal'].result == 'success' &&
           needs['release-prepare'].result == 'success' &&
           needs['full-release-gates'].result == 'success' &&
+          needs['rmtx-release-acceptance'].result == 'success' &&
           needs['rmt-vnext-primitive-gates'].result == 'success' &&
           needs['package-structure'].result == 'success' &&
           needs['conditional-network-evidence'].result == 'success' &&
@@ -1342,6 +1343,7 @@ jobs:
           needs['core-installed-consumers'].result == 'success' && needs['core-security-browser'].result == 'success' && needs['core-source-artifact'].result == 'success' }}
     needs:
       - full-release-gates
+      - rmtx-release-acceptance
       - rmt-vnext-primitive-gates
       - package-structure
       - conditional-network-evidence

@@ -11,7 +11,9 @@ function runReleaseSafetySuite({ rootDir }) {
     ...fs.readdirSync(path.join(rootDir, 'tests/release')).filter(name => name.endsWith('.test.cjs')).sort().map(name => path.join(rootDir, 'tests/release', name))],
     { cwd: rootDir, env, encoding: 'utf8', timeout: 240000, maxBuffer: 8 * 1024 * 1024 });
   console.log(result.stdout || '');
-  context.assert(!result.error && result.status === 0, result.error?.message || result.stderr || 'Release security and regression tests pass');
+  const failedTests = (result.stdout || '').split('\n').filter(line => /^not ok \d+\b/u.test(line));
+  context.assert(!result.error && result.status === 0,
+    result.error?.message || failedTests.join('\n') || result.stderr || 'Release security and regression tests pass');
   context.assert(Number(result.stdout?.match(/# tests (\d+)/)?.[1]) >= 50, 'Runner reports the executed individual assertions, not only file summaries');
   return context.result();
 }
