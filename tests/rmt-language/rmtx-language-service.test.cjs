@@ -25,6 +25,38 @@ test('virtual TSX checks model fields and native properties against actual autho
   assert(result.diagnostics.every(item => item.uri === doc.uri && !item.filePath.includes('__xtend.tsx')));
 });
 
+test('Windows virtual TSX paths resolve and map diagnostics and definitions back to the original document', () => {
+  const text = header + `<RMT.Program id="app"><RMT.State id="profile" type="object" initial={{title:'Ada'}}/>
+<RMT.Surface id="view"><RMT.View><RMT.Text value={model.profile.title}/>
+<RMT.Text value={model.profile.missing}/></RMT.View></RMT.Surface></RMT.Program>`;
+  // Backslashes exercise TypeScript's path normalization on every test host.
+  const filePath = path.win32.join('C:\\XTend Workspace', 'source.rmtx');
+  const uri = 'file:///C:/XTend%20Workspace/source.rmtx';
+  const doc = { text, filePath, uri, languageId: 'rmtx', version: 1 };
+  const ls = service([doc]);
+  try {
+    ls.updateDocument(doc);
+    const result = ls.analyze(uri);
+    assert.equal(result.diagnostics.length, 1, JSON.stringify(result.diagnostics));
+    const [diagnostic] = result.diagnostics;
+    assert.match(diagnostic.message, /missing/u);
+    assert.equal(diagnostic.uri, uri);
+    assert.equal(diagnostic.filePath, path.resolve(filePath));
+    assert.deepEqual(diagnostic.range.start, position(text, offset(text, 'missing')));
+    const startOffset = text.indexOf('title');
+    const endOffset = startOffset + 'title'.length;
+    assert.deepEqual(ls.definition(uri, position(text, offset(text, 'title'))), [{
+      uri,
+      range: {
+        start: position(text, startOffset),
+        end: position(text, endOffset),
+        startOffset,
+        endOffset
+      }
+    }]);
+  } finally { ls.dispose(); }
+});
+
 test('repeated item and nested repeated item follow their lexical collection types', () => {
   const doc = document(header + `<RMT.Program id="app"><RMT.State id="catalog" type="object" initial={{groups:[{id:'g',products:[{id:1,title:'one'}]}]}}/>
 <RMT.Repeat from={model.catalog.groups} keyBy={item.id}><RMT.Repeat from={item.products} keyBy={item.id}>

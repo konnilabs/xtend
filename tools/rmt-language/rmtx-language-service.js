@@ -360,15 +360,18 @@ function createRmtxLanguageService(options = {}) {
   const syntaxVersion = options.rmtxSyntaxVersion || options.syntaxVersion || '8.0.0';
   options = { ...options, syntaxVersion, rmtxSyntaxVersion: syntaxVersion };
   const rootDir = path.resolve(options.rootDir || process.cwd()), documents = new Map(), virtuals = new Map();
+  // TypeScript uses slash-normalized script paths even when source paths use
+  // Windows separators. Keep the original paths on the virtual documents.
+  const virtualForFile = file => virtuals.get(ts.normalizePath(file));
   const project = options.project || (options.getProjectDocuments ? null : require('./rmt-project').createRmtProject({ rootDir, ...options }));
   let projectVersion = 0;
   const compilerOptions = { strict: true, noEmit: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS,
     moduleResolution: ts.ModuleResolutionKind.Node10, jsx: ts.JsxEmit.Preserve, types: [], ...options.typescriptOptions };
   const host = { getCompilationSettings: () => compilerOptions, getScriptFileNames: () => [...virtuals.keys()],
     getScriptVersion: () => String(projectVersion), getProjectVersion: () => String(projectVersion), getCurrentDirectory: () => rootDir,
-    getDefaultLibFileName: settings => ts.getDefaultLibFilePath(settings), fileExists: file => virtuals.has(file) || ts.sys.fileExists(file),
-    readFile: file => virtuals.get(file)?.text ?? ts.sys.readFile(file), readDirectory: ts.sys.readDirectory, directoryExists: ts.sys.directoryExists,
-    getDirectories: ts.sys.getDirectories, getScriptSnapshot: file => { const text = virtuals.get(file)?.text ?? ts.sys.readFile(file); return typeof text === 'string' ? ts.ScriptSnapshot.fromString(text) : undefined; } };
+    getDefaultLibFileName: settings => ts.getDefaultLibFilePath(settings), fileExists: file => Boolean(virtualForFile(file)) || ts.sys.fileExists(file),
+    readFile: file => virtualForFile(file)?.text ?? ts.sys.readFile(file), readDirectory: ts.sys.readDirectory, directoryExists: ts.sys.directoryExists,
+    getDirectories: ts.sys.getDirectories, getScriptSnapshot: file => { const text = virtualForFile(file)?.text ?? ts.sys.readFile(file); return typeof text === 'string' ? ts.ScriptSnapshot.fromString(text) : undefined; } };
   const languageService = ts.createLanguageService(host);
   function updateDocument(input) {
     const document = normalize(input, rootDir), previous = documents.get(document.uri);
@@ -402,12 +405,13 @@ function createRmtxLanguageService(options = {}) {
     const next = new Map();
     const capturedCatalog = options.componentInterfaceCatalog || project?.analyze?.(document, { recoverImports: true })?.componentInterfaceCatalog;
     for (const item of selected) if (item.languageId === 'rmtx' || /\.rmtx$/iu.test(item.filePath)) {
-      const virtual = createRmtxVirtualDocument(item, { ...options, componentInterfaceCatalog: capturedCatalog, rootDir, documents: selected, projectImports: true }); next.set(virtual.fileName, virtual);
+      const virtual = createRmtxVirtualDocument(item, { ...options, componentInterfaceCatalog: capturedCatalog, rootDir, documents: selected, projectImports: true });
+      next.set(ts.normalizePath(virtual.fileName), virtual);
     }
     if (next.size !== virtuals.size || [...next].some(([name, value]) => virtuals.get(name)?.text !== value.text)) {
       virtuals.clear(); next.forEach((value, name) => virtuals.set(name, value)); projectVersion++;
     }
-    return virtuals.get(document.filePath + '.__xtend.tsx') || { document, sourceProfile: { syntax: 'rmtx', version: options.syntaxVersion || options.rmtxSyntaxVersion || '8.0.0' } };
+    return virtualForFile(document.filePath + '.__xtend.tsx') || { document, sourceProfile: { syntax: 'rmtx', version: options.syntaxVersion || options.rmtxSyntaxVersion || '8.0.0' } };
   }
   function analyze(input) {
     const virtual = refresh(input); if (!virtual) return null;
@@ -449,7 +453,7 @@ function createRmtxLanguageService(options = {}) {
     if (symbol) return symbol.definitions.map(item => tokenLocation(item.token));
     const current = at(input, position); if (!current || current.offset === null) return [];
     return (languageService.getDefinitionAtPosition(current.virtual.fileName, current.offset) || []).map(item => {
-      const virtual = virtuals.get(item.fileName); if (virtual) return virtual.toOriginalSpan(item.textSpan.start, item.textSpan.length);
+      const virtual = virtualForFile(item.fileName); if (virtual) return virtual.toOriginalSpan(item.textSpan.start, item.textSpan.length);
       const source = ts.sys.readFile(item.fileName); if (source === undefined) return null;
       const document = normalize({ filePath: item.fileName, text: source }, rootDir); return { uri: document.uri, range: modelFor(document).rangeForOffsets(item.textSpan.start, item.textSpan.start + item.textSpan.length) };
     }).filter(Boolean).map(({ uri, range }) => ({ uri, range }));
@@ -470,7 +474,7 @@ function createRmtxLanguageService(options = {}) {
     for (const target of definitions) for (const virtual of virtuals.values()) {
       const offset = virtual.toVirtualOffset(target.range.start, target.uri); if (offset === null) continue;
       for (const item of languageService.getReferencesAtPosition(virtual.fileName, offset) || []) {
-        const source = virtuals.get(item.fileName), location = source?.toOriginalSpan(item.textSpan.start, item.textSpan.length); if (!location) continue;
+        const source = virtualForFile(item.fileName), location = source?.toOriginalSpan(item.textSpan.start, item.textSpan.length); if (!location) continue;
         const declaration = definitions.some(item => item.uri === location.uri && JSON.stringify(item.range) === JSON.stringify(location.range));
         if (!includeDeclaration && declaration) continue;
         const key = JSON.stringify([location.uri, location.range]); if (!seen.has(key)) { seen.add(key); results.push({ uri: location.uri, range: location.range }); }
