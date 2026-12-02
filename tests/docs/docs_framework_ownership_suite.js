@@ -68,11 +68,6 @@ async function runDocsFrameworkOwnershipSuite(options = {}) {
   context.assert(!/\.(?:querySelector|querySelectorAll|getAttribute|replaceChildren|dispatchEvent)\b|\.ownerDocument\b|\bCustomEvent\b/u.test(maracaPlanRuntime)
     && /\.(?:querySelector|querySelectorAll|getAttribute|replaceChildren|dispatchEvent)\b|\.ownerDocument\b|\bCustomEvent\b/u.test(maracaViewProjectionAdapter),
   'the Maraca Application Controller contains no direct DOM or host-event operations; the canonical View adapter owns them');
-  context.assert(!maracaPlanRuntime.includes('renderer: runtimes.renderer')
-    && !maracaPlanRuntime.includes('validationRuntime: runtimes.')
-    && !maracaPlanRuntime.includes('transitionRuntime: runtimes.transitions')
-    && !maracaPlanRuntime.includes('resourceManager: runtimes.resourceManager'),
-  'external post-commit contexts do not expose mutable renderer, validation, transition or resource handles');
   context.assert(Boolean(compilerPackage.exports['./tooling-bridge']) && compilerPackage.files.includes('tooling-bridge-client.php'), 'Compiler packages JS and PHP tooling bridge contracts');
   context.assert(compatibilityBridges.every((source) => source.includes('executeToolingBridgeOperation'))
     && compatibilityBridges.every((source) => !/require\(['"](?:\.\.\/tools\/rmt-language|\.\.\/xtend-maraca)/u.test(source)), 'historical bridge entry points are thin tooling-bridge adapters without duplicate compiler runtimes');
@@ -834,15 +829,14 @@ async function runDocsFrameworkOwnershipSuite(options = {}) {
   const completedEffectResult = await effectRuntime.dispatchCommand('effect.play');
   const completedEffectHistory = effectRuntime.snapshot().actions[0].effects[0].value;
   const completedQueuedEffect = completedEffectResult.postCommitEffects[0].value;
-  context.assert(effectPlayer.lastPayload && effectPlayer.lastPayload.src === effectStateValue.src
-    && effectOrder.join(',') === 'url-policy,ensure-component,event,public-method,host-hook'
-    && effectHostContext
+  context.assert(effectHostContext
     && Object.isFrozen(effectHostContext)
     && effectHostContext.modelSnapshot
-    && !Object.prototype.hasOwnProperty.call(effectHostContext, 'renderer')
-    && !Object.prototype.hasOwnProperty.call(effectHostContext, 'validationRuntime')
-    && !Object.prototype.hasOwnProperty.call(effectHostContext, 'transitionRuntime')
-    && !Object.prototype.hasOwnProperty.call(effectHostContext, 'resourceManager')
+    && Object.isFrozen(effectHostContext.modelSnapshot)
+    && ['renderer', 'validationRuntime', 'transitionRuntime', 'resourceManager'].every((name) => !Object.hasOwn(effectHostContext, name)),
+  'external post-commit contexts do not expose mutable renderer, validation, transition or resource handles');
+  context.assert(effectPlayer.lastPayload && effectPlayer.lastPayload.src === effectStateValue.src
+    && effectOrder.join(',') === 'url-policy,ensure-component,event,public-method,host-hook'
     && completedEffectHistory.deferred === false
     && completedEffectHistory.result
     && completedEffectHistory.result.payload.schema === 'xtend.maraca.remote-play.v1'

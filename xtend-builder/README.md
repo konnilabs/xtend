@@ -358,6 +358,19 @@ node xtend-builder/scaffold.js rmt-app-platform \
 
 Der generische `rmt-build` erzeugt Core JSON, XTend Custom Element, App-Modul, HTTP-Host, Browser-Smoke-Fixture und Scaffold Report. `rmt-app-platform` ergänzt App-Platform-Diagnosen und Source Maps.
 
+#### RMTX-Projekte prüfen, überwachen und bauen
+
+```sh
+xt rmt check src/app.rmtx --project --source-syntax rmtx --rmtx-syntax-version 8.0.0 --json
+xt rmt watch src/app.rmtx --project --json
+xt maraca build src/app.rmtx --project --source-syntax rmtx --out dist --json
+xt create app --runtime maraca --design-kit none --source-syntax rmtx --out rmtx-app --write --json
+```
+
+Die Projektprüfung verwendet denselben semantischen Compiler wie MCP. Watch erfasst Änderungen an transitiven Abhängigkeiten, fehlende Importe und Umbenennungen. `Ctrl+C` beendet die Session. Mit `--project` kann ein Classic-Einstieg RMTX importieren. Das native Profil richtet sich nach dem verknüpften Programm. Projektbuilds verwenden einen eigenen versionierten Wrapper um den nativen Plan und die Runtime. Das RMTX-Scaffold erzeugt eine native `.rmtx`-View und importiert eine Classic-Host-Service-Deklaration. Seine Skripte `check`, `watch`, `plan` und `build` nutzen den Projektmodus. Das Material-Preset setzt auf RMT Classic. Source8-SSR und Adoption folgen ihrer eigenen Abnahme.
+
+Mit `--rmtx-providers-file rmtx.providers.json` kann ein Projekt das geprüfte Providerregister auswählen. Eine `rmtx.providers.json` im Projektstamm wird automatisch gefunden. Änderungen an Register, Schnittstellen und Providermodulen invalidieren den gemeinsamen Projektgraphen für Prüfung, Watch und Maraca.
+
 #### XTend-Material-Maraca-App erzeugen
 
 ```bash

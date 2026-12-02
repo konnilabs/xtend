@@ -103,6 +103,10 @@ Die Quellwerkzeuge akzeptieren auch `.rmtx`-Dateien im freigegebenen Workspace. 
 
 Jeder Projekt-/RMTX-Aufruf benötigt auch bei Inlinequellen eine ausdrücklich konfigurierte Workspacewurzel. Imports und optionale Providermetadaten werden innerhalb dieser Wurzel aufgelöst. Bisherige Inlineprüfungen mit Classic v1 funktionieren weiterhin ohne Workspacewurzel.
 
+```json
+{"path":"src/app.rmtx","sourceSyntax":"rmtx","rmtxSyntaxVersion":"8.0.0","project":true}
+```
+
 Compilerprüfung und Diagnosen verwenden dieselben semantischen Prüfungen wie die CLI und melden ursprüngliche Quellbereiche. Neue Projektaufrufe liefern die jeweiligen v2-Ergebnisse; bisherige Classic-Aufrufe behalten v1. Der Maraca-Projektwrapper bewahrt den bestehenden nativen Plan. Classic-Reparaturregeln werden nicht auf RMTX angewandt. Die CSR-Tooling-Unterstützung erteilt keine zusätzliche SSR-/Adoptions- oder Releasefreigabe.
 
 Projektdiagnosen enthalten `workspacePath` und beispielsweise `xtend-workspace:///src/view.rmtx`. Die URI wird gegen den für den Aufruf gewählten Workspace aufgelöst; Pfadsegmente sind prozentkodiert. So bleiben ursprüngliche Quelldatei und Bereiche erhalten, ohne den physischen Workspacepfad offenzulegen. Es handelt sich nicht um eine `file:`-URI.
@@ -123,7 +127,7 @@ Generierte Wissensdateien sind Build-Artefakte und dürfen nicht manuell bearbei
 Für den separaten schreibgeschützten Hosted-Knowledge-Service wird aus dem Repository-Root ein geprüftes lokales Deployment-Bundle exportiert:
 
 ```bash
-node products/xtend-mcp/scripts/export-local-bundle.mjs --out /absoluter/deployment/pfad/bundle
+node products/xtend-mcp/scripts/export-local-bundle.mjs --out /absolute/deployment/bundle
 ```
 
 Der Export enthält keine Zugangsdaten. Er bindet kanonische Dokumente, Kit-Provenienz und relevante Compiler-/Runtimequellen. Sein versionierter Nachweis bezeichnet lokalen Worktree, Git-Ausgangscommit, Änderungsstatus und Inhaltsfingerprint. Seine Snapshot-ID behauptet keine Veröffentlichung auf GitHub main. Der Hosted-Service behält seinen eigenen Token-, Snapshotheader- und Rezept-Paginierungsvertrag. Er ist vom Workspace-stdio-Server zu unterscheiden.
