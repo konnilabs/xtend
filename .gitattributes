@@ -1,2 +1,3 @@
 # Hash-checked MCP knowledge artifacts must remain byte-identical on every runner.
+tools/rmt-language/generated/rmt-ai-developer-kit/** text eol=lf
 products/xtend-mcp/generated/** text eol=lf
