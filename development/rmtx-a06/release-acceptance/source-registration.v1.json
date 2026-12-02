@@ -61,7 +61,7 @@
     },
     {
      "path": "tests/release/rmtx-release-bindings.test.cjs",
-     "sha256": "f649bd448705436fdf15944f8822e3d5bd1b099ddb1aebabb2e78e0dde660c38"
+     "sha256": "892214d91e60d201b34ae7cf0cc24b755b0b7487f2ab95ae259306df58a31fa3"
     },
     {
      "path": "tests/schemas/rmtx-release-registration.test.cjs",
@@ -102,7 +102,7 @@
     },
     {
      "path": "development/rmtx-a06/release-acceptance/release-qualification.md",
-     "sha256": "85913e1811de35ff3401ceb7c38a00b87c1cf1d71c937942311bbefe61a12dee"
+     "sha256": "298d41038c2dbbfe9ee5a77bff2457d64b241f69bef222ddbd9cc64942378af3"
     },
     {
      "path": "scripts/release/core-auth.cjs",

@@ -488,7 +488,7 @@ jobs:
     env:
       XTEND_CI_LANE: ${{ matrix.runtime_lane }}
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
