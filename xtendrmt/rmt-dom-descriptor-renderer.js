@@ -1,5 +1,5 @@
 (function attachRmtDomDescriptorRenderer(globalTarget) {
-  const RMT_DOM_DESCRIPTOR_RENDERER_API_VERSION = '2.5.0';
+  const RMT_DOM_DESCRIPTOR_RENDERER_API_VERSION = '2.7.0';
   const RMT_DOM_SSR_SHELL_REQUEST_SCHEMA = 'xtend.rmt.dom-ssr-shell.v1';
   const RMT_DOM_ADOPTION_REQUEST_SCHEMA = 'xtend.rmt.dom-adoption.v1';
   const NATIVE_SSR_PENDING_ATTRIBUTE = 'data-rmtx-native-pending';
@@ -3544,11 +3544,14 @@
             target = rendererState.nativeRefs.get(JSON.stringify([surfaceId, request.ref, request.keys === undefined ? keys : request.keys]));
         }
         else {
-            const selectors = { input: 'input,textarea,select', control: 'button,input,select,textarea,[tabindex]', surface: '[part~="surface"],[role="dialog"]', close: '[part~="close"],[part~="close-button"],button', menu: '[part~="menu"],nav,[role="menu"]' };
+            const selectors = { input: 'input,textarea,select', control: 'button,a[href],input,select,textarea,[tabindex]', editor: '[contenteditable="true"]', surface: '[part~="surface"],[role="dialog"]', close: '[part~="close"],[part~="close-button"],button', menu: '[part~="menu"],nav,[role="menu"]' };
             if (request.part === 'root')
                 target = element;
-            else if (Object.hasOwn(selectors, request.part))
+            else if (Object.hasOwn(selectors, request.part)) {
+                if (request.part === 'editor' && element.localName !== 'x-writer')
+                    throw new TypeError('The editor focus part belongs to the owned Writer only.');
                 target = element.shadowRoot?.querySelector(selectors[request.part]);
+            }
         }
         if (!target || typeof target.focus !== 'function')
             throw new TypeError('Native focus target is absent from the captured component or owned refs.');
@@ -3562,7 +3565,7 @@
     }
 
     function createNativeAnchorLease(element, request, options, ownerKey) {
-        if (element.localName !== 'x-tooltip' || Object.keys(request).some(key => !['operation', 'ref', 'keys', 'describedBy', 'allowMissing'].includes(key)) || !/^[A-Za-z][A-Za-z0-9_-]*$/.test(request.ref) || request.allowMissing !== undefined && typeof request.allowMissing !== 'boolean')
+        if (element.localName !== 'x-tooltip' || Object.keys(request).some(key => !['operation', 'ref', 'keys', 'describedBy', 'allowMissing'].includes(key)) || typeof request.ref!=='string' || !/^[A-Za-z][A-Za-z0-9_-]*$/.test(request.ref) || request.allowMissing !== undefined && typeof request.allowMissing !== 'boolean')
             throw new TypeError('Tooltip anchors require an explicit local authored ref.');
         const [surfaceId, , keys] = JSON.parse(ownerKey), target = rendererState.nativeRefs.get(JSON.stringify([surfaceId, request.ref, request.keys === undefined ? keys : request.keys]));
         if (!target && request.allowMissing === true)
@@ -3706,11 +3709,42 @@
         return Object.freeze({ ...lease, getRect: lease.measure });
     }
 
+    function createNativePopoverAnchorLease(element, request, options, ownerKey) {
+        const allowed=['schema','apiVersion','ref','keys','allowMissing'];
+        const own=Object.getOwnPropertyDescriptors(request);
+        if(![Object.prototype,null].includes(Object.getPrototypeOf(request))||!['schema','apiVersion','ref'].every(key=>Object.hasOwn(own,key)))throw new TypeError('Popover anchor requests require their own closed record.');
+        if(Reflect.ownKeys(own).some(key=>typeof key!=='string'||!allowed.includes(key)||!Object.hasOwn(own[key],'value')||!own[key].enumerable))throw new TypeError('Popover anchor requests require closed own data.');
+        if(element.localName!=='x-popover' || request.schema!=='xtend.rmt.native-popover-anchor-request.v1' || request.apiVersion!=='1.0.0' || Object.keys(request).some(key=>!allowed.includes(key)) || typeof request.ref!=='string' || !/^[A-Za-z][A-Za-z0-9_-]*$/.test(request.ref) || request.allowMissing!==undefined&&typeof request.allowMissing!=='boolean')
+            throw new TypeError('Popover anchors require their versioned exact local authored-ref request.');
+        const [surfaceId,,keys]=JSON.parse(ownerKey),tuple=request.keys===undefined?keys:request.keys;
+        if(!Array.isArray(tuple)||Object.getPrototypeOf(tuple)!==Array.prototype||Reflect.ownKeys(tuple).some(key=>key!=='length'&&(typeof key!=='string'||!/^(0|[1-9][0-9]*)$/.test(key)||!Object.hasOwn(Object.getOwnPropertyDescriptor(tuple,key),'value'))))throw new TypeError('Popover anchor keys require a data tuple.');
+        if(!Array.isArray(tuple)||tuple.some(key=>typeof key!=='string'&&typeof key!=='number'||typeof key==='number'&&!Number.isFinite(key))||JSON.stringify(tuple)!==JSON.stringify(keys))throw new TypeError('Popover anchors require typed element keys.');
+        const refKey=JSON.stringify([surfaceId,request.ref,tuple]),target=rendererState.nativeRefs.get(refKey);
+        if(!target&&request.allowMissing===true)return null;
+        if(!target||target===element||!rendererState.trackedNodes.has(target))throw new TypeError('Popover anchor must belong to its same exact Surface and typed keys.');
+        let released=false;const removers=new Set();
+        const valid=()=>!released&&!options.signal?.aborted&&options.isCurrent()&&options.root.contains(element)&&options.root.contains(target)&&rendererState.nativeRefKeys.get(element)===ownerKey&&rendererState.nativeRefs.get(refKey)===target&&rendererState.trackedNodes.has(target)&&(target.isConnected||rendererState.pendingRoots.size>0);
+        const current=()=>{if(!valid())throw new TypeError('Popover anchor lease is stale.');};
+        const lease={
+            schema:'xtend.rmt.native-popover-anchor-lease.v1',apiVersion:'1.0.0',isCurrent:valid,
+            measure(){current();const rect=target.getBoundingClientRect(),view=documentTarget.defaultView;return Object.freeze({x:rect.x,y:rect.y,left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,width:rect.width,height:rect.height,viewportWidth:view?.innerWidth||0,viewportHeight:view?.innerHeight||0});},
+            subscribe(handlers){current();if(!handlers||typeof handlers!=='object'||Object.entries(handlers).some(([name,callback])=>!['click','keydown','reposition'].includes(name)||typeof callback!=='function'))throw new TypeError('Popover anchors accept only their declared private subscriptions.');const cleanups=[];
+                for(const[name,callback]of Object.entries(handlers)){const listener=event=>{if(!valid()){lease.release();return;}if(name==='keydown'&&['Enter',' '].includes(event.key))event.preventDefault();if(name==='click'){event.preventDefault();if(element.contains(target))event.stopPropagation();}callback(Object.freeze({source:name,...(name==='keydown'?{key:event.key}:{})}));};
+                    if(name==='reposition'){for(const type of ['resize','scroll']){documentTarget.defaultView?.addEventListener(type,listener,{passive:true,capture:true});cleanups.push(()=>documentTarget.defaultView?.removeEventListener(type,listener,{capture:true}));}}
+                    else{target.addEventListener(name,listener);cleanups.push(()=>target.removeEventListener(name,listener));}}
+                let active=true;const remove=()=>{if(!active)return;active=false;removers.delete(remove);cleanups.forEach(cleanup=>cleanup());};removers.add(remove);return remove;},
+            release(){if(released)return false;released=true;options.signal?.removeEventListener('abort',abort);for(const remove of [...removers])remove();const leases=rendererState.nativeAnchorTargetLeases.get(target);leases?.delete(lease);if(!leases?.size)rendererState.nativeAnchorTargetLeases.delete(target);return true;}
+        };
+        const leases=rendererState.nativeAnchorTargetLeases.get(target)||new Set();leases.add(lease);rendererState.nativeAnchorTargetLeases.set(target,leases);
+        const abort=()=>lease.release();options.signal?.addEventListener('abort',abort,{once:true});return Object.freeze(lease);
+    }
+
     function createNativeOverlayLease(element, request, options = {}) {
         const ownerKey = rendererState.nativeRefKeys.get(element), root = options.root;
         if (!ownerKey || !rendererState.trackedNodes.has(element) || typeof options.isCurrent !== 'function' || !options.isCurrent() || options.signal?.aborted || !root || !root.contains(element) || !(rendererState.roots.has(root) || rendererState.pendingRoots.has(root) || rendererState.trackedNodes.has(root)))
             throw new TypeError('Native overlays require an active exact renderer-owned app root.');
         const [surfaceId] = JSON.parse(ownerKey);
+        if (options.owner?.surfaceId === surfaceId && request && Object.hasOwn(request,'schema')) return createNativePopoverAnchorLease(element, request, options, ownerKey);
         if (options.owner?.surfaceId !== surfaceId || !request || typeof request.open !== 'boolean' || typeof request.modal !== 'boolean' || Object.keys(request).some(key => !['open', 'modal'].includes(key)))
             throw new TypeError('Native overlay admission requires its exact Surface owner and Boolean presentation DTO.');
         rendererState.nativeOverlayLeases.get(element)?.release();
@@ -3981,10 +4015,12 @@
             if (!baselines.get(node).has(name))
                 baselines.get(node).set(name, before);
             const next = value === null ? null : String(value);
-            if (next === null)
-                node.removeAttribute(name);
-            else
-                node.setAttribute(name, next);
+            if (before !== next) {
+                if (next === null)
+                    node.removeAttribute(name);
+                else
+                    node.setAttribute(name, next);
+            }
             last.get(node).set(name, next);
         };
         const lease = {
@@ -4036,7 +4072,10 @@
                     // Reorder captured originals only. No clone, selector or positional identity.
                     const slots = getChildren(element).filter(node => [...rows.values()].some(row => row.node === node));
                     const anchor = documentTarget.createComment('rmt-native-presentation');
-                    if (slots.length) {
+                    const ordered = order.map(key => rows.get(token(key)).node);
+                    // A slotchange may request another presentation pass. Reusing
+                    // the exact order must not mutate slot assignment again.
+                    if (slots.length && slots.some((node, index) => node !== ordered[index])) {
                         element.insertBefore(anchor, slots[0]);
                         for (const key of order)
                             element.insertBefore(rows.get(token(key)).node, anchor);

@@ -22,7 +22,7 @@ async function run() {
     let result, browserVersion = null;
     if (browserMode) {
       if (!process.env.CHROME_BIN) throw Error('CHROME_BIN is required.');
-      const harness = await peers('esbuild').build({ stdin: { contents: `import React from 'react';import * as client from 'react-dom/client';import * as dom from 'react-dom';import * as Vue from 'vue';import {runManagedRuntimeAcceptance} from './runtime-entry.mjs';import fabricApi from '../../../fabric/xtend-fabric.js';import * as kernelModule from '../../../xtendrmt/rmt-kernel-orchestration-controller.js';import * as surfaces from '../../../xtendrmt/rmt-surface-resource-graph-runtime.js';import {xtendState} from '../../../components/xtend-state.definition.js';import urlState from '../../../tools/xtensions/url-state-managed.js';window.runManagedAcceptance=source=>runManagedRuntimeAcceptance({source,document,React,ReactDOM:{...client,version:dom.version},Vue,createFabric:fabricApi.createXtendFabric,kernelModule,surfaces,state:xtendState,urlStateRuntime:urlState.MANAGED_URL_STATE_RUNTIME});`, resolveDir: __dirname },
+      const harness = await require('esbuild').build({ stdin: { contents: `import React from 'react';import * as client from 'react-dom/client';import * as dom from 'react-dom';import * as Vue from 'vue';import {runManagedRuntimeAcceptance} from './runtime-entry.mjs';import fabricApi from '../../../fabric/xtend-fabric.js';import * as kernelModule from '../../../xtendrmt/rmt-kernel-orchestration-controller.js';import * as surfaces from '../../../xtendrmt/rmt-surface-resource-graph-runtime.js';import {xtendState} from '../../../components/xtend-state.definition.js';import urlState from '../../../tools/xtensions/url-state-managed.js';window.runManagedAcceptance=source=>runManagedRuntimeAcceptance({source,document,React,ReactDOM:{...client,version:dom.version},Vue,createFabric:fabricApi.createXtendFabric,kernelModule,surfaces,state:xtendState,urlStateRuntime:urlState.MANAGED_URL_STATE_RUNTIME});`, resolveDir: __dirname },
         nodePaths: [path.join(peerRoot, 'node_modules')], bundle: true, platform: 'browser', format: 'iife', write: false,
         define: { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'true' } });
       const applicationRoot = path.join(temporary, 'application'); fs.mkdirSync(applicationRoot);
@@ -65,9 +65,9 @@ async function run() {
     const ceilings={frameworkBytes:2200000,nativeViewRuntimeBytes:240000,componentRuntimeBytes:280000,retainedLegacyDeliveryRuntimeBytes:240000};
     const nativeView=delivered.find(row=>row.fileName==='runtime/xtend-maraca-native-view.mjs');
     assert(nativeView,'The actual NativePort4 output must be included in delivery accounting.');
-    assert(nativeView.bytes<=ceilings.nativeViewRuntimeBytes,'Used-tag NativePort4 exceeds the unchanged native runtime ceiling.');
-    assert(build.sizeBudgetReport.framework.bytes<=ceilings.frameworkBytes,'Source8 framework exceeds the unchanged framework ceiling.');
-    assert(build.sizeBudgetReport.xtensions.runtimeBytes<=ceilings.componentRuntimeBytes,'Source8 component runtime exceeds the unchanged component reference ceiling.');
+    assert(nativeView.bytes<=ceilings.nativeViewRuntimeBytes,'Used-tag NativePort4 '+nativeView.bytes+' bytes exceeds the unchanged '+ceilings.nativeViewRuntimeBytes+'-byte native runtime ceiling.');
+    assert(build.sizeBudgetReport.framework.bytes<=ceilings.frameworkBytes,'Source8 framework '+build.sizeBudgetReport.framework.bytes+' bytes exceeds the unchanged '+ceilings.frameworkBytes+'-byte framework ceiling.');
+    assert(build.sizeBudgetReport.xtensions.runtimeBytes<=ceilings.componentRuntimeBytes,'Source8 component runtime '+build.sizeBudgetReport.xtensions.runtimeBytes+' bytes exceeds the unchanged '+ceilings.componentRuntimeBytes+'-byte component reference ceiling.');
     assert.deepEqual(readSources(), sources, 'Productive Source8 files changed during runtime acceptance.');
     const report = { schema: RMTX_NATIVE_MANAGED_RUNTIME_ACCEPTANCE_SCHEMA, format: 1, version: '1.0.0', stage: 'A06.4.3-native-managed',
       mode: browserMode ? 'chromium-sealed-native-esm' : 'jsdom-native-esm', node: process.version, browserVersion, pageErrors,

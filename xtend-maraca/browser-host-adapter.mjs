@@ -26,8 +26,44 @@ function diagnostic(code, error) {
   });
 }
 
+function assetRuntimeFields(value, fields) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !fields.includes(key))) throw new TypeError('Closed client asset runtime data is required.');
+}
+function validateClientAssetRuntime(value, pwa = false, nested = false) {
+  const prefix = pwa ? 'xtend.maraca.pwa-service-worker-runtime.' : 'xtend.maraca.web-app-manifest-runtime.';
+  const legacy = pwa ? 'xtend.maraca.pwa-service-worker-plan.v1' : 'xtend.maraca.web-app-manifest-plan.v1';
+  if (!nested && (value == null || value === false || typeof value === 'object' && !Array.isArray(value) && (value.schema === undefined || value.schema === legacy))) return;
+  // Only the matching Node plan v1 and the existing untagged legacy object are compatible.
+  if (value?.schema !== prefix + 'v1' || value.apiVersion !== '1.0.0' || typeof value.enabled !== 'boolean') throw new TypeError('Client asset runtime v1/API1 is required.');
+  const common = ['schema', 'apiVersion', 'enabled', 'supported', 'optional', 'status', 'runtimeExpectedStatus', 'manifestRef', 'manifest', 'summary'];
+  assetRuntimeFields(value, [...common, ...(pwa ? ['strategy', 'cacheMode', 'updateMode', 'businessLogicHook', 'businessLogicImport', 'cacheVersion', 'serviceWorkerRef', 'offlineEligible', 'webAppManifest', 'serviceWorker', 'precache', 'runtimeCaching', 'boundaries'] : ['iconDirectory', 'brandingMode', 'replacementPaths', 'manifestIcons', 'htmlLinkHints', 'assets'])]);
+  assetRuntimeFields(value.manifest, ['fileName', 'ref', 'name', 'short_name', 'start_url', 'scope', 'display', 'background_color', 'theme_color', 'description', 'icons']);
+  if (!Array.isArray(value.manifest.icons)) throw new TypeError('Client manifest icons must be an array.');
+  for (const icon of value.manifest.icons) assetRuntimeFields(icon, ['src', 'sizes', 'type', 'purpose']);
+  if (pwa) {
+    if (value.webAppManifest) validateClientAssetRuntime(value.webAppManifest, false, true);
+    assetRuntimeFields(value.serviceWorker, ['enabled', 'fileName', 'ref', 'registrationUrl', 'scope', 'type', 'businessLogicHook', 'businessLogicImport']);
+    if (typeof value.serviceWorker.enabled !== 'boolean') throw new TypeError('Client service worker enabled must be Boolean.');
+    for (const key of ['registrationUrl', 'scope', 'type']) if (typeof value.serviceWorker[key] !== 'string') throw new TypeError('Client service worker URL, scope and type must be strings.');
+    assetRuntimeFields(value.precache, ['mode', 'urls', 'includeRuntimeAssets', 'includeChunks', 'includeCss', 'includeManifest', 'includeIcons', 'includeOfflineFallback']);
+    assetRuntimeFields(value.runtimeCaching, ['allowed', 'blockedByDefault']);
+    if (!Array.isArray(value.runtimeCaching.allowed)) throw new TypeError('Client cache rules must be an array.');
+    for (const rule of value.runtimeCaching.allowed) assetRuntimeFields(rule, ['kind', 'strategy', 'sameOriginOnly', 'methods', 'fallback', 'explicitOptIn']);
+    assetRuntimeFields(value.boundaries, ['replacesSsr', 'replacesUiCoprocessor', 'uiCompute', 'networkAndCacheOnly']);
+    assetRuntimeFields(value.summary, ['enabled', 'serviceWorkerEnabled', 'offlineEligible', 'businessLogicHook', 'releaseBlocking']);
+  } else {
+    for (const key of ['manifestIcons', 'htmlLinkHints', 'assets', 'replacementPaths']) if (!Array.isArray(value[key])) throw new TypeError('Client manifest URL collections must be arrays.');
+    for (const icon of value.manifestIcons) assetRuntimeFields(icon, ['src', 'sizes', 'type', 'purpose']);
+    for (const link of value.htmlLinkHints) assetRuntimeFields(link, ['rel', 'href', 'sizes', 'type']);
+    for (const asset of value.assets) { assetRuntimeFields(asset, ['role', 'output', 'sizes', 'type', 'purpose', 'manifestIcon', 'fileName', 'replacementPath', 'htmlLink']); if (asset.htmlLink) assetRuntimeFields(asset.htmlLink, ['rel', 'href', 'sizes', 'type']); }
+    assetRuntimeFields(value.summary, ['enabled', 'assetCount', 'manifestIconCount', 'htmlLinkHintCount', 'brandingMode']);
+  }
+}
+
 export function createMaracaBrowserHostAdapter(configuration = {}, dependencies = {}) {
   const config = freeze(clone(configuration) || {});
+  validateClientAssetRuntime(config.webAppManifest);
+  validateClientAssetRuntime(config.pwa, true);
   const managed = config.schema === 'xtend.maraca.browser-composition-root.v14';
   const orchestrated = managed || config.schema === 'xtend.maraca.browser-composition-root.v13';
   let managedRuntimeHost = null;
@@ -381,7 +417,7 @@ export function createMaracaBrowserHostAdapter(configuration = {}, dependencies 
 
   async function registerPwa(options = {}) {
     const plan = config.pwa || {};
-    if (!plan.enabled || options.registerServiceWorker === false) return freeze({ schema: 'xtend.maraca.pwa-registration.v1', status: 'disabled', registered: false });
+    if (!plan.enabled || plan.schema === 'xtend.maraca.pwa-service-worker-runtime.v1' && plan.serviceWorker.enabled === false || options.registerServiceWorker === false) return freeze({ schema: 'xtend.maraca.pwa-registration.v1', status: 'disabled', registered: false });
     const serviceWorker = windowTarget.navigator && windowTarget.navigator.serviceWorker;
     if (!serviceWorker || typeof serviceWorker.register !== 'function') return freeze({ schema: 'xtend.maraca.pwa-registration.v1', status: 'unsupported', registered: false });
     try {

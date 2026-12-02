@@ -43,6 +43,13 @@ export interface XIconPack {
   metadata?: Record<string, unknown>;
 }
 
+/** Versioned request sent only to the current managed owner's resource.icon port. */
+export interface XIconManagedPackAdmissionV1 {
+  schema: 'xtend.component.x-icon.managed-pack-admission.v1';
+  pack: XIconPack;
+  options: { prepend?: boolean; default?: boolean };
+}
+
 export interface XIconResolvedSource {
   schema: 'xtend.icon.source.v1';
   pack: string;

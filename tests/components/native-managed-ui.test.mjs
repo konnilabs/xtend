@@ -32,12 +32,12 @@ function register(tag, module) {
   for (const [dependency, constructor] of module.nativeDependencies || []) if (!customElements.get(dependency)) customElements.define(dependency, constructor);
   if (!customElements.get(tag)) customElements.define(tag, module.default);
 }
-function create(tag, input = {}, bindings = []) {
+function create(tag, input = {}, bindings = [], dispatch) {
   const descriptor = descriptors.find((entry) => entry.tag === tag);
   register(tag, definitions.get(tag));
   const element = document.createElement(tag), intents = [], requests = [], resources={overlayAcquires:0,overlayReleases:0,overlayLive:0,overlayPeak:0};
   const context = prepareNativeComponent(element, { descriptor, owner: { documentId:'ui-test', surfaceId:'surface', controllerId:'controller', generation:1 }, ref:`component${++sequence}`, keys:[], isCurrent:()=>true,
-    ports:{ dispatch(capability,args) { requests.push({capability,args}); if(capability==='overlay.acquire'){resources.overlayAcquires++;resources.overlayLive++;resources.overlayPeak=Math.max(resources.overlayPeak,resources.overlayLive);let live=true;return {release(){if(!live)return false;live=false;resources.overlayLive--;resources.overlayReleases++;return true;}};} return capability === 'writer.save' ? { status: 200, response: null } : capability === 'writer.markdown' ? args.html.replace(/<[^>]*>/g, '') : null; }, dispatchValidatedIntent(action,payload) { intents.push({action,payload}); } } });
+    ports:{ dispatch(capability,args,lease) { requests.push({capability,args}); if(dispatch)return dispatch(capability,args,lease); if(capability==='overlay.acquire'){resources.overlayAcquires++;resources.overlayLive++;resources.overlayPeak=Math.max(resources.overlayPeak,resources.overlayLive);let live=true;return {release(){if(!live)return false;live=false;resources.overlayLive--;resources.overlayReleases++;return true;}};} return capability === 'writer.save' ? { status: 200, response: null } : capability === 'writer.markdown' ? args.html.replace(/<[^>]*>/g, '') : null; }, dispatchValidatedIntent(action,payload) { intents.push({action,payload}); } } });
   bindNativeComponentEvents(element, bindings);
   updateNativeComponent(element, input);
   document.querySelector('main').append(element); active.push(element);
@@ -280,7 +280,124 @@ for(const [tag,attributes,properties,selector,primary,trigger,command] of profil
   destroy(element);assert.equal(context.isCurrent(),false);
 });
 
-async function collectionFixture(tag) {
+test('managed Footer load notifications carry a valid DTO and revoke replaced or inactive image callbacks',async()=>{
+  const firstSrc=new URL('/first.svg',document.baseURI).href,secondSrc=new URL('/second.svg',document.baseURI).href;
+  const mounted=create('x-footer',{attributes:{src:firstSrc}},[{event:'logo-loaded',action:'loaded',payload:{src:'detail.src'}}]);
+  const {element,intents}=mounted,bridge=require('../../tools/xtensions/native-component-managed');
+  try{
+    const first=element.shadowRoot.querySelector('img');assert.ok(first);
+    first.dispatchEvent(new Event('load'));assert.deepEqual(intents,[{action:'loaded',payload:{src:firstSrc}}]);
+    updateNativeComponent(element,{attributes:{src:secondSrc}});
+    const second=element.shadowRoot.querySelector('img');assert.notEqual(second,first);
+    first.dispatchEvent(new Event('load'));assert.equal(intents.length,1,'Replaced image completions cannot notify the current view');
+    bridge.suspendNativeComponent(element);second.dispatchEvent(new Event('load'));assert.equal(intents.length,1);
+    resumeNativeComponent(element);const resumed=element.shadowRoot.querySelector('img');assert.notEqual(resumed,second);
+    second.dispatchEvent(new Event('load'));assert.equal(intents.length,1,'Resume cannot revive old image activity');
+    resumed.dispatchEvent(new Event('load'));assert.deepEqual(intents.at(-1),{action:'loaded',payload:{src:secondSrc}});
+    destroy(element);resumed.dispatchEvent(new Event('load'));assert.equal(intents.length,2);
+  }finally{destroy(element);}
+});
+
+test('managed Icon builtins and admitted custom packs are local to the captured instance',async()=>{
+  const {getIconRegistrySnapshot}=await import('../../components/xicon.definition.js');
+  const before=getIconRegistrySnapshot(),globalRegistry=window.__xtendIconRegistry;
+  const a=create('x-icon',{attributes:{name:'close'}},[{event:'icon-pack-registered',action:'registered',payload:{pack:'detail.pack',count:'detail.iconCount'}}]);
+  const b=create('x-icon',{attributes:{name:'owned',pack:'native-role'}});
+  const bridge=require('../../tools/xtensions/native-component-managed');
+  try{
+    assert.equal(a.element.snapshot().resolved,true);assert.ok(a.element.shadowRoot.querySelector('svg'));
+    assert.equal(b.element.snapshot().resolved,false);
+    a.element.registerPack({id:'native-role',icons:{owned:'M0 0L10 10'}},{default:true});
+    assert.deepEqual(a.intents.at(-1),{action:'registered',payload:{pack:'native-role',count:1}});
+    assert.ok(a.requests.some(row=>row.capability==='resource.icon'&&row.args.schema==='xtend.component.x-icon.managed-pack-admission.v1'));
+    a.element.setIcon('owned',{pack:'native-role'});
+    assert.equal(a.element.snapshot().resolved,true);assert.equal(b.element.snapshot().resolved,false,'An adjacent native instance cannot adopt another private pack');
+    assert.deepEqual(getIconRegistrySnapshot(),before);assert.equal(window.__xtendIconRegistry,globalRegistry,'Managed registration cannot install or mutate the Classic registry');
+    bridge.suspendNativeComponent(a.element);
+    assert.throws(()=>a.element.registerPack({id:'late',icons:{late:'M0 0'}}),/active owner/);
+    resumeNativeComponent(a.element);assert.equal(a.element.snapshot().resolved,true);
+    destroy(a.element);
+    assert.throws(()=>a.element.registerPack({id:'late',icons:{late:'M0 0'}}),/active owner/);
+    assert.deepEqual(getIconRegistrySnapshot(),before);
+  }finally{destroy(a.element);destroy(b.element);}
+});
+
+test('retained managed Shadow children follow the current activity and discard prior owner icon packs',async()=>{
+  const a=create('x-icon',{attributes:{name:'close'}}),b=create('x-icon',{attributes:{name:'close'}});
+  const child=document.createElement('x-icon');child.setAttribute('name','owned');child.setAttribute('pack','native-shadow');
+  const {getManagedContext}=await import('../../components/native-managed.js'),bridge=require('../../tools/xtensions/native-component-managed');
+  try{
+    a.element.shadowRoot.append(child);
+    const inherited=getManagedContext(child),oldActivity=inherited.activitySignal;
+    child.registerPack({id:'native-shadow',icons:{owned:'M0 0L10 10'}});
+    assert.equal(child.snapshot().resolved,true);
+    bridge.suspendNativeComponent(a.element);assert.equal(oldActivity.aborted,true);
+    resumeNativeComponent(a.element);
+    assert.equal(getManagedContext(child),inherited,'The same retained shadow owner keeps its context');
+    assert.notEqual(inherited.activitySignal,oldActivity);assert.equal(inherited.activitySignal.aborted,false);
+    child.registerPack({id:'after-resume',icons:{other:'M0 0L4 4'}});
+    assert.ok(child.snapshot().registry.packs.some(pack=>pack.id==='after-resume'));
+    b.element.shadowRoot.append(child);
+    assert.notEqual(getManagedContext(child),inherited);
+    assert.equal(child.snapshot().resolved,false,'Moving between trusted owners cannot carry a private icon pack');
+    assert.ok(!child.snapshot().registry.packs.some(pack=>pack.id==='native-shadow'||pack.id==='after-resume'));
+  }finally{child.remove();destroy(a.element);destroy(b.element);}
+});
+
+test('managed Select preserves Model-invalid state while native constraints and notifications remain truthful',async()=>{
+  const {element,intents}=create('x-select',{},[{event:'select-invalid',action:'invalid',payload:{message:'detail.message'}}]);
+  try{
+    for(const value of ['one','two']){const option=document.createElement('option');option.value=value;option.textContent=value;element.append(option);}
+    await Promise.resolve();
+    updateNativeComponent(element,{attributes:{invalid:true},properties:{value:'one'}});
+    assert.equal(element.hasAttribute('invalid'),true);assert.equal(element._control.getAttribute('aria-invalid'),'true');
+    assert.equal(element.checkValidity(),true,'The controlled business error is distinct from actual native constraints');
+    updateNativeComponent(element,{attributes:{invalid:true},properties:{value:'two'}});
+    assert.equal(element.hasAttribute('invalid'),true,'A valid value cannot clear the Model-owned error');
+    updateNativeComponent(element,{attributes:{invalid:false,required:true},properties:{value:''}});
+    assert.equal(element.hasAttribute('invalid'),false);assert.equal(element._control.getAttribute('aria-invalid'),'true');
+    assert.equal(element.shadowRoot.querySelector('.error').hasAttribute('data-constraint-invalid'),true);
+    assert.equal(element.reportValidity(),false);
+    assert.equal(intents.length,1,'One native report yields exactly one validated invalid intent');
+    assert.equal(element.hasAttribute('invalid'),false,'Native reporting cannot overwrite a controlled Model attribute');
+    updateNativeComponent(element,{attributes:{invalid:false,required:true},properties:{value:'one'}});
+    assert.equal(element.checkValidity(),true);assert.equal(element._control.getAttribute('aria-invalid'),'false');
+    assert.equal(element.shadowRoot.querySelector('.error').hasAttribute('data-constraint-invalid'),false);
+  }finally{destroy(element);}
+});
+
+test('managed Type completes actual typing and erasure with valid event DTOs',async()=>{
+  const before=structuredClone(xtendState.snapshot().data);
+  const f=create('x-type',{attributes:{speed:'1',pause:'1',loop:false},properties:{texts:['AB']}},[
+    {event:'typing-started',action:'started',payload:{text:'detail.text'}},
+    {event:'typing-completed',action:'completed',payload:{text:'detail.text'}},
+    {event:'text-erased',action:'erased',payload:{text:'detail.text'}}
+  ]);
+  try{
+    await new Promise(resolve=>setTimeout(resolve,35));
+    assert.deepEqual(f.intents,[{action:'started',payload:{text:'AB'}},{action:'completed',payload:{text:'AB'}},{action:'erased',payload:{text:'AB'}}]);
+    assert.equal(f.element._textSpan.textContent,'');assert.equal(f.element._typing,false);
+    assert.deepEqual(xtendState.snapshot().data,before);
+  }finally{destroy(f.element);}
+});
+
+test('managed Type held erasure cannot clear the next admitted activity',async()=>{
+  const f=create('x-type',{attributes:{speed:'1',pause:'1',loop:false},properties:{texts:['AB']}});
+  const e=f.element,bridge=require('../../tools/xtensions/native-component-managed'),original=e._wait;let release,pending;
+  try{
+    await new Promise(resolve=>setTimeout(resolve,35));
+    e._textSpan.textContent='|';
+    e._wait=()=>new Promise(resolve=>{release=resolve;});
+    pending=e._erase(e._managedTypingCycle);
+    assert.equal(typeof release,'function');
+    bridge.suspendNativeComponent(e);e._wait=original;resumeNativeComponent(e);
+    e._textSpan.textContent='Current activity content';
+    release();await pending;
+    assert.equal(e._textSpan.textContent,'Current activity content','Old erasure completion cannot mutate a new owner activity');
+  }finally{e._wait=original;release?.();await pending;destroy(e);}
+});
+
+async function collectionFixture(tag,{confirmSelection=false,observeLayout=false}={}) {
   const {compileRmtxSource}=require('../../tools/rmt-language/rmtx-compiler');
   const port=require('../../tools/xtensions/native-managed-view-projection');
   const {createRmtDomDescriptorRenderer}=await import('../../xtendrmt/rmt-dom-descriptor-renderer.js');
@@ -289,7 +406,12 @@ async function collectionFixture(tag) {
   const binding=tag==='x-tabs'?'items:model.ui.items,selectedKey:model.ui.selected':'items:model.ui.items,order:model.ui.order,collapsed:model.ui.collapsed';
   const action=tag==='x-tabs'?'<RMT.Action id="select"><RMT.Input name="key" type="json"/><RMT.Reduce state="ui" path="selected" value={input.key}/></RMT.Action>':'<RMT.Action id="reorder"><RMT.Input name="order" type="array"/><RMT.Input name="collapsed" type="array"/><RMT.Reduce state="ui" path="order" value={input.order}/><RMT.Reduce state="ui" path="collapsed" value={input.collapsed}/></RMT.Action>';
   const on=tag==='x-tabs'?'<RMT.On event="tab-selection-requested" action="select" payload={{key:"detail.key"}}/>':'<RMT.On event="masonry-change-requested" action="reorder" payload={{order:"detail.order",collapsed:"detail.collapsed"}}/>';
-  const result=compileRmtxSource(`import {RMT,model,input} from '@ccslabs/xtend/rmt-language/rmtx';export default <RMT.Program id="collection.test${++sequence}"><RMT.State id="ui" type="object" initial={${JSON.stringify(initial)}}/>${action}<RMT.Surface id="surface"><RMT.View><RMT.Component ref="collection" tag="${tag}" properties={{${binding}}}>${on}<RMT.Element ref="one" tag="section"/><RMT.Element ref="two" tag="section"/></RMT.Component></RMT.View></RMT.Surface></RMT.Program>`,{syntaxVersion:'8.0.0'});
+  const confirmation=confirmSelection?'<RMT.Action id="selected"><RMT.Input name="index" type="number"/><RMT.Reduce state="ui" path="confirmedIndex" value={input.index}/></RMT.Action>':'';
+  const confirmationOn=confirmSelection?'<RMT.On event="tab-selected" action="selected" payload={{index:"detail.index"}}/>':'';
+  const layoutAction=observeLayout?'<RMT.Action id="layout"><RMT.Input name="order" type="array"/><RMT.Reduce state="ui" path="layoutOrder" value={input.order}/></RMT.Action>':'';
+  const layoutOn=observeLayout?'<RMT.On event="masonry-layout" action="layout" payload={{order:"detail.order"}}/>':'';
+
+  const result=compileRmtxSource(`import {RMT,model,input} from '@ccslabs/xtend/rmt-language/rmtx';export default <RMT.Program id="collection.test${++sequence}"><RMT.State id="ui" type="object" initial={${JSON.stringify(initial)}}/>${action}${confirmation}${layoutAction}<RMT.Surface id="surface"><RMT.View><RMT.Component ref="collection" tag="${tag}" properties={{${binding}}}>${on}${confirmationOn}${layoutOn}<RMT.Element ref="one" tag="section"/><RMT.Element ref="two" tag="section"/></RMT.Component></RMT.View></RMT.Surface></RMT.Program>`,{syntaxVersion:'8.0.0'});
   assert.equal(result.ok,true,JSON.stringify(result.diagnostics));
   const program=result.orchestrationArtifacts,root=document.createElement('div'),intents=[];document.querySelector('main').append(root);
   let renderer,current=true,admitted=true,snapshot={states:{ui:initial},selectors:{}};
@@ -323,6 +445,31 @@ test('tabs use original Renderer refs, typed key intents, registered selection c
   fixture.dispose();
 });
 
+test('manual callbacks and independent tab props cannot claim an originating successful Model acknowledgement',async()=>{
+  const f=await collectionFixture('x-tabs',{confirmSelection:true}),confirmed=()=>f.intents.filter(row=>row.action==='selected');
+  try{
+    f.element._tabs[1].click();assert.equal(f.element.selectedKey,1);assert.equal(confirmed().length,0);
+    await Promise.resolve();await Promise.resolve();f.render({...f.initial,selected:'1'});await Promise.resolve();
+    assert.equal(confirmed().length,0,'The manual fire-and-forget test port supplies no successful Action/projection receipt');
+    f.render({...f.initial,selected:1});await Promise.resolve();assert.equal(confirmed().length,0);
+    f.suspend();f.resume();f.render({...f.initial,selected:'1'});await Promise.resolve();assert.equal(confirmed().length,0);
+  }finally{f.dispose();}
+});
+
+test('tabs cannot confirm when a later local projection hook rejects the update',async()=>{
+  const f=await collectionFixture('x-tabs',{confirmSelection:true}),bridge=require('../../tools/xtensions/native-component-managed');
+  const context=bridge.resolveManagedComponent(f.element);let remove;
+  try{
+    f.element._tabs[1].click();
+    remove=context.onProjection(()=>{throw new Error('Later projector rejected');});
+    assert.throws(()=>f.render({...f.initial,selected:'1'}),/Later projector rejected/);
+    await Promise.resolve();assert.equal(f.intents.filter(row=>row.action==='selected').length,0);
+    remove();remove=null;
+    f.render({...f.initial,selected:'1'});await Promise.resolve();
+    assert.equal(f.intents.filter(row=>row.action==='selected').length,0,'A failed acknowledgement cannot be replayed by a later projection');
+  }finally{remove?.();f.dispose();}
+});
+
 test('masonry collapse and reorder controls emit typed Model requests while Renderer owns all originals',async()=>{
   const fixture=await collectionFixture('x-masonry'),{element,intents}=fixture;const [one,two]=element.children;
   element.shadowRoot.querySelector('[part="collapse control"]').click();assert.deepEqual(intents.at(-1).payload,{order:[1,'1'],collapsed:[1]});assert.equal(one.hidden,false);
@@ -332,6 +479,45 @@ test('masonry collapse and reorder controls emit typed Model requests while Rend
   fixture.render({...fixture.initial,order:['1',1],collapsed:[1]});assert.ok(element.children[0]===two&&element.children[1]===one);assert.equal(one.hidden,true);
   fixture.suspend();assert.ok(element.children[0]===one&&element.children[1]===two);assert.equal(one.hidden,false);
   fixture.resume();assert.ok(element.children[0]===two&&element.children[1]===one);assert.equal(one.hidden,true);fixture.dispose();
+});
+
+test('retained collection controls cannot start late drags or dispatch after replacement and activity loss',async()=>{
+  const f=await collectionFixture('x-masonry'),element=f.element;
+  try{
+    const old=element.shadowRoot.querySelector('[part="item-controls"]'),button=old.querySelector('button');
+    f.render({...f.initial,order:['1',1]});
+    const before=f.intents.length;
+    old.dispatchEvent(new Event('dragstart',{bubbles:true,cancelable:true}));button.click();
+    assert.equal(f.intents.length,before);assert.equal(element.shadowRoot.querySelector('[part="drag-preview"]'),null);
+    const held=element.shadowRoot.querySelector('[part="item-controls"]'),heldButton=held.querySelector('button');
+    f.suspend();held.dispatchEvent(new Event('dragstart',{bubbles:true,cancelable:true}));heldButton.click();
+    assert.equal(f.intents.length,before);assert.equal(element.shadowRoot.querySelector('[part="drag-preview"]'),null);
+    f.resume();held.dispatchEvent(new Event('dragstart',{bubbles:true,cancelable:true}));heldButton.click();
+    assert.equal(f.intents.length,before,'Resuming the owner cannot revive prior controls');
+    assert.equal(element.shadowRoot.querySelector('[part="drag-preview"]'),null);
+    const live=element.shadowRoot.querySelector('[part="item-controls"]');
+    live.dispatchEvent(new Event('dragstart',{bubbles:true,cancelable:true}));
+    assert.ok(element.shadowRoot.querySelector('[part="drag-preview"]'));
+    live.dispatchEvent(new Event('dragend',{bubbles:true}));
+    assert.equal(element.shadowRoot.querySelector('[part="drag-preview"]'),null);
+  }finally{f.dispose();}
+});
+
+test('Masonry notifies actual completed layouts without loops or replaying failed projection hooks',async()=>{
+  const f=await collectionFixture('x-masonry',{observeLayout:true}),bridge=require('../../tools/xtensions/native-component-managed');
+  const layouts=()=>f.intents.filter(row=>row.action==='layout');let remove;
+  try{
+    await Promise.resolve();assert.deepEqual(layouts(),[{action:'layout',payload:{order:['1','1']}}],'The legacy notification DTO keeps string order values');
+    f.render();await Promise.resolve();assert.equal(layouts().length,1,'Unchanged projections cannot form a Model feedback loop');
+    const context=bridge.resolveManagedComponent(f.element);
+    remove=context.onProjection(()=>{throw new Error('Later Masonry projector rejected');});
+    assert.throws(()=>f.render({...f.initial,order:['1',1]}),/Later Masonry projector rejected/);
+    await Promise.resolve();assert.equal(layouts().length,1);
+    remove();remove=null;
+    f.render({...f.initial,order:['1',1]});await Promise.resolve();assert.equal(layouts().length,2,'Only a successful local projection completes the changed layout');
+    f.suspend();f.resume();await Promise.resolve();assert.equal(layouts().length,3,'A new admitted activity reports its actual layout');
+    f.render({...f.initial,order:[1,'1']});f.suspend();await Promise.resolve();assert.equal(layouts().length,3,'Activity loss revokes queued layout notifications');
+  }finally{remove?.();f.dispose();}
 });
 
 test('calendar civil days, localized labels and controlled viewports are independent of the process time zone',()=>{
@@ -480,4 +666,115 @@ test('managed Section and Spinner colors reject image functions atomically and c
     assert.ok(consumers.length);for(const node of consumers)assert.equal(getComputedStyle(node).backgroundImage,'none','Variable values never enter a full background/image sink');
     assert.equal(requests.length,0);destroy(element);
   }
+});
+
+test('explicit URL resource denial rejects managed projections before attributes or shadow sinks change',()=>{
+  for(const tag of ['x-header','x-footer','x-lightbox','x-icon','x-button']){
+    const {element,requests}=create(tag,{},[],capability=>capability==='resource.image'||capability==='resource.icon'?false:null);
+    const attribute=tag==='x-button'?'icon':'src',before=element.outerHTML,shadow=element.shadowRoot.innerHTML;
+    assert.throws(()=>updateNativeComponent(element,{attributes:{[attribute]:'/denied-resource.svg'}}),/denied/i,tag);
+    assert.equal(element.outerHTML,before,tag+' rejects before its host attribute setter');
+    assert.equal(element.shadowRoot.innerHTML,shadow,tag+' keeps its previous actual presentation');
+    assert.equal(element.shadowRoot.querySelector('img[src*="denied-resource"]'),null);
+    assert.ok(requests.some(row=>row.args.url==='/denied-resource.svg'));
+    destroy(element);
+  }
+});
+
+test('rich text denial preserves actual Modal and Writer sinks and the Writer resume cache',()=>{
+  for(const tag of ['x-modal','x-writer']){
+    let denied=false,releases=0;
+    const {element,requests}=create(tag,{},[],capability=>capability==='resource.image'?(denied?false:{release(){releases++;}}):null);
+    const value='<p>Accepted<img src="/approved-rich.svg"></p>',next='<p>Denied<img src="/denied-rich.svg"></p>';
+    const input=html=>tag==='x-writer'?{properties:{value:html}}:{attributes:{content:html}};
+    updateNativeComponent(element,input(value));
+    assert.ok(element.shadowRoot.querySelector('img[src="/approved-rich.svg"]'));
+    const count=requests.filter(row=>row.capability==='resource.image').length;
+    updateNativeComponent(element,input(value));
+    assert.equal(requests.filter(row=>row.capability==='resource.image').length,count,'An unchanged activity reuses its admitted image lease');
+    denied=true;const host=element.outerHTML,shadow=element.shadowRoot.innerHTML,cache=element._managedHTML;
+    assert.throws(()=>updateNativeComponent(element,input(next)),/denied/i);
+    assert.equal(element.outerHTML,host);assert.equal(element.shadowRoot.innerHTML,shadow);
+    if(tag==='x-writer')assert.equal(element._managedHTML,cache,'Rejected content cannot become a future resume input');
+    assert.equal(element.shadowRoot.querySelector('img[src="/denied-rich.svg"]'),null);
+    destroy(element);assert.equal(releases,1,'The actual admitted resource is released once');
+  }
+});
+
+test('registered managed URL icons are admitted before changing a controlled icon name or rendered SVG',()=>{
+  const {element}=create('x-icon',{properties:{name:'close'}},[],(capability,args)=>capability==='resource.icon'&&args.url?false:null);
+  element.registerPack({id:'owned-url-pack',icons:{external:{src:'/denied-pack-icon.svg'}}});
+  const host=element.outerHTML,shadow=element.shadowRoot.innerHTML;
+  assert.throws(()=>updateNativeComponent(element,{attributes:{pack:'owned-url-pack'},properties:{name:'external'}}),/denied/i);
+  assert.equal(element.outerHTML,host);assert.equal(element.shadowRoot.innerHTML,shadow);
+  assert.equal(element.name,'close');assert.ok(element.shadowRoot.querySelector('svg'));
+  assert.throws(()=>updateNativeComponent(element,{attributes:{pack:'owned-url-pack',name:'external'}}),/denied/i);
+  assert.equal(element.outerHTML,host);assert.equal(element.shadowRoot.innerHTML,shadow);
+  destroy(element);
+});
+
+test('asynchronous and synchronously retired image admissions never reach a sink and release actual leases',async()=>{
+  let lateReleased=0;
+  const asynchronous=create('x-footer',{},[],capability=>capability==='resource.image'?Promise.resolve({release(){lateReleased++;}}):null);
+  assert.throws(()=>updateNativeComponent(asynchronous.element,{attributes:{src:'/async-resource.svg'}}),/synchronous/i);
+  await Promise.resolve();await Promise.resolve();
+  assert.equal(lateReleased,1);assert.equal(asynchronous.element.getAttribute('src'),null);
+  assert.equal(asynchronous.element.shadowRoot.querySelector('img'),null);destroy(asynchronous.element);
+  let retiredReleased=0;
+  const retired=create('x-footer',{},[],(capability,_args,lease)=>{
+    if(capability!=='resource.image')return null;
+    lease.element.remove();return{release(){retiredReleased++;}};
+  });
+  assert.throws(()=>updateNativeComponent(retired.element,{attributes:{src:'/retired-resource.svg'}}),/ended activity/i);
+  assert.equal(retiredReleased,1);assert.equal(retired.element.getAttribute('src'),null);
+  assert.equal(retired.element.shadowRoot.querySelector('img'),null);destroy(retired.element);
+});
+
+
+test('URL attribute admission preserves the exact literal assigned to the real image sink',()=>{
+  for(const tag of ['x-header','x-footer','x-lightbox','x-icon','x-button']){
+    const literal='url("/literal-image.svg")',requests=[];
+    const {element}=create(tag,{},[],(capability,args)=>{
+      if(capability==='resource.image'||capability==='resource.icon')requests.push(args.url);
+      if(capability==='overlay.acquire')return{release(){}};
+      return null;
+    });
+    const attribute=tag==='x-button'?'icon':'src';
+    updateNativeComponent(element,{attributes:{[attribute]:literal,...(tag==='x-lightbox'?{open:true}:{})}});
+    const image=element.shadowRoot.querySelector('img');
+    assert.ok(image,tag);assert.equal(image.getAttribute('src'),literal);
+    assert.deepEqual(requests,[literal],tag+' must not admit a stripped CSS argument for a different literal URL');
+    assert.equal(image.src,new URL(literal,document.baseURI).href);
+    destroy(element);
+  }
+});
+
+
+test('managed Keymap keeps focused surfaces for equal entries and focuses only admitted replacement surfaces',()=>{
+  let focusRequests=0;
+  const {element,context}=create('x-keymap',{},[],(capability,args,lease)=>{
+    if(capability==='overlay.acquire')return{release(){}};
+    if(capability==='focus.request'){
+      assert.equal(args.part,'surface');assert.equal(lease.isActive(),true);
+      const surface=element.shadowRoot.querySelector('[part="surface"]');
+      assert.ok(surface?.isConnected);surface.focus();focusRequests++;return true;
+    }
+    return null;
+  });
+  const entries=[{id:'save',label:'Save',sequence:['Control','s']}];
+  updateNativeComponent(element,{attributes:{open:true},properties:{entries}});
+  const original=element.shadowRoot.querySelector('[part="surface"]'),focused=focusRequests;
+  assert.equal(element.shadowRoot.activeElement,original);
+  updateNativeComponent(element,{attributes:{open:true},properties:{entries:[{sequence:['Control','s'],label:'Save',id:'save'}]}});
+  assert.equal(element.shadowRoot.querySelector('[part="surface"]'),original);
+  assert.equal(element.shadowRoot.activeElement,original);assert.equal(focusRequests,focused);
+  updateNativeComponent(element,{attributes:{open:true},properties:{entries:[{id:'open',label:'Open',sequence:['Control','o']}]}});
+  const replacement=element.shadowRoot.querySelector('[part="surface"]');
+  assert.notEqual(replacement,original);assert.equal(original.isConnected,false);
+  assert.equal(element.shadowRoot.activeElement,replacement);assert.equal(focusRequests,focused+1);
+  const bridge=require('../../tools/xtensions/native-component-managed');bridge.suspendNativeComponent(element);
+  const before=focusRequests;
+  updateNativeComponent(element,{attributes:{open:true},properties:{entries:[{id:'closed-owner',label:'Held'}]}});
+  assert.equal(context.isActive(),false);assert.equal(focusRequests,before,'Inactive owners cannot acquire replacement focus');
+  destroy(element);
 });

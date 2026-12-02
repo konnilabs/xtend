@@ -187,26 +187,30 @@ class XType extends HTMLElement {
   }
 
   async _start() {
-    if (this._typing) return; // Prevent overlapping loops
+    if (this._typing) return;
     this._typing = true;
-    const cycle = isManagedComponent(this) ? (this._managedTypingCycle = (this._managedTypingCycle || 0) + 1) : 0;
-
-    while ((!isManagedComponent(this) || (getManagedContext(this).isActive() && this.isConnected)) && (this._loop || this._index < this._texts.length) && !this._paused) {
-      const text = this._texts[this._index % this._texts.length];
-      componentState(this, xtendState).set('xtype-current', text); // Save current text in state
-      this.dispatchEvent(new CustomEvent("typing-started", { detail: { text } }));
-      await this._type(text, cycle);
-      if (isManagedComponent(this) && cycle !== this._managedTypingCycle) return;
-      this.dispatchEvent(new CustomEvent("typing-completed", { detail: { text } }));
-      await this._wait(this._pause);
-      if (isManagedComponent(this) && cycle !== this._managedTypingCycle) return;
-      await this._erase(cycle);
-      if (isManagedComponent(this) && cycle !== this._managedTypingCycle) return;
-      this.dispatchEvent(new CustomEvent("text-erased"));
-      this._index++;
+    const context=isManagedComponent(this)?getManagedContext(this):null;
+    const activity=context?.activitySignal;
+    const cycle=context?(this._managedTypingCycle=(this._managedTypingCycle||0)+1):0;
+    const current=()=>!context || !activity.aborted && getManagedContext(this)===context && context.isActive() && this.isConnected && !this._paused && cycle===this._managedTypingCycle;
+    try {
+      while (current() && (this._loop || this._index < this._texts.length) && !this._paused) {
+        const text = this._texts[this._index % this._texts.length];
+        componentState(this, xtendState).set('xtype-current', text);
+        this.dispatchEvent(new CustomEvent("typing-started", {detail:{text}}));
+        await this._type(text,cycle);
+        if(!current())return;
+        this.dispatchEvent(new CustomEvent("typing-completed", {detail:{text}}));
+        await this._wait(this._pause);
+        if(!current())return;
+        await this._erase(cycle);
+        if(!current())return;
+        this.dispatchEvent(new CustomEvent("text-erased",context?{detail:{text}}:undefined));
+        this._index++;
+      }
+    } finally {
+      if(!context || cycle===this._managedTypingCycle)this._typing=false;
     }
-
-    this._typing = false; // Reset the flag when the loop ends
   }
 
   async _type(text, cycle) {
@@ -226,6 +230,7 @@ class XType extends HTMLElement {
       if (!this._blinking) this._textSpan.textContent += this._cursorChar;
       await this._wait(this._speed / 2);
     }
+    if (isManagedComponent(this) && (cycle !== this._managedTypingCycle || !getManagedContext(this).isActive() || !this.isConnected || this._paused)) return;
     this._textSpan.textContent = '';
   }
 

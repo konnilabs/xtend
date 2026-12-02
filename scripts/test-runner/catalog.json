@@ -7469,6 +7469,131 @@
         "browser"
       ],
       "timeoutMs": 60000
+    },
+    {
+      "id": "rmtx-project-tooling",
+      "label": "RMTX mixed project and semantic tooling",
+      "description": "RMTX mixed project and semantic tooling; actual current-source execution, missing prerequisites and skips fail.",
+      "defaultIncluded": false,
+      "handler": "rmtx-project-tooling",
+      "implementations": [
+        {
+          "path": "tests/release/rmtx_release_suite.cjs",
+          "function": "runRmtxProjectToolingSuite",
+          "arguments": [
+            "{ rootDir }"
+          ]
+        }
+      ],
+      "resources": [
+        "repository",
+        "browser"
+      ],
+      "timeoutMs": 900000
+    },
+    {
+      "id": "rmtx-editor-host",
+      "label": "RMTX actual packaged VS Code semantic host",
+      "description": "RMTX actual packaged VS Code semantic host; actual current-source execution, missing prerequisites and skips fail.",
+      "defaultIncluded": false,
+      "handler": "rmtx-editor-host",
+      "implementations": [
+        {
+          "path": "tests/release/rmtx_release_suite.cjs",
+          "function": "runRmtxEditorHostSuite",
+          "arguments": [
+            "{ rootDir }"
+          ]
+        }
+      ],
+      "resources": [
+        "repository",
+        "browser"
+      ],
+      "timeoutMs": 600000
+    },
+    {
+      "id": "rmtx-native-roles",
+      "label": "RMTX complete native catalog member acceptance",
+      "description": "RMTX complete native catalog member acceptance; actual current-source execution, missing prerequisites and skips fail.",
+      "defaultIncluded": false,
+      "handler": "rmtx-native-roles",
+      "implementations": [
+        {
+          "path": "tests/release/rmtx_release_suite.cjs",
+          "function": "runRmtxNativeRolesSuite",
+          "arguments": [
+            "{ rootDir }"
+          ]
+        }
+      ],
+      "resources": [
+        "repository",
+        "browser"
+      ],
+      "timeoutMs": 3600000
+    },
+    {
+      "id": "rmtx-target-matrix",
+      "label": "RMTX complete 120-combination production runtime matrix",
+      "description": "RMTX complete 120-combination production runtime matrix; actual current-source execution, missing prerequisites and skips fail.",
+      "defaultIncluded": false,
+      "handler": "rmtx-target-matrix",
+      "implementations": [
+        {
+          "path": "tests/release/rmtx_release_suite.cjs",
+          "function": "runRmtxTargetMatrixSuite",
+          "arguments": [
+            "{ rootDir }"
+          ]
+        }
+      ],
+      "resources": [
+        "repository",
+        "browser"
+      ],
+      "timeoutMs": 7200000
+    },
+    {
+      "id": "rmtx-release-contracts",
+      "label": "RMTX release binding and negative policy contracts",
+      "description": "RMTX release binding and negative policy contracts; actual current-source execution, missing prerequisites and skips fail.",
+      "defaultIncluded": false,
+      "handler": "rmtx-release-contracts",
+      "implementations": [
+        {
+          "path": "tests/release/rmtx_release_suite.cjs",
+          "function": "runRmtxReleaseContractsSuite",
+          "arguments": [
+            "{ rootDir }"
+          ]
+        }
+      ],
+      "resources": [
+        "repository",
+        "browser"
+      ],
+      "timeoutMs": 600000
+    },
+    {
+      "id": "rmtx-qualified-evidence",
+      "label": "Authenticated complete two-lane RMTX qualification",
+      "description": "Verifies actual full source-bound 47-role/120-target joint executions; no inspector, skip or profile substitution.",
+      "defaultIncluded": false,
+      "handler": "rmtx-qualified-evidence",
+      "implementations": [
+        {
+          "path": "tests/release/rmtx_release_suite.cjs",
+          "function": "runRmtxQualifiedEvidenceSuite",
+          "arguments": [
+            "{ rootDir }"
+          ]
+        }
+      ],
+      "resources": [
+        "repository"
+      ],
+      "timeoutMs": 300000
     }
   ],
   "profiles": {
@@ -10729,7 +10854,8 @@
       ],
       "suites": [
         "release-safety",
-        "core-release-evidence"
+        "core-release-evidence",
+        "rmtx-qualified-evidence"
       ],
       "reports": [],
       "advisory": []
@@ -10863,10 +10989,68 @@
       ],
       "suites": [
         "release-safety",
-        "core-preparation-evidence"
+        "core-preparation-evidence",
+        "rmtx-qualified-evidence"
       ],
       "reports": [],
       "advisory": []
+    },
+    "rmtx-tooling-release": {
+      "suites": [
+        "rmtx-project-tooling",
+        "rmtx-editor-host",
+        "type-exports",
+        "epic13-package-export-lock",
+        "typescript-components",
+        "type-exports-rmt",
+        "rmt-artifact-parity",
+        "xtensions-consumer-package"
+      ],
+      "includes": [],
+      "reports": [
+        ".xtend-test-results/xtend-rmtx-tooling-release-report.json"
+      ],
+      "advisory": [],
+      "requireNoSkips": true
+    },
+    "rmtx-native-catalog-release": {
+      "suites": [
+        "rmtx-native-roles"
+      ],
+      "includes": [],
+      "reports": [
+        ".xtend-test-results/xtend-rmtx-native-catalog-release-report.json"
+      ],
+      "advisory": [],
+      "requireNoSkips": true
+    },
+    "rmtx-target-release": {
+      "suites": [
+        "rmtx-target-matrix",
+        "rmtx-release-contracts",
+        "xtensions-runtime",
+        "xtensions-runtime-browser",
+        "xtensions-consumer-package"
+      ],
+      "includes": [],
+      "reports": [
+        ".xtend-test-results/xtend-rmtx-target-release-report.json"
+      ],
+      "advisory": [],
+      "requireNoSkips": true
+    },
+    "rmtx-joint-release": {
+      "suites": [],
+      "includes": [
+        "rmtx-tooling-release",
+        "rmtx-native-catalog-release",
+        "rmtx-target-release"
+      ],
+      "reports": [
+        ".xtend-test-results/xtend-rmtx-joint-release-report.json"
+      ],
+      "advisory": [],
+      "requireNoSkips": true
     }
   },
   "scripts": {
@@ -12770,6 +12954,26 @@
     },
     "test:ci-prepare": {
       "profile": "ci-prepare",
+      "report": null,
+      "flags": []
+    },
+    "test:rmtx-tooling-release": {
+      "profile": "rmtx-tooling-release",
+      "report": null,
+      "flags": []
+    },
+    "test:rmtx-native-catalog-release": {
+      "profile": "rmtx-native-catalog-release",
+      "report": null,
+      "flags": []
+    },
+    "test:rmtx-target-release": {
+      "profile": "rmtx-target-release",
+      "report": null,
+      "flags": []
+    },
+    "test:rmtx-joint-release": {
+      "profile": "rmtx-joint-release",
       "report": null,
       "flags": []
     }

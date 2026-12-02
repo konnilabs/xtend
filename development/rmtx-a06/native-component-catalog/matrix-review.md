@@ -1,5 +1,7 @@
 # Manuell geprüfte Abweichungen zur Classic-Oberfläche
 
+Aktuelle A06.6-Abnahme: Diese erhaltene Matrix ist der historische Soll-/Altstand; ihre `pending`-Felder werden nicht nach Einzeltests umgeschrieben. Der aktuelle Metadatenkatalog bestimmt die angebotenen Mitglieder. Maßgeblich ist der vollständig ausgeführte Rollenbericht API1 mit exakt 47 Rollen und allen elf Kategorien, konkreten Memberfällen und Quellpins; erst die gebundene StandardExecution/Readiness beider Node-Lanes qualifiziert ihn. Debug- und Smokeraws bleiben unvollständige Teilbelege.
+
 **Statusabgleich: 21. November 2026.** Der Katalog ist implementiert; seine vollständige rollenbezogene Abnahme bleibt offen. [A06.5](../project-tooling/implementation.md) ist implementiert und lokal geprüft. Der nächste Gesamtabschnitt [A06.6](../release-acceptance/implementation.md) verbindet die Rollenabnahme, die ausdrücklich unterstützten SSR-/Restore-/Replayziele und die gemeinsame Releasebindung. Die nachstehenden datierten lokalen Belege behalten ihre ursprünglichen Quellenpins und ihren jeweiligen Prüfumfang.
 
 Die kontrollierte Source8-Oberfläche wurde gegen die tatsächlich ausgelieferten Definitionen geprüft. Der Vergleich dient als Fundliste. Er erteilt keine automatischen Freigaben für `observedAttributes`, Shadow DOM oder vorhandene Methoden.

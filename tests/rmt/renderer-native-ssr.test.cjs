@@ -128,7 +128,8 @@ test('native SSR requires its request version and rejects registered client cust
     assert.throws(() => shell(f, [element('custom', 'x-test', [])]), { code: 'rmt.dom.ssr.custom-element-defined' });
     assert.equal(constructed, 0);
     assert.equal(f.root.childNodes.length, 0);
-    assert.throws(() => f.renderer.renderSsrShell({ schema: 'xtend.rmt.dom-ssr-shell.v99', target: f.root, descriptors: [] }), { code: 'rmt.dom.ssr.request-invalid' });
+    const validRequest = { schema: f.api.RMT_DOM_SSR_SHELL_REQUEST_SCHEMA, target: f.root, descriptors: [] };
+    assert.throws(() => f.renderer.renderSsrShell({ ...validRequest, schema: validRequest.schema.replace(/\.v1$/u, '.v99') }), { code: 'rmt.dom.ssr.request-invalid' });
     const descriptor = element('native', 'p', [text('message', 'safe')]);
     f.renderer.commit({ operation: 'reconcile-children', target: f.root, descriptors: [descriptor], context: { nativeSsrShells: true } }, { nativeSsrShells: true });
     assert.doesNotMatch(f.root.innerHTML, /<!--rmt-text:/u);

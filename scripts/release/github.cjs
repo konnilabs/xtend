@@ -10,8 +10,9 @@ const workflowPath = '.github/workflows/xtend-default-gates.yml';
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const positive = value => /^[1-9][0-9]*$/.test(String(value)) && Number.isSafeInteger(Number(value));
 const gates = [...require('./profile.cjs').gates, 'core-source-artifact', 'release-prepare', 'core-installed-consumers', 'core-security-browser'];
-function verifyNeeds(needs, { sealed = false } = {}) {
-  for (const name of [...gates, ...(sealed ? ['release-seal'] : [])]) check(needs?.[name]?.result === 'success', `Required release gate failed or absent: ${name}`);
+function verifyNeeds(needs, { sealed = false, legacyCore = false } = {}) {
+  const required = legacyCore ? [...require('./profile.cjs').legacyGates, 'core-source-artifact', 'release-prepare', 'core-installed-consumers', 'core-security-browser'] : gates;
+  for (const name of [...required, ...(sealed ? ['release-seal'] : [])]) check(needs?.[name]?.result === 'success', `Required release gate failed or absent: ${name}`);
 }
 function githubRequest({ token = process.env.GITHUB_TOKEN, request = fetch } = {}) {
   check(typeof token === 'string' && token.length > 0, 'Automatic read-only GitHub workflow token required');

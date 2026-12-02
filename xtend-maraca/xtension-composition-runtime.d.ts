@@ -499,7 +499,7 @@ type RmtxSSRPortProfile<T=RmtxSSRProfileTypes> = T extends RmtxSSRProfileTypes ?
   readonly companion:{readonly artifact:T['artifact'];createHostFactory(ports:RmtxSSRHostCompositionOptions):RmtxSSRHostFactory};
 } : never;
 export type RmtxSSRCompositionPortOptions=RmtxSSRPortProfile & {
-  readonly sourceIdentity:import('./xtension-rmtx-ssr-contract.mjs').RmtxSSRSourceIdentity;
+  readonly sourceIdentity:import('./xtension-rmtx-ssr-contract.mjs', {with: {'resolution-mode': 'import'}}).RmtxSSRSourceIdentity;
   createModelSnapshot(states:Readonly<Record<string,unknown>>):RmtxSSRModelSnapshot;
   bindingAdmission?(snapshot:RmtxSSRModelSnapshot):Readonly<Record<string,boolean>>|undefined;
   readonly componentInterfaceRuntime:typeof import('@ccslabs/xtend-compiler/xtensions/component-interface');

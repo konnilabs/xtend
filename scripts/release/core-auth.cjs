@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const {isDeepStrictEqual}=require('node:util');
-const {PROFILE,lanes,gates}=require('./profile.cjs');
+const {PROFILE,RMTX_EVIDENCE,lanes,gates}=require('./profile.cjs');
 const {check}=require('./inventory.cjs');
 const {artifactFile,digest}=require('./artifact.cjs');
 const auth=require('./github.cjs');
@@ -38,6 +38,7 @@ function verifyStoredAuthentication(envelope,{directory,artifact}) {
   auth.checkRun(envelope.run,envelope.workflowMetadata,ctx);auth.checkJobsEndpoint(envelope.jobsEndpoint,ctx);
   auth.checkJob(envelope.jobs,'Verify committed Core source artifact',ctx);
   auth.checkJob(envelope.jobs,security.job,ctx);
+  if(envelope.schema===RMTX_EVIDENCE)for(const node of lanes)auth.checkJob(envelope.jobs,'RMTX release acceptance (Node '+node+')',ctx);
   auth.checkMetadata(source.metadata,sourceName(ctx),ctx);
   const producer=envelope.needs['core-source-artifact'].outputs;
   check(String(source.metadata.id)===producer['artifact-id']&&producer['core-sha']===artifact.sourceSha&&
@@ -78,6 +79,7 @@ function verifyStoredAuthentication(envelope,{directory,artifact}) {
           fs.readFileSync(path.join(target,name)).equals(fs.readFileSync(artifactFile(directory,binding.file))),
           'Core raw lane member differs from authenticated same-attempt archive');
     }
+    if(envelope.schema===RMTX_EVIDENCE)require('./rmtx-core-evidence.cjs').verifyStored(envelope,{directory,artifact});
     loaded.provider.files();
     return true;
   } finally {fs.rmSync(work,{recursive:true,force:true});}
@@ -90,6 +92,7 @@ async function collect({directory,artifact,needs,env=process.env,request=auth.gi
   const jobsEndpoint=auth.jobsResource(ctx),jobs=await auth.pages(request,jobsEndpoint,'jobs');
   auth.checkJob(jobs,'Verify committed Core source artifact',ctx);
   auth.checkJob(jobs,security.job,ctx);
+  for(const node of lanes)auth.checkJob(jobs,'RMTX release acceptance (Node '+node+')',ctx);
   for(const node of lanes)auth.checkJob(jobs,'Core installed consumer (Node '+node+')',ctx);
   const metadata=await request(`/repos/${repository}/actions/artifacts/${ctx.sourceArtifactId}`);auth.checkMetadata(metadata,sourceName(ctx),ctx);
   const available=await auth.pages(request,`/repos/${repository}/actions/runs/${ctx.runId}/artifacts`,'artifacts');
@@ -100,7 +103,7 @@ async function collect({directory,artifact,needs,env=process.env,request=auth.gi
     auth.extract(path.join(directory,'source.zip'),path.join(temporary,'producer'),['sources.tar.gz']);
     const loaded=loadCoreSource({archive:path.join(temporary,'producer/sources.tar.gz'),destination:path.join(temporary,'source'),expected:ctx.expected});
     const candidateAuthority=validateCoreAuthority({...loaded,rootDir:path.resolve(__dirname,'../..'),typescript:require('typescript')});
-    const envelope={schema:'xtend.release.core-evidence.v1',profile:PROFILE,repository,workflow,sourceSha:artifact.sourceSha,
+    const envelope={schema:RMTX_EVIDENCE,profile:PROFILE,repository,workflow,sourceSha:artifact.sourceSha,
       context:{runId:ctx.runId,runAttempt:ctx.runAttempt},sealedAt:new Date(now).toISOString(),needs,
       candidateIntegrity:artifact.manifest.candidateBinding.integrity,buildIntegrity:artifact.manifest.buildEvidence.integrity,
       tarballSetIntegrity:artifact.tarballSetIntegrity,requiredGates:Object.fromEntries(gates.map(gate=>[gate,'success'])),
@@ -133,6 +136,7 @@ async function collect({directory,artifact,needs,env=process.env,request=auth.gi
     fs.writeFileSync(path.join(directory,'security/security-execution.json'),reportBytes,{flag:'wx'});
     envelope.security={node:security.node,job:security.job,metadata:securityMatches[0],archive:'core-evidence/security.zip',
       report:{file:'core-evidence/security/security-execution.json',integrity:digest(reportBytes)}};
+    envelope.rmtxQualification=await require('./rmtx-core-evidence.cjs').collect({directory:path.join(directory,'rmtx'),ctx,jobs,available,request,fetchBytes});
     loaded.provider.files();
     fs.writeFileSync(path.join(directory,'index.json'),JSON.stringify(envelope,null,2)+'\n',{flag:'wx'});return envelope;
   } finally {fs.rmSync(temporary,{recursive:true,force:true});}

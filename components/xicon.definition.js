@@ -1,4 +1,4 @@
-import { componentState, markManagedComponentClass, componentListen, isManagedComponent, getManagedContext, requestManaged } from './native-managed.js';
+import { componentState, markManagedComponentClass, componentListen, isManagedComponent, getManagedContext, requestManaged, onManagedCleanup, admitManagedResource } from './native-managed.js';
 import { managedProfile } from './native-ui-profiles.js';
 import { createComponentStyle } from './style-nonce.js';
 import { isSafeIconUrl, createSvgElement, createUrlElement } from './icon-dom.js';
@@ -169,6 +169,25 @@ function createRegistry(seedPacks = []) {
 
 const globalScope = getGlobalScope();
 const XTendIconRegistry = createRegistry();
+// Managed instances keep presentation packs inside their captured owner.
+// Pure imports and managed renders never install or mutate the Classic registry.
+const managedIconRegistries=new WeakMap();
+function registryFor(element) {
+  if(!isManagedComponent(element))return XTendIconRegistry;
+  const context=getManagedContext(element);
+  if(!context?.isCurrent())throw new TypeError('Managed icon packs require their current owner');
+  let record=managedIconRegistries.get(element);
+  if(!record){
+    const registry=createRegistry();
+    registry.register(createXTendCoreIconPack(XTEND_CORE_ICON_PACK),{default:true});
+    registry.register(createXTendLucideIconPack(XTEND_LUCIDE_ICON_PACK));
+    record={context,registry};managedIconRegistries.set(element,record);
+    context.onCleanup(()=>managedIconRegistries.delete(element));
+  }
+  if(record.context!==context)throw new TypeError('Managed icon packs cannot change owners');
+  return record.registry;
+}
+
 
 export function registerIconPack(pack, options = {}) {
   const registered = XTendIconRegistry.register(pack, options);
@@ -406,6 +425,7 @@ class XIcon extends HTMLElement {
   }
 
   connectedCallback() {
+    installDefaultIconPacks();
     this.render();
   }
 
@@ -423,7 +443,20 @@ class XIcon extends HTMLElement {
   }
 
   registerPack(pack, options = {}) {
-    return registerIconPack(pack, options);
+    if(!isManagedComponent(this))return registerIconPack(pack, options);
+    const context=getManagedContext(this);
+    if(!context?.isActive())throw new TypeError('Managed icon registration requires an active owner');
+    const activity=context.activitySignal;
+    const admission=requestManaged(this,'resource.icon',{schema:'xtend.component.x-icon.managed-pack-admission.v1',pack,options});
+    if(admission===false || admission&&typeof admission.then==='function')throw new TypeError('Managed icon pack admission must complete synchronously');
+    if(activity.aborted || getManagedContext(this)!==context || !context.isActive()){
+      admission?.release?.();throw new TypeError('Managed icon registration belongs to an ended activity');
+    }
+    if(typeof admission?.release==='function')onManagedCleanup(this,()=>admission.release());
+    const registered=registryFor(this).register(pack,options);
+    this.dispatchEvent(new CustomEvent('icon-pack-registered',{detail:{pack:registered.id,iconCount:registered.icons.size,cdnAllowed:registered.cdnAllowed},bubbles:true,composed:true}));
+    this.render();
+    return registered;
   }
 
   setIcon(name, options = {}) {
@@ -444,7 +477,7 @@ class XIcon extends HTMLElement {
       ? (isSafeIconUrl(src)
         ? { pack: 'external', record: createExternalSourceRecord(src), source: 'x-icon.src', distribution: 'runtime' }
         : null)
-      : resolveIcon(name, { pack });
+      : registryFor(this).resolve(name, { pack });
     return {
       schema: X_ICON_STATE_SCHEMA,
       componentRef: 'x-icon',
@@ -459,7 +492,7 @@ class XIcon extends HTMLElement {
       size: this.getAttribute('size') || '1em',
       strokeWidth: this.getAttribute('stroke-width') || '2',
       color: this.getAttribute('color') || 'currentColor',
-      registry: getIconRegistrySnapshot()
+      registry: registryFor(this).snapshot()
     };
   }
 
@@ -528,6 +561,18 @@ class XIcon extends HTMLElement {
     }));
   }
 
+  _prepareManagedResources(context) {
+    context.onCleanup(context.registerProjectionValidator(values=>{
+      if(!context.isActive())return;
+      const src=values.attributes.src||'',pack=values.attributes.pack||'';
+      // Attribute setters run before properties; admit both possible URL sinks.
+      for(const name of new Set([values.attributes.name??'',values.properties.name??''])){
+        const resolved=src?{pack:'external',record:createExternalSourceRecord(src)}:registryFor(this).resolve(name,{pack});
+        if(resolved?.record?.kind==='url')admitManagedResource(this,'resource.icon',{url:resolved.record.src,pack:resolved.pack||'',name});
+      }
+    }));
+  }
+
   render() {
     const src = this.getAttribute('src') || '';
     const name = this.name;
@@ -538,19 +583,16 @@ class XIcon extends HTMLElement {
       ? (isSafeIconUrl(src)
         ? { pack: 'external', record: createExternalSourceRecord(src), source: 'x-icon.src', distribution: 'runtime' }
         : null)
-      : resolveIcon(name, { pack });
+      : registryFor(this).resolve(name, { pack });
     const snapshot = this.snapshot();
 
+    if(isManagedComponent(this)&&resolved?.record?.kind==='url')admitManagedResource(this,'resource.icon',{url:resolved.record.src,pack:resolved.pack||'',name});
     this.applyTokens(snapshot);
     this.applyA11y({ ...snapshot, decorative, label });
     this._root.textContent = '';
     this._root.removeAttribute('data-icon-missing');
 
     if (resolved && resolved.record) {
-      if (isManagedComponent(this) && resolved.record.kind === 'url') {
-        const admission = requestManaged(this, 'resource.icon', { url: resolved.record.src, pack: resolved.pack || '', name });
-        if (admission && typeof admission.then === 'function') throw new TypeError('Icon admission must finish before browser URL assignment');
-      }
       const node = resolved.record.kind === 'url'
         ? createUrlElement(resolved.record, { decorative, label, document: this.ownerDocument })
         : createSvgElement(resolved.record, { strokeWidth: snapshot.strokeWidth, document: this.ownerDocument });

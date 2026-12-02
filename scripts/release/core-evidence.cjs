@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path');
 const { isDeepStrictEqual } = require('node:util');
 const { digest, artifactFile, releaseSetIntegrity } = require('./artifact.cjs');
 const { check } = require('./inventory.cjs');
-const { PROFILE, EVIDENCE, lanes, gates, coreContract } = require('./profile.cjs');
+const { PROFILE, EVIDENCE, RMTX_EVIDENCE, lanes, gates, legacyGates, coreContract } = require('./profile.cjs');
 const { verifyNeeds } = require('./github.cjs');
 const { verifyInstalledClosure } = require('../../candidate-integrity.cjs');
 const { consumerScopes } = require('./candidates.cjs');
@@ -66,7 +66,11 @@ function verifyConsumer(report, lock, { artifact, node, now, startedAt, director
     'Core MCP generation/check evidence missing');
 }
 function verifyCoreEvidenceEnvelope(artifact, envelope, { directory, evidenceDirectory = directory, now = Date.parse(envelope.sealedAt) }) {
-  coreContract(envelope, EVIDENCE);
+  const current = envelope?.schema === RMTX_EVIDENCE;
+  coreContract(envelope, current ? RMTX_EVIDENCE : EVIDENCE);
+  check(current || !Object.hasOwn(envelope,'rmtxQualification'),'Legacy Core evidence cannot be relabeled with RMTX qualification');
+  if(current)check(envelope.rmtxQualification?.file==='core-evidence/rmtx/index.json'&&/^sha512-[A-Za-z0-9+/]{86}==$/.test(envelope.rmtxQualification.integrity||''),'Core evidence v2 requires bound complete RMTX qualification');
+  const requiredGates = current ? gates : legacyGates;
   check(envelope.sourceSha === artifact.sourceSha && envelope.repository === 'konnilabs/xtend' &&
     envelope.workflow === '.github/workflows/xtend-default-gates.yml' && /^[1-9][0-9]*$/.test(envelope.context?.runId || '') &&
     /^[1-9][0-9]*$/.test(envelope.context?.runAttempt || '') &&
@@ -74,12 +78,12 @@ function verifyCoreEvidenceEnvelope(artifact, envelope, { directory, evidenceDir
   check(envelope.candidateIntegrity === artifact.manifest.candidateBinding.integrity &&
     envelope.buildIntegrity === artifact.manifest.buildEvidence.integrity && envelope.tarballSetIntegrity === artifact.tarballSetIntegrity,
     'Core evidence candidate/build/selected archive binding mismatch');
-  verifyNeeds(envelope.needs);
+  verifyNeeds(envelope.needs, {legacyCore: !current});
   check(envelope.security?.node==='24.18.0'&&envelope.security.job==='Core security browser (Node 24.18.0)'&&
     envelope.security.report?.file==='core-evidence/security/security-execution.json',
     'Mandatory single Node24 Core browser evidence absent; both package consumer lanes still required');
-  check(isDeepStrictEqual(Object.keys(envelope.requiredGates).sort(), [...gates].sort()) &&
-    gates.every(name => envelope.requiredGates[name] === 'success'), 'Core required gate mapping missing or changed');
+  check(isDeepStrictEqual(Object.keys(envelope.requiredGates).sort(), [...requiredGates].sort()) &&
+    requiredGates.every(name => envelope.requiredGates[name] === 'success'), 'Core required gate mapping missing or changed');
   check(Array.isArray(envelope.lanes) && envelope.lanes.length === lanes.length &&
     new Set(envelope.lanes.map(lane => lane.node)).size === lanes.length, 'Both Core consumer lanes required');
   for (const node of lanes) {

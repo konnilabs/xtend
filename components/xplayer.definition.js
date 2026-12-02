@@ -1,5 +1,7 @@
 import { componentState, markManagedComponentClass, componentListen, isManagedComponent, getManagedContext, requestManaged } from './native-managed.js';
 import { managedProfile } from './native-ui-profiles.js';
+import { bindManagedPlayerMedia, admitManagedPlayerMedia, prepareManagedPlayerMedia, managedPlayerMediaRequest, applyManagedPlayerPlaying } from './native-player-media.js';
+import { bindManagedPlayerControls } from './native-player-controls.js';
 import { xtendState } from './xtend-state.definition.js';
 
 class XPlayer extends HTMLElement {
@@ -1040,8 +1042,8 @@ class XPlayer extends HTMLElement {
   get playing() { return this._media ? !this._media.paused : false; }
   set playing(value) {
     if (typeof value !== 'boolean') throw new TypeError('playing must be boolean');
-    if (isManagedComponent(this)) { this._managedExpectedPlaying = value; this._managedMediaState = {...this._managedMediaState, playing: value}; if (!getManagedContext(this).isActive()) return; }
-    if (value) { const result = isManagedComponent(this) ? this.playMedia() : this._media?.play(); if (result?.catch) result.catch(error => this.dispatchEvent(new CustomEvent('player-error', { detail: { operation: 'play', error: { name: error.name, message: error.message } } }))); }
+    if (isManagedComponent(this)) { this._managedExpectedPlaying = value; this._managedMediaState = {...this._managedMediaState, playing: value}; if (getManagedContext(this).isActive()) applyManagedPlayerPlaying(this, value); return; }
+    if (value) { const result = this._media?.play(); if (result?.catch) result.catch(error => this.dispatchEvent(new CustomEvent('player-error', { detail: { operation: 'play', error: { name: error.name, message: error.message } } }))); }
     else this._media?.pause();
   }
   get currentTime() { return this._media?.currentTime || 0; }
@@ -1337,15 +1339,8 @@ class XPlayer extends HTMLElement {
   }
 
   _loadMedia() {
-    if (isManagedComponent(this)) {
-      const src = this.getAttribute('src') || '';
-      const poster = this.getAttribute('poster') || '';
-      for (const value of [src, poster]) { if (value && !['http:', 'https:', 'blob:'].includes(new URL(value, this.ownerDocument.baseURI).protocol)) throw new TypeError('Unsafe managed media URL'); }
-      if (src) {
-        const admission = requestManaged(this, 'media.request', { operation: 'load', src, poster, type: this.getAttribute('type') || 'video' });
-        if (admission && typeof admission.then === 'function') throw new TypeError('Media load admission must resolve before assigning the browser URL');
-      }
-    }
+    const managedSource = isManagedComponent(this) ? managedPlayerMediaRequest(this) : null;
+    if (managedSource) admitManagedPlayerMedia(this, managedSource);
     const container = this.shadowRoot.querySelector("#media-container");
     const loadToken = (this._mediaLoadToken || 0) + 1;
     this._mediaLoadToken = loadToken;
@@ -1354,23 +1349,37 @@ class XPlayer extends HTMLElement {
     }
     container.innerHTML = "";
 
-    const type = this._mediaElementKind();
+    const type = this._mediaElementKind(managedSource ? managedSource.type : this.getAttribute("type"));
     const media = document.createElement(type);
-    const isCurrentMedia = () => this._media === media && this._mediaLoadToken === loadToken && media.isConnected;
+    const managedMediaContext = getManagedContext(this);
+    const managedMediaSignal = managedMediaContext?.activitySignal;
+    const isCurrentMedia = () => this._media === media && this._mediaLoadToken === loadToken && media.isConnected
+      && (!managedMediaContext || getManagedContext(this) === managedMediaContext && !managedMediaSignal.aborted
+        && managedMediaContext.activitySignal === managedMediaSignal && managedMediaContext.isCurrent() && managedMediaContext.isActive());
     if (isManagedComponent(this)) {
       const play = media.play.bind(media);
       media.play = () => {
-        try { requestManaged(this, 'media.request', { operation: 'play', src: media.src }); } catch (error) { return Promise.reject(error); }
-        return Promise.resolve(play()).catch(error => {
-          this.dispatchEvent(new CustomEvent('player-error', { detail: { operation: 'play', error: { name: error.name, message: error.message } } }));
+        if (!isCurrentMedia()) return Promise.reject(new Error('Managed media no longer belongs to its original active owner'));
+        let operation;
+        try {
+          const admission = requestManaged(this, 'media.request', { operation: 'play', src: media.src });
+          const admitted = grant => {
+            if (grant === false) throw new TypeError('Native media playback admission denied');
+            if (!isCurrentMedia()) throw new Error('Managed media no longer belongs to its original active owner');
+            return play();
+          };
+          operation = admission && typeof admission.then === 'function' ? Promise.resolve(admission).then(admitted) : admitted(admission);
+        } catch (error) { operation = Promise.reject(error); }
+        return Promise.resolve(operation).catch(error => {
+          if (isCurrentMedia()) this.dispatchEvent(new CustomEvent('player-error', { detail: { operation: 'play', error: { name: String(error?.name || 'Error'), message: String(error?.message || error) } } }));
           throw error;
         });
       };
     }
     media.controls = false;
-    media.src = this.getAttribute("src") || "";
+    media.src = managedSource ? managedSource.src : this.getAttribute("src") || "";
     media.removeAttribute("title"); // Remove tooltip immediately after creation
-    if (this.hasAttribute("poster") && type === "video") media.poster = this.getAttribute("poster");
+    if (type === "video" && (managedSource ? managedSource.poster : this.hasAttribute("poster"))) media.poster = managedSource ? managedSource.poster : this.getAttribute("poster");
     if (this.hasAttribute("loop")) media.loop = true;
 
     // Add playsinline attributes for mobile-friendliness (especially iOS)
@@ -1442,7 +1451,7 @@ class XPlayer extends HTMLElement {
         detail: {
           currentTime: media.currentTime,
           src: media.currentSrc || media.src,
-          source: "media-event"
+          ...(managedMediaContext ? {} : {source: "media-event"})
         }
       }));
 
@@ -1466,7 +1475,7 @@ class XPlayer extends HTMLElement {
           detail: {
             currentTime: media.currentTime,
             src: media.currentSrc || media.src,
-            source: "media-event"
+            ...(managedMediaContext ? {} : {source: "media-event"})
           }
         }));
       }
@@ -1512,6 +1521,7 @@ class XPlayer extends HTMLElement {
 
     container.appendChild(media);
     this._media = media;
+    if (isManagedComponent(this)) bindManagedPlayerMedia(this,media);
     this._controlsMedia = null;
     this._controlsVisibilityMedia = null;
     this._bigControlsMedia = null;
@@ -1761,6 +1771,7 @@ class XPlayer extends HTMLElement {
   }
 
   _initControls() {
+    if (isManagedComponent(this)) { bindManagedPlayerControls(this); return; }
     const media = this._media;
     if (!media) return;
     if (this._controlsMedia === media) {
@@ -2284,7 +2295,10 @@ function svgIcon(name) {
   }
 }
 
-markManagedComponentClass(XPlayer, "x-player", managedProfile("x-player"));
+const playerManagedProfile = managedProfile("x-player");
+const originalPlayerPreparation = playerManagedProfile.prepare;
+playerManagedProfile.prepare = function(context) { originalPlayerPreparation?.call(this, context); prepareManagedPlayerMedia(this, context); };
+markManagedComponentClass(XPlayer, "x-player", playerManagedProfile);
 export { XPlayer };
 
 export default XPlayer;

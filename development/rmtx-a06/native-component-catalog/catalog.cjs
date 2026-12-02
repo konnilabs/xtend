@@ -136,6 +136,7 @@ Object.assign(definitions['x-tabs'].properties,{items:layoutItems,selectedKey:{.
 delete definitions['x-tabs'].attributes.selected;definitions['x-tabs'].state.controlled=definitions['x-tabs'].state.controlled.filter(name=>name!=='selected');
 Object.assign(definitions['x-masonry'].properties,{items:layoutItems,order:array(typedKey)});definitions['x-masonry'].capabilities.push('layout.bind');definitions['x-masonry'].state.controlled.push('items','order');definitions['x-masonry'].events['masonry-change-requested']=event({order:array(typedKey),collapsed:array(typedKey)});
 definitions['x-masonry'].properties.collapsed=array(typedKey);definitions['x-masonry'].state.controlled.push('collapsed');
+definitions['x-masonry'].events['masonry-persist-requested']=event({schema:{type:'string',enum:['xtend.rmt.native-masonry-persist-request.v1']},apiVersion:{type:'string',enum:['1.0.0']},order:array(typedKey)},['schema','apiVersion','order']);
 definitions['x-player'].properties.currentTime={type:'number',minimum:0};definitions['x-player'].properties.volume={type:'number',minimum:0,maximum:1};definitions['x-player'].commands.seek.args.fields.time={type:'number',minimum:0};definitions['x-player'].commands.setMediaState.args.fields.state.fields.currentTime={type:'number',minimum:0};definitions['x-player'].commands.setMediaState.args.fields.state.fields.volume={type:'number',minimum:0,maximum:1};
 // Reviewed shipped control states; the existence of observedAttributes alone is not a grant.
 for(const tag of ['x-checkbox','x-input','x-radio','x-select'])Object.assign(definitions[tag].attributes,attrs('density','busy invalid'));
@@ -172,4 +173,5 @@ for(const tag of ['x-surface-region','x-surface-window','x-side-panel']){definit
 definitions['x-surface-manager'].attributes=attrs('manager-id');definitions['x-router'].attributes={};
 definitions['x-surface-manager'].slots = ['default', 'windows', 'panels', 'overlays'];
 definitions['x-router'].slots = ['default', 'prerendered-route'];
+definitions['x-header'].events['logo-loaded']=event({src:string},['src']);
 module.exports = { definitions, string, number, boolean, json, array, object, event, command, attrs, events };

@@ -81,6 +81,9 @@ for(const [label,options] of [
  ['automatic event',{mutate:({env})=>{env.GITHUB_EVENT_NAME='push';}}],
  ['missing mandatory gate',{mutate:({needs})=>{delete needs['laravel-release-gates'];}}],
  ['failed mandatory gate',{mutate:({needs})=>{needs['core-security-browser'].result='failure';}}],
+ ['missing RMTX qualification gate',{mutate:({needs})=>{delete needs['rmtx-release-acceptance'];}}],
+ ['missing actual RMTX Node26 producer',{mutate:({jobs})=>{jobs.splice(jobs.findIndex(job=>job.name==='RMTX release acceptance (Node 26.5.0)'),1);}}],
+ ['failed actual RMTX Node24 producer',{mutate:({jobs})=>{jobs.find(job=>job.name==='RMTX release acceptance (Node 24.18.0)').conclusion='failure';}}],
  ['missing consumer lane',{mutate:({metadata})=>{metadata.splice(2,1);}}],
  ['missing security proof',{mutate:({metadata})=>{metadata.pop();}}],
  ['tampered zip',{mutate:({bytes})=>{bytes.set(902,Buffer.from('tampered'));}}],
@@ -247,4 +250,19 @@ test('real authenticated security verifier rejects unavailable coverage even wit
  assert.throws(()=>security.verifyCoreSecurityReport(execution,options),/source\/run\/attempt\/runtime/);
  execution.status=result.status='passed';result.exitCode=report.exitCode=0;
  assert.throws(()=>security.verifyCoreSecurityReport(execution,options),/Browser preflight, product assertions and cleanup evidence must all pass/);
+});
+
+// These remain controlled seal protocol tests; neither fake execution port
+// represents a successful hosted runtime or actual release acceptance.
+test('versioned Core qualification is mandatory for new envelopes while historical v1 stays verifiable',async t=>{
+ const f=await preparedFixture(t),p=await envelopeFixture(f);
+ assert.equal(p.envelope.schema,profile.RMTX_EVIDENCE);assert(p.envelope.rmtxQualification);
+ const missing=structuredClone(p.envelope);delete missing.rmtxQualification;
+ assert.throws(()=>p.verify(missing),/requires bound complete RMTX/);
+ const legacy=structuredClone(p.envelope);legacy.schema=profile.EVIDENCE;delete legacy.rmtxQualification;
+ delete legacy.needs['rmtx-release-acceptance'];legacy.requiredGates=Object.fromEntries(profile.legacyGates.map(id=>[id,'success']));
+ legacy.jobs=legacy.jobs.filter(row=>!row.name.startsWith('RMTX release acceptance'));
+ assert.equal(p.verify(legacy),legacy);
+ const mixed=structuredClone(legacy);mixed.rmtxQualification=p.envelope.rmtxQualification;
+ assert.throws(()=>p.verify(mixed),/Legacy Core evidence/);
 });

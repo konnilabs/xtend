@@ -1,4 +1,4 @@
-// Native shared-definition closure sha256: fa2189f91e93a575e1b2bfc5565ca6f52b6d86595147361e36431aec2a5d83c9
+// Native shared-definition closure sha256: f3d32a0853d7e9f29301b941b3732017d3ccf060a0bf860312668f8501fcaede
 // Classic bootstrap. Native RMT loads the shared pure definition directly.
 import './xtend-state.js';
 import './xicon.js';

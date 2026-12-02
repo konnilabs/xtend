@@ -1,5 +1,6 @@
 import { createMaracaAbortBoundary } from './abort-boundary.mjs';
 import { createMaracaFastPass } from './fastpass.mjs';
+import { createNativeOwnedIOCoordinator } from './native-owned-io-runtime.mjs';
 export { createMaracaAbortBoundary } from './abort-boundary.mjs';
 
 const LEGACY_PLAN_RUNTIME_SCHEMA = 'xtend.maraca.plan-runtime.v3';
@@ -530,7 +531,34 @@ function createPlanRuntime(inputOptions, rmtxSSR) {
   let nativePlatformHost = null;
   let rmtxNativeActivated = !rmtxSSR;
   let nativeEventConditionEvaluator = null;
+  // Private, nonserialized correlation from the producer bridge to the actual Action.
+  const nativeIntentTickets = new WeakMap(), nativePreparedTickets = new WeakMap(), nativePostCommitTickets = new WeakMap();
+  const nativeProjectionTickets=new WeakMap(),nativePreparedProjectionTickets=new WeakMap();
+  const nativeIntentProjection=isManaged?nativePort.intentDispatchReceiptPortV1||null:null;
+  if(nativeIntentProjection&&(nativeIntentProjection.schema!=='xtend.rmt.native-intent-dispatch-receipt-provider.v1'||nativeIntentProjection.apiVersion!=='1.0.0'||['capture','withProjection'].some(name=>typeof nativeIntentProjection[name]!=='function')))throw new TypeError('Native intent projection requires its complete separate receipt provider API1.');
+  const nativeOwnedIO = isManaged && nativePort.intentOriginPort ? createNativeOwnedIOCoordinator({
+    artifact, originPort: nativePort.intentOriginPort,
+    resolveManagedContext: element => nativePort.resolveManagedComponent(element),
+    verifyBinding(origin) {
+      const rows = artifact.render.nativeView.events.filter(row => row.eventId === origin.eventId && row.action === origin.action && row.ref === origin.ref && row.event === origin.event);
+      if (rows.length !== 1 || typeof nativePort.materializeNativeComponentBindings !== 'function' || !runtimes.state) return false;
+      const snapshot = runtimes.state.modelReader ? runtimes.state.modelReader.snapshot() : runtimes.state.snapshot();
+      const bindings = nativePort.materializeNativeComponentBindings(nativeProgram, snapshot);
+      return bindings.some(binding => binding.declarationId === rows[0].component && binding.tag === origin.tag && binding.ref === origin.ref && binding.surfaceId === origin.owner.surfaceId && JSON.stringify(binding.keys) === JSON.stringify(origin.keys));
+    },
+    verifyResourceOwner(resource,origin) {
+      const events=artifact.render.nativeView.events.filter(row=>row.eventId===origin.eventId&&row.action===origin.action&&row.ref===origin.ref&&row.event===origin.event);
+      if(events.length!==1||!runtimes.state||typeof nativePort.materializeNativeComponentBindings!=='function')return false;
+      const snapshot=runtimes.state.modelReader?runtimes.state.modelReader.snapshot():runtimes.state.snapshot();
+      return nativePort.materializeNativeComponentBindings(nativeProgram,snapshot).some(binding=>binding.declarationId===events[0].component&&binding.tag===origin.tag&&binding.ref===origin.ref&&binding.surfaceId===origin.owner.surfaceId&&JSON.stringify(binding.keys)===JSON.stringify(origin.keys)
+        &&asArray(plan.surfaces).some(surface=>surface.id===binding.surface&&surface.coreId===resource.owner));
+    },
+    onError: error => recordDiagnostic('maraca.native-owned-io', 'error', error.message)
+  }) : null;
   const nativeRuntimeHost = isManaged ? Object.freeze({
+    inspectControllerIdentity() {
+      return Object.freeze({documentId: artifact.render.nativeView.documentId, controllerId: String(runtimes?.surfaceController?.managerId || options.surfaceController?.managerId || options.surfaceControllerId || 'xtend.maraca.surface-controller')});
+    },
     resolve(binding) {
       const id = String(binding.surfaceId || '');
       const read = () => runtimes?.surfaceController?.readSnapshot({ includeDestroyed: true }).surfaces.find(row => row.id === id);
@@ -557,6 +585,23 @@ function createPlanRuntime(inputOptions, rmtxSSR) {
             return enabled;
           },
           dispatchValidatedIntent: (action,payload,lease) => dispatchCommand(action,payload,{ source:'native-component', nativeRef:lease.ref, surfaceId:id },lease),
+          ...(nativeOwnedIO||nativeIntentProjection ? { dispatchValidatedIntentWithOriginV1(action,payload,lease,origin) {
+            const projection=nativeIntentProjection?.capture(origin,lease,action);
+            const ticket = nativeOwnedIO?.capture({ action, payload, lease, origin });
+            const operation = () => {
+              if(!projection)return dispatchCommand(action,payload,{ source:'native-component', nativeRef:lease.ref, surfaceId:id },lease);
+              nativeProjectionTickets.set(lease,projection);
+              try{return Promise.resolve(dispatchCommand(action,payload,{ source:'native-component', nativeRef:lease.ref, surfaceId:id },lease)).finally(()=>nativeProjectionTickets.delete(lease));}
+              catch(error){nativeProjectionTickets.delete(lease);throw error;}
+            };
+            if (!ticket) return operation();
+            nativeIntentTickets.set(lease,ticket);
+            return nativeOwnedIO.observeAction(ticket,operation).then(completion => {
+              nativeIntentTickets.delete(lease);
+              nativeOwnedIO.complete(ticket,completion);
+              return nativeOwnedIO.unwrapActionCompletion(completion);
+            }, error => { nativeIntentTickets.delete(lease); throw error; });
+          } } : {}),
           dispatchComponentCommand: (capability,request,lease) => {
             if (typeof options.nativeComponentPorts?.dispatchComponentCommand !== 'function') throw new TypeError('Native commands require their compiled Kernel operation authority');
             return options.nativeComponentPorts.dispatchComponentCommand(capability,request,lease);
@@ -1626,7 +1671,10 @@ function createPlanRuntime(inputOptions, rmtxSSR) {
         continue;
       }
       const effectContext = { ...serializedEffectContext, isCurrent: context.isCurrent, signal: context.signal, getSurfaceBoundary };
-      const result = await presentationEffectPort.invoke(effect, effectContext);
+      const ownedTicket = nativePostCommitTickets.get(context);
+      const result = ownedTicket
+        ? await nativeOwnedIO.observe(ownedTicket,effect,request => presentationEffectPort.invoke(effect,{ ...effectContext, nativeOwnedIO: request }),effectContext)
+        : await presentationEffectPort.invoke(effect,effectContext);
       const completedEntries = [
         entry,
         ...asArray(actionResult && actionResult.effects).filter((candidate) => (
@@ -2514,7 +2562,9 @@ function createPlanRuntime(inputOptions, rmtxSSR) {
         correlationId: metadata.correlationId || ''
       });
       if (nativeLifecycle && !nativeLifecycle.authorityCurrent(lifecycleLease)) return { status: 'superseded' };
-      const committed = stateDomCommit(prepared.commandId, prepared.reducers, { ...prepared.transaction, next: viewSnapshot }, metadata);
+      const project=()=>stateDomCommit(prepared.commandId, prepared.reducers, { ...prepared.transaction, next: viewSnapshot }, metadata);
+      const projectionTicket=nativePreparedProjectionTickets.get(prepared);
+      const committed = projectionTicket?nativeIntentProjection.withProjection(projectionTicket,project):project();
       if (isOrchestrated && !nativeLifecycle.authorityCurrent(lifecycleLease)) lifecycleValid = false;
       const transitionSurfaceIds = new Set(prepared.transition
         ? [...asArray(prepared.transition.from), ...asArray(prepared.transition.to)].map(String)
@@ -2579,6 +2629,8 @@ function createPlanRuntime(inputOptions, rmtxSSR) {
               ? runtimes.surfaceGraph.getSnapshot()
               : null
         };
+        const ownedTicket = nativePreparedTickets.get(prepared);
+        if (ownedTicket) nativePostCommitTickets.set(postCommitContext,ownedTicket);
         const defaultEffects = await runDeferredPlanEffects(prepared.result, postCommitContext);
         if (currentPresentation() && typeof options.postCommitEffects === 'function') {
           await options.postCommitEffects(immutableClone(prepared.result, {}), Object.freeze({
@@ -2654,6 +2706,10 @@ function createPlanRuntime(inputOptions, rmtxSSR) {
       actionMetadata
     );
     if (prepared?.status === 'superseded') return prepared;
+    const ownedTicket = lifetime && nativeIntentTickets.get(lifetime);
+    if (ownedTicket) nativePreparedTickets.set(prepared,ownedTicket);
+    const projectionTicket=lifetime&&nativeProjectionTickets.get(lifetime);
+    if(projectionTicket)nativePreparedProjectionTickets.set(prepared,projectionTicket);
     return scheduleWork(
       'state-change',
       () => commitCommand(prepared, actionMetadata, commandGeneration),
@@ -3971,6 +4027,7 @@ function createPlanRuntime(inputOptions, rmtxSSR) {
   function dispose() {
     if (phase === 'disposed') return false;
     phase = 'disposed';
+    nativeOwnedIO?.dispose();
     ssrSession?.dispose();
     urlState?.dispose();
     urlViewSnapshot = null;

@@ -322,8 +322,14 @@ class XFooter extends HTMLElement {
       img.style.width = "100%";
       img.style.height = "100%";
       img.style.objectFit = "contain";
-      img.onload = () => this.dispatchEvent(new CustomEvent("logo-loaded"));
+      const context=isManagedComponent(this)?getManagedContext(this):null,activity=context?.activitySignal;
+      const current=()=>!context || !activity?.aborted && getManagedContext(this)===context && context.isActive() && this.shadowRoot.querySelector('.logo-container')===container && img.parentNode===container;
+      img.onload = () => {
+        if(!current())return;
+        this.dispatchEvent(new CustomEvent("logo-loaded",context?{detail:{src}}:undefined));
+      };
       img.onerror = () => {
+        if(!current())return;
         console.error("Failed to load logo image.");
         container.innerHTML = "<span>Logo</span>";
       };

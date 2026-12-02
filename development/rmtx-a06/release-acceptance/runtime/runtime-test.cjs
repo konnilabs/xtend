@@ -14,7 +14,7 @@ async function run({ peerRoot = process.env.XTENSIONS_TEST_PEERS, executablePath
   peerRoot = path.resolve(peerRoot);
   const peers = createRequire(path.join(peerRoot, 'package.json'));
   const { JSDOM } = peers('jsdom');
-  const esbuild = peers('esbuild');
+  const esbuild = require('esbuild');
   const api = require('../../../../xtend-maraca/xtension-composition');
   const { canonical } = require('../../../../xtend-maraca/xtension-composition-contract.mjs');
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'xtend-a0662-'));
@@ -224,7 +224,7 @@ async function run({ peerRoot = process.env.XTENSIONS_TEST_PEERS, executablePath
     const report = { schema: 'xtend.rmtx.ssr-runtime-acceptance.v1', format: 1, stage: 'A06.6.2-versioned-rmtx-ssr', node: process.version,
       browser: browser.version(), browserExecutableOverride: true,
       toolchain: Object.fromEntries(['typescript', 'rollup', 'esbuild', 'terser', 'jsdom', 'playwright', 'react', 'react-dom', 'vue']
-        .map(name => [name, peers(name + '/package.json').version])),
+        .map(name => [name, (['typescript', 'rollup', 'esbuild', 'terser'].includes(name) ? require : peers)(name + '/package.json').version])),
       passed: true, cases: names.length, names, sources, sourceIdentity: built.sourceIdentity,
       nativeSealedJavaScript: true, trustedServerComposedDocument: true, ssrWireVersion: 3,
       realClassicActionExecutionVerified: true, realKernelFabricVerified: true, results, nativeOnly, files, acceptedForRelease: false };

@@ -126,6 +126,8 @@
     "runtime.js",
     "runtime.d.ts",
     "plan-runtime.mjs",
+    "native-owned-io-runtime.mjs",
+    "native-owned-io-runtime.d.ts",
     "abort-boundary.mjs",
     "abort-boundary.d.ts",
     "fastpass.mjs",

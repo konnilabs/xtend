@@ -1,4 +1,4 @@
-export const RMT_DOM_DESCRIPTOR_RENDERER_API_VERSION: '2.5.0';
+export const RMT_DOM_DESCRIPTOR_RENDERER_API_VERSION: '2.7.0';
 export const RMT_DOM_SSR_SHELL_REQUEST_SCHEMA: 'xtend.rmt.dom-ssr-shell.v1';
 export const RMT_DOM_ADOPTION_REQUEST_SCHEMA: 'xtend.rmt.dom-adoption.v1';
 export const RMT_DOM_DESCRIPTOR_RENDERER_DIAGNOSTIC_SCHEMA: 'xtend.epic18.rmt-dom-renderer-diagnostic.v2';
@@ -291,6 +291,8 @@ export interface RmtNoManualHtmlGate {
 
 export interface NativeSlotPresentationItem {readonly key:string|number;readonly ref:string;readonly keys?:readonly (string|number)[];readonly title?:string;readonly disabled?:boolean;readonly collapsed?:boolean}
 export interface NativeSlotPresentation {readonly kind:'tabs'|'masonry';readonly items:readonly NativeSlotPresentationItem[];readonly selectedKey?:string|number|null;readonly order?:readonly (string|number)[];readonly collapsed?:readonly (string|number)[]}
+export interface NativePopoverAnchorRequestV1 {schema:'xtend.rmt.native-popover-anchor-request.v1';apiVersion:'1.0.0';ref:string;keys?:readonly(string|number)[];allowMissing?:boolean}
+export interface NativePopoverAnchorLeaseV1 {readonly schema:'xtend.rmt.native-popover-anchor-lease.v1';readonly apiVersion:'1.0.0';isCurrent():boolean;measure():ReturnType<NativeTooltipAnchorLease['measure']>;subscribe(handlers:Partial<Record<'click'|'keydown'|'reposition',(event:Readonly<{source:string;key?:string}>)=>void>>):()=>void;release():boolean}
 export interface NativeTooltipAnchorLease {isCurrent():boolean;measure():Readonly<{x:number;y:number;left:number;right:number;top:number;bottom:number;width:number;height:number;viewportWidth:number;viewportHeight:number}>;getRect():ReturnType<NativeTooltipAnchorLease['measure']>;describe(text:string):null;subscribe(handlers:Partial<Record<'enter'|'leave'|'mouseenter'|'mouseleave'|'focus'|'blur'|'reposition',(event:{source:string})=>void>>):()=>void;release():boolean}
 export interface NativeSlotPresentationLease {linkControl(key:string|number,button:HTMLElement,panel:HTMLElement,slot:HTMLSlotElement):Readonly<{controlId:string;panelId:string;slot:string}>;project(dto:Partial<NativeSlotPresentation>):Readonly<{count:number}>;measure(ref:string,keys?:readonly (string|number)[]):Readonly<{x:number;y:number;width:number;height:number}>;focus(ref:string,keys?:readonly (string|number)[]):null;release():boolean}
 export interface RmtDomNativeSsrRequest {
@@ -305,7 +307,8 @@ export interface RmtDomNativeSsrRequest {
 
 export interface RmtDomDescriptorRenderer {
   createNativeOverlayLease(element:Element,request:{open:boolean;modal:boolean},options:{root:Element;owner:{surfaceId:string};isCurrent():boolean;signal?:AbortSignal}):{release():boolean};
-  focusNativeComponent(element:Element,request:{part?:'root'|'input'|'control'|'surface'|'close'|'menu';restore?:boolean;ref?:string;keys?:readonly (string|number)[];operation?:'scroll-past'|'tooltip-anchor';slot?:'default';item?:number;describedBy?:string;allowMissing?:boolean},options:{isCurrent():boolean;signal?:AbortSignal}):null|NativeTooltipAnchorLease;
+  createNativeOverlayLease(element:Element,request:NativePopoverAnchorRequestV1,options:{root:Element;owner:{surfaceId:string};isCurrent():boolean;signal?:AbortSignal}):NativePopoverAnchorLeaseV1|null;
+  focusNativeComponent(element:Element,request:{part?:'root'|'input'|'control'|'editor'|'surface'|'close'|'menu';restore?:boolean;ref?:string;keys?:readonly (string|number)[];operation?:'scroll-past'|'tooltip-anchor';slot?:'default';item?:number;describedBy?:string;allowMissing?:boolean},options:{isCurrent():boolean;signal?:AbortSignal}):null|NativeTooltipAnchorLease;
   createNativeSlotPresentationLease(element:Element,request:NativeSlotPresentation,options:{isCurrent():boolean;signal?:AbortSignal}):NativeSlotPresentationLease;
   schema: typeof RMT_DOM_DESCRIPTOR_RENDERER_SCHEMA;
   trustedDomBoundary: typeof TRUSTED_DOM_BOUNDARY;

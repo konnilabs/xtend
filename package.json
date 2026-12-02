@@ -4643,7 +4643,10 @@
       "transport": "stdio-json-rpc",
       "textDocumentSync": "full",
       "languageId": "rmt",
-      "languageIds": ["rmt", "rmtx"],
+      "languageIds": [
+        "rmt",
+        "rmtx"
+      ],
       "capabilities": [
         "initialize",
         "textDocument/didOpen",
@@ -18120,7 +18123,7 @@
     "test:xtend-mcp:report": "node products/xtend-mcp/scripts/run-gates.mjs --report .xtend-test-results/xtend-mcp-gate-report.json",
     "test:xtend-mcp-vsix-smoke": "node products/xtend-mcp/scripts/smoke-vsix.mjs",
     "test:rmt-editor-packaging": "node scripts/run_xtend_tests.js rmt-editor-packaging",
-    "build:rmt-editor:vscode": "node tools/rmt-editor/vscode/build-vsix.js --out xtend-rmt-language-0.2.3.vsix",
+    "build:rmt-editor:vscode": "node tools/rmt-editor/vscode/build-vsix.js",
     "test:rmt-language-regression": "node scripts/run_xtend_tests.js rmt-language-regression",
     "test:rmt-tooling-docs": "node scripts/run_xtend_tests.js rmt-tooling-docs",
     "test:rmt-linter": "node scripts/run_xtend_tests.js rmt-linter-cli",
@@ -18434,7 +18437,13 @@
     "test:release-safety": "node scripts/run_xtend_tests.js release-safety",
     "test:release-safety:unit": "node --test --test-isolation=none tests/release/*.test.cjs",
     "release:verify-core-evidence": "node scripts/run_xtend_tests.js core-release-evidence --json",
-    "check:release-preparation": "node scripts/check_release_preparation.cjs"
+    "check:release-preparation": "node scripts/check_release_preparation.cjs",
+    "test:rmtx-tooling-release": "node scripts/run_xtend_tests.js --profile rmtx-tooling-release --jobs 1",
+    "test:rmtx-native-catalog-release": "node scripts/run_xtend_tests.js --profile rmtx-native-catalog-release --jobs 1",
+    "test:rmtx-target-release": "node scripts/run_xtend_tests.js --profile rmtx-target-release --jobs 1",
+    "test:rmtx-joint-release": "node scripts/run_xtend_tests.js --profile rmtx-joint-release --jobs 1",
+    "release:rmtx:readiness": "node scripts/release/rmtx-qualification.cjs --check-ready",
+    "release:rmtx:import-ci": "node scripts/release/rmtx-qualification.cjs --import-ci"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",

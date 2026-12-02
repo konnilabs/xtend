@@ -206,6 +206,9 @@ export type XThemeEventMap = XtendCustomEventMap<XThemeEventDetailMap>;
 export type XThemePublicEventContract = XtendPublicEventContract<XThemeEventName, XThemeChangedEventDetail | XThemeVariableChangedEventDetail | XThemePreferenceChangedEventDetail | XThemeA11yAnnouncementEventDetail | XThemeDensityChangedEventDetail | XThemeContext | XThemePerformanceMeasurement>;
 
 export interface XThemeManager {
+  /** Existing shared manager convenience methods (theme names or CSS variables). */
+  set(name: string, value?: string): boolean;
+  get(name?: string): string | null;
   toggleDarkMode(): boolean;
   setTheme(themeName: string): boolean;
   setDensity(density: XThemeDensity, options?: XThemeDensityOptions): boolean;

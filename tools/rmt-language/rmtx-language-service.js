@@ -244,7 +244,11 @@ function createRmtxVirtualDocument(input = {}, options = {}) {
     const imported = file.statements.flatMap(statement => ts.isImportDeclaration(statement) && statement.importClause?.namedBindings && ts.isNamedImports(statement.importClause.namedBindings) ? [...statement.importClause.namedBindings.elements] : []).find(item => item.name.text === alias);
     if (canonical === 'RMT') {
       const namespace = syntaxVersion === '1.0.0' ? 'RmtxLegacyAuthoringNamespace' : `RmtxAuthoringNamespaceV${syntaxVersion.split('.')[0]}`;
-      emit('declare const '); mapped(alias, sourceToken(document, imported.name, file, alias), 'import'); emit(`:__RmtxSdk.${namespace};\n`);
+      // The project graph owns Import; its body remains the selected retained
+      // namespace. Do not add this member to the public standalone SDK types.
+      const projectImport = options.projectImports === true && ['1.0.0', '2.0.0', '3.0.0'].includes(syntaxVersion)
+        ? "&Pick<__RmtxSdk.RmtxAuthoringNamespaceV8,'Import'>" : '';
+      emit('declare const '); mapped(alias, sourceToken(document, imported.name, file, alias), 'import'); emit(`:__RmtxSdk.${namespace}${projectImport};\n`);
     } else if (canonical === 'contains') { emit(`declare function ${alias}(value:unknown,search:unknown):boolean;\n`); }
   }
   for (const statement of file.statements) if (ts.isImportDeclaration(statement)) replacements.push({ start: statement.getStart(file), end: statement.end, value: document.text.slice(statement.getStart(file), statement.end).replace(/[^\r\n]/gu, ' ') });
@@ -398,7 +402,7 @@ function createRmtxLanguageService(options = {}) {
     const next = new Map();
     const capturedCatalog = options.componentInterfaceCatalog || project?.analyze?.(document, { recoverImports: true })?.componentInterfaceCatalog;
     for (const item of selected) if (item.languageId === 'rmtx' || /\.rmtx$/iu.test(item.filePath)) {
-      const virtual = createRmtxVirtualDocument(item, { ...options, componentInterfaceCatalog: capturedCatalog, rootDir, documents: selected }); next.set(virtual.fileName, virtual);
+      const virtual = createRmtxVirtualDocument(item, { ...options, componentInterfaceCatalog: capturedCatalog, rootDir, documents: selected, projectImports: true }); next.set(virtual.fileName, virtual);
     }
     if (next.size !== virtuals.size || [...next].some(([name, value]) => virtuals.get(name)?.text !== value.text)) {
       virtuals.clear(); next.forEach((value, name) => virtuals.set(name, value)); projectVersion++;

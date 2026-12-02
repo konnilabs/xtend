@@ -26,15 +26,27 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -58,7 +70,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -268,7 +280,7 @@
       "tag": "x-button",
       "module": "components/xbutton.js",
       "managedModule": "components/xbutton.definition.js",
-      "sha256": "c158dfd54ffc41d111a90d204b9c1781d61c491c67b3da4b9f3a2034112673af",
+      "sha256": "345379c0a2497f18b95db97265b208649a2bad13811d5ea3bbef2fb74d543c9f",
       "dependencies": [
         {
           "module": "components/icon-dom.js",
@@ -284,15 +296,27 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/rmt-command.js",
@@ -304,11 +328,11 @@
         },
         {
           "module": "components/xbutton.definition.js",
-          "sha256": "0633684f75621cff1f580f9ffce4c957429dcc99fce10b671a5d0676ab620cdc"
+          "sha256": "a181d72dad37429e8fa0268780ae336eb62cb417b721c83f4c2a6f857feb67eb"
         },
         {
           "module": "components/xicon.definition.js",
-          "sha256": "96ec3dce87ba947ecc673fd3c9480c3ec7fbfecab1b098402af65fbdf0fbcd49"
+          "sha256": "2f87d3e68aac34124c3bce18267795f7c30a265351942f4cd68cb32ab3247826"
         },
         {
           "module": "components/xicon.js",
@@ -328,7 +352,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -709,15 +733,27 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -725,11 +761,11 @@
         },
         {
           "module": "components/xcalendar.definition.js",
-          "sha256": "98501fc2c25b1016af160677463f640a377368727408f2dc7536e78e415970f9"
+          "sha256": "686d80dc17e4e60b6fd4ed1b74c3f819ef4dbe944d4ce05dd13cd21faaa2af3b"
         },
         {
           "module": "components/xicon.definition.js",
-          "sha256": "96ec3dce87ba947ecc673fd3c9480c3ec7fbfecab1b098402af65fbdf0fbcd49"
+          "sha256": "2f87d3e68aac34124c3bce18267795f7c30a265351942f4cd68cb32ab3247826"
         },
         {
           "module": "components/xicon.js",
@@ -749,7 +785,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -929,15 +965,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xcards.definition.js",
@@ -957,7 +1005,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -1052,19 +1100,31 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xcheckbox.definition.js",
-          "sha256": "3121f2772a855a8d1098b44eb35b493d9eed7f325f235825bd3462b8c6911e60"
+          "sha256": "a9bb611628528b1d4b33ac531d71f54b821cf1984aa09d605035fa0f9a5b1053"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -1080,7 +1140,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -1323,7 +1383,7 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-highlighting.js",
@@ -1331,15 +1391,27 @@
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xcode.definition.js",
-          "sha256": "3c8d64d4e833cd9d393c0f937fa3d42ee832036aba0add0427d973e800b85bb4"
+          "sha256": "170a64a4db4aa812a4dec86841d6a12db613109aaa597a7bbb61a0ce68440136"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -1355,7 +1427,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -1479,7 +1551,7 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-dialog-presentation.js",
@@ -1487,7 +1559,19 @@
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-style-values.js",
@@ -1495,7 +1579,7 @@
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/overlay-focus.js",
@@ -1527,7 +1611,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -1708,15 +1792,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/overlay-focus.js",
@@ -1744,7 +1840,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -1992,19 +2088,31 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xfooter.definition.js",
-          "sha256": "fda6a4866cd1ec27a360270af18c70a9f849d89379d42acd0e20803c0c4d5c8f"
+          "sha256": "c4b7f431751f216c938571d83aa3e82f1703947b815f90ed87f7863e8fc674ab"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -2020,7 +2128,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -2184,15 +2292,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -2216,7 +2336,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -2387,19 +2507,31 @@
       "tag": "x-header",
       "module": "components/xheader.js",
       "managedModule": "components/xheader.definition.js",
-      "sha256": "ba451353384888fd04ac3eeb55037ff09e4129d480b79e484ff97f8490ce755b",
+      "sha256": "e3b641a542ffa413d47b29482f580daeecb0da824ff81c6cb4a295f4b831a712",
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -2407,7 +2539,7 @@
         },
         {
           "module": "components/xheader.definition.js",
-          "sha256": "f2a058aff2dbc8426a374c3c67e04f4228c4c09465e8d98ac7b43a5c9e9c7031"
+          "sha256": "f0be57ace4d2e08c3c0331aa16277bae9cda8484f19d8180b3528e80b2d26a3f"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -2423,7 +2555,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -2940,43 +3072,10 @@
               "detail": {
                 "type": "object",
                 "fields": {
-                  "menuOpen": {
-                    "type": "boolean"
-                  },
-                  "title": {
+                  "src": {
                     "type": "string"
-                  },
-                  "menuMode": {
-                    "type": "string"
-                  },
-                  "menuPlacement": {
-                    "type": "string"
-                  },
-                  "source": {
-                    "type": "string"
-                  },
-                  "previousPresentation": {
-                    "type": "string"
-                  },
-                  "oldValue": {
-                    "type": "string",
-                    "nullable": true
-                  },
-                  "newValue": {
-                    "type": "string",
-                    "nullable": true
                   }
-                },
-                "optional": [
-                  "menuOpen",
-                  "title",
-                  "menuMode",
-                  "menuPlacement",
-                  "source",
-                  "previousPresentation",
-                  "oldValue",
-                  "newValue"
-                ]
+                }
               }
             }
           }
@@ -3075,15 +3174,27 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-hero-presentation.js",
-          "sha256": "fec16143cbd69efb3854471db296b69cb2a844b423fe453bab55b3ab3e75c22c"
+          "sha256": "2203474fc81a0f81c10b5bc50275464e09b03776a6204eef208624839579b3c7"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-style-values.js",
@@ -3091,7 +3202,7 @@
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -3099,11 +3210,11 @@
         },
         {
           "module": "components/xhero.definition.js",
-          "sha256": "91f11e08cae32ce05b92f6a3d73f265938a1a68b0e86f3668eec5ab5c31d1f16"
+          "sha256": "9fbf006648a99756f5d289b1f918c52196ec3d308ae3f93f97747eb86f9e73bd"
         },
         {
           "module": "components/xicon.definition.js",
-          "sha256": "96ec3dce87ba947ecc673fd3c9480c3ec7fbfecab1b098402af65fbdf0fbcd49"
+          "sha256": "2f87d3e68aac34124c3bce18267795f7c30a265351942f4cd68cb32ab3247826"
         },
         {
           "module": "components/xicon.js",
@@ -3123,7 +3234,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -3332,15 +3443,27 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -3348,7 +3471,7 @@
         },
         {
           "module": "components/xicon.definition.js",
-          "sha256": "96ec3dce87ba947ecc673fd3c9480c3ec7fbfecab1b098402af65fbdf0fbcd49"
+          "sha256": "2f87d3e68aac34124c3bce18267795f7c30a265351942f4cd68cb32ab3247826"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -3364,7 +3487,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -3593,15 +3716,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/rmt-command.js",
@@ -3629,7 +3764,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -3867,19 +4002,35 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
+        },
+        {
+          "module": "components/native-keymap-model.js",
+          "sha256": "4bb138209b4786b7a5122ff4789c8b0149c0f6f360d4326edd47924a0c969c34"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xkeymap.definition.js",
-          "sha256": "97abb970179dae86792978bb2b4bbc7f6d088b287c05dbd7d271d6e723be42e3"
+          "sha256": "c4e3b3ac226048c9dc3e14a158bccd92b1faa94eb540a7739f12726736a73e5c"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -3895,7 +4046,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -4176,15 +4327,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xlightbox.definition.js",
@@ -4204,7 +4367,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -4351,15 +4514,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xlink.definition.js",
@@ -4379,7 +4554,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -4569,19 +4744,31 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xmasonry.definition.js",
-          "sha256": "ffd35018a428a76d548354b62b8c61cfb00ab0db64d4cb82147f45c93d4f55aa"
+          "sha256": "2b4504fe17f51a236e27c79ca323983fcbf7a320243ca2ca5795881407a75200"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -4597,7 +4784,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -4731,6 +4918,36 @@
               }
             }
           }
+        },
+        "masonry-persist-requested": {
+          "payload": {
+            "type": "object",
+            "fields": {
+              "detail": {
+                "type": "object",
+                "fields": {
+                  "schema": {
+                    "type": "string",
+                    "enum": [
+                      "xtend.rmt.native-masonry-persist-request.v1"
+                    ]
+                  },
+                  "apiVersion": {
+                    "type": "string",
+                    "enum": [
+                      "1.0.0"
+                    ]
+                  },
+                  "order": {
+                    "type": "array",
+                    "items": {
+                      "type": "key"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "commands": {
@@ -4785,15 +5002,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/rmt-command.js",
@@ -4817,7 +5046,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -5169,7 +5398,7 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-dialog-presentation.js",
@@ -5177,11 +5406,23 @@
         },
         {
           "module": "components/native-html.js",
-          "sha256": "361f18783a1d84b561b3be9b2ef453df41879f6984260964c5f391e7eb67dc97"
+          "sha256": "0ddb6521d6ed2cd4477f7bc8b0286e33162a43601e3827983371b37c87ab0278"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-style-values.js",
@@ -5189,11 +5430,11 @@
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xmodal.definition.js",
-          "sha256": "75328ace24addfe2ec9b4a8351333120ae87249ca79fe56d4dfe279fedf2676d"
+          "sha256": "ad62078eb57f30c86114ffd6cc1779b4bdd01abf0cb91ffce556bd8dea7e4ffa"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -5209,7 +5450,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -5478,19 +5719,35 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-controls.js",
+          "sha256": "fc2e2b85774c69faaa335df5baae39832df87faa49d9f3123601e4a90f3322b9"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xplayer.definition.js",
-          "sha256": "f8820ce68d15685ed117db38aa9fac42ca5884facd24341b1ced967dfa680a0b"
+          "sha256": "9567472f466f4482c49bba009706f0e71ee4e1e20f5eaf6375ec5eaa19a984f1"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -5506,7 +5763,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -6177,15 +6434,27 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -6193,7 +6462,7 @@
         },
         {
           "module": "components/xicon.definition.js",
-          "sha256": "96ec3dce87ba947ecc673fd3c9480c3ec7fbfecab1b098402af65fbdf0fbcd49"
+          "sha256": "2f87d3e68aac34124c3bce18267795f7c30a265351942f4cd68cb32ab3247826"
         },
         {
           "module": "components/xicon.js",
@@ -6217,7 +6486,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -6414,15 +6683,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xprogress.definition.js",
@@ -6442,7 +6723,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -6636,19 +6917,31 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xradio.definition.js",
-          "sha256": "c1f8c2beb2a7d2f01d297edea59aae87c33dcf7685da42faa5afeaf0c7b72d5a"
+          "sha256": "3a36d52c428bceb90030f13a6634b308dfdf6ecc10bdb13ed1ba787d2ebf9491"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -6664,7 +6957,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -6900,7 +7193,7 @@
       "dependencies": [
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
         },
         {
           "module": "tools/xtensions/native-component-contract-v2.js",
@@ -6908,7 +7201,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -6961,7 +7254,7 @@
       "dependencies": [
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
         },
         {
           "module": "components/native-platform.js",
@@ -6989,7 +7282,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -7133,11 +7426,23 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-style-values.js",
@@ -7145,7 +7450,7 @@
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -7169,7 +7474,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -7276,15 +7581,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -7292,7 +7609,7 @@
         },
         {
           "module": "components/xselect.definition.js",
-          "sha256": "8b4382eff830eaaba51a1642df6b807d3fcdb8b949e507216be80316eaca0933"
+          "sha256": "0d8a59b729d7be5ddf072cc584e7691fb57e4f5bc8f3074d69f762bbe53a3eb3"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -7308,7 +7625,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -7553,19 +7870,31 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
         },
         {
           "module": "components/native-platform.js",
           "sha256": "4182605f2486b9a2b89fa589d87bf6637e4925bee6c69f17cb626e0c1f736ab9"
         },
         {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
+        },
+        {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -7573,7 +7902,7 @@
         },
         {
           "module": "components/xicon.definition.js",
-          "sha256": "96ec3dce87ba947ecc673fd3c9480c3ec7fbfecab1b098402af65fbdf0fbcd49"
+          "sha256": "2f87d3e68aac34124c3bce18267795f7c30a265351942f4cd68cb32ab3247826"
         },
         {
           "module": "components/xicon.js",
@@ -7597,7 +7926,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -7943,11 +8272,23 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-style-values.js",
@@ -7955,7 +8296,7 @@
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -7979,7 +8320,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -8238,15 +8579,27 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/rmt-command.js",
@@ -8258,7 +8611,7 @@
         },
         {
           "module": "components/xicon.definition.js",
-          "sha256": "96ec3dce87ba947ecc673fd3c9480c3ec7fbfecab1b098402af65fbdf0fbcd49"
+          "sha256": "2f87d3e68aac34124c3bce18267795f7c30a265351942f4cd68cb32ab3247826"
         },
         {
           "module": "components/xicon.js",
@@ -8282,7 +8635,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -8476,15 +8829,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xsummary.definition.js",
@@ -8504,7 +8869,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -8650,15 +9015,19 @@
       "dependencies": [
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
         },
         {
           "module": "components/native-platform.js",
           "sha256": "4182605f2486b9a2b89fa589d87bf6637e4925bee6c69f17cb626e0c1f736ab9"
         },
         {
+          "module": "components/surface-bounds-limits.js",
+          "sha256": "b4245e2755a276e9bfd18b90527ebcffd801209726817b3c543419fb4bc9733d"
+        },
+        {
           "module": "components/xsurfacemanager-controller.js",
-          "sha256": "a747e5a4bd9d4c1205dc464d046eb5bc65531acc74d083d78e10d5c614afa7a5"
+          "sha256": "57efe37c95b28e9b7db0ffe0e597410f7650c3dfdf34479c8de3614bbf66a094"
         },
         {
           "module": "components/xsurfacemanager.definition.js",
@@ -8682,7 +9051,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -8752,7 +9121,7 @@
       "dependencies": [
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
         },
         {
           "module": "components/native-platform.js",
@@ -8768,7 +9137,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -8879,7 +9248,7 @@
       "dependencies": [
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
         },
         {
           "module": "components/native-platform.js",
@@ -8895,7 +9264,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -9102,19 +9471,31 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
         },
         {
           "module": "components/native-platform.js",
           "sha256": "4182605f2486b9a2b89fa589d87bf6637e4925bee6c69f17cb626e0c1f736ab9"
         },
         {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
+        },
+        {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -9122,7 +9503,7 @@
         },
         {
           "module": "components/xicon.definition.js",
-          "sha256": "96ec3dce87ba947ecc673fd3c9480c3ec7fbfecab1b098402af65fbdf0fbcd49"
+          "sha256": "2f87d3e68aac34124c3bce18267795f7c30a265351942f4cd68cb32ab3247826"
         },
         {
           "module": "components/xicon.js",
@@ -9146,7 +9527,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -9441,15 +9822,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/rmt-command.js",
@@ -9473,7 +9866,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -9624,7 +10017,7 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-highlighting.js",
@@ -9632,11 +10025,23 @@
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/rmt-command.js",
@@ -9660,7 +10065,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -10038,7 +10443,7 @@
       "dependencies": [
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
         },
         {
           "module": "components/native-services.js",
@@ -10070,7 +10475,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -10123,15 +10528,27 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -10147,7 +10564,7 @@
         },
         {
           "module": "components/xtoast.definition.js",
-          "sha256": "2aad31f06eae06a748415b0ce21c598dee786ad0d4f9e6c9bd842b1449873e4d"
+          "sha256": "cff8b5be366fa98376cd5c7ccb7e2cdcf02b6b48e0e05c3a7277590d4d6c801c"
         },
         {
           "module": "tools/xtensions/native-component-contract-v2.js",
@@ -10155,7 +10572,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -10339,15 +10756,27 @@
         },
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/style-nonce.js",
@@ -10363,7 +10792,7 @@
         },
         {
           "module": "components/xtoggle.definition.js",
-          "sha256": "c647514fd001d4a950925da9a78063402bb2037023485a504255041cc2afa835"
+          "sha256": "2d406361602514e77b580fdc5cc32886f976b638a52fb728f356ef28e6ec9d5c"
         },
         {
           "module": "tools/xtensions/native-component-contract-v2.js",
@@ -10371,7 +10800,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -10607,15 +11036,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -10635,7 +11076,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -10832,15 +11273,27 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -10852,7 +11305,7 @@
         },
         {
           "module": "components/xtype.definition.js",
-          "sha256": "66510b2e9232b7a1f8bf88edec0242781f44dadc8e38333a170ecd8015bbdd88"
+          "sha256": "5c94bcf231b7e8e683b44a3bd096428209b3ced92bb3413e930727c5daaad395"
         },
         {
           "module": "tools/xtensions/native-component-contract-v2.js",
@@ -10860,7 +11313,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -11031,7 +11484,7 @@
       "dependencies": [
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
         },
         {
           "module": "components/native-services.js",
@@ -11059,7 +11512,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -11104,19 +11557,31 @@
       "dependencies": [
         {
           "module": "components/native-collection-layout.js",
-          "sha256": "faacdb651aeb07bbcb0ecde02428fdcf519532c0326f5ba4ce6637f8f112ca6d"
+          "sha256": "af0342c79ce94b8ac05a986ce07e74c4811968d742e19c418fbfe107fa395b0e"
         },
         {
           "module": "components/native-html.js",
-          "sha256": "361f18783a1d84b561b3be9b2ef453df41879f6984260964c5f391e7eb67dc97"
+          "sha256": "0ddb6521d6ed2cd4477f7bc8b0286e33162a43601e3827983371b37c87ab0278"
         },
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
+        },
+        {
+          "module": "components/native-masonry-persist-request-v1.js",
+          "sha256": "ad1077518c4014a8908cceb9660dbc000258a9781338626ffd4e0436cc6782a7"
+        },
+        {
+          "module": "components/native-player-media.js",
+          "sha256": "2daea16e53bd3b4ee596ee32a65052bdd383fdd86f5dfe6da0989199544f6015"
+        },
+        {
+          "module": "components/native-popover-anchor.js",
+          "sha256": "d0e5610df86652d32d3b553b21047be86b03c32c15711ad29f329b51988861dd"
         },
         {
           "module": "components/native-ui-profiles.js",
-          "sha256": "7bf6ddca2dc14be58191f64e55158fcd7e2a225c5649b3d9d41ab480216eb3cc"
+          "sha256": "b970fbc814b8b71878c87ffdd1fb9903e669b21e5c67686a6e9b0077ba9a4fdb"
         },
         {
           "module": "components/xtend-state.definition.js",
@@ -11128,7 +11593,7 @@
         },
         {
           "module": "components/xwriter.definition.js",
-          "sha256": "cb22f455e2f62d5fd7e0fe889b0ea5c78081bfd027063d13c27241a4df7a1125"
+          "sha256": "cc14061706d6efaf9614f04a47eda69441d291f01f79e7ff6a3ec05c0f05c0bf"
         },
         {
           "module": "tools/xtensions/native-component-contract-v2.js",
@@ -11136,7 +11601,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -11447,7 +11912,7 @@
       "dependencies": [
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
         },
         {
           "module": "components/native-services.js",
@@ -11479,7 +11944,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",
@@ -11525,7 +11990,7 @@
       "dependencies": [
         {
           "module": "components/native-managed.js",
-          "sha256": "c3a1f0215ccb2a024c04fb6066d31503192a649994ddc370856113dcfdd844c8"
+          "sha256": "249d9bd6181d318e6fb9e5d3a66e6d59f9eb6812636865f7238ad80d5fe8b7ae"
         },
         {
           "module": "components/native-services.js",
@@ -11553,7 +12018,7 @@
         },
         {
           "module": "tools/xtensions/native-component-managed.js",
-          "sha256": "e382bc79eeeaf9cc1e5216d19dc1e0f16044dfe9392545f413972c95ddfc1a34"
+          "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
         },
         {
           "module": "tools/xtensions/state-binding-contract.js",

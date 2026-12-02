@@ -480,8 +480,12 @@ class XWriter extends HTMLElement {
     const editor = this.shadowRoot.querySelector('.editor');
     if (editor) {
       if (isManagedComponent(this)) {
-        this._managedHTML = sanitizeManagedHtml(this, content);
-        if (getManagedContext(this).isActive()) editor.innerHTML = admitManagedHtml(this, this._managedHTML);
+        const sanitized = sanitizeManagedHtml(this, content);
+        if (getManagedContext(this).isActive()) {
+          const admitted = admitManagedHtml(this, sanitized);
+          if (editor.innerHTML !== admitted) editor.innerHTML = admitted;
+        }
+        this._managedHTML = sanitized;
       } else editor.innerHTML = content == null ? '' : String(content);
       this.dispatchChangeEvent();
     }

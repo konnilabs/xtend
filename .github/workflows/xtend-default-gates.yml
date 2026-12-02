@@ -48,6 +48,91 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  rmtx-release-acceptance:
+    needs: core-source-artifact
+    name: RMTX release acceptance (Node ${{ matrix.node_version }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      XTEND_CI_LANE: ${{ matrix.runtime_lane }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - node_version: '24.18.0'
+            runtime_lane: node-24-lts
+          - node_version: '26.5.0'
+            runtime_lane: node-26-current
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        env:
+          update: true
+          use_package_cache: false
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, xml, xmlwriter, pdo_sqlite, curl, zip
+          tools: composer:2.10.3
+          coverage: none
+      - name: Configure npm download cache
+        run: node scripts/configure_npm_cache.js
+      - name: Restore npm downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/xtend-npm-cache
+          key: xtend-npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: ${{ matrix.node_version }}
+          package-manager-cache: false
+      - name: Pin npm 11.17.0
+        working-directory: ${{ runner.temp }}
+        run: npm install --global npm@11.17.0 --no-audit --fund=false
+      - name: Install exact source dependencies
+        run: npm ci --ignore-scripts --no-audit --fund=false
+      - name: Provision actual browser and isolated pinned editor
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y xvfb xauth unzip zip
+          node scripts/prepare_product_browser_toolchain.cjs "$RUNNER_TEMP/rmtx-browser"
+          echo "CHROME_BIN=$RUNNER_TEMP/rmtx-browser/chrome-linux64/chrome" >> "$GITHUB_ENV"
+          node scripts/prepare_rmtx_editor_toolchain.cjs "$RUNNER_TEMP/rmtx-editor"
+      - name: Prepare committed isolated runtime peers
+        run: |
+          node -e 'const fs=require("node:fs"),path=require("node:path");const {peerRoot}=require("./scripts/prepare_xtensions_test_peers").prepareXTensionsTestPeers();fs.appendFileSync(process.env.GITHUB_ENV,"XTENSIONS_TEST_PEERS="+peerRoot+"\nNODE_PATH="+path.join(peerRoot,"node_modules")+"\n");'
+      - name: Capture exact runtime and warning policy
+        run: |
+          node scripts/capture_node_runtime_evidence.js --lane "${{ matrix.runtime_lane }}"
+          node scripts/enable_node_warning_policy.js --lane "${{ matrix.runtime_lane }}"
+      - name: Execute complete native roles, target matrix and mixed project tooling
+        env:
+          NODE_OPTIONS: --max-old-space-size=1024 --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
+        run: node scripts/run_xtend_tests.js --profile rmtx-joint-release --jobs 1 --execution .xtend-test-results/xtend-test-execution.json
+      - name: Verify the exact complete non-skipped execution
+        env:
+          NODE_OPTIONS: --max-old-space-size=1024 --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
+        run: node scripts/run_xtend_tests.js --verify rmtx-joint-release --from .xtend-test-results/xtend-test-execution.json
+      - name: Always remove the temporary pinned editor namespace attachment
+        if: always()
+        run: node scripts/release/rmtx-editor-sandbox.cjs --cleanup
+      - name: Preserve immutable RMTX execution and raw member/target evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: xtend-shared-execution-${{ matrix.runtime_lane }}-rmtx-release-acceptance-attempt-${{ github.run_attempt }}
+          path: |
+            .xtend-test-results/xtend-test-execution.json
+            .xtend-test-results/xtend-rmtx-*-release-report.json
+            .xtend-test-results/xtend-rmtx-ssr-runtime-report.json
+            .xtend-test-results/rmtx-release/
+            .xtend-test-results/test-runner/**/*.log
+          include-hidden-files: true
+          if-no-files-found: error
+
   core-source-artifact:
     name: Verify committed Core source artifact
     runs-on: ubuntu-24.04
@@ -342,6 +427,7 @@ jobs:
             .xtend-test-results/xtend-xtensions-ssr-report.json
             .xtend-test-results/xtend-component-scopes-report.json
             .xtend-test-results/xtend-component-ssr-report.json
+            .xtend-test-results/xtend-rmtx-ssr-runtime-report.json
             .xtend-test-results/xtend-rmtx-frontend-runtime-node-report.json
             .xtend-test-results/xtend-rmtx-frontend-runtime-browser-report.json
             .xtend-test-results/xtend-rmtx-selector-runtime-node-report.json
@@ -642,6 +728,7 @@ jobs:
             .xtend-test-results/xtend-xtensions-ssr-report.json
             .xtend-test-results/xtend-component-scopes-report.json
             .xtend-test-results/xtend-component-ssr-report.json
+            .xtend-test-results/xtend-rmtx-ssr-runtime-report.json
             .xtend-test-results/xtend-rmtx-frontend-runtime-node-report.json
             .xtend-test-results/xtend-rmtx-frontend-runtime-browser-report.json
             .xtend-test-results/xtend-rmtx-selector-runtime-node-report.json
@@ -1308,6 +1395,13 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           RELEASE_ARTIFACT_ID: ${{ needs.release-seal.outputs.artifactId }}
         run: node scripts/release/pipeline.cjs download --execute --artifact .xtend-test-results/npm-release --artifact-id "$RELEASE_ARTIFACT_ID"
+      - name: Reverify current immutable complete RMTX producer lanes before publication admission
+        env:
+          NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/release/rmtx-qualification.cjs --import-ci
+          node scripts/release/rmtx-qualification.cjs --check-ready
       - name: Publish exact verified tarballs sequentially with registry rechecks
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -1347,7 +1441,8 @@ jobs:
           if-no-files-found: warn
 
   core-installed-consumers:
-    needs: [core-source-artifact, release-prepare]
+    needs: [core-source-artifact, release-prepare, pr-fast-gates, full-release-gates, rmt-vnext-primitive-gates, package-structure, conditional-network-evidence, node-native-toolchain-smoke, xtend-mcp-vscode-smoke, laravel-release-gates, rmtx-release-acceptance]
+    if: ${{ !cancelled() && needs['core-source-artifact'].result == 'success' && needs['release-prepare'].result == 'success' && needs['rmtx-release-acceptance'].result == 'success' && ((github.event_name == 'pull_request' && needs['pr-fast-gates'].result == 'success') || (github.event_name != 'pull_request' && needs['full-release-gates'].result == 'success')) }}
     name: Core installed consumer (Node ${{ matrix.node_version }})
     strategy:
       fail-fast: false
@@ -1519,7 +1614,8 @@ jobs:
           if-no-files-found: warn
 
   core-security-browser:
-    needs: [core-source-artifact, release-prepare]
+    needs: [core-source-artifact, release-prepare, pr-fast-gates, full-release-gates, rmt-vnext-primitive-gates, package-structure, conditional-network-evidence, node-native-toolchain-smoke, xtend-mcp-vscode-smoke, laravel-release-gates, rmtx-release-acceptance]
+    if: ${{ !cancelled() && needs['core-source-artifact'].result == 'success' && needs['release-prepare'].result == 'success' && needs['rmtx-release-acceptance'].result == 'success' && ((github.event_name == 'pull_request' && needs['pr-fast-gates'].result == 'success') || (github.event_name != 'pull_request' && needs['full-release-gates'].result == 'success')) }}
     name: Core security browser (Node 24.18.0)
     env:
       XTEND_POLICY_SOURCE_SHA: ${{ needs.core-source-artifact.outputs.core-sha }}
@@ -1650,6 +1746,7 @@ jobs:
       - core-source-artifact
       - release-prepare
       - full-release-gates
+      - rmtx-release-acceptance
       - rmt-vnext-primitive-gates
       - package-structure
       - conditional-network-evidence
@@ -1725,6 +1822,13 @@ jobs:
         with:
           artifact-ids: ${{ needs.release-prepare.outputs.preparedArtifactId }}
           path: .xtend-test-results/core-candidates
+      - name: Resolve and verify both immutable complete RMTX producer lanes
+        env:
+          NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/release/rmtx-qualification.cjs --import-ci
+          node scripts/release/rmtx-qualification.cjs --check-ready
       - name: Verify and seal both authenticated raw Core lanes; preserve original resume bytes
         id: seal
         env:

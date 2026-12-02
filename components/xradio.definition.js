@@ -340,6 +340,7 @@ class XRadio extends HTMLElement {
     }
     if (name === 'name') {
       this._control.name = newValue || '';
+      if(isManagedComponent(this))this._syncFormValue();
       return;
     }
     if (name === 'value') {
@@ -380,7 +381,8 @@ class XRadio extends HTMLElement {
   }
 
   _onInvalid() {
-    this.setAttribute('invalid', '');
+    if(isManagedComponent(this))this._syncFormValue();
+    else this.setAttribute('invalid', '');
     this.dispatchEvent(new CustomEvent('radio-invalid', {
       detail: { checked: this.checked, value: this.value, name: this.name, message: this._control.validationMessage },
       bubbles: true,
@@ -403,6 +405,13 @@ class XRadio extends HTMLElement {
 
   _syncFormValue() {
     this._control.setAttribute('aria-checked', String(this.checked));
+    if(isManagedComponent(this)){
+      const invalid=this._control.willValidate&& !this._control.validity.valid;
+      this._control.setAttribute('aria-invalid',String(this.hasAttribute('invalid')||invalid));
+      this._internals?.setValidity?.(invalid?{valueMissing:this._control.validity.valueMissing,customError:this._control.validity.customError}:{},invalid?this._control.validationMessage:'');
+      this._internals?.setFormValue(this.checked?this.value:null);
+      return;
+    }
     if (this.hasAttribute('required') && !this._groupRadios().some((radio) => radio.checked)) {
       this.setAttribute('invalid', '');
       this._control.setAttribute('aria-invalid', 'true');
@@ -450,7 +459,7 @@ class XRadio extends HTMLElement {
 
   reportValidity() {
     const valid = this._control.reportValidity();
-    if (!valid) this._onInvalid();
+    if (!valid && !isManagedComponent(this)) this._onInvalid();
     return valid;
   }
 

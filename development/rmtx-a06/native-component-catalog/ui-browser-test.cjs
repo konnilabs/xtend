@@ -67,7 +67,7 @@ function transformSuite(suite){
     prelude+=`const classicImports={${ui.map(row=>`${JSON.stringify(row.tag)}:()=>import(${JSON.stringify(path.join(root,row.module))})`).join(',')}};\n`;
   }else if(suite.id==='renderer'){
     source=source.replace('await import(`../../components/${name}.definition.js`)','await definitionImports[name]()');
-    prelude+=`const definitionImports={${['xinput','xtabs','xmasonry','xhero','xmenu','xtooltip','xmodal'].map(name=>`${name}:()=>import(${JSON.stringify(path.join(root,'components',name+'.definition.js'))})`).join(',')}};\n`;
+    prelude+=`const definitionImports={${['xinput','xtabs','xmasonry','xhero','xmenu','xtooltip','xmodal','xbutton','xlink','xcalendar','xwriter'].map(name=>`${name}:()=>import(${JSON.stringify(path.join(root,'components',name+'.definition.js'))})`).join(',')}};\n`;
   }
   source=source.replaceAll("require('../../tools/rmt-language/rmtx-compiler')","require('native-browser-compiler')");
   if(/jsdom|attachInternals\s*=|ResizeObserver\s*=|matchMedia\s*=|createRequire/.test(source))throw Error('Unexpected test-only browser API replacement');
@@ -75,10 +75,10 @@ function transformSuite(suite){
 }
 
 const testModule=`const queue=[],after=[];function test(name,fn){queue.push({name,fn});}test.after=fn=>after.push(fn);globalThis.__nativeRun=async()=>{const cases=[];for(const {name,fn}of queue){const start=performance.now();try{await fn();cases.push({name,passed:true,milliseconds:performance.now()-start});}catch(error){cases.push({name,passed:false,error:{message:error.message,stack:error.stack},milliseconds:performance.now()-start});}}for(const fn of after)try{await fn();}catch(error){cases.push({name:'after',passed:false,error:{message:error.message,stack:error.stack}});}globalThis.__nativeBrowserResult={cases,passed:cases.every(row=>row.passed)};};export default test;`;
-const assertModule=`function fail(message){throw new Error(message||'Assertion failed');}function equal(actual,expected,message){if(!Object.is(actual,expected))fail((message||'Values differ')+'; actual='+String(actual)+' expected='+String(expected));}function same(a,b,seen=new WeakMap()){if(Object.is(a,b))return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;if(Object.getPrototypeOf(a)!==Object.getPrototypeOf(b))return false;if(a instanceof Date)return a.valueOf()===b.valueOf();if(seen.get(a)===b)return true;seen.set(a,b);const ak=Reflect.ownKeys(a),bk=Reflect.ownKeys(b);return ak.length===bk.length&&ak.every(key=>Object.prototype.hasOwnProperty.call(b,key)&&same(a[key],b[key],seen));}function deepEqual(a,b,message){if(!same(a,b))fail((message||'Objects differ')+'; actual='+JSON.stringify(a)+' expected='+JSON.stringify(b));}function matches(error,expected){if(expected instanceof RegExp)return expected.test(String(error?.message||error));if(typeof expected==='function')return error instanceof expected;return expected===undefined;}function throws(fn,expected,message){let error;try{fn();}catch(caught){error=caught;}if(!error||!matches(error,expected))fail(message||'Expected matching exception; actual='+String(error));}async function rejects(fn,expected,message){let error;try{await(typeof fn==='function'?fn():fn);}catch(caught){error=caught;}if(!error||!matches(error,expected))fail(message||'Expected matching rejection; actual='+String(error));}export default {equal,deepEqual,ok(value,message){if(!value)fail(message);},match(value,pattern,message){if(!pattern.test(value))fail(message||'Pattern did not match '+value);},throws,rejects};`;
+const assertModule=`function fail(message){throw new Error(message||'Assertion failed');}function equal(actual,expected,message){if(!Object.is(actual,expected))fail((message||'Values differ')+'; actual='+String(actual)+' expected='+String(expected));}function notEqual(actual,expected,message){if(Object.is(actual,expected))fail(message||'Values unexpectedly equal');}function same(a,b,seen=new WeakMap()){if(Object.is(a,b))return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;if(Object.getPrototypeOf(a)!==Object.getPrototypeOf(b))return false;if(a instanceof Date)return a.valueOf()===b.valueOf();if(seen.get(a)===b)return true;seen.set(a,b);const ak=Reflect.ownKeys(a),bk=Reflect.ownKeys(b);return ak.length===bk.length&&ak.every(key=>Object.prototype.hasOwnProperty.call(b,key)&&same(a[key],b[key],seen));}function deepEqual(a,b,message){if(!same(a,b))fail((message||'Objects differ')+'; actual='+JSON.stringify(a)+' expected='+JSON.stringify(b));}function matches(error,expected){if(expected instanceof RegExp)return expected.test(String(error?.message||error));if(typeof expected==='function')return error instanceof expected;return expected===undefined;}function throws(fn,expected,message){let error;try{fn();}catch(caught){error=caught;}if(!error||!matches(error,expected))fail(message||'Expected matching exception; actual='+String(error));}async function rejects(fn,expected,message){let error;try{await(typeof fn==='function'?fn():fn);}catch(caught){error=caught;}if(!error||!matches(error,expected))fail(message||'Expected matching rejection; actual='+String(error));}export default {fail,equal,notEqual,deepEqual,ok(value,message){if(!value)fail(message);},match(value,pattern,message){if(!pattern.test(value))fail(message||'Pattern did not match '+value);},throws,rejects};`;
 
 async function bundleSuite(suite,records){
-  const esbuild=externalRequire('esbuild');
+  const esbuild=require('esbuild');
   const transformed=transformSuite(suite);write(`${suite.id}.browser-source.mjs`,transformed);
   const lookup=Object.fromEntries(records.map(row=>[row.key,row.result]));
   const compilerModule=`const records=${JSON.stringify(lookup)},environment=${JSON.stringify(records[0]?.environment||null)};export function compileRmtxSource(source,options){const key=JSON.stringify({source,options,environment});if(!Object.prototype.hasOwnProperty.call(records,key))throw new Error('Uncaptured RMTX source/options/environment: '+source);return structuredClone(records[key]);}`;
@@ -113,7 +113,7 @@ globalThis.__nativeParserControlResult={inert:attackDocument.defaultView===null,
     const pathname=new URL(request.url,'http://127.0.0.1').pathname;requests.push(pathname);
     response.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self' 'report-sample'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; base-uri 'none'; object-src 'none'");
     if(pathname==='/favicon.ico'){response.statusCode=204;response.end();return;}
-    if(pathname==='/x'){response.setHeader('Content-Type','image/png');response.end(image);return;}
+    if(['/x','/first.svg','/second.svg','/approved-rich.svg','/url(%22/literal-image.svg%22)'].includes(pathname)){response.setHeader('Content-Type','image/png');response.end(image);return;}
     if(pathname==='/parser-control.html'){response.setHeader('Content-Type','text/html');response.end('<!doctype html><main></main><script type="module" src="/parser-control.mjs"></script>');return;}
     if(pathname==='/parser-control.mjs'||pathname==='/parser-control-sanitizer.mjs'){response.setHeader('Content-Type','text/javascript');response.end(pathname==='/parser-control.mjs'?controlSource:sanitizerSource);return;}
     const suite=suites.find(row=>pathname===`/${row.id}.html`||pathname===`/${row.id}.mjs`);
@@ -131,8 +131,17 @@ globalThis.__nativeParserControlResult={inert:attackDocument.defaultView===null,
       page.on('pageerror',error=>pageErrors.push({message:error.message,stack:error.stack}));page.on('console',message=>{if(message.type()==='error')consoleMessages.push({text:message.text(),location:message.location()});});
       page.on('request',request=>{const url=request.url();network.push({url,type:request.resourceType()});if(!url.startsWith(origin+'/')&&!url.startsWith('data:'))unexpected.push(url);});
       page.on('requestfailed',request=>unexpected.push(request.url()+': '+request.failure()?.errorText));
-      await page.goto(`${origin}/${suite.id}.html`,{waitUntil:'load',timeout:30000});
-      await page.waitForFunction(()=>globalThis.__nativeBrowserResult,{timeout:60000});
+      try{
+        await page.goto(`${origin}/${suite.id}.html`,{waitUntil:'load',timeout:30000});
+        await page.waitForFunction(()=>globalThis.__nativeBrowserResult,undefined,{timeout:30000});
+      }catch(error){
+        const diagnostic={suite:suite.id,error:{name:error.name,message:error.message,stack:error.stack},pageErrors,consoleMessages,network};
+        let diagnosticFile=path.join(out,'failed-diagnostic.json'),suffix=0;
+        while(fs.existsSync(diagnosticFile))diagnosticFile=path.join(out,'failed-diagnostic-'+(++suffix)+'.json');
+        fs.writeFileSync(diagnosticFile,json(diagnostic),{flag:'wx'});
+        error.stack=`Actual ${suite.id} browser setup failed; diagnostics: ${diagnosticFile}`+(pageErrors.length?'\nTop-level page errors: '+pageErrors.map(row=>row.message).join('; '):'')+'\n'+error.stack;
+        throw error;
+      }
       await page.screenshot({path:path.join(out,suite.id+'.png'),fullPage:true});
       const result=await page.evaluate(()=>({...globalThis.__nativeBrowserResult,cspReports:globalThis.__nativeCspReports,attackExecutions:globalThis.__nativeAttackExecutions}));
       const line=manifest.suites.find(row=>row.id===suite.id).domPurifyParserLine;
@@ -161,7 +170,7 @@ globalThis.__nativeParserControlResult={inert:attackDocument.defaultView===null,
   let manifest;
   if(!args.includes('--browser-only')){
     const prepared=[];for(const suite of suites){const records=prepareCapture(suite);prepared.push(await bundleSuite(suite,records));}
-    manifest={schema:'xtend.native-ui-browser-inputs.v1',generatedAt:new Date().toISOString(),node:process.version,esbuild:externalRequire('esbuild/package.json').version,playwright:externalRequire('playwright/package.json').version,suites:prepared};
+    manifest={schema:'xtend.native-ui-browser-inputs.v1',generatedAt:new Date().toISOString(),node:process.version,esbuild:require('esbuild/package.json').version,playwright:externalRequire('playwright/package.json').version,suites:prepared};
     write('inputs.json',json(manifest));assertSources(manifest);
   }else manifest=JSON.parse(fs.readFileSync(path.join(out,'inputs.json'),'utf8'));
   if(!args.includes('--prepare-only'))await runBrowser(manifest);

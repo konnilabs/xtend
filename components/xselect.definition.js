@@ -267,7 +267,7 @@ class XSelect extends HTMLElement {
           line-height: 1.45;
           overflow-wrap: anywhere;
         }
-        :host([invalid]) .error {
+        :host([invalid]) .error, .error[data-constraint-invalid] {
           display: block;
         }
         :host([disabled]),
@@ -374,7 +374,8 @@ class XSelect extends HTMLElement {
       return;
     }
     if (name === 'invalid') {
-      this._control.setAttribute('aria-invalid', String(this.hasAttribute('invalid')));
+      if(isManagedComponent(this))this._syncManagedValidity();
+      else this._control.setAttribute('aria-invalid', String(this.hasAttribute('invalid')));
       return;
     }
     if (name === 'name') {
@@ -429,7 +430,8 @@ class XSelect extends HTMLElement {
   }
 
   _onInvalid() {
-    this.setAttribute('invalid', '');
+    if(isManagedComponent(this))this._syncManagedValidity();
+    else this.setAttribute('invalid', '');
     this.dispatchEvent(new CustomEvent('select-invalid', {
       detail: { value: this.value, message: this._control.validationMessage },
       bubbles: true,
@@ -437,9 +439,17 @@ class XSelect extends HTMLElement {
     }));
   }
 
+  _syncManagedValidity() {
+    const derived=this._control.validity.valid===false;
+    this._control.toggleAttribute('data-constraint-invalid',derived);
+    this.shadowRoot.querySelector('.error')?.toggleAttribute('data-constraint-invalid',derived);
+    this._control.setAttribute('aria-invalid',String(this.hasAttribute('invalid')||derived));
+  }
+
   _syncFormValue() {
     const hasValue = this.hasAttribute('multiple') ? this.values.length > 0 : this.value !== '';
-    if (!this.hasAttribute('required') || hasValue) {
+    if(isManagedComponent(this))this._syncManagedValidity();
+    else if (!this.hasAttribute('required') || hasValue) {
       this.removeAttribute('invalid');
       this._control.setAttribute('aria-invalid', 'false');
     }
@@ -484,7 +494,7 @@ class XSelect extends HTMLElement {
 
   reportValidity() {
     const valid = this._control.reportValidity();
-    if (!valid) this._onInvalid();
+    if (!valid && !isManagedComponent(this)) this._onInvalid();
     return valid;
   }
 

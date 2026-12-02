@@ -44,7 +44,7 @@ async function run() {
     let result, browserVersion = null;
     if (browserMode) {
       if (!process.env.CHROME_BIN) throw Error('CHROME_BIN is required.');
-      const harness = await peers('esbuild').build({ stdin: {
+      const harness = await require('esbuild').build({ stdin: {
         contents: `import React from 'react';import * as client from 'react-dom/client';import * as dom from 'react-dom';import * as Vue from 'vue';import {runKeyedRuntimeAcceptance} from './runtime-acceptance.mjs';import fabricApi from '../../../fabric/xtend-fabric.js';import * as kernelModule from '../../../xtendrmt/rmt-kernel-orchestration-controller.js';import * as surfaces from '../../../xtendrmt/rmt-surface-resource-graph-runtime.js';import {xtendState} from '../../../components/xtend-state.js';import urlState from '../../../tools/xtensions/url-state.js';import {createXRouterProjectionURLStateHost} from '../../../components/xrouter-url-state.js';window.runKeyedAcceptance=source=>runKeyedRuntimeAcceptance({source,document,React,ReactDOM:{...client,version:dom.version},Vue,createFabric:fabricApi.createXtendFabric,kernelModule,surfaces,state:xtendState,urlStateRuntime:urlState.PROJECTION_URL_STATE_RUNTIME,createURLStateHost:createXRouterProjectionURLStateHost});`,
         resolveDir: __dirname }, nodePaths: [path.join(peerRoot, 'node_modules')], bundle: true, platform: 'browser', format: 'iife', write: false,
         define: { 'process.env.NODE_ENV': '"production"', __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'true' }

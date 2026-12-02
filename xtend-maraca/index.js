@@ -1295,6 +1295,45 @@ function createMaracaPwaServiceWorkerPlan(options = {}) {
   };
 }
 
+// Browser metadata has its own versioned contract. Node build plans and
+// reports retain all filesystem targets and diagnostics for their writers.
+function clientAssetFields(value, keys) {
+  return Object.fromEntries(keys.filter(key => value && Object.prototype.hasOwnProperty.call(value, key) && value[key] !== undefined).map(key => [key, cloneJson(value[key])]));
+}
+function clientManifestData(manifest) {
+  const value = clientAssetFields(manifest, ['fileName', 'ref', 'name', 'short_name', 'start_url', 'scope', 'display', 'background_color', 'theme_color', 'description']);
+  value.icons = (manifest && manifest.icons || []).map(icon => clientAssetFields(icon, ['src', 'sizes', 'type', 'purpose']));
+  return value;
+}
+function createMaracaWebAppManifestRuntimeData(plan) {
+  return {
+    schema: 'xtend.maraca.web-app-manifest-runtime.v1', apiVersion: '1.0.0',
+    ...clientAssetFields(plan, ['enabled', 'supported', 'optional', 'status', 'runtimeExpectedStatus', 'manifestRef', 'iconDirectory', 'brandingMode', 'replacementPaths']),
+    enabled: Boolean(plan.enabled),
+    manifest: clientManifestData(plan.manifest),
+    manifestIcons: (plan.manifestIcons || []).map(icon => clientAssetFields(icon, ['src', 'sizes', 'type', 'purpose'])),
+    htmlLinkHints: (plan.htmlLinkHints || []).map(link => clientAssetFields(link, ['rel', 'href', 'sizes', 'type'])),
+    assets: (plan.assets || []).map(asset => ({ ...clientAssetFields(asset, ['role', 'output', 'sizes', 'type', 'purpose', 'manifestIcon', 'fileName', 'replacementPath']),
+      ...(asset.htmlLink ? { htmlLink: clientAssetFields(asset.htmlLink, ['rel', 'href', 'sizes', 'type']) } : {}) })),
+    summary: { ...clientAssetFields(plan.summary, ['enabled', 'assetCount', 'manifestIconCount', 'htmlLinkHintCount', 'brandingMode']), enabled: Boolean(plan.summary?.enabled) }
+  };
+}
+function createMaracaPwaRuntimeData(plan) {
+  return {
+    schema: 'xtend.maraca.pwa-service-worker-runtime.v1', apiVersion: '1.0.0',
+    ...clientAssetFields(plan, ['enabled', 'supported', 'optional', 'status', 'runtimeExpectedStatus', 'strategy', 'cacheMode', 'updateMode', 'businessLogicHook', 'businessLogicImport', 'cacheVersion', 'manifestRef', 'serviceWorkerRef', 'offlineEligible']),
+    enabled: Boolean(plan.enabled),
+    manifest: clientManifestData(plan.manifest),
+    ...(plan.webAppManifest ? { webAppManifest: createMaracaWebAppManifestRuntimeData(plan.webAppManifest) } : {}),
+    serviceWorker: clientAssetFields(plan.serviceWorker, ['enabled', 'fileName', 'ref', 'registrationUrl', 'scope', 'type', 'businessLogicHook', 'businessLogicImport']),
+    precache: clientAssetFields(plan.precache, ['mode', 'urls', 'includeRuntimeAssets', 'includeChunks', 'includeCss', 'includeManifest', 'includeIcons', 'includeOfflineFallback']),
+    runtimeCaching: { allowed: (plan.runtimeCaching && plan.runtimeCaching.allowed || []).map(rule => clientAssetFields(rule, ['kind', 'strategy', 'sameOriginOnly', 'methods', 'fallback', 'explicitOptIn'])),
+      blockedByDefault: cloneJson(plan.runtimeCaching && plan.runtimeCaching.blockedByDefault || []) },
+    boundaries: clientAssetFields(plan.boundaries, ['replacesSsr', 'replacesUiCoprocessor', 'uiCompute', 'networkAndCacheOnly']),
+    summary: clientAssetFields(plan.summary, ['enabled', 'serviceWorkerEnabled', 'offlineEligible', 'businessLogicHook', 'releaseBlocking'])
+  };
+}
+
 function cloneJson(value, fallbackValue = null) {
   if (value === undefined) return fallbackValue;
   try {
@@ -2372,7 +2411,12 @@ function compileSource(options, compile = null) {
   }
   const hostScopeProfile = compileResult.schema === 'xtend.rmtx.compile-result.v3'
     && compileResult.sourceProfile?.syntax === 'rmtx' && compileResult.sourceProfile.version === '3.0.0';
-  if (compileResult.ok && hostScopeProfile) {
+  if (compileResult.ok && hostScopeProfile && require('./project-build').isMaracaProjectCompiler(compile)) {
+    // A mixed project has already linked its real modules and declarations.
+    // Re-enter only the authenticated graph owner; parsing its original entry
+    // as standalone Source3 would discard legal project Import headers.
+    compileResult = selectedCompile({ text: sourceText, filePath: options.sourcePath }, settings);
+  } else if (compileResult.ok && hostScopeProfile) {
     try {
       const { parseRmtxSource, projectRmtxHostScopes } = loadRmtxHostScopeTools(options.rootDir);
       // The compiler callback remains an explicit trusted frontend port. Its
@@ -5445,8 +5489,8 @@ function createBundleSource(plan, providerCssText = null, compositionBuild = nul
     `const MARACA_HYDRATION = freezeMaracaSnapshot(${bundleLiteral(hydrationBundle,'hydration')});`,
     `const MARACA_WARM_REENTRY = freezeMaracaSnapshot(${dataLiteral(warmReentryBundle)});`,
     `const MARACA_UI_COPROCESSOR = freezeMaracaSnapshot(${dataLiteral(uiCoprocessorBundle)});`,
-    `const MARACA_WEB_APP_MANIFEST = freezeMaracaSnapshot(${dataLiteral(webAppManifestBundle)});`,
-    `const MARACA_PWA = freezeMaracaSnapshot(${dataLiteral(pwaBundle)});`,
+    `const MARACA_WEB_APP_MANIFEST = freezeMaracaSnapshot(${dataLiteral(createMaracaWebAppManifestRuntimeData(webAppManifestBundle))});`,
+    `const MARACA_PWA = freezeMaracaSnapshot(${dataLiteral(createMaracaPwaRuntimeData(pwaBundle))});`,
     `const MARACA_VALIDATION = freezeMaracaSnapshot(${bundleLiteral(validationBundle,'validation')});`,
     `const MARACA_TRANSITIONS = freezeMaracaSnapshot(${bundleLiteral(transitionBundle,'transitions')});`,
     `const MARACA_APP_SERVICES = freezeMaracaSnapshot(${dataLiteral(appServicesBundle)});`,
@@ -5497,7 +5541,7 @@ function createBundleSource(plan, providerCssText = null, compositionBuild = nul
     header.push('const createHttpAppServiceTransport = null;');
   }
 
-  if (plan.lazy === 'none' && !managedProfile) {
+  if (plan.lazy === 'none' && !managedProfile && !rmtxSSR) {
     componentEntries.forEach((entry) => {
       if (entry.native) return;
       header.unshift(`import "${entry.module}";`);
@@ -6013,7 +6057,7 @@ function copyPlanRuntimeAsset(plan) {
     bytes: fs.statSync(targetPath).size,
     isEntry: false,
     isDynamicEntry: false,
-    imports: ['runtime/abort-boundary.mjs', 'runtime/fastpass-contract.js', 'runtime/fastpass.mjs'],
+    imports: ['runtime/abort-boundary.mjs', 'runtime/fastpass-contract.js', 'runtime/fastpass.mjs', 'runtime/native-owned-io-runtime.mjs'],
     dynamicImports: []
   };
 }
@@ -6045,7 +6089,7 @@ function copyMaracaBrowserRuntimeAssets(plan) {
   if (!plan) return [];
   const packageRoot = path.dirname(path.dirname(__filename));
   return [
-    ...['abort-boundary.mjs', 'fastpass-contract.js', 'fastpass.mjs', 'fastpass.schema.json'].map(name => ({
+    ...['abort-boundary.mjs', 'fastpass-contract.js', 'fastpass.mjs', 'fastpass.schema.json', 'native-owned-io-runtime.mjs'].map(name => ({
       sourceCandidates: [path.resolve(plan.rootDir || packageRoot, 'xtend-maraca', name), path.resolve(__dirname, name)],
       fileName: 'runtime/' + name
     })),
@@ -7590,7 +7634,8 @@ async function buildMaracaBundleAsync(input = {}, options = {}) {
       compositionBuild = { ...compositionBuild, files: [...compositionBuild.files, { fileName: platformFile.fileName, sha256: crypto.createHash('sha256').update(fs.readFileSync(platformFile.path)).digest('hex'), bytes: platformFile.bytes }] };
       xtensionSizeBudget.register(plan, { composition: compositionBuild, sourceFiles: platformFile.sourceFiles, bindingsRuntime });
       const reportPath = path.join(plan.outputDir, 'xtend.xtensions.report.json');
-      fs.writeFileSync(reportPath, JSON.stringify(compositionBuild, null, 2) + '\n');
+      // Preserve every report field; production delivery need not carry JSON indentation.
+      fs.writeFileSync(reportPath, JSON.stringify(compositionBuild, null, plan.profile === 'debug' ? 2 : undefined) + '\n');
       compositionFiles = [...compositionBuild.files.map(file => ({ ...file, type: 'asset', path: path.join(plan.outputDir, file.fileName), isEntry: false, isDynamicEntry: false, imports: [], dynamicImports: [] })), { type: 'asset', fileName: 'xtend.xtensions.report.json', path: reportPath, bytes: fs.statSync(reportPath).size, isEntry: false, isDynamicEntry: false, imports: [], dynamicImports: [] }];
     } catch (error) { return { schema: MARACA_BUNDLE_REPORT_SCHEMA, ok: false, status: 'xtension_composition_build_failed', plan: { ...plan, diagnostics: plan.diagnostics.concat({ code: 'xtend.maraca.xtension_composition_build_failed', severity: 'error', message: error.message }) }, bundleReport: null, sizeBudgetReport: null }; }
   }

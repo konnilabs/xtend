@@ -245,10 +245,33 @@ class XCalendar extends HTMLElement {
   _prepareManagedCalendar() {
     const now = new Date(); this._nativeInitialViewDate = parseCivilDate(`${String(now.getFullYear()).padStart(4,'0')}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`);
     this._viewDate = new Date(this._nativeInitialViewDate);
+    const context=getManagedContext(this);
+    context.onCleanup(context.registerProjectionValidator(values=>{
+      for(const name of ['value','min','max'])if(values.attributes[name])parseCivilDate(values.attributes[name]);
+      if(values.properties.value)parseCivilDate(values.properties.value);
+      if(values.properties.viewDate)parseCivilDate(values.properties.viewDate);
+    }));
+  }
+
+  _managedValidity() {
+    if(this.hasAttribute('disabled') || this._internals?.willValidate===false)return {};
+    const value=this.value,flags={};
+    if(this.hasAttribute('required')&&!value)flags.valueMissing=true;
+    if(value&&this.getAttribute('min')&&value<this.getAttribute('min'))flags.rangeUnderflow=true;
+    if(value&&this.getAttribute('max')&&value>this.getAttribute('max'))flags.rangeOverflow=true;
+    return flags;
+  }
+
+  _syncManagedFormState() {
+    const flags=this._managedValidity();
+    this._internals?.setFormValue(this.value);
+    const message=flags.valueMissing?'Please select a date.':flags.rangeUnderflow?'Date is before the minimum.':flags.rangeOverflow?'Date is after the maximum.':'';
+    this._internals?.setValidity?.(flags,message);
   }
 
   _render() {
     const managed = isManagedComponent(this);
+    if(managed)this._syncManagedFormState();
     const preserveFocus = managed && this._nativeDayNodes && [...this._nativeDayNodes.values()].includes(this.shadowRoot.activeElement);
     if (managed) this._nativeDayNodes = new Map();
     const year = managed ? this._viewDate.getUTCFullYear() : this._viewDate.getFullYear();
@@ -412,9 +435,7 @@ class XCalendar extends HTMLElement {
 
   checkValidity() {
     if (isManagedComponent(this)) {
-      if (this.hasAttribute('disabled')) return true;
-      const value = this.value;
-      return !(this.hasAttribute('required') && !value || value && this.getAttribute('min') && value < this.getAttribute('min') || value && this.getAttribute('max') && value > this.getAttribute('max'));
+      return Object.keys(this._managedValidity()).length===0;
     }
     return true;
   }

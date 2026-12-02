@@ -85,11 +85,16 @@ async function bundle(row,records){
  const compiler=`const records=${JSON.stringify(lookup)},environment=${JSON.stringify(records[0]?.environment||null)};export function compileRmtxSource(source,options){const key=JSON.stringify({source,options,environment});if(!Object.hasOwn(records,key))throw Error('Uncaptured cold compiler source/options/environment');return structuredClone(records[key]);}`;
  const modules={'native-cold-test':testModule,'native-cold-assert':assertionModule,'native-cold-compiler':compiler};
  const generated=browserSource(row);write(row.tag+'.browser-source.mjs',generated);
- const result=await peers('esbuild').build({stdin:{contents:generated,sourcefile:path.join(root,testFile),resolveDir:path.dirname(path.join(root,testFile)),loader:'js'},outfile:path.join(out,row.tag+'.mjs'),bundle:true,platform:'browser',format:'esm',target:'chrome136',metafile:true,external:['node:*'],logLevel:'error',plugins:[{name:'cold-native-test-boundary',setup(build){build.onResolve({filter:/^native-cold-/},args=>({path:args.path,namespace:'cold-boundary'}));build.onLoad({filter:/.*/,namespace:'cold-boundary'},args=>({contents:modules[args.path],loader:'js'}));}}]});
- const files=Object.keys(result.metafile.inputs).map(file=>path.resolve(root,file)).filter(file=>fs.existsSync(file)&&fs.statSync(file).isFile());
+ const result=await require('esbuild').build({stdin:{contents:generated,sourcefile:path.join(root,testFile),resolveDir:path.dirname(path.join(root,testFile)),loader:'js'},outfile:path.join(out,row.tag+'.mjs'),bundle:true,platform:'browser',format:'esm',target:'chrome136',metafile:true,external:['node:*'],logLevel:'error',plugins:[{name:'cold-native-test-boundary',setup(build){build.onResolve({filter:/^native-cold-/},args=>({path:args.path,namespace:'cold-boundary'}));build.onLoad({filter:/.*/,namespace:'cold-boundary'},args=>({contents:modules[args.path],loader:'js'}));}}]});
+ // Fixture/assertion/compiler imports belong to the full harness binding,
+ // while the productive class closure starts at the actual definition entry.
+ const productive=await require('esbuild').build({entryPoints:[path.join(root,row.managedModule)],outfile:path.join(out,row.tag+'.productive.mjs'),bundle:true,platform:'browser',format:'esm',target:'chrome136',write:false,metafile:true,external:['node:*'],logLevel:'error'});
+ write(row.tag+'.productive.metafile.json',productive.metafile);
+ const productiveFiles=Object.keys(productive.metafile.inputs).map(file=>path.resolve(root,file)).filter(file=>fs.existsSync(file)&&fs.statSync(file).isFile());
+ const files=[...Object.keys(result.metafile.inputs).map(file=>path.resolve(root,file)).filter(file=>fs.existsSync(file)&&fs.statSync(file).isFile()),...productiveFiles];
  files.push(__filename,path.join(root,testFile),path.join(root,helperFile),path.join(root,'tools/rmt-language/rmtx-compiler.js'));
  const inputs=[...new Set(files)].sort().map(file=>({file:relative(file),sha256:sha(fs.readFileSync(file))}));
- const productiveDefinitionTags=ui.filter(other=>inputs.some(input=>input.file===other.managedModule)).map(other=>other.tag);
+ const productiveDefinitionTags=ui.filter(other=>productiveFiles.some(file=>relative(file)===other.managedModule)).map(other=>other.tag);
  return{tag:row.tag,names,definition:row.managedModule,definitionSha256:sha(read(row.managedModule)),testBodySha256:sha(source),generatedSourceSha256:sha(generated),bundleSha256:sha(fs.readFileSync(path.join(out,row.tag+'.mjs'))),compiledInputs:records.map(record=>({keySha256:sha(record.key),sourceOptionsEnvironment:JSON.parse(record.key),resultSha256:sha(JSON.stringify(record.result))})),compileCaptureSha256:sha(fs.readFileSync(path.join(out,row.tag+'.compile.json'))),productiveDefinitionTags,inputs};
 }
 

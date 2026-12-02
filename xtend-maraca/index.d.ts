@@ -213,7 +213,7 @@ export interface MaracaRmtxSSRBuildRequest {
 export interface MaracaRmtxSSRBuildResult extends Omit<MaracaProjectBuildResult,'schema'|'apiVersion'|'build'> {
   readonly schema:'xtend.maraca.rmtx-ssr-build-result.v1';readonly apiVersion:'1.0.0';
   readonly build:(Omit<NonNullable<MaracaProjectBuildResult['build']>,'plan'> & {readonly plan:MaracaComponentBuildPlan|MaracaScopedComponentBuildPlan|MaracaRmtxBuildPlan|NativeRmtxBuildPlan9|LifecycleRmtxBuildPlan10|OrchestratedRmtxBuildPlan11|ManagedRmtxBuildPlan12})|null;
-  readonly sourceIdentity:import('./xtension-rmtx-ssr-contract.mjs').RmtxSSRSourceIdentity|null;
+  readonly sourceIdentity:import('./xtension-rmtx-ssr-contract.mjs', {with: {'resolution-mode': 'import'}}).RmtxSSRSourceIdentity|null;
 }
 export function buildMaracaRmtxSSRBundleAsync(request:MaracaRmtxSSRBuildRequest,options?:MaracaProjectRunOptions):Promise<MaracaRmtxSSRBuildResult>;
 
@@ -386,6 +386,17 @@ export interface MaracaWebAppManifestPlan {
   outputs: Record<string, string | null>;
   diagnostics: MaracaDiagnostic[];
   summary: Record<string, unknown>;
+}
+
+/** Portable browser data; the Node build-plan/report v1 retains its filesystem targets. */
+export interface MaracaWebAppManifestRuntime1 extends Readonly<Omit<MaracaWebAppManifestPlan, 'schema'|'files'|'outputs'|'diagnostics'|'assets'>> {
+  readonly schema:'xtend.maraca.web-app-manifest-runtime.v1'; readonly apiVersion:'1.0.0';
+  readonly assets:ReadonlyArray<Readonly<{role?:string;output?:string;sizes?:string;type?:string;purpose?:string;manifestIcon?:boolean;fileName?:string;replacementPath?:string;htmlLink?:Readonly<Record<string,string>>}>>;
+}
+export interface MaracaPwaServiceWorkerRuntime1 extends Readonly<Omit<MaracaPwaServiceWorkerPlan, 'schema'|'files'|'outputs'|'diagnostics'|'webAppManifest'|'serviceWorker'>> {
+  readonly schema:'xtend.maraca.pwa-service-worker-runtime.v1'; readonly apiVersion:'1.0.0';
+  readonly webAppManifest?:MaracaWebAppManifestRuntime1;
+  readonly serviceWorker:Readonly<{enabled:boolean;fileName:string;ref:string;registrationUrl:string;scope:string;type:string;businessLogicHook:string;businessLogicImport:string}>;
 }
 
 export interface MaracaWebAppManifestReport {

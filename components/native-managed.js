@@ -30,7 +30,7 @@ export function getManagedContext(element) {
   if (inherited.get(element)?.ownerContext !== owner) {
     releaseInherited(element);
     const cleanups = new Map();
-    const child = Object.freeze({ ...owner, tag: element.localName,
+    const child = Object.freeze({ ...owner, intentDispatchReceiptPortV1:undefined, get activitySignal(){return owner.activitySignal;}, tag: element.localName,
       isActive: () => owner.isActive() && element.isConnected && element.getRootNode()?.host === host,
       connect() {}, disconnect() {}, acceptsEvent: () => false, emit: () => false, registerCommand: () => () => {},
       onCleanup(cleanup) {
@@ -149,25 +149,47 @@ const resourceAttributes = Object.freeze({
   'x-lightbox': { src: 'resource.image' }, 'x-icon': { src: 'resource.icon' },
   'x-button': { icon: 'resource.icon' }
 });
-function admitResources(element, context) {
-  const approved = managedLocal(element).resources || (managedLocal(element).resources = new Set());
+/** Synchronous URL admission precedes every managed browser sink. */
+export function admitManagedResource(element, capability, args) {
+  const context=getManagedContext(element);
+  if(!context?.isActive() || context.signal.aborted)throw new TypeError('Native resource requires an active owner');
+  if(typeof args.url!=='string' || !['http:','https:','blob:'].includes(new URL(args.url,element.ownerDocument.baseURI).protocol))throw new TypeError('Unsafe native resource URL');
+  const state=managedLocal(element),approved=state.resources||(state.resources=new Set()),key=capability+':'+args.url;
+  if(approved.has(key))return;
+  const activity=context.activitySignal,result=context.request(capability,args);
+  if(result && typeof result.then==='function'){
+    Promise.resolve(result).then(value=>value?.release?.(),()=>{}).catch(()=>{});
+    throw new TypeError('Native resource admission must finish synchronously before browser URL assignment');
+  }
+  if(result===false)throw new TypeError('Native resource was denied by its owner');
+  if(activity.aborted || getManagedContext(element)!==context || !context.isActive()){
+    result?.release?.();throw new TypeError('Native resource belongs to an ended activity');
+  }
+  if(typeof result?.release==='function')onManagedCleanup(element,()=>result.release());
+  approved.add(key);
+  return result;
+}
+function admitResources(element, context, attributes) {
   for (const [attribute, capability] of Object.entries(resourceAttributes[element.localName] || {})) {
-    const value = element.getAttribute(attribute);
+    const value = attributes ? attributes[attribute] : element.getAttribute(attribute);
     if (!value || element.localName === 'x-button' && value.trim().startsWith('<svg')) continue;
-    const key = `${capability}:${value}`; if (approved.has(key)) continue;
-    const raw = value.replace(/^url\(\s*['"]?|['"]?\s*\)$/g, '');
+    const raw = value; // src/icon are literal URLs, unlike the Hero CSS image grammar.
     const protocol = new URL(raw, element.ownerDocument.baseURI).protocol;
     if (!['http:', 'https:', 'blob:'].includes(protocol)) throw new TypeError('Unsafe native resource URL');
-    const result = context.request(capability, { url: raw, attribute });
-    if (result && typeof result.then === 'function') throw new TypeError('Native resource admission must finish before browser URL assignment');
-    if (result && typeof result.release === 'function') onManagedCleanup(element, () => result.release());
-    approved.add(key);
+    admitManagedResource(element,capability,{url:raw,attribute});
   }
 }
 /** Install before registration, so CE reactions use the same reviewed class in both modes. */
 export function markManagedComponentClass(ctor, tag, profile = {}) {
   if (Object.prototype.hasOwnProperty.call(ctor, INSTALLED)) return ctor;
-  Object.defineProperty(ctor, NATIVE_COMPONENT_CLASS, { value: Object.freeze({ apiVersion: '2.0.0', tag, ...(profile.prepare ? { prepare: (element, context) => profile.prepare.call(element, context) } : {}) }) });
+  const prepare=(profile.prepare || resourceAttributes[tag]) ? (element,context)=>{
+    if(resourceAttributes[tag])context.onCleanup(context.registerProjectionValidator(values=>{
+      if(context.isActive())admitResources(element,context,values.attributes);
+    }));
+    if(resourceAttributes[tag])element._prepareManagedResources?.(context);
+    return profile.prepare?.call(element,context);
+  } : null;
+  Object.defineProperty(ctor, NATIVE_COMPONENT_CLASS, { value: Object.freeze({ apiVersion: '2.0.0', tag, ...(prepare ? { prepare } : {}) }) });
   Object.defineProperty(ctor, INSTALLED, { value: true });
   const prototype = ctor.prototype;
   const connected = prototype.connectedCallback;

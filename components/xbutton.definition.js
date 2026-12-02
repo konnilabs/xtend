@@ -267,6 +267,11 @@ class XButton extends HTMLElement {
           width: 1.3em;
           height: 1.3em;
         }
+        /* The managed loading overlay keeps layout and the accessible label. */
+        button.loading-overlay { position: relative; }
+        button.loading-overlay .label,
+        button.loading-overlay .icon { opacity: 0; }
+        button.loading-overlay .spinner { position: absolute; inset: 0; margin: auto; }
         .spinner {
           width: 1.2em; height: 1.2em;
           display: inline-block;
@@ -374,7 +379,7 @@ class XButton extends HTMLElement {
 
   attributeChangedCallback(name, _, newValue) {
     const start = this._now();
-    if (["disabled", "label", "data-label", "text", "variant", "size", "icon", "icon-name", "icon-pack", "loading", "aria-label", "aria-busy"].includes(name)) {
+    if (["disabled", "label", "data-label", "text", "variant", "size", "icon", "icon-name", "icon-pack", "loading", "aria-label", "aria-busy"].includes(name) || (name === "overlay" && isManagedComponent(this))) {
       this._renderButton();
       this._performanceCounters.renders += 1;
       this._recordPerformanceMeasurement(
@@ -398,6 +403,7 @@ class XButton extends HTMLElement {
     // Variant
     const variant = this.getAttribute("variant") || "primary";
     this._btn.className = variant;
+    if (isManagedComponent(this) && loading && this.hasAttribute("overlay")) this._btn.classList.add("loading-overlay");
     // Size
     const size = this.getAttribute("size");
     if (size) this._btn.classList.add(size);

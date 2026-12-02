@@ -279,6 +279,7 @@ class XToast extends HTMLElement {
     const live = type === 'error' ? 'assertive' : 'polite';
 
     const style = createComponentStyle(`
+        ${isManagedComponent(this) ? ':host([hidden]) { display: none; }' : ''}
         :host {
           display: block;
           animation: fadein var(--toast-animation-duration, 0.32s) cubic-bezier(.4,0,.2,1);

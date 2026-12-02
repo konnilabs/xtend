@@ -666,7 +666,7 @@ function parseRmtxSource(input = {}, options = {}) {
         }
         case 'On': {
           leaf();
-          const event = text(fields, 'event', true, true), action = text(fields, 'action', true, true);
+          const event = text(fields, 'event', true, !(managed && nativeOnContext)), action = text(fields, 'action', true, true);
           const payload = value(fields, 'payload', true);
           if (payload.kind !== 'object' || !extended && !payload.fields.length)
             fail('rmtx.event.payload', 'On requires a nonempty static payload map from Action fields to detail/target paths.', fields.payload);

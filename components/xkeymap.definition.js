@@ -1,5 +1,6 @@
 import { componentState, markManagedComponentClass, componentListen, isManagedComponent, getManagedContext } from './native-managed.js';
 import { managedProfile } from './native-ui-profiles.js';
+import { createNativeKeymapModelV1 } from './native-keymap-model.js';
 const globalTarget = globalThis;
   const BaseHTMLElement = globalTarget.HTMLElement || class {};
   const XCommandApi = globalTarget.XCommand || null;
@@ -107,8 +108,15 @@ const globalTarget = globalThis;
     }
 
     set entries(value) {
-      this._entries = Array.isArray(value) ? value : [];
+      const next = Array.isArray(value) ? value : [];
+      const context=getManagedContext(this);
+      if(context){
+        const signature=entries=>JSON.stringify(entries.map(({id,label,icon,sequence,group})=>[id,label,icon,sequence,group]));
+        if(signature(this._entries||[])===signature(next))return;
+      }
+      this._entries = next;
       this.render();
+      if(context?.isActive()&&this.isOpen())this._activate();
     }
 
     get entries() {
@@ -154,8 +162,8 @@ const globalTarget = globalThis;
 
     render() {
       if (!this.shadowRoot) return;
-      const title = this.getAttribute('title') || 'Keyboard shortcuts';
       const model = this._model();
+      const title = this.getAttribute('title') || (isManagedComponent(this) ? model.title : 'Keyboard shortcuts');
       const groups = (model.groups || []).map((group) => `
         <section class="x-keymap__group" part="group">
           <h3 class="x-keymap__group-title" part="group-title">${escapeHtml(group.id)}</h3>
@@ -191,6 +199,7 @@ const globalTarget = globalThis;
           ${groups || '<p part="empty">No keyboard shortcuts registered.</p>'}
         </div>
       `;
+      if(isManagedComponent(this))this.shadowRoot.querySelector('.x-keymap__surface').setAttribute('lang',model.locale);
       const closeButton = this.shadowRoot.querySelector('.x-keymap__close');
       if (closeButton) closeButton.addEventListener('click', () => this.close('button'));
       const backdrop = this.shadowRoot.querySelector('.x-keymap__backdrop');
@@ -201,7 +210,9 @@ const globalTarget = globalThis;
   
 
 
-markManagedComponentClass(XKeymap, "x-keymap", managedProfile("x-keymap"));
+const keymapManagedProfile=managedProfile("x-keymap");
+keymapManagedProfile.methods._model=function(){return createNativeKeymapModelV1(this.entries,{locale:this.getAttribute('locale')||'en',platform:this.getAttribute('platform')||undefined,navigatorPlatform:this.ownerDocument?.defaultView?.navigator?.platform||''});};
+markManagedComponentClass(XKeymap, "x-keymap", keymapManagedProfile);
 export { XKeymap };
 
 export default XKeymap;

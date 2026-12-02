@@ -1,5 +1,7 @@
-import { connectNativeCollection, projectNativeCollection, prepareNativeCollection } from './native-collection-layout.js';
+import { connectNativeCollection, projectNativeCollection, prepareNativeCollection, requestNativeTabSelection } from './native-collection-layout.js';
 /** Reviewed managed branches of the shipped UI classes. Classic methods remain on the same prototype. */
+import { connectManagedPlayerMedia } from './native-player-media.js';
+import { prepareManagedPopoverAnchorV1 } from './native-popover-anchor.js';
 import { componentListen, emitManagedEvent, getManagedContext, managedLocal, onManagedCleanup, requestManaged } from './native-managed.js';
 const noop = () => {};
 const commands = {
@@ -203,7 +205,7 @@ function requireModelIntent(element, name, detail) {
   return null;
 }
 function headerMenuCommand(args) {
-  return requireModelIntent(this, args.open ? 'menu-opened' : 'menu-closed', { ...this.snapshot(), menuOpen: !!args.open, source: 'rmt-command' });
+  const detail={...this.snapshot(),menuOpen:!!args.open,source:'rmt-command'};event(this,args.open?'menu-before-open':'menu-before-close',detail);return requireModelIntent(this,args.open?'menu-opened':'menu-closed',detail);
 }
 function modelCommand(element, tag, name, args) {
   const source = 'rmt-command';
@@ -218,7 +220,7 @@ function modelCommand(element, tag, name, args) {
     const detail = ['x-checkbox','x-radio','x-toggle'].includes(tag) ? { checked: name === 'reset' ? false : name === 'check' ? true : !element.checked, value: element.value, name: element.getAttribute('name') || '', source } : { value: '', values: [], files: [], fileCount: 0, date: '', source };
     return () => requireModelIntent(element, eventName, detail);
   }
-  if (tag === 'x-tabs' && name === 'selectTab') { const item = element._nativeItems?.[args.index]; if (!Number.isInteger(args.index) || !item) throw new RangeError('Invalid tab index'); return () => requireModelIntent(element, 'tab-selection-requested', { key: item.key }); }
+  if (tag === 'x-tabs' && name === 'selectTab') { const item = element._nativeItems?.[args.index]; if (!Number.isInteger(args.index) || !item) throw new RangeError('Invalid tab index'); return () => requestNativeTabSelection(element,item.key); }
   if (tag === 'x-header' && name === 'toggleMenu') return () => headerMenuCommand.call(element, args);
   if (tag === 'x-summary' && ['open','close','toggle'].includes(name)) { const open = name === 'toggle' ? !element.hasAttribute('open') : name === 'open'; return () => requireModelIntent(element, open ? 'open' : 'close', { open }); }
   if (tag === 'x-status' && name === 'announce') return () => requireModelIntent(element, 'status-changed', { ...element.state, message: args.message, source });
@@ -243,7 +245,7 @@ function commandMap(tag) {
   return Object.fromEntries((commands[tag] || []).map((name) => [name, function(args) {
     const transition = modelCommand(this, tag, name, args);
     if (transition) return transition();
-    if (name === 'focus') return requestManaged(this, 'focus.request', { part: this._input ? 'input' : this._control ? 'control' : 'root' });
+    if (name === 'focus') return requestManaged(this, 'focus.request', { part: this.localName === 'x-writer' ? 'editor' : this._input ? 'input' : this._control || this._btn || this._anchor || this.localName === 'x-calendar' ? 'control' : 'root' });
     if (name === 'setIcon') return this.setIcon(args.name);
     if (name === 'setProgress') return this.setProgress(args.value);
     if (name === 'announce') return this.announce(args.message);
@@ -318,15 +320,35 @@ function overlayLease(element, open, modal) {
   return lease;
 }
 
+// Private rich-content anchors never own browser navigation. The permanent
+// node-local default guard retains no owner; the nullable forwarding slot is
+// removed with each rendered content/lifecycle, including retained old DOM.
+const managedDialogLinkForwarders = new WeakMap();
+function consumeManagedDialogLink(event) {
+  const contentRoot = event.currentTarget, anchor = event.target.closest?.('a[href]');
+  if (!anchor || !contentRoot.contains(anchor)) return;
+  event.preventDefault();
+  managedDialogLinkForwarders.get(contentRoot)?.(anchor);
+}
+
 function dialogRender() {
   const isModal = this.localName === 'x-modal';
   const content = this.getAttribute('content') || '';
   const state = { entry: null, title: this.getAttribute('title') || '', content: isModal && content ? this._sanitizeManagedHTML(content) : '', overlay: this.hasAttribute('overlay'), open: this.hasAttribute('open'), actions: this._managedActions || null, width: this.getAttribute('width') || 'min(90vw, 480px)', height: this.getAttribute('height') || 'auto' };
   this._open = state.open; this._overlay = state.overlay; this._title = state.title; this._content = state.content; this._actions = state.actions; this._width = state.width; this._height = state.height;
   this._render(state);
+  managedLocal(this).dialogLinkCleanup?.();
   this.shadowRoot.querySelector(isModal ? '.x-modal' : '.xdialog')?.setAttribute('tabindex', '-1');
   const contentRoot = this.shadowRoot.querySelector(isModal ? '.x-modal-content' : '.xdialog-content');
-  if (contentRoot) contentRoot.addEventListener('click', (e) => { const anchor = e.target.closest?.('a[href]'); if (anchor && contentRoot.contains(anchor)) { e.preventDefault(); event(this, 'modal-link-requested', { href: anchor.getAttribute('href') }); } });
+  if(contentRoot){
+    const context=getManagedContext(this),activity=context.activitySignal;
+    managedDialogLinkForwarders.set(contentRoot,anchor=>{
+      if(activity.aborted||getManagedContext(this)!==context||!context.isActive()||!this.shadowRoot.contains(contentRoot))return;
+      event(this,'modal-link-requested',{href:anchor.getAttribute('href')});
+    });
+    contentRoot.addEventListener('click',consumeManagedDialogLink,true);
+    managedLocal(this).dialogLinkCleanup=onManagedCleanup(this,()=>managedDialogLinkForwarders.delete(contentRoot));
+  }
   overlayLease(this, state.open, true);
   if (isModal) this._syncA11y?.();
 }
@@ -344,19 +366,22 @@ function menuConnect() {
     if (!item || this._isItemDisabled(item)) return;
     const index = this._items.indexOf(item), href = this._resolveItemHref(item);
     e.preventDefault();
-    event(this, 'menu-item-clicked', { index, href: href || null, source: 'click' });
+    const detail = { index, href: href || null, source: 'click' };
+    event(this, 'menu-item-clicked', detail);event(this, 'item-clicked',detail);
+    if(href){event(this,'navigation-requested',detail);event(this,'menu-navigation',detail);}
   });
   listen(this, this, 'keydown', (e) => {
     const index = this._items.findIndex((item) => item === e.target || item.contains(e.target));
     if (index < 0) return;
     if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault(); event(this, 'menu-item-clicked', { index, href: this._resolveItemHref(this._items[index]) || null, source: 'keyboard' });
+      e.preventDefault();const href=this._resolveItemHref(this._items[index]),detail={index,href:href||null,source:'keyboard'};
+      event(this,'menu-item-clicked',detail);event(this,'item-clicked',detail);if(href){event(this,'navigation-requested',detail);event(this,'menu-navigation',detail);}
     } else if (['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
       const next = e.key === 'Home' ? this._resolveFirstEnabledIndex() : e.key === 'End' ? this._resolveLastEnabledIndex() : this._resolveNextEnabledIndex(index, /Down|Right/.test(e.key) ? 1 : -1);
       if (next < 0) return;
       requestManaged(this, 'focus.request', { slot: 'default', item: next });
-      event(this, 'menu-keyboard-navigation', { key: e.key, fromIndex: index, toIndex: next });
+      const detail={ key:e.key,fromIndex:index,toIndex:next };event(this,'menu-keyboard-navigation',detail);event(this,'keyboard-navigation',detail);
     }
   });
 }
@@ -379,9 +404,15 @@ function tabsRender() {
   });
   this._hasRenderedTabs = true;
 }
+function spinnerA11y(element) {
+  element._spinner.setAttribute('aria-label',element.getAttribute('aria-label')||'Loading...');
+  element._spinner.setAttribute('aria-busy',element.getAttribute('aria-busy')??String(!element.hasAttribute('paused')));
+  const text=element.getAttribute('aria-valuetext');if(text===null)element._spinner.removeAttribute('aria-valuetext');else element._spinner.setAttribute('aria-valuetext',text);
+}
 function toastConnect() {
   this._dismissed = false; this._render();
-  if (this.hasAttribute('overlay')) overlayLease(this, !this.hasAttribute('hidden'), false);
+  if (this.localName === 'x-toast') overlayLease(this, this.hasAttribute('open') && !this.hasAttribute('hidden'), false);
+  else if (this.hasAttribute('overlay')) overlayLease(this, !this.hasAttribute('hidden'), false);
   if (!this.hasAttribute('hidden') && (this.localName === 'x-alert' || this.hasAttribute('open'))) {
     this._scheduleDismiss(); this._emitToastEvent ? this._emitToastEvent('toast-shown', 'connected') : this._emitAlertEvent('alert-shown', 'connected');
   }
@@ -424,6 +455,11 @@ function tooltipBind(options = {}) {
   this._anchor.setAttribute('aria-describedby', this._tooltip.id);
 }
 
+function captureManagedOperation(element) {
+  const context=getManagedContext(element);let live=true;
+  const release=context.onDeactivation(()=>{live=false;});
+  return {current:()=>live&&getManagedContext(element)===context&&context.isCurrent()&&context.isActive(),release};
+}
 function writerConnect() {
   const editor = this.shadowRoot.querySelector('.editor');
   if (this._managedHTML !== undefined) editor.innerHTML = this._admitManagedHTML(this._managedHTML);
@@ -441,9 +477,9 @@ function writerConnect() {
   });
   listen(this, editor, 'drop', (e) => { e.preventDefault(); event(this, 'writer:error', { error: { name: 'CapabilityError', message: 'Use the RMT file port to import content' } }); });
   const save = this.shadowRoot.querySelector('#saveBtn');
-  if (save) listen(this, save, 'click', () => this.save(false));
+  if(save)listen(this,save,'click',()=>event(this,'writer:change',{html:this.getHTML(),markdown:this.getMarkdown(),plain:this.getText(),source:'save'}));
   for (const [id, method] of [['exportHtml','exportHTML'],['exportMd','exportMarkdown']]) {
-    const control = this.shadowRoot.querySelector(`#${id}`); if (control) listen(this, control, 'click', () => this[method]());
+    const control = this.shadowRoot.querySelector(`#${id}`); if(control)listen(this,control,'click',()=>event(this,'writer:change',{html:this.getHTML(),markdown:this.getMarkdown(),plain:this.getText(),source:method==='exportHTML'?'export-html':'export-markdown'}));
   }
   this.markdownLibLoaded = true; this.enableExportButtons();
   const exportButton = this.shadowRoot.querySelector('#exportBtn'); if (exportButton) listen(this, exportButton, 'click', () => this.toggleExportMenu());
@@ -466,31 +502,18 @@ function writerConnect() {
   });
 }
 function mediaError(error, operation) { event(this, 'player-error', { error: { name: error?.name || 'MediaError', message: error?.message || String(error) }, operation }); }
-function playerConnect() {
-  this._loadMedia(); this._updateOverlay(); this._updateDimensions(); this._observePlayerResize();
-  for (const [name, value] of Object.entries(this._managedMediaState || {})) this[name] = value;
-  if (this._media) {
-    for (const type of ['play','pause','timeupdate','volumechange','ended','loadedmetadata']) {
-      listen(this, this._media, type, () => {
-        const playing = !this._media.paused;
-        if (type === 'volumechange' && this._managedMediaState?.volume === this._media.volume && this._managedMediaState?.muted === this._media.muted) return;
-        if (type === 'timeupdate' && this._managedMediaState?.currentTime === this._media.currentTime) return;
-        if (['play','pause'].includes(type) && this._managedMediaState?.playing === playing) return;
-        event(this, 'player-state-changed', { playing: !this._media.paused, currentTime: this._media.currentTime, volume: this._media.volume, muted: this._media.muted, duration: Number.isFinite(this._media.duration) ? this._media.duration : 0, source: type });
-      });
-    }
-    listen(this, this._media, 'error', () => mediaError.call(this, new Error(this._media.error?.message || 'Media playback failed'), 'load'));
-  }
-}
+function playerConnect() { return connectManagedPlayerMedia(this); }
+
 /** The same Header behavior can be delivered without the unused full UI dispatcher. */
 export function managedHeaderProfile() {
   return {
     commands: {
       toggleMenu: headerMenuCommand,
+      isMenuOpen() { return this.isMenuOpen(); },
       snapshot() { return this.snapshot({source:'rmt'}); }
     },
     methods: {
-      toggleMenu(open, options = {}) { return event(this, open ? 'menu-opened' : 'menu-closed', { ...this.snapshot(), menuOpen: !!open, source: options.source || 'user' }); },
+      toggleMenu(open, options = {}) {const wanted=typeof open==='boolean'?open:!this.isMenuOpen(),detail={...this.snapshot(),menuOpen:wanted,source:options.source||'user'};event(this,wanted?'menu-before-open':'menu-before-close',detail);return event(this,wanted?'menu-opened':'menu-closed',detail);},
       _applyMenuModality(active) { overlayLease(this, active, this._getMenuModal()); },
       _restoreMenuFocus() { return requestManaged(this, 'focus.request', { part: 'menu', restore: true }); },
       _focusMenuSurface() { return requestManaged(this, 'focus.request', { part: 'menu' }); }
@@ -521,11 +544,21 @@ export function managedProfile(tag) {
     case 'x-icon':
       profile.connect = function() { this._lastReadyKey = null; this.render(); };
       break;
-    case 'x-footer': profile.methods.applyTheme = noop; profile.methods.observeThemeChanges = noop; break;
+    case 'x-footer':
+      profile.methods.applyTheme = function() {
+        // Presentation inherits the owner's theme; no document observer or Classic store.
+        const theme=this.closest('[data-theme]')?.getAttribute('data-theme') || 'light';
+        this.toggleAttribute('data-theme-dark',theme==='dark');event(this,'theme-applied',{theme});
+      };
+      profile.methods.observeThemeChanges = noop;
+      break;
     case 'x-section': profile.prepare = function(context) { this._prepareManagedStyle(context); }; break;
     case 'x-hero':
       profile.prepare = function(context) { this._prepareManagedHero(context); };
-      profile.connect = function() { this.render(); const control = this.shadowRoot.querySelector('.scroll-button'); if (control) listen(this, control, 'click', () => this.scrollPast()); event(this, 'hero-rendered'); };
+      profile.connect = function() {
+        this.render();const control=this.shadowRoot.querySelector('.scroll-button');if(control)listen(this,control,'click',()=>this.scrollPast());event(this,'hero-rendered');
+        this._connectManagedHeroPresentation();
+      };
       profile.disconnect = noop;
       profile.methods.applyTheme = noop;
       profile.methods.scrollPast = function() { return requestManaged(this, 'focus.request', { operation: 'scroll-past' }); };
@@ -533,7 +566,7 @@ export function managedProfile(tag) {
     case 'x-form':
       profile.connect = formConnect; profile.disconnect = noop;
       profile.methods._attachFieldListeners = noop;
-      profile.methods._onReset = function() { return event(this, 'reset', { data: this.getFormData() }); };
+      profile.methods._onReset = function() { return event(this,'reset',{source:'rmt'}); };
       profile.methods._onSubmit = function(e) {
         e?.preventDefault();
         const invalidFields = Array.from(this._elements).filter((control) => typeof control.checkValidity === 'function' && !control.checkValidity()).map((control) => control.getAttribute('name') || '');
@@ -572,16 +605,16 @@ export function managedProfile(tag) {
       profile.attribute = function(name) { this._syncOrientation(); if (name === 'selected' && this._nativeItems?.length) { const index = Number(this.getAttribute('selected')); if (!Number.isInteger(index) || !this._nativeItems[index]) throw new RangeError('Invalid selected tab index'); this._nativeSelectedKey = this._nativeItems[index].key; } projectNativeCollection(this, 'tabs'); };
       profile.methods._renderTabs = function() { projectNativeCollection(this, 'tabs'); };
       profile.methods._updateVisibility = noop;
-      profile.methods.selectTab = function(index) { const item = this._nativeItems?.[index]; if (!Number.isInteger(index) || !item) throw new RangeError('Invalid tab index'); return event(this, 'tab-selection-requested', { key: item.key }); };
+      profile.methods.selectTab = function(index) { const item = this._nativeItems?.[index]; if (!Number.isInteger(index) || !item) throw new RangeError('Invalid tab index'); return requestNativeTabSelection(this,item.key); };
       break;
     case 'x-link':
-      profile.connect = function() { this._syncAnchorState(); listen(this, this._anchor, 'click', (e) => { e.preventDefault(); if (!this._isDisabled()) event(this, 'before-navigate', { href: this.getAttribute('href') || '', source: 'x-link', navigationKind: this.getAttribute('navigation') || 'client' }); }); };
+      profile.connect = function() { this._syncAnchorState(); listen(this, this._anchor, 'click', (e) => { e.preventDefault(); if (!this._isDisabled()) event(this, 'before-navigate', { href: this.getAttribute('href') || '', source: 'x-link', navigationKind: this.hasAttribute('download') ? 'download' : this.getAttribute('navigation') || 'client' }); }); };
       profile.disconnect = noop; profile.methods._updateActive = noop;
       break;
     case 'x-alert': case 'x-toast':
       if (tag === 'x-alert') profile.methods.snapshot = function() { return { apiVersion: '2.0.0', tag, ...this._getDetail('snapshot') }; };
       profile.connect = toastConnect; profile.disconnect = function() { clearTimeout(this._timeout); };
-      profile.attribute = function() { this._render(); clearTimeout(this._timeout); if (!this.hasAttribute('hidden') && (tag === 'x-alert' || this.hasAttribute('open'))) this._scheduleDismiss(); };
+      profile.attribute = function() { this._render(); if(tag === 'x-toast')overlayLease(this,this.hasAttribute('open')&&!this.hasAttribute('hidden'),false); clearTimeout(this._timeout); if (!this.hasAttribute('hidden') && (tag === 'x-alert' || this.hasAttribute('open'))) this._scheduleDismiss(); };
       profile.methods.dismiss = toastDismiss; profile.methods._syncState = noop;
       break;
     case 'x-dialog': case 'x-modal':
@@ -606,31 +639,41 @@ export function managedProfile(tag) {
       profile.methods._restoreFocus = function() { return requestManaged(this, 'focus.request', { restore: true }); };
       break;
     case 'x-spinner':
-      profile.prepare = function(context) { this._prepareManagedStyle(context); };
+      profile.prepare = function(context) {
+        this._prepareManagedStyle(context);const state=managedLocal(this);
+        context.onCleanup(context.projectionCommitPortV1.subscribe(()=>{if(!context.isActive())return;const paused=this.hasAttribute('paused');if(state.spinnerProjectedPaused===paused)return;state.spinnerProjectedPaused=paused;const signal=context.activitySignal;queueMicrotask(()=>{if(!signal.aborted&&context.isActive()&&this.hasAttribute('paused')===paused)event(this,paused?'spinner-stopped':'spinner-started');});}));
+      };
       profile.methods.pause = function() { this.setAttribute('paused', ''); };
       profile.methods.resume = function() { this.removeAttribute('paused'); };
-      profile.connect = function() { this._renderSpinner(); this._spinner.setAttribute('aria-busy', String(!this.hasAttribute('paused'))); this._emitSpinnerEvent('spinner-started'); };
+      profile.connect = function() { this._renderSpinner(); spinnerA11y(this); managedLocal(this).spinnerProjectedPaused=this.hasAttribute('paused');this._emitSpinnerEvent(this.hasAttribute('paused')?'spinner-stopped':'spinner-started'); };
       profile.disconnect = function() { this._emitSpinnerEvent('spinner-stopped'); };
-      profile.attribute = function(name) { if (['size','color','speed','type'].includes(name)) this._renderSpinner(); if (name === 'paused') this._spinner.style.animationPlayState = this.hasAttribute('paused') ? 'paused' : 'running'; if (name === 'overlay') { this._overlay.style.display = this.hasAttribute('overlay') ? 'flex' : 'none'; overlayLease(this, this.hasAttribute('overlay'), false); } };
+      profile.attribute = function(name) { spinnerA11y(this); if (['size','color','speed','type'].includes(name)) this._renderSpinner(); if (name === 'paused') this._spinner.style.animationPlayState = this.hasAttribute('paused') ? 'paused' : 'running'; if (name === 'overlay') { this._overlay.style.display = this.hasAttribute('overlay') ? 'flex' : 'none'; overlayLease(this, this.hasAttribute('overlay'), false); } };
       break;
     case 'x-tooltip':
       profile.prepare = function(context) { context.onCleanup(context.onProjection(() => { if (context.isActive() && this.hasAttribute('for') && !tooltipLeaseCurrent(managedLocal(this).tooltipLease)) tooltipBind.call(this, {allowMissing:true}); })); };
       profile.connect = function() {
-        this._tooltip.id = ownId(this, 'tooltip'); this._bindAnchor(); this._open = this.hasAttribute('open'); this._tooltip.setAttribute('aria-hidden', String(!this._open));
+        this._tooltip.id = ownId(this, 'tooltip'); this._bindAnchor(); this._open = this.hasAttribute('open'); this._tooltip.setAttribute('aria-hidden', String(!this._open));overlayLease(this,this._open,false);
         listen(this, this, 'keydown', this._onKeyDown);
       };
       profile.attribute = function(name) {
         if (name === 'for' && this.isConnected) this._bindAnchor();
-        if (name === 'open') { this._open = this.hasAttribute('open'); this._tooltip.setAttribute('aria-hidden', String(!this._open)); if (this._open) this._updatePosition(); }
+        if (name === 'open') { this._open = this.hasAttribute('open'); this._tooltip.setAttribute('aria-hidden', String(!this._open));overlayLease(this,this._open,false); if (this._open) this._updatePosition(); }
         if (name === 'label') { this._tooltip.setAttribute('aria-label', this.label); const lease=managedLocal(this).tooltipLease;if(tooltipLeaseCurrent(lease))lease.describe(this.label || this.textContent || ''); }
+        if (name === 'placement' && this._open) this._updatePosition();
       };
       for (const [method, open] of [['show', true], ['hide', false]]) profile.methods[method] = function(options = {}) {
-        if (getManagedContext(this).isApplyingUpdate() || ['attribute','initial'].includes(options.source)) { this._open = open; this.toggleAttribute('open', open); this._tooltip.setAttribute('aria-hidden', String(!open)); return; }
-        const run = () => event(this, open ? 'tooltip-opened' : 'tooltip-closed', { id: this.id || '', open, source: options.source || 'user', placement: this.getAttribute('placement') || 'top' });
-        if (open && !options.immediate && this.delay > 0) { clearTimeout(this._showTimer); this._showTimer = setTimeout(run, this.delay); } else run();
+        if (getManagedContext(this).isApplyingUpdate() || ['attribute','initial'].includes(options.source)) { this._open = open; this.toggleAttribute('open', open); this._tooltip.setAttribute('aria-hidden', String(!open));overlayLease(this,open,false); return; }
+        const context=getManagedContext(this),signal=context.activitySignal,state=managedLocal(this);
+        state.tooltipDelayCleanup?.();state.tooltipDelayCleanup=null;
+        const run = () => { if(!signal.aborted && getManagedContext(this)===context && context.isActive())event(this, open ? 'tooltip-opened' : 'tooltip-closed', { id: this.id || '', open, source: options.source || 'user', placement: this.getAttribute('placement') || 'top' }); };
+        if (open && !options.immediate && this.delay > 0) {
+          const timer=this.ownerDocument.defaultView.setTimeout(()=>{cleanup();run();},this.delay);
+          const cleanup=onManagedCleanup(this,()=>{this.ownerDocument.defaultView.clearTimeout(timer);if(state.tooltipDelayCleanup===cleanup)state.tooltipDelayCleanup=null;});state.tooltipDelayCleanup=cleanup;
+        } else run();
       };
       profile.methods._bindAnchor = tooltipBind;
       profile.methods._unbindAnchor = function() {
+        managedLocal(this).tooltipDelayCleanup?.();
         clearTimeout(this._showTimer);clearTimeout(this._hideTimer);
         if(this._positionFrame){this.ownerDocument.defaultView.cancelAnimationFrame(this._positionFrame);this._positionFrame=0;}
         const state = managedLocal(this); state.tooltipUnbind?.();state.tooltipLease=null;
@@ -639,6 +682,7 @@ export function managedProfile(tag) {
       };
       break;
     case 'x-popover':
+      profile.prepare = function(context) { prepareManagedPopoverAnchorV1(this,context); };
       profile.methods.show = function(options = {}) {
         if (getManagedContext(this).isApplyingUpdate() || ['attribute','initial'].includes(options.source)) { this._open = true; this.toggleAttribute('open', true); this._syncA11y(); overlayLease(this, true, this.modal); }
         else event(this, 'popover-opened', { id: this.id || '', open: true, source: options.source || 'user', placement: this.getAttribute('placement') || 'bottom', modal: this.modal });
@@ -649,6 +693,9 @@ export function managedProfile(tag) {
       };
       break;
     case 'x-drawer':
+      profile.prepare = function(context) {
+        context.onCleanup(context.onActivation(()=>listen(this,this,'click',e=>{const anchor=e.composedPath().find(node=>node?.localName==='a'&&this.contains(node));if(!anchor||!this.hasAttribute('route-aware')||anchor.hasAttribute('disabled'))return;e.preventDefault();event(this,'drawer-route-selected',{id:this.id||'',routeRef:anchor.getAttribute('href')||'',source:'owned-link'});})));
+      };
       for (const [method, open] of [['openDrawer', true], ['closeDrawer', false]]) profile.methods[method] = function(options = {}) {
         if (getManagedContext(this).isApplyingUpdate() || ['attribute','initial'].includes(options.source)) { this._open = open; this.toggleAttribute('open', open); this._syncA11y(); overlayLease(this, open, this.modal); }
         else event(this, open ? 'drawer-opened' : 'drawer-closed', { id: this.id || '', open, source: options.source || 'user', placement: this.getAttribute('placement') || 'right', modal: this.modal });
@@ -657,6 +704,7 @@ export function managedProfile(tag) {
       profile.methods._resolveFocusReturnTarget = () => null;
       break;
     case 'x-progress':
+      profile.prepare = function(context) {const state=managedLocal(this);context.onCleanup(context.projectionCommitPortV1.subscribe(()=>{if(!context.isActive())return;const completed=this.value>=this.max&&!this.indeterminate,changed=state.progressCompleted!==completed;state.progressCompleted=completed;if(!changed||!completed)return;const signal=context.activitySignal;queueMicrotask(()=>{if(!signal.aborted&&context.isActive()&&this.value>=this.max&&!this.indeterminate)event(this,'progress-complete',{value:this.value,max:this.max,percent:100,source:'model'});});}));};
       profile.methods.snapshot = function() { return { apiVersion: '2.0.0', tag, value: this.value, max: this.max, percent: this.percent, indeterminate: this.indeterminate, busy: this.busy }; };
       break;
     case 'x-status':
@@ -664,11 +712,13 @@ export function managedProfile(tag) {
       profile.methods._onDismiss = function() { return event(this, 'status-dismissed', this.state); };
       break;
     case 'x-keymap':
+      profile.connect = function() {this.render();listen(this,this,'click',()=>{if(this.isOpen())event(this,'click',{});});listen(this,this,'keydown',e=>{if(this.isOpen())event(this,'keydown',{key:e.key});});if(this.isOpen())this._activate();};
+      profile.disconnect = function() {this._deactivate();};
       profile.attribute = function() { this.render(); if (this.isOpen()) this._activate(); else this._deactivate(); };
       profile.methods.open = function() { return event(this, 'xkeymap-open', { open: true }); };
       profile.methods.close = function(reason = 'user') { return event(this, 'xkeymap-close', { open: false, reason }); };
-      profile.methods._activate = function() { overlayLease(this, true, true); listen(this, this, 'keydown', this._onKeydown, true); requestManaged(this, 'focus.request', { part: 'surface' }); };
-      profile.methods._deactivate = function() { overlayLease(this, false, true); };
+      profile.methods._activate = function() { overlayLease(this,true,true);const state=managedLocal(this);if(!state.keymapKeydownCleanup)state.keymapKeydownCleanup=listen(this,this,'keydown',this._onKeydown,true);requestManaged(this,'focus.request',{part:'surface'}); };
+      profile.methods._deactivate = function() { const state=managedLocal(this);state.keymapKeydownCleanup?.();state.keymapKeydownCleanup=null;overlayLease(this,false,true); };
       profile.methods._model = function() { return { groups: [{ id: 'general', commands: this.entries }] }; };
       break;
     case 'x-summary':
@@ -680,8 +730,8 @@ export function managedProfile(tag) {
       profile.methods.toggle = function() { const open = !this.hasAttribute('open'); return event(this, open ? 'open' : 'close', { open }); };
       break;
     case 'x-type':
-      profile.prepare = function(context) { context.onCleanup(context.onProjection(() => { if (context.isActive()) { this._managedTypingCycle = (this._managedTypingCycle || 0) + 1; this._typing = false; this._start(); } })); };
-      profile.attribute = function() { this._initAttributes(); };
+      profile.prepare = function(context) {const state=managedLocal(this);context.onCleanup(context.projectionCommitPortV1.subscribe(()=>{if(!context.isActive())return;const signature=JSON.stringify([this.texts,...['speed','pause','cursor','loop','blinking-cursor'].map(name=>this.getAttribute(name))]);if(state.typingProjection===signature)return;state.typingProjection=signature;this._managedTypingCycle=(this._managedTypingCycle||0)+1;this._index=0;this._typing=false;this._start();}));};
+      profile.attribute = function() { this._initAttributes();this._cursorSpan.textContent=this._cursorChar;if(this._blinking)this.shadowRoot.append(this._cursorSpan);else this._cursorSpan.remove(); };
       profile.connect = function() {
         this._initAttributes(); this._applyStyle(); this._textSpan.style.whiteSpace = 'pre'; this._cursorSpan.textContent = this._cursorChar;
         this.shadowRoot.append(this._textSpan); if (this._blinking) this.shadowRoot.append(this._cursorSpan); else this._cursorSpan.remove();
@@ -697,11 +747,22 @@ export function managedProfile(tag) {
         return value;
       };
       profile.methods.dispatchChangeEvent = function() { this._sanitizeManagedEditor(); if (!getManagedContext(this).isActive() || getManagedContext(this).isApplyingUpdate()) return false; return event(this, 'writer:change', { html: this.getHTML(), markdown: this.getMarkdown(), plain: this.getText(), source: 'rmt' }); };
-      profile.methods.save = async function(autosave = false) { try { const result = await requestManaged(this, 'writer.save', { html: this.getHTML(), markdown: this.getMarkdown(), plain: this.getText(), autosave }); if (getManagedContext(this).isActive()) event(this, 'writer:save', result); return result; } catch (error) { event(this, 'writer:error', { error: { name: error.name, message: error.message } }); throw error; } };
-      for (const [name, format] of [['exportHTML','html'],['exportMarkdown','markdown'],['doHTMLExport','html'],['doMarkdownExport','markdown']]) profile.methods[name] = function(filename) { return requestManaged(this, 'writer.export', { format, content: format === 'html' ? this.getHTML() : this.getMarkdown(), filename: typeof filename === 'string' ? filename : `export.${format === 'html' ? 'html' : 'md'}` }); };
+      profile.methods.save = async function(autosave = false) {
+        const guard=captureManagedOperation(this);
+        try { const result=await requestManaged(this,'writer.save',{html:this.getHTML(),markdown:this.getMarkdown(),plain:this.getText(),autosave});
+          if(guard.current()&&result&&typeof result==='object'&&(result.status==='success'||Number.isInteger(result.status)&&result.status>=200&&result.status<300)){event(this,'writer:save',{status:result.status,response:result.response??null});if(autosave)event(this,'writer:autosave',{source:'x-writer'});}return result;
+        }catch(error){if(guard.current())event(this,'writer:error',{error:{name:error.name,message:error.message}});throw error;}finally{guard.release();}
+      };
+      for (const [name, format] of [['exportHTML','html'],['exportMarkdown','markdown'],['doHTMLExport','html'],['doMarkdownExport','markdown']]) profile.methods[name] = function(filename) {
+        const guard=captureManagedOperation(this),target=typeof filename==='string'?filename:`export.${format==='html'?'html':'md'}`;
+        const complete=result=>{if(guard.current()&&result?.success===true&&typeof result.filename==='string')event(this,'writer:export',{filename:result.filename,success:true});guard.release();return result;};
+        const failed=error=>{if(guard.current())event(this,'writer:error',{error:{name:error.name,message:error.message}});guard.release();throw error;};
+        try{const result=requestManaged(this,'writer.export',{format,content:format==='html'?this.getHTML():this.getMarkdown(),filename:target});return result&&typeof result.then==='function'?result.then(complete,failed):complete(result);}catch(error){return failed(error);}
+      };
       profile.methods.loadMarkdownLib = function() { throw new Error('Managed writer uses an explicit local markdown port'); };
       profile.methods.loadFromLocalStorage = function() { throw new Error('Managed writer storage requires the RMT writer port'); };
-      profile.methods.initAutosave = function() { throw new Error('Schedule autosave through the RMT owner'); };
+      // The owning RMT scheduler invokes save({autosave:true}); no component timer performs business I/O.
+      profile.methods.initAutosave = function() { throw new Error('Schedule managed autosave through the explicit owning RMT save command'); };
       break;
     case 'x-player':
       profile.connect = playerConnect;
@@ -713,10 +774,18 @@ export function managedProfile(tag) {
         select.value = this.getAttribute('src') || '';
         select.addEventListener('change', () => event(this, 'player-source-requested', { src: select.value })); container.append(select);
       };
-      profile.methods._setupDownload = function() { const container = this.shadowRoot.querySelector('#download-container'); container.replaceChildren(); if (this.getAttribute('downloadable') === 'true') { const button = this.ownerDocument.createElement('button'); button.textContent = 'Download'; button.type = 'button'; button.addEventListener('click', () => requestManaged(this, 'media.request', { operation: 'download', src: this.getAttribute('src') || '' })); container.append(button); } };
+      profile.methods._setupDownload = function() { const container = this.shadowRoot.querySelector('#download-container'); container.replaceChildren(); if (this.hasAttribute('downloadable')) { const button = this.ownerDocument.createElement('button'); button.textContent = 'Download'; button.type = 'button'; button.addEventListener('click', () => event(this,'player-state-changed',{playing:!this._media?.paused,currentTime:this._media?.currentTime||0,volume:this._media?.volume??1,muted:!!this._media?.muted,source:'download'})); container.append(button); } };
+      profile.methods.remotePlay = async function(payload = {}) {
+        if (!payload || typeof payload !== 'object' || Array.isArray(payload) || ![Object.prototype,null].includes(Object.getPrototypeOf(payload)) || Object.getOwnPropertySymbols(payload).length) throw new TypeError('Native remote playback requires a closed data request');
+        const descriptors=Object.getOwnPropertyDescriptors(payload), allowed=['src','type','playing','currentTime','volume','muted','fullscreen'];
+        for (const [name,descriptor] of Object.entries(descriptors)) if(!allowed.includes(name)||!Object.hasOwn(descriptor,'value')||!descriptor.enumerable) throw new TypeError('Native remote playback accepts only declared data fields');
+        const detail=Object.fromEntries(Object.entries(descriptors).map(([name,descriptor])=>[name,descriptor.value]));
+        if(Object.hasOwn(detail,'src')&&detail.src!==null&&typeof detail.src!=='string'||Object.hasOwn(detail,'type')&&typeof detail.type!=='string'||['playing','muted','fullscreen'].some(name=>Object.hasOwn(detail,name)&&typeof detail[name]!=='boolean')||['currentTime','volume'].some(name=>Object.hasOwn(detail,name)&&(!Number.isFinite(detail[name])||detail[name]<0))||detail.volume>1) throw new TypeError('Native remote playback request has invalid typed fields');
+        return requireModelIntent(this,'xplayer-remote-play',{...detail,playing:detail.playing??true});
+      };
       profile.methods._requestFullscreenFor = function() { return requestManaged(this, 'media.request', { operation: 'fullscreen', enabled: true }); };
       profile.methods._exitFullscreenDocument = function() { return requestManaged(this, 'media.request', { operation: 'fullscreen', enabled: false }); };
-      profile.methods.playMedia = async function() { try { await this._media.play(); return { playing: true }; } catch (error) { mediaError.call(this, error, 'play'); throw error; } };
+      profile.methods.playMedia = async function() { await this._media.play(); return { playing: true }; };
       profile.methods.pauseMedia = function() { this._media?.pause(); return { playing: false }; };
       break;
   }

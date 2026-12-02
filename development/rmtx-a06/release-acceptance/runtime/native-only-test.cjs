@@ -60,7 +60,7 @@ async function runNativeOnly({ peerRoot = process.env.XTENSIONS_TEST_PEERS,
       } finally { document.window.close(); }
     });
     const entry = path.basename(build.plan.outputs.entry);
-    const bootstrap = await peers('esbuild').build({ stdin: { contents: `
+    const bootstrap = await require('esbuild').build({ stdin: { contents: `
       import fabricApi from '../../../../fabric/xtend-fabric.js';
       window.__XTendMaracaDisableAutoBoot=true;
       const generated=await import('./${entry}');

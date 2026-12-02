@@ -4149,7 +4149,7 @@ function createOrchestrationDiagnostics(appPlatform, eventBindings, inputContrac
 
   eventBindings.forEach((event) => {
     const inputFields = inputContract?.actions.find(action => action.id === event.action)?.fields;
-    const closedNativePayload = event.schema === RMT_NATIVE_EVENT_BINDING_SCHEMA_V2 && inputFields
+    const closedNativePayload = [RMT_NATIVE_EVENT_BINDING_SCHEMA_V2, 'xtend.rmt.native-event-binding.v3'].includes(event.schema) && inputFields
       && Object.entries(inputFields).every(([key, rule]) => !rule.required || Object.hasOwn(event.payload, key));
     if ((!event.payloadContract || toArray(event.payloadContract.required).length === 0) && !closedNativePayload) {
       diagnostics.push({

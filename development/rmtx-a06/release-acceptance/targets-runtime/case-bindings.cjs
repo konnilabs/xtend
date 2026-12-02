@@ -1,0 +1,61 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const RUNTIME='xtend-xtensions-runtime-browser-report.json';
+const SSR='xtend-rmtx-ssr-runtime-report.json';
+const LEGACY='xtend-xtensions-ssr-report.json';
+const SCOPED='xtend-component-ssr-report.json';
+function requiredCaseBindings(rows,rootDir){
+  const required=JSON.parse(fs.readFileSync(path.join(rootDir,'development/rmtx-a06/release-acceptance/targets.v1.json'),'utf8')).cases;
+  const out=new Map(),set=(id,...witnesses)=>{if(out.has(id))throw Error('Duplicate case binding: '+id);out.set(id,{id,witnesses});};
+  const row=(predicate,checks)=>({kind:'rows',ids:rows.filter(predicate).map(row=>row.id).sort(),checks:[...checks].sort()});
+  const external=(artifact,names)=>({kind:'external',suite:'xtensions-runtime-browser',artifact,names:[...names].sort()});
+  const pair=(prefix,suffix)=>['react','vue'].map(framework=>prefix+framework+suffix);
+  const own=id=>({kind:'authoring',id});
+  const bothFrameworks=r=>r.framework!=='native',ssr=r=>r.mode==='node-ssr-sync',csr=r=>r.mode==='csr';
+  for(let source=1;source<=8;source++){
+    set('csr-source-'+source,row(r=>csr(r)&&r.sourceProfile===source,['production-source-profile','actual-model-action','dispose-fence']));
+    set('ssr-source-'+source,row(r=>ssr(r)&&r.sourceProfile===source,['production-source-profile','signed-server-state','ordered-restore-adoption-replay']));
+  }
+  set('project-classic-entry-rmtx-dependency',row(r=>r.projectMode==='project-classic-entry-effective-rmtx',['actual-project-mode','actual-model-action']));
+  set('project-rmtx-entry-classic-action',row(r=>r.projectMode==='project-rmtx-entry',['actual-project-mode','actual-model-action']));
+  set('csr-invalid-boundary',row(r=>csr(r)&&bothFrameworks(r),['unknown-props-denied','invalid-intent-no-effect','owner-generation-fenced']));
+  set('project-pin-mismatch',row(ssr,['signed-project-mismatch-no-effect']));
+  set('classic-compatibility',external(RUNTIME,['A02.2: compiled Classic Actions commit once through Maraca, XTend State and two real React roots','A03.1: compiled Maraca Actions deliver three scoped hosts through actual Kernel and Fabric']),external(LEGACY,pair('' ,': real Node SSR renders through Kernel/Fabric and records keyed provider/Model identity')),external(SCOPED,['Node SSR v2 renders six actual provider roots with typed keys and explicit owner/interface provenance','native sealed SSR v2: resume','native sealed SSR v2: old-wire']));
+  set('ssr-native-react-vue',row(r=>ssr(r)&&bothFrameworks(r)&&r.sourceProfile>=5,['signed-server-state','ordered-restore-adoption-replay','dom-identity-preserved']));
+  set('ssr-restore-adopt-replay',row(ssr,['signed-server-state','ordered-restore-adoption-replay','dom-identity-preserved']));
+  set('ssr-typed-nested-keys',{kind:'auxiliary',ids:['auxiliary:source3-nested-ssr','auxiliary:source8-nested-ssr']},external(SSR,['real sealed RMTX SSR browser: empty']),external(SCOPED,['Node SSR v2 also captures an empty collection without skipping declaration validation']));
+  set('ssr-intent-dedupe',row(r=>ssr(r)&&bothFrameworks(r),['batch-replay-atomic-and-deduplicated']),external(SSR,['real sealed RMTX SSR browser: held','real sealed RMTX SSR browser: live']));
+  set('ssr-limited-mount-fallback',external(SSR,['real sealed RMTX SSR browser: fallback']));
+  set('ssr-invalid-signature-expiry',row(ssr,['invalid-signature-no-effect']),external(SSR,['real sealed RMTX SSR browser: signed-expired']));
+  set('ssr-identity-mismatch',row(ssr,['signed-project-mismatch-no-effect','trusted-generation-rejected']),external(SSR,['real sealed RMTX SSR browser: signed-key-type','real sealed RMTX SSR browser: bad-generation','real sealed RMTX SSR browser: signed-source-profile','real sealed RMTX SSR browser: signed-owner','real sealed RMTX SSR browser: signed-owner-instance','real sealed RMTX SSR browser: signed-interface','real sealed RMTX SSR browser: signed-provider','real sealed RMTX SSR browser: signed-props','real sealed RMTX SSR browser: signed-state']));
+  set('ssr-shell-container-tamper',row(ssr,['shell-tamper-denied']),row(r=>ssr(r)&&bothFrameworks(r),['overlapping-container-denied']),external(SSR,['real sealed RMTX SSR browser: mount-invalid-identity','real sealed RMTX SSR browser: late-container']));
+  set('ssr-invalid-replay-batch',row(r=>ssr(r)&&bothFrameworks(r),['batch-replay-atomic-and-deduplicated']),external(SSR,['real sealed RMTX SSR browser: conflict','real sealed RMTX SSR browser: wrong-payload']));
+  set('ssr-cancel-no-late-work',row(ssr,['cancellation-no-late-work']));
+  set('ssr-old-wire-not-upgraded',row(ssr,['old-wire-denied']));
+  set('ssr-async-streaming-denied',external(LEGACY,pair('',': deferred framework adoption is outside the synchronous SSR profile')),row(ssr,['sync-profile-guards']),{kind:'auxiliary',ids:['auxiliary:react-async','auxiliary:react-suspense','auxiliary:vue-async','auxiliary:vue-teleport']});
+  set('csr-hydrate-not-adoption',row(r=>csr(r)&&r.sourceProfile>=7,['csr-adoption-denied','actual-model-action']));
+  set('portable-rmtx-node-php-denied',own('portable-rmtx-node-php-denied'));
+  set('kernel-fabric-admission',row(()=>true,['kernel-fabric']),external(RUNTIME,pair('A03.1: ',' mount effects wait for host readiness before named work starts')));
+  set('lane-forwarding',{kind:'auxiliary',ids:['auxiliary:source7-lanes','auxiliary:source8-lanes']});
+  set('lane-invalid-retained-source6',own('lane-invalid-retained-source6'));
+  set('no-admission-no-load',external(RUNTIME,pair('A03.1: ',' lifecycle waits in the real queue before entering Fabric')),
+    external(RUNTIME,pair('A03.1: ',' cancellation before admission prevents loader and Fabric work')),external(RUNTIME,pair('A04.3.2: ',' native provider import waits for admitted mount and is shared across keyed hosts')));
+  set('shared-import-cancel',external(RUNTIME,pair('A04.3.2: ',' one revoked native host cannot cancel a sibling sharing the provider import')));
+  set('explicit-retry',external(RUNTIME,pair('A04.3.2: ',' failed provider loader cannot load peers and allows a fresh attempt')));
+  set('timeout-no-retry-ui',own('timeout-no-retry-ui'),external(RUNTIME,pair('A03.3: ',' kernel timeouts revoke guards and free admission without framework teardown')));
+  set('author-owned-layout',row(()=>true,['author-owned-layout']));
+  set('no-implicit-layout-guarantee',own('no-implicit-layout-guarantee'));
+  set('provider-schema-authority',row(bothFrameworks,['controlled-props','invalid-intent-no-effect','unknown-props-denied']));
+  set('cross-owner-slot-denied',own('cross-owner-slot-denied'),external(RUNTIME,pair('A04.2: ',' borrowed controller and scheduler retain foreign roots and resources')),external(RUNTIME,pair('A03.2: ',' rejects foreign roots schedulers and missing Surface owners before admission')),external(RUNTIME,pair('',': occupied SSR container and remote runtime stay blocked')));
+  set('extra-framework-denied',own('extra-framework-denied'));
+  set('isolated-host-denied',own('isolated-host-denied'),external(RUNTIME,pair('A03.1: ',' capabilities do not claim control of autonomous framework updates')));
+  set('deployment-migration-denied',row(ssr,['signed-project-mismatch-no-effect','old-wire-denied']),external(SSR,['real sealed RMTX SSR browser: signed-props','real sealed RMTX SSR browser: signed-source-profile']));
+  set('arbitrary-platform-combinations-denied',own('arbitrary-platform-combinations-denied'));
+  set('native-event-replay-denied',row(r=>ssr(r)&&r.framework==='native',['native-event-replay-denied']));
+  set('native-shadow-ssr-denied',row(r=>ssr(r)&&r.sourceProfile>=7,['server-native-internals-not-executed']));
+  set('ssr-adoption-error-no-fallback',external(SSR,['real sealed RMTX SSR browser: hydrate-error']));
+  if(out.size!==required.length||required.some(item=>!out.has(item.id)))throw Error('All 53 required cases need an explicit exact witness binding.');
+  return required.map(item=>out.get(item.id));
+}
+module.exports={requiredCaseBindings};

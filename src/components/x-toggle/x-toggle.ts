@@ -1,4 +1,4 @@
-import { componentState, markManagedComponentClass } from '../../../components/native-managed.js';
+import { componentState, markManagedComponentClass, isManagedComponent } from '../../../components/native-managed.js';
 import { managedProfile } from '../../../components/native-ui-profiles.js';
 import { createComponentStyle, componentNode } from '../../../components/component-dom.js';
 import { xtendState } from '../../../components/xtend-state.definition.js';
@@ -626,7 +626,7 @@ componentNode(this.ownerDocument, "span", {"id": "state-status", "part": "status
   reportValidity(): boolean {
     this.syncFormValue();
     const valid = this.control.reportValidity();
-    if (!valid) this.handleInvalid();
+    if (!valid && !isManagedComponent(this)) this.handleInvalid();
     return valid;
   }
 
@@ -694,7 +694,8 @@ componentNode(this.ownerDocument, "span", {"id": "state-status", "part": "status
   }
 
   private handleInvalid(): void {
-    this.setAttribute('invalid', '');
+    if (isManagedComponent(this)) this.syncFormValue();
+    else this.setAttribute('invalid', '');
     this.dispatchEvent(new CustomEvent<XToggleInvalidEventDetail>('toggle-invalid', {
       detail: {
         checked: this.checked,
@@ -721,6 +722,14 @@ componentNode(this.ownerDocument, "span", {"id": "state-status", "part": "status
 
   private syncFormValue(): void {
     this.control.setAttribute('aria-checked', String(this.checked));
+    if (isManagedComponent(this)) {
+      this.control.setCustomValidity('');
+      const invalid = this.control.willValidate && !this.control.validity.valid;
+      this.control.setAttribute('aria-invalid', String(this.hasAttribute('invalid') || invalid));
+      this.internalsRef?.setValidity?.(invalid ? { valueMissing: this.control.validity.valueMissing } : {}, invalid ? this.control.validationMessage : '');
+      this.internalsRef?.setFormValue(this.checked ? this.value : null);
+      return;
+    }
     if (this.hasAttribute('required') && !this.checked) {
       this.control.setCustomValidity('This toggle is required.');
       this.setAttribute('invalid', '');

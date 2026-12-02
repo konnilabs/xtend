@@ -14,7 +14,7 @@ const port=require('../../tools/xtensions/native-managed-view-projection');
 const bridge=require('../../tools/xtensions/native-component-managed');
 const {createRmtDomDescriptorRenderer}=await import('../../xtendrmt/rmt-dom-descriptor-renderer.js');
 const {evaluateRmtEventCondition}=await import('../../xtendrmt/rmt-event-routing-runtime.js');
-for(const name of ['xinput','xtabs','xmasonry','xhero','xmenu','xtooltip','xmodal']){const module=await import(`../../components/${name}.definition.js`);for(const [tag,ctor]of module.nativeDependencies||[])if(!customElements.get(tag))customElements.define(tag,ctor);const tag=module.default[bridge.MANAGED_NATIVE_CLASS].tag;if(!customElements.get(tag))customElements.define(tag,module.default);}
+for(const name of ['xinput','xtabs','xmasonry','xhero','xmenu','xtooltip','xmodal','xbutton','xlink','xcalendar','xwriter']){const module=await import(`../../components/${name}.definition.js`);for(const [tag,ctor]of module.nativeDependencies||[])if(!customElements.get(tag))customElements.define(tag,ctor);const tag=module.default[bridge.MANAGED_NATIVE_CLASS].tag;if(!customElements.get(tag))customElements.define(tag,module.default);}
 let sequence=0;
 function fixture(body,initial={}){
  const result=compileRmtxSource(`import {RMT,model,input,item} from '@ccslabs/xtend/rmt-language/rmtx';export default <RMT.Program id="renderer.test${++sequence}"><RMT.State id="ui" type="object" initial={${JSON.stringify(initial)}}/><RMT.Action id="change"><RMT.Input name="value" type="string"/><RMT.Reduce state="ui" path="value" value={input.value}/></RMT.Action><RMT.Surface id="editor"><RMT.View>${body}</RMT.View></RMT.Surface></RMT.Program>`,{syntaxVersion:'8.0.0'});
@@ -94,4 +94,65 @@ test('conditional Tooltip anchors retire their listeners and rebind the same ref
  value.render({show:false,label:'Changed while absent'});assert.equal(old.isConnected,false);assert.equal(old.hasAttribute('aria-describedby'),false);assert.equal(old.hasAttribute('aria-description'),false);
  window.dispatchEvent(new Event('resize'));window.dispatchEvent(new Event('scroll'));old.dispatchEvent(new MouseEvent('mouseenter'));await new Promise(done=>window.requestAnimationFrame(done));assert.equal(value.calls.length,1);
  value.render({show:true,label:'Reentered'});const next=value.root.querySelector('button');assert.ok(next!==old);assert.ok(value.root.querySelector('x-tooltip')===tip);assert.equal(next.getAttribute('aria-description'),'Reentered');next.dispatchEvent(new MouseEvent('mouseenter'));assert.equal(value.calls.length,2);assert.equal(errors.length,0,errors.map(error=>error.message).join(';'));value.dispose();
+});
+
+
+test('repeated owned collection projection preserves slot assignment and becomes quiescent',async()=>{
+ for(const tag of ['x-masonry','x-tabs']){
+  const initial={items:[{key:1,ref:'one',title:'One'},{key:'1',ref:'two',title:'Two'}],selected:1,order:[1,'1'],collapsed:[]};
+  const fields=tag==='x-tabs'?'items:model.ui.items,selectedKey:model.ui.selected':'items:model.ui.items,order:model.ui.order,collapsed:model.ui.collapsed';
+  const value=fixture(`<RMT.Component ref="collection" tag="${tag}" properties={{${fields}}}><RMT.Slot name="default"><RMT.Element ref="one" tag="section"/><RMT.Element ref="two" tag="section"/></RMT.Slot></RMT.Component>`,initial);
+  try{
+   value.render();const element=value.root.querySelector(tag),originals=[...element.children];let slotChanges=0;
+   element.shadowRoot.addEventListener('slotchange',()=>{if(++slotChanges>12)assert.fail('Identical projection continually mutates slot assignments');});
+   await new Promise(done=>setTimeout(done,5));const afterInitial=slotChanges;
+   await new Promise(done=>setTimeout(done,5));assert.equal(slotChanges,afterInitial,'Slot changes must stop after initial real assignment');
+   value.render(initial);await new Promise(done=>setTimeout(done,5));const afterProjection=slotChanges;
+   await new Promise(done=>setTimeout(done,5));assert.equal(slotChanges,afterProjection,'An identical committed projection must settle');
+   assert.deepEqual([...element.children],originals);
+  }finally{value.dispose();}
+ }
+});
+
+test('renderer focus API2.6 reaches actual reviewed controls and the owned Writer editor',()=>{
+ const value=fixture('<RMT.Component ref="button" tag="x-button"/><RMT.Component ref="link" tag="x-link" attributes={{href:"/owned"}}/><RMT.Component ref="calendar" tag="x-calendar"/><RMT.Component ref="writer" tag="x-writer"/>');
+ try{
+  value.render();
+  for(const tag of ['x-button','x-link','x-calendar','x-writer']){
+   const element=value.root.querySelector(tag),context=bridge.resolveManagedComponent(element);
+   const part=tag==='x-writer'?'editor':'control';
+   value.renderer.focusNativeComponent(element,{part},{isCurrent:context.isActive,signal:context.activitySignal});
+   assert.equal(document.activeElement,element,tag+' focuses within its actual host');
+   assert.ok(element.shadowRoot.activeElement,tag+' reaches its real private focusable control');
+   if(tag==='x-writer')assert.equal(element.shadowRoot.activeElement,element.shadowRoot.querySelector('[contenteditable="true"]'));
+  }
+  const button=value.root.querySelector('x-button'),context=bridge.resolveManagedComponent(button);
+  assert.throws(()=>value.renderer.focusNativeComponent(button,{part:'editor'},{isCurrent:context.isActive}),/Writer/);
+  assert.throws(()=>value.renderer.focusNativeComponent(button,{part:'control',selector:'body'},{isCurrent:context.isActive}),/declared/);
+  value.setActive(false);assert.throws(()=>value.renderer.focusNativeComponent(button,{part:'control'},{isCurrent:context.isActive,signal:context.activitySignal}),/active/);
+  assert.throws(()=>value.renderer.focusNativeComponent(document.createElement('x-button'),{part:'control'},{isCurrent:()=>true}),/owner/);
+ }finally{value.dispose();}
+});
+
+
+test('managed modal rich content preserves sanitizer rules and retired controls cannot impersonate a new render',()=>{
+ const clickOwnedLink=link=>{let actualEvent;const observer=link.getRootNode()?.host||link;observer.addEventListener('click',event=>{actualEvent=event;},{capture:true,once:true});link.click();assert.ok(actualEvent,'The actual private anchor receives a real click');assert.equal(actualEvent.defaultPrevented,true,'Private links never acquire browser navigation, including retired DOM');};
+ const initial={content:'<p>Owned <a href="/original">link</a></p><script>forbidden()</script>',title:'Owned',actions:[{label:'Choose',action:'choose',primary:true,close:false}]};
+ const value=fixture('<RMT.Component ref="modal" tag="x-modal" attributes={{title:model.ui.title,content:model.ui.content}} properties={{actions:model.ui.actions}}><RMT.On event="modal-link-requested" action="change" payload={{value:"detail.href"}}/><RMT.On event="modal-action" action="change" payload={{value:"detail.action"}}/><RMT.On event="modal-closed" action="change" payload={{value:"detail.source"}}/></RMT.Component>',initial);
+ let disposed=false;
+ try{
+  value.render();const element=value.root.querySelector('x-modal'),oldLink=element.shadowRoot.querySelector('.x-modal-content a'),oldAction=element.shadowRoot.querySelector('.x-modal-actions button'),oldClose=element.shadowRoot.querySelector('.x-modal-close');
+  assert.ok(oldLink&&oldAction&&oldClose);assert.equal(element.shadowRoot.querySelector('.x-modal-content script'),null);clickOwnedLink(oldLink);oldAction.click();assert.equal(value.calls.length,2);assert.equal(value.calls[0].payload.value,'/original');
+  assert.throws(()=>value.render({...initial,content:'<p>Denied<img src="/unapproved-modal.svg"></p>'}),/unexpected resource.image/);
+  assert.equal(element.shadowRoot.querySelector('.x-modal-content a'),oldLink,'Rejected rich content preserves the current private control');
+  clickOwnedLink(oldLink);assert.equal(value.calls.length,3,'Rejected content cannot revoke the still-current Model forwarding');
+  value.render({...initial,content:'<p>New <a href="/current">link</a></p>',actions:[{label:'Current',action:'current',close:false}]});
+  const before=value.calls.length;clickOwnedLink(oldLink);oldAction.click();oldClose.click();assert.equal(value.calls.length,before,'Retired original controls cannot send current owner intents');
+  const currentAction=element.shadowRoot.querySelector('.x-modal-actions button');currentAction.click();assert.equal(value.calls.length,before+1);assert.equal(value.calls.at(-1).payload.value,'current');
+  const currentLink=element.shadowRoot.querySelector('.x-modal-content a');
+  value.setActive(false);clickOwnedLink(currentLink);assert.equal(value.calls.length,before+1,'Suspended private links cannot request Model work');
+  value.setActive(true);clickOwnedLink(currentLink);currentAction.click();assert.equal(value.calls.length,before+1,'Old activity controls remain revoked after Resume');
+  element.shadowRoot.querySelector('.x-modal-actions button').click();assert.equal(value.calls.length,before+2);
+  const disposedLink=element.shadowRoot.querySelector('.x-modal-content a');value.dispose();disposed=true;clickOwnedLink(disposedLink);clickOwnedLink(oldLink);assert.equal(value.calls.length,before+2,'Disposed private links remain inert');
+ }finally{if(!disposed)value.dispose();}
 });

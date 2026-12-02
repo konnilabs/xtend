@@ -60,6 +60,12 @@ function printDocsStubInventoryGateReport(result) {
 }
 
 module.exports = {
+"rmtx-qualified-evidence": async () => toRunnerResult("rmtx-qualified-evidence", "Authenticated complete two-lane RMTX qualification", await load("../tests/release/rmtx_release_suite.cjs").runRmtxQualifiedEvidenceSuite({ rootDir })),
+"rmtx-project-tooling": async () => toRunnerResult("rmtx-project-tooling", "RMTX mixed project and semantic tooling", await load("../tests/release/rmtx_release_suite.cjs").runRmtxProjectToolingSuite({ rootDir })),
+"rmtx-editor-host": async () => toRunnerResult("rmtx-editor-host", "RMTX actual packaged VS Code semantic host", await load("../tests/release/rmtx_release_suite.cjs").runRmtxEditorHostSuite({ rootDir })),
+"rmtx-native-roles": async () => toRunnerResult("rmtx-native-roles", "RMTX complete native catalog member acceptance", await load("../tests/release/rmtx_release_suite.cjs").runRmtxNativeRolesSuite({ rootDir })),
+"rmtx-target-matrix": async () => toRunnerResult("rmtx-target-matrix", "RMTX complete 120-combination production runtime matrix", await load("../tests/release/rmtx_release_suite.cjs").runRmtxTargetMatrixSuite({ rootDir })),
+"rmtx-release-contracts": async () => toRunnerResult("rmtx-release-contracts", "RMTX release binding and negative policy contracts", await load("../tests/release/rmtx_release_suite.cjs").runRmtxReleaseContractsSuite({ rootDir })),
 "firefox-qualification-controls": () => toRunnerResult("firefox-qualification-controls", "Isolated Firefox qualification controller regressions", load("../tests/browser/neutral-prototype/controller-suite.cjs").runNeutralControllerSuite({ rootDir })),
 "core-security-browser": async () => toRunnerResult("core-security-browser", "Core sanitizer and Trusted Types actual sandboxed Chromium", await load("../scripts/release/core-security.cjs").runCoreSecuritySuite({ rootDir })),
 "core-release-evidence": async () => toRunnerResult("core-release-evidence", "Required immutable Core evidence", await load("../scripts/release/evidence-gate.cjs").runCoreEvidenceGate({ rootDir })),

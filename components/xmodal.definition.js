@@ -370,6 +370,14 @@ import { xtendState } from './xtend-state.definition.js';
       }
     }
 
+    _prepareManagedDialog(context) {
+      context.onCleanup(context.registerProjectionValidator(({attributes})=>{
+        if(!context.isActive())return;
+        const content=attributes.content;
+        if(content!==undefined&&content!==null&&content!=='')this._sanitizeManagedHTML(content);
+      }));
+    }
+
     _sanitizeManagedHTML(html) { return admitManagedHtml(this, sanitizeManagedHtml(this, html)); }
 
     get actions() { return (this._managedActions || []).map(action => ({...action})); }
@@ -725,23 +733,26 @@ import { xtendState } from './xtend-state.definition.js';
       const contentContainer = this.shadowRoot.querySelector('.x-modal-content');
       const actionsContainer = this.shadowRoot.querySelector('.x-modal-actions');
       const fallback = this.shadowRoot.querySelector('.x-modal-fallback');
+      const renderOwner=isManagedComponent(this)?getManagedContext(this):null,renderSignal=renderOwner?.activitySignal;
+      const currentRender=()=>!renderOwner||!renderSignal.aborted&&getManagedContext(this)===renderOwner&&renderOwner.isActive()&&this.shadowRoot.contains(modal);
 
       if (modal) {
         modal.setAttribute('aria-labelledby', 'xmodal-title');
       }
 
       if (overlay) {
-        overlay.addEventListener('click', () => this.close({ source: 'overlay' }));
+        overlay.addEventListener('click', () => {if(currentRender())this.close({ source: 'overlay' });});
       }
 
       if (closeButton) {
-        closeButton.addEventListener('click', () => this.close({ source: 'button' }));
+        closeButton.addEventListener('click', () => {if(currentRender())this.close({ source: 'button' });});
       }
 
       if (contentContainer) {
         if (state.content) {
           const contentDiv = document.createElement('div');
-          contentDiv.textContent = state.content;
+          if (isManagedComponent(this)) contentDiv.innerHTML = state.content;
+          else contentDiv.textContent = state.content;
           contentContainer.appendChild(contentDiv);
         } else {
           const slot = document.createElement('slot');
@@ -759,6 +770,7 @@ import { xtendState } from './xtend-state.definition.js';
             button.className = 'x-modal-btn';
             button.textContent = action.label || action.action || 'OK';
             button.addEventListener('click', () => {
+              if(!currentRender())return;
               const detail = {
                 id: this.id,
                 action: action.action || action.label || 'action',

@@ -128,7 +128,20 @@ function inspectRmtx(record, options) {
   let header = record.text;
   for (const child of [...children].reverse()) if (!importChildren.includes(child)) header = header.slice(0, child.pos) + mask(header.slice(child.pos, child.end)) + header.slice(child.end);
   if (!record.diagnostics.length || options.recoverImports === true) {
-    const parsed = parseRmtxSource({ text: header, filePath: record.filePath, uri: record.uri }, { syntaxVersion: options.rmtxSyntaxVersion });
+    // Imports are a project-graph declaration, independent of the retained
+    // module-body operator profile. Profiles1–3 predate the Import operator;
+    // parsing their import-only header as a body incorrectly rejected valid
+    // mixed projects. Keep their own Program/header rules checked separately,
+    // then use the existing project grammar solely for the masked imports.
+    const headerVersion = importChildren.length && ['1.0.0', '2.0.0', '3.0.0'].includes(options.rmtxSyntaxVersion)
+      ? '8.0.0' : options.rmtxSyntaxVersion;
+    if (headerVersion !== options.rmtxSyntaxVersion) {
+      let retainedHeader = header;
+      for (const child of [...importChildren].reverse()) retainedHeader = retainedHeader.slice(0, child.pos) + mask(retainedHeader.slice(child.pos, child.end)) + retainedHeader.slice(child.end);
+      const retained = parseRmtxSource({ text: retainedHeader, filePath: record.filePath, uri: record.uri }, { syntaxVersion: options.rmtxSyntaxVersion });
+      record.diagnostics.push(...retained.diagnostics);
+    }
+    const parsed = parseRmtxSource({ text: header, filePath: record.filePath, uri: record.uri }, { syntaxVersion: headerVersion });
     record.diagnostics.push(...parsed.diagnostics);
     if (parsed.ok) {
       record.programId = parsed.ast.body.find(node => node.type === 'RmtTemplateDeclaration').name;

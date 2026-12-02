@@ -1,6 +1,10 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { pathToFileURL } = require('node:url');
 const { JSDOM } = require('jsdom');
 const modulePromise = import('../../xtendrmt/rmt-dom-descriptor-renderer.js');
 const owner = 'surface-resource-graph';
@@ -27,7 +31,7 @@ function changedProtectedRoot(records, node) {
 test('parent reconciliation retains a trusted owner root, its focused subtree and DOM identity', async () => {
   const f = await fixture();
   try {
-    assert.equal(f.api.RMT_DOM_DESCRIPTOR_RENDERER_API_VERSION, '2.5.0');
+    assert.equal(f.api.RMT_DOM_DESCRIPTOR_RENDERER_API_VERSION, '2.7.0');
     f.renderer.commit({ operation: 'reconcile-children', target: f.root, descriptors: [{ type: 'element', tag: 'section', key: 'view', text: 'before' }] });
     const portal = graphRoot(f.renderer); f.root.appendChild(portal);
     const input = portal.querySelector('input'); input.focus();
@@ -283,3 +287,124 @@ test('pruning a retained native branch stops at private roots and preserves thei
     assert.equal(f.root.querySelector('p').textContent, 'new native view');
   } finally { f.close(); }
 });
+
+
+// Exercise the shipped artifacts themselves. The ESM loader follows the factory
+// snapshot suite; the isolated classic loader follows the artifact-parity VM.
+// JSON requests are constructed in the browser VM's own realm so that its
+// closed-record and typed-array guards remain enabled, rather than bypassed.
+async function shippedRendererFixture(artifact) {
+  const dom = new JSDOM('<main id="app"></main><aside id="foreign"></aside>', { runScripts: 'outside-only' });
+  const document = dom.window.document;
+  const filename = path.resolve(__dirname, '../..', artifact);
+  let api, realm = value => value;
+  try {
+    if (artifact.endsWith('.browser.js')) {
+      const context = dom.getInternalVMContext();
+      vm.runInContext(fs.readFileSync(filename, 'utf8'), context, { filename, timeout: 10000 });
+      api = dom.window.XTendRMT;
+      realm = value => vm.runInContext('JSON.parse(' + JSON.stringify(JSON.stringify(value)) + ')', context);
+    } else {
+      api = await import(pathToFileURL(filename).href);
+    }
+    assert.equal(typeof api?.createRmtDomDescriptorRenderer, 'function', artifact + ' exposes its actual factory');
+    const renderer = api.createRmtDomDescriptorRenderer({ documentTarget: document });
+    const root = document.querySelector('main');
+    return { dom, document, renderer, root, realm,
+      render(descriptors) {
+        const request = realm({ operation: 'reconcile-children', descriptors });
+        request.target = root;
+        return renderer.commit(request);
+      },
+      close() { renderer.dispose(); dom.window.close(); }
+    };
+  } catch (error) { dom.window.close(); throw error; }
+}
+
+function ownedNativeElement(tag, surfaceId, ref, keys, attributes = {}) {
+  return { type: 'element', tag, key: { op: 'literal', value: JSON.stringify([surfaceId, ref, keys]) },
+    nativeRef: { surfaceId, ref, keys }, attributes };
+}
+
+for (const artifact of ['xtendrmt/rmt-core.esm.js', 'xtendrmt/rmt-runtime.esm.js', 'xtendrmt/rmt-runtime.browser.js']) {
+  test(artifact + ' executes typed owned Popover leases and revokes foreign or ended work', async () => {
+    const f = await shippedRendererFixture(artifact);
+    try {
+      f.render([
+        ownedNativeElement('button', 'owned', 'anchor', [1], { type: 'button' }),
+        ownedNativeElement('button', 'owned', 'anchor', ['1'], { type: 'button' }),
+        ownedNativeElement('button', 'foreign', 'foreignAnchor', [1], { type: 'button' }),
+        ownedNativeElement('x-popover', 'owned', 'popover', [1]),
+        ownedNativeElement('x-popover', 'owned', 'popover', ['1'])
+      ]);
+      const anchors = [...f.root.querySelectorAll('button')], popovers = [...f.root.querySelectorAll('x-popover')];
+      const controller = new f.dom.window.AbortController();
+      const options = { root: f.root, owner: { surfaceId: 'owned' }, isCurrent: () => true, signal: controller.signal };
+      const request = keys => f.realm({ schema: 'xtend.rmt.native-popover-anchor-request.v1', apiVersion: '1.0.0', ref: 'anchor', keys });
+      const measuredNodes = [], clicks = [], leases = [];
+      for (const [index, key] of [1, '1'].entries()) {
+        const anchor = anchors[index], measure = anchor.getBoundingClientRect.bind(anchor);
+        anchor.getBoundingClientRect = () => { measuredNodes.push(anchor); return measure(); };
+        const lease = f.renderer.createNativeOverlayLease(popovers[index], request([key]), options);
+        assert.equal(lease.schema, 'xtend.rmt.native-popover-anchor-lease.v1');
+        assert.equal(lease.apiVersion, '1.0.0');
+        assert.equal(lease.isCurrent(), true);
+        const rect = lease.measure(), actual = measure();
+        assert.equal(measuredNodes.at(-1), anchor, 'measure must read this exact typed authored ref');
+        assert.equal(rect.left, actual.left); assert.equal(rect.width, actual.width);
+        lease.subscribe({ click(event) { assert.equal(event.source, 'click'); clicks.push(key); } });
+        const click = new f.dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
+        anchor.dispatchEvent(click);
+        assert.equal(click.defaultPrevented, true);
+        leases.push(lease);
+      }
+      assert.deepEqual(clicks, [1, '1']);
+      assert.throws(() => f.renderer.createNativeOverlayLease(popovers[0], request(['1']), options), /typed element keys/);
+      assert.throws(() => f.renderer.createNativeOverlayLease(popovers[0], f.realm({ schema: 'xtend.rmt.native-popover-anchor-request.v1', apiVersion: '1.0.0', ref: 'foreignAnchor' }), options), /same exact Surface/);
+      assert.throws(() => f.renderer.createNativeOverlayLease(popovers[0], request([1]), { ...options, owner: { surfaceId: 'foreign' } }), /exact Surface owner/);
+      assert.throws(() => f.renderer.createNativeOverlayLease(f.document.createElement('x-popover'), request([1]), options), /renderer-owned/);
+      const foreignRoot = f.document.querySelector('aside'); foreignRoot.appendChild(anchors[0]);
+      assert.equal(leases[0].isCurrent(), false); assert.throws(() => leases[0].measure(), /stale/);
+      const movedClick = new f.dom.window.MouseEvent('click', { bubbles: true, cancelable: true });
+      anchors[0].dispatchEvent(movedClick);
+      assert.equal(movedClick.defaultPrevented, false); assert.deepEqual(clicks, [1, '1']);
+      f.root.appendChild(anchors[0]); assert.equal(leases[0].isCurrent(), false, 'a revoked subscription cannot revive');
+      controller.abort(); assert.equal(leases[1].isCurrent(), false); assert.throws(() => leases[1].measure(), /stale/);
+      anchors[1].click(); assert.deepEqual(clicks, [1, '1']);
+      const finalLease = f.renderer.createNativeOverlayLease(popovers[0], request([1]), { ...options, signal: undefined });
+      f.renderer.dispose(f.root);
+      assert.equal(finalLease.isCurrent(), false); assert.throws(() => finalLease.measure(), /stale/);
+    } finally { f.close(); }
+  });
+
+  test(artifact + ' focuses the owned Writer editor and rejects wrong or inactive owners', async () => {
+    const f = await shippedRendererFixture(artifact);
+    try {
+      f.render([
+        ownedNativeElement('button', 'owned', 'background', [1], { type: 'button' }),
+        ownedNativeElement('x-writer', 'owned', 'writer', [1]),
+        ownedNativeElement('x-popover', 'owned', 'other', [1])
+      ]);
+      const background = f.root.querySelector('button'), writer = f.root.querySelector('x-writer'), other = f.root.querySelector('x-popover');
+      const editor = f.document.createElement('div'); editor.setAttribute('contenteditable', 'true'); editor.tabIndex = 0;
+      writer.attachShadow({ mode: 'open' }).appendChild(editor);
+      const controller = new f.dom.window.AbortController(); let current = true;
+      const options = { isCurrent: () => current, signal: controller.signal };
+      f.renderer.focusNativeComponent(writer, f.realm({ part: 'editor' }), options);
+      assert.equal(f.document.activeElement, writer); assert.equal(writer.shadowRoot.activeElement, editor);
+      background.focus(); assert.equal(f.document.activeElement, background);
+      assert.throws(() => f.renderer.focusNativeComponent(other, f.realm({ part: 'editor' }), options), /Writer/);
+      assert.throws(() => f.renderer.focusNativeComponent(f.document.createElement('x-writer'), f.realm({ part: 'editor' }), options), /renderer owner/);
+      assert.throws(() => f.renderer.focusNativeComponent(writer, f.realm({ part: 'editor', selector: 'body' }), options), /declared owned targets/);
+      assert.equal(f.document.activeElement, background);
+      current = false;
+      assert.throws(() => f.renderer.focusNativeComponent(writer, f.realm({ part: 'editor' }), options), /active actual renderer owner/);
+      assert.equal(f.document.activeElement, background);
+      current = true; controller.abort();
+      assert.throws(() => f.renderer.focusNativeComponent(writer, f.realm({ part: 'editor' }), options), /active actual renderer owner/);
+      assert.equal(f.document.activeElement, background);
+      f.renderer.dispose(f.root);
+      assert.throws(() => f.renderer.focusNativeComponent(writer, f.realm({ part: 'editor' }), { isCurrent: () => true }), /renderer owner/);
+    } finally { f.close(); }
+  });
+}

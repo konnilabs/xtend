@@ -1,0 +1,1269 @@
+{
+ "schema": "xtend.release.rmtx-source-registration.v1",
+ "apiVersion": "1.0.0",
+ "status": "reviewed-current-source",
+ "publicationGuardRetired": false,
+ "registrations": [
+  {
+   "schemaId": "xtend.release.core-evidence.v2",
+   "familyId": "xtend.release.core-evidence",
+   "version": 2,
+   "canonicalDefinition": {
+    "path": "contracts/release/core-evidence-v2.schema.json",
+    "symbol": null,
+    "definitionType": "json-schema",
+    "role": "definition",
+    "visibility": "internal"
+   },
+   "observedFingerprints": [
+    "sha256:8aa90097bba4a61645d4126ab190c3f5c71b74de04ebca7f746d8e2d1b8458c9"
+   ],
+   "authoritativeFingerprints": [
+    "sha256:8aa90097bba4a61645d4126ab190c3f5c71b74de04ebca7f746d8e2d1b8458c9"
+   ],
+   "releasedFingerprintSetHash": null,
+   "sources": [
+    {
+     "path": "contracts/release/core-evidence-v2.schema.json",
+     "sha256": "836bf69ab6867cd21d14b90042a9295024d8d8d5a95e6891ceabb5f185414b9b"
+    },
+    {
+     "path": "scripts/release/core-auth.cjs",
+     "sha256": "11910dc8ed3474f0fb34f2a444aece9bcbad936279a0bea6a4f0e5c88b1a699e"
+    },
+    {
+     "path": "scripts/release/core-evidence.cjs",
+     "sha256": "01b4235780eb2424c741edf84110a6fca839492f5a150598d803242e12fdaf56"
+    },
+    {
+     "path": "scripts/release/github.cjs",
+     "sha256": "3756ff465e6bfb9410b49183dc184c283caa9b7bfcfb6880a9b9c017e86decbc"
+    },
+    {
+     "path": "scripts/release/profile.cjs",
+     "sha256": "f7bc4ebd0b807349acccc1bf2b894464b1485020bb7670835d1152fd51e14ecb"
+    },
+    {
+     "path": "scripts/release/rmtx-core-evidence.cjs",
+     "sha256": "52c9837288551ba31e2a25853b4a1b338a315b6e75bef17be1250b44d5ef867d"
+    },
+    {
+     "path": "scripts/release/rmtx-imported-ci.cjs",
+     "sha256": "a2bbd396d86c11968d0eebc866cf984b335ebfa82aa46d27971af3aa436e9d13"
+    },
+    {
+     "path": "scripts/release/rmtx-qualification.cjs",
+     "sha256": "aa22f34da751338f7c409fbe0e82c739993aeb7fc48ae3c91242052f34dfc51c"
+    },
+    {
+     "path": "scripts/release/rmtx-release-contract.cjs",
+     "sha256": "5c51868b933498980bbd5853b1ed6dad84776474c15018c77ab47a9fa84f2bbf"
+    },
+    {
+     "path": "tests/release/rmtx-release-bindings.test.cjs",
+     "sha256": "f649bd448705436fdf15944f8822e3d5bd1b099ddb1aebabb2e78e0dde660c38"
+    },
+    {
+     "path": "tests/schemas/rmtx-release-registration.test.cjs",
+     "sha256": "77de002644c0452d967e0a1a558c6651336bd0d5fa53e5031f6a288c1138f8f1"
+    },
+    {
+     "path": "tools/schema-inventory/engine.cjs",
+     "sha256": "1ed3b4b4804e5a9dace2fd7267c981395fcd221f6fdb63c66ceec9fc1a496837"
+    },
+    {
+     "path": "tools/schema-inventory/rmtx-release-registration.cjs",
+     "sha256": "f1e202cab8a0b5bd9b1075bf48fe7acaf45f041b11eb7c6653ccfe8d14fc513f"
+    }
+   ]
+  },
+  {
+   "schemaId": "xtend.release.rmtx-qualification-evidence.v1",
+   "familyId": "xtend.release.rmtx-qualification-evidence",
+   "version": 1,
+   "canonicalDefinition": {
+    "path": "contracts/release/rmtx-qualification-evidence-v1.schema.json",
+    "symbol": null,
+    "definitionType": "json-schema",
+    "role": "definition",
+    "visibility": "internal"
+   },
+   "observedFingerprints": [
+    "sha256:b61809a77c9a6ef40627e926775b89ea84f99a700e32eef032714103c895441d"
+   ],
+   "authoritativeFingerprints": [
+    "sha256:b61809a77c9a6ef40627e926775b89ea84f99a700e32eef032714103c895441d"
+   ],
+   "releasedFingerprintSetHash": null,
+   "sources": [
+    {
+     "path": "contracts/release/rmtx-qualification-evidence-v1.schema.json",
+     "sha256": "ca4288062fab233d27b20f26f624b132c34bc1008ef49c7ea6455da9fe96788b"
+    },
+    {
+     "path": "development/rmtx-a06/release-acceptance/release-qualification.md",
+     "sha256": "85913e1811de35ff3401ceb7c38a00b87c1cf1d71c937942311bbefe61a12dee"
+    },
+    {
+     "path": "scripts/release/core-auth.cjs",
+     "sha256": "11910dc8ed3474f0fb34f2a444aece9bcbad936279a0bea6a4f0e5c88b1a699e"
+    },
+    {
+     "path": "scripts/release/core-evidence.cjs",
+     "sha256": "01b4235780eb2424c741edf84110a6fca839492f5a150598d803242e12fdaf56"
+    },
+    {
+     "path": "scripts/release/github.cjs",
+     "sha256": "3756ff465e6bfb9410b49183dc184c283caa9b7bfcfb6880a9b9c017e86decbc"
+    },
+    {
+     "path": "scripts/release/profile.cjs",
+     "sha256": "f7bc4ebd0b807349acccc1bf2b894464b1485020bb7670835d1152fd51e14ecb"
+    },
+    {
+     "path": "scripts/release/rmtx-core-evidence.cjs",
+     "sha256": "52c9837288551ba31e2a25853b4a1b338a315b6e75bef17be1250b44d5ef867d"
+    },
+    {
+     "path": "scripts/release/rmtx-imported-ci.cjs",
+     "sha256": "a2bbd396d86c11968d0eebc866cf984b335ebfa82aa46d27971af3aa436e9d13"
+    },
+    {
+     "path": "scripts/release/rmtx-qualification.cjs",
+     "sha256": "aa22f34da751338f7c409fbe0e82c739993aeb7fc48ae3c91242052f34dfc51c"
+    },
+    {
+     "path": "scripts/release/rmtx-release-contract.cjs",
+     "sha256": "5c51868b933498980bbd5853b1ed6dad84776474c15018c77ab47a9fa84f2bbf"
+    },
+    {
+     "path": "tools/schema-inventory/engine.cjs",
+     "sha256": "1ed3b4b4804e5a9dace2fd7267c981395fcd221f6fdb63c66ceec9fc1a496837"
+    },
+    {
+     "path": "tools/schema-inventory/rmtx-release-registration.cjs",
+     "sha256": "f1e202cab8a0b5bd9b1075bf48fe7acaf45f041b11eb7c6653ccfe8d14fc513f"
+    }
+   ]
+  }
+ ],
+ "runtimeProfiles": [
+  {
+   "familyId": "xtend.maraca.plan-runtime",
+   "profileSelections": {
+    "csr": "xtend.maraca.plan-runtime.v17",
+    "ssr": "xtend.maraca.plan-runtime.v18"
+   },
+   "currentVersion": 18,
+   "activeSchemaId": "xtend.maraca.plan-runtime.v18",
+   "versions": [
+    {
+     "lifecycle": {
+      "rollout": "complete",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": "sha256:fd3d83b7bb4c402c4581037e379030c499fab6b21d37ee4e49a2f700c9a9976a",
+     "schemaId": "xtend.maraca.plan-runtime.v3",
+     "version": 3
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": "sha256:21df715444723cc936000ece30ed7654c2c61ffe9332a8e0e6c9872cbdcd1e6d",
+     "schemaId": "xtend.maraca.plan-runtime.v4",
+     "version": 4
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": "sha256:21df715444723cc936000ece30ed7654c2c61ffe9332a8e0e6c9872cbdcd1e6d",
+     "schemaId": "xtend.maraca.plan-runtime.v5",
+     "version": 5
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": "sha256:21df715444723cc936000ece30ed7654c2c61ffe9332a8e0e6c9872cbdcd1e6d",
+     "schemaId": "xtend.maraca.plan-runtime.v6",
+     "version": 6
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": "sha256:87457d057c52ad4ceebd06d0191498bd4e3a8f874b6da89523dde500f3e76e0f",
+     "schemaId": "xtend.maraca.plan-runtime.v7",
+     "version": 7
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.plan-runtime.v8",
+     "version": 8
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.plan-runtime.v9",
+     "version": 9
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.plan-runtime.v10",
+     "version": 10
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.plan-runtime.v11",
+     "version": 11
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.plan-runtime.v12",
+     "version": 12
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.plan-runtime.v13",
+     "version": 13
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.plan-runtime.v14",
+     "version": 14
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.plan-runtime.v15",
+     "version": 15
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.plan-runtime.v16",
+     "version": 16
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "active"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.plan-runtime.v17",
+     "version": 17
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v18",
+     "version": 18,
+     "lifecycle": {
+      "status": "active",
+      "rollout": "planned"
+     },
+     "releasedFingerprintSetHash": null
+    }
+   ],
+   "tombstones": [
+    {
+     "rationale": "Retired after xtend.maraca.plan-runtime.v2 became the active major schema; the identifier remains reserved.",
+     "schemaId": "xtend.maraca.plan-runtime.v1",
+     "version": 1
+    },
+    {
+     "rationale": "Reserved in the Core projection after the generated mirror adopted xtend.maraca.plan-runtime.v3. Original deprecated lifecycle and released fingerprint remain in the unchanged historical inventory; this does not end a public read window.",
+     "schemaId": "xtend.maraca.plan-runtime.v2",
+     "version": 2
+    }
+   ],
+   "schemas": [
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v3",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "symbol": "LEGACY_PLAN_RUNTIME_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:0ba519dad9875a5d8ba22e4edb6602d6562a8dd8b7b5f8c08bf81b8d7f9638a7",
+      "sha256:25f578fcefecc651561f9dfc69dce9ae646cca728fefdb8c8688abb2d07672c2",
+      "sha256:a7f9189e79e6959b29525eb3335191f56f718be266129bedb2a6ef9298e13b51",
+      "sha256:b339ff2b997194015596464dd133c2c9594186260c25233a6be7c2bdd53f9da9",
+      "sha256:bd2f975b4241e52d9a02ea23e6a883b5466955ea8d6858c8e9d921f895d01721",
+      "sha256:e9da385c1ffb64df2a69cdbf3459c5c5fd27f5b8dc3836a0c06a24877affedc4"
+     ],
+     "authoritativeFingerprints": [
+      "sha256:25f578fcefecc651561f9dfc69dce9ae646cca728fefdb8c8688abb2d07672c2"
+     ],
+     "releasedFingerprintSetHash": "sha256:fd3d83b7bb4c402c4581037e379030c499fab6b21d37ee4e49a2f700c9a9976a"
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v4",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.v4.d.ts",
+      "symbol": "MaracaPlanRuntime",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:62c08f3745ee0ba1b374694cce49c50aae84cf7a097a9d3992c8742d25576ca7",
+      "sha256:e9da385c1ffb64df2a69cdbf3459c5c5fd27f5b8dc3836a0c06a24877affedc4"
+     ],
+     "authoritativeFingerprints": [
+      "sha256:62c08f3745ee0ba1b374694cce49c50aae84cf7a097a9d3992c8742d25576ca7"
+     ],
+     "releasedFingerprintSetHash": "sha256:21df715444723cc936000ece30ed7654c2c61ffe9332a8e0e6c9872cbdcd1e6d"
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v5",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.v5.d.ts",
+      "symbol": "MaracaPlanRuntime",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:62c08f3745ee0ba1b374694cce49c50aae84cf7a097a9d3992c8742d25576ca7",
+      "sha256:e9da385c1ffb64df2a69cdbf3459c5c5fd27f5b8dc3836a0c06a24877affedc4"
+     ],
+     "authoritativeFingerprints": [
+      "sha256:62c08f3745ee0ba1b374694cce49c50aae84cf7a097a9d3992c8742d25576ca7"
+     ],
+     "releasedFingerprintSetHash": "sha256:21df715444723cc936000ece30ed7654c2c61ffe9332a8e0e6c9872cbdcd1e6d"
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v6",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.v6.d.ts",
+      "symbol": "MaracaPlanRuntime",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:62c08f3745ee0ba1b374694cce49c50aae84cf7a097a9d3992c8742d25576ca7",
+      "sha256:e9da385c1ffb64df2a69cdbf3459c5c5fd27f5b8dc3836a0c06a24877affedc4"
+     ],
+     "authoritativeFingerprints": [
+      "sha256:62c08f3745ee0ba1b374694cce49c50aae84cf7a097a9d3992c8742d25576ca7"
+     ],
+     "releasedFingerprintSetHash": "sha256:21df715444723cc936000ece30ed7654c2c61ffe9332a8e0e6c9872cbdcd1e6d"
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v7",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "symbol": "PLAN_RUNTIME_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:0ec55b7fa0d3f9c5654be4cf385903ed961f9d6c26e1bb4f45b0250c7c9bd76b",
+      "sha256:763ef4c95e484080a6b226575934237954cb3bd87d18dca9d023037d935b137a",
+      "sha256:e9da385c1ffb64df2a69cdbf3459c5c5fd27f5b8dc3836a0c06a24877affedc4",
+      "sha256:fc628ccda9265fe64c6d6ae4db274dc326930aaf04c16216d41e6a8c2b63fcd5",
+      "sha256:fed5f8b1e0b04ce55ab592145ecc53a1639986f44dbf5da522f3c779be98545a"
+     ],
+     "authoritativeFingerprints": [
+      "sha256:763ef4c95e484080a6b226575934237954cb3bd87d18dca9d023037d935b137a"
+     ],
+     "releasedFingerprintSetHash": "sha256:87457d057c52ad4ceebd06d0191498bd4e3a8f874b6da89523dde500f3e76e0f"
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v8",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "symbol": "XTENSION_PLAN_RUNTIME_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:d6a1519b4ff51ceb0971ff707a01e00df964f771576293d8ca3c262a38798b1e"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v9",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "symbol": "SSR_XTENSION_PLAN_RUNTIME_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:7b809211b23f93d278ff0d6b0714693e64b90b4790d84a9d1bedcc9824fdc5ba",
+      "sha256:f3ec4e812404f0262a4b965eae71562eb28c51f149a3a90be1696d69bfe206fc"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v10",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "symbol": "COMPONENT_XTENSION_PLAN_RUNTIME_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:d8b1dd4ebcc4dbefdb1d8c0f6625db72cc319dde6069965cbf0540095b70d55e"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v11",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "symbol": "SCOPED_COMPONENT_PLAN_RUNTIME_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:a37d5c9326f0ba5be493848c722d657f60833bb012229aa5e327533172eced71"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v12",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "symbol": "COMPONENT_SSR_PLAN_RUNTIME_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:8dec36b4b89a0c8d1a2dbbb5e5b0ebcc9afca5e3e7749ea750d9ff84f2922c33",
+      "sha256:d4db37326e0889679bd9c92d7a0dc67ef2b9b1a7977874baf19f5e736205cf62"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v13",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "symbol": "RMTX_PLAN_RUNTIME_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:d2c10400715f0d799f8d7fc02650434a9d751336c0a63e6c12a6d99c907bf813"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v14",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "symbol": "NATIVE_RMTX_PLAN_RUNTIME_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:b362c06ba9452420e6c31675b53b70483b866b8f37585b7df97ecd7c845aefa4"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v15",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "symbol": "LIFECYCLE_RMTX_PLAN_RUNTIME_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:3ea1d29f1c7f7eaf627ee4d28a1d55f6864e3460b6c70242d6fdfef740e98f14"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v16",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "symbol": "ORCHESTRATED_RMTX_PLAN_RUNTIME_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:7467f83a1fd2142a6649597014cf485436151e5720ebd414d80d68d5f83941ee",
+      "sha256:bc23c391f9e725be1a5142ef2a3ae603b01a4000edd997fc4a6e1642b0f5ae5f"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v17",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "symbol": "MANAGED_RMTX_PLAN_RUNTIME_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:7467f83a1fd2142a6649597014cf485436151e5720ebd414d80d68d5f83941ee",
+      "sha256:bc23c391f9e725be1a5142ef2a3ae603b01a4000edd997fc4a6e1642b0f5ae5f"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.plan-runtime.v18",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/browser-composition-runtime.mjs",
+      "symbol": null,
+      "definitionType": "identifier-reference",
+      "role": "producer",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:3a954ffd166e76476302be2932359d640bdcb7b70509bd99924c4bdbb8581ac1",
+      "sha256:4c47d153de95769414c6f79ce5e8b22eddd7bc9f41bb48d1f8969a29a91052d8"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    }
+   ],
+   "sources": [
+    {
+     "path": "development/XTend-0.8.0-Docs-Schema-Review.md",
+     "sha256": "69da24c03ba31166a9825568580630de97005bb9adfa492f2f942e034e19b0e4"
+    },
+    {
+     "path": "development/rmtx-a01/inventory.json",
+     "sha256": "822dd44c76b2f8d314b8e16ce38ad4d8db6de39500e37d27a8580db21bdb2a73"
+    },
+    {
+     "path": "development/rmtx-a02/README.md",
+     "sha256": "9dc8b478054ed65bdf2e0ead2c95a69284620740d273b3b519ada0428a0b1008"
+    },
+    {
+     "path": "development/rmtx-a02/url-history/integration-evidence.json",
+     "sha256": "6cd625a10fd12f0bea25e34f078bced5cea23c13061357c265646bb9f6383dcc"
+    },
+    {
+     "path": "development/rmtx-a02/url-history/integration-inspect.cjs",
+     "sha256": "642b20fea4850b1a7a864d5fd7db1e017dd6153f73614feeec423b7eb55c7c93"
+    },
+    {
+     "path": "development/rmtx-a06/automatic-acceptance.mjs",
+     "sha256": "11d84c000b8042c50454d6e8167435752d7ec96079435dd447aae5c2bdd2d924"
+    },
+    {
+     "path": "development/rmtx-a06/automatic-composition.md",
+     "sha256": "c40e9d72d73b539e3627110fc4c8d1854d465a07a8a6afc82b69a21400babd45"
+    },
+    {
+     "path": "development/rmtx-a06/lifecycle-profile/retained-static-before-a0642/development/rmtx-a01/inventory.json",
+     "sha256": "4fd1d37be234e0a1fb6a912f8f3cd9d3de19754d26b229d641103e841c9b555b"
+    },
+    {
+     "path": "development/rmtx-a06/lifecycle-profile/retained-static-before-a0642/development/rmtx-a02/url-history/integration-evidence.json",
+     "sha256": "20b9d58ca00f377439ab8b2a907c73f4047b0416bfce9facce1c44383becadd8"
+    },
+    {
+     "path": "development/rmtx-a06/lifecycle-profile/runtime-acceptance.mjs",
+     "sha256": "4bb45d6ae23b1529036c0bfde7de66c026d25be54c846f46c54169bfa2f0c3f0"
+    },
+    {
+     "path": "development/rmtx-a06/native-component-catalog/runtime-entry.mjs",
+     "sha256": "58bce50b65095626d7d3c475730026fa846c9672c5d28fe56e9d5ebc4bfb299e"
+    },
+    {
+     "path": "development/rmtx-a06/native-lifecycle-fix-evidence.json",
+     "sha256": "42083f7f21a7b1c18aff8241807a24597d2e17310a70852c76df72a67c1cb82c"
+    },
+    {
+     "path": "development/rmtx-a06/native-orchestration-profile/runtime-acceptance.mjs",
+     "sha256": "8d2e6de33e92aa08429982322f5f77534c082f1dd86cf419766e92f4b1179876"
+    },
+    {
+     "path": "development/rmtx-a06/scoped-acceptance.mjs",
+     "sha256": "2417560a48d9ff316ba0553dd03937e5d3e8ca4caad2ed3ddcf54651e57c76cf"
+    },
+    {
+     "path": "development/rmtx-a06/scoped-ssr-test.cjs",
+     "sha256": "98af83bbe0c89ed62dc48420dc07255db79ba96393d8f1df1c6fa4902843165c"
+    },
+    {
+     "path": "development/rmtx-a06/syntax-comparison/native-header-evidence.json",
+     "sha256": "4e9561aac22ebe9c140d43a5ed592beb44b79de43196813d45cfc8f20079bcf4"
+    },
+    {
+     "path": "docs/de/changelog.md",
+     "sha256": "90b324e9eba79043674264aeaf9ebd4a229a825690b0a8271943dad7922d106c"
+    },
+    {
+     "path": "docs/de/maraca-fastpass-abort-boundary.md",
+     "sha256": "8ffe7b309337e34d709fc00d343b1b742f25c6168ae936c278ebf3004de7d9b0"
+    },
+    {
+     "path": "docs/de/rmt-kernel-0-8-migration.md",
+     "sha256": "ec0f47d60feaf8b3ea0c46f7a0dc1f7f225f5ae2716137cc045b9b0845e031f3"
+    },
+    {
+     "path": "docs/en/changelog.md",
+     "sha256": "73d19a8769c209d002af0906109e7324641ac1b90f41247dffb533965115325e"
+    },
+    {
+     "path": "docs/en/maraca-fastpass-abort-boundary.md",
+     "sha256": "3db234c8fc45402eeb750b973291b29551aa63214c66aa04308f12af9e4ce346"
+    },
+    {
+     "path": "docs/en/rmt-kernel-0-8-migration.md",
+     "sha256": "76b177bb9c8ea5c5852a00a3a3378a4ca4e04575e068dc856e0c7b780ef2ba18"
+    },
+    {
+     "path": "docs/generated/shell/runtime/xtend-maraca-browser-composition-runtime.mjs",
+     "sha256": "084707033c3b167b8f5c225f19622852729a91da09f4786027477d102820db40"
+    },
+    {
+     "path": "docs/generated/shell/runtime/xtend-maraca-plan-runtime.mjs",
+     "sha256": "9f5267f2b0884be99382de6676a6567b4acee8d5f8801eee0075e1af659fd30b"
+    },
+    {
+     "path": "scripts/release/core-auth.cjs",
+     "sha256": "11910dc8ed3474f0fb34f2a444aece9bcbad936279a0bea6a4f0e5c88b1a699e"
+    },
+    {
+     "path": "scripts/release/core-evidence.cjs",
+     "sha256": "01b4235780eb2424c741edf84110a6fca839492f5a150598d803242e12fdaf56"
+    },
+    {
+     "path": "scripts/release/github.cjs",
+     "sha256": "3756ff465e6bfb9410b49183dc184c283caa9b7bfcfb6880a9b9c017e86decbc"
+    },
+    {
+     "path": "scripts/release/profile.cjs",
+     "sha256": "f7bc4ebd0b807349acccc1bf2b894464b1485020bb7670835d1152fd51e14ecb"
+    },
+    {
+     "path": "scripts/release/rmtx-core-evidence.cjs",
+     "sha256": "52c9837288551ba31e2a25853b4a1b338a315b6e75bef17be1250b44d5ef867d"
+    },
+    {
+     "path": "scripts/release/rmtx-imported-ci.cjs",
+     "sha256": "a2bbd396d86c11968d0eebc866cf984b335ebfa82aa46d27971af3aa436e9d13"
+    },
+    {
+     "path": "scripts/release/rmtx-qualification.cjs",
+     "sha256": "aa22f34da751338f7c409fbe0e82c739993aeb7fc48ae3c91242052f34dfc51c"
+    },
+    {
+     "path": "scripts/release/rmtx-release-contract.cjs",
+     "sha256": "5c51868b933498980bbd5853b1ed6dad84776474c15018c77ab47a9fa84f2bbf"
+    },
+    {
+     "path": "tests/docs/maraca_docs_suite.js",
+     "sha256": "569987e5696d6cc17c5a6828252fb6553a8e3056b9512e4667d951701e244010"
+    },
+    {
+     "path": "tests/maraca/rmtx-lifecycle.test.mjs",
+     "sha256": "ffc9507839f857126b98d9c88eb95ce9bcdc44127d6829e811b17075b823239e"
+    },
+    {
+     "path": "tests/maraca/rmtx-managed.test.mjs",
+     "sha256": "a10175abfdd57e7f6de1474753fec8279037c54cbb3fa4e6280a924c80a5086e"
+    },
+    {
+     "path": "tests/maraca/rmtx-native-boundaries.test.mjs",
+     "sha256": "4d0504d1a94109a96cf1abdcf08ee21ff2d5674ac5fa2fd8d1078f48f32914cc"
+    },
+    {
+     "path": "tests/maraca/rmtx-orchestration.test.mjs",
+     "sha256": "b81d16152d0cb333d7cf465dbd6ca411fecd1d60360c3f45d18c2dabfe064662"
+    },
+    {
+     "path": "tests/maraca/rmtx-ssr-entry.test.cjs",
+     "sha256": "8357054b2c7ea1bce1ce4c7d6f80d941bcd42601fbc0a37ad70434de2d9854da"
+    },
+    {
+     "path": "tests/maraca/rmtx-ssr-native-initial.test.mjs",
+     "sha256": "f379e6b8af4eec0e2a90ca389e06d86467c2cf64ec37ba4cd048467222c6a737"
+    },
+    {
+     "path": "tests/rmt-language/rmtx-maraca-integration.test.cjs",
+     "sha256": "f854dc895241c34de4db80bcacac3e8f3e611807a7705a04571d27e5ae55592f"
+    },
+    {
+     "path": "tests/rmt-language/rmtx-orchestration.test.cjs",
+     "sha256": "b95d92df75056d67cfa915acb068192048353c3863cfa141d74512712ce5b1b3"
+    },
+    {
+     "path": "tests/types/rmtx_ssr_handoff.mts",
+     "sha256": "a2c9e8a8ce4c747023c7e7a214c2e88f682fc2f83a0322495a7fbb2d1a24f3a3"
+    },
+    {
+     "path": "tests/types/xtensions_component_composition.mts",
+     "sha256": "d17bda3c335e199d31448c1c97dd75eb1e8c6d3bab49d09c23429cf6cc5d946d"
+    },
+    {
+     "path": "tests/types/xtensions_integrated_composition.mts",
+     "sha256": "0e7de34ce7c4324143fabf822ac6c83aba229f90f9368ac5b65250311bd2b601"
+    },
+    {
+     "path": "tests/types/xtensions_native_orchestration.mts",
+     "sha256": "322e5220f631505de14b6165153c2c1f29eb8d2462093b992a4a2b707631824e"
+    },
+    {
+     "path": "tests/xtensions/compiled-state-binding-acceptance.js",
+     "sha256": "55242a03ae309a698cbb20c326bd5a2c83cafc1693a03b1a3cefa8c76c1a0f8c"
+    },
+    {
+     "path": "tests/xtensions/integrated-composition-acceptance.js",
+     "sha256": "dd939eaa421e398354a4a1b78c20e7edaa896b991fb7105bd1bfa11381bd1d68"
+    },
+    {
+     "path": "tests/xtensions/lifecycle-browser-profile.test.cjs",
+     "sha256": "07eaf69a161111a344a620094f44e4f82b863e97f61421d4b8a694bb2e159d97"
+    },
+    {
+     "path": "tests/xtensions/native-composition-profile.test.cjs",
+     "sha256": "c350c61993e13372e0002af6b347d7b56949ae194486e34f9a516e52e4f2217d"
+    },
+    {
+     "path": "tests/xtensions/native-orchestrated-contracts.test.cjs",
+     "sha256": "610b6b73c64858262205858f014bf024e378c270a83b9d31771dcda1c7e727f7"
+    },
+    {
+     "path": "tests/xtensions/native-view-projection.test.cjs",
+     "sha256": "3aa687d7f821d031fb3bfd53d4000e3752a020cb92e83f0a0f55ddcf042eb92f"
+    },
+    {
+     "path": "tests/xtensions/xtensions_consumer_package_suite.js",
+     "sha256": "70830eff9f88790b5c7d46d6b710ae03719976d6c26f5076a9c98a5b83e19ffd"
+    },
+    {
+     "path": "tools/schema-inventory/engine.cjs",
+     "sha256": "1ed3b4b4804e5a9dace2fd7267c981395fcd221f6fdb63c66ceec9fc1a496837"
+    },
+    {
+     "path": "tools/schema-inventory/rmtx-release-registration.cjs",
+     "sha256": "f1e202cab8a0b5bd9b1075bf48fe7acaf45f041b11eb7c6653ccfe8d14fc513f"
+    },
+    {
+     "path": "xtend-maraca/browser-composition-runtime.d.ts",
+     "sha256": "6cf7d2dcf19cdbff7ec48692cf15c7411b2c08134d03a4e4a09eb8ef1032281a"
+    },
+    {
+     "path": "xtend-maraca/browser-composition-runtime.mjs",
+     "sha256": "64be74d76654c82a6a2b8dece7c70223e060d30f2244686cbeed88fbc20a00a1"
+    },
+    {
+     "path": "xtend-maraca/native-managed-integration.mjs",
+     "sha256": "19ae1230f8139b6a0d5bb9ab2d144b20e7a46518e15dc44a5224b183caef97b3"
+    },
+    {
+     "path": "xtend-maraca/native-managed-runtime.d.ts",
+     "sha256": "abc0de25e381552bead6bea66a8dd63a8463590be091ec0eba02c49725dd6f52"
+    },
+    {
+     "path": "xtend-maraca/native-managed-runtime.mjs",
+     "sha256": "22986b96d90e4b99827b2484eec3d7e27bcc60f7f39bc06e41b503fe8ce208d9"
+    },
+    {
+     "path": "xtend-maraca/native-managed-ssr-runtime.d.ts",
+     "sha256": "6c8f06e3bade80c4aee478ed90a7f45e6092411ebffafb114bf21ccd3ebceef5"
+    },
+    {
+     "path": "xtend-maraca/native-managed-ssr-runtime.mjs",
+     "sha256": "ef751cae55e54e25230e9507546ea8e2fd8e4a31173f7d5e7bf4abccb70fa325"
+    },
+    {
+     "path": "xtend-maraca/native-orchestration-integration.mjs",
+     "sha256": "cc195f30b72d0a62e1b8133d39aeb8b6b8c89ca1eac4dd5c1988095126cdc1cf"
+    },
+    {
+     "path": "xtend-maraca/plan-runtime.d.ts",
+     "sha256": "07737eef3bb457ce776162e53211499bc1ef3df967c216e4dfb363e505809690"
+    },
+    {
+     "path": "xtend-maraca/plan-runtime.mjs",
+     "sha256": "a04f7d8b0ea295c3e6b25b0433e2cd658712168e30fb52a5f8cca7db671e0118"
+    },
+    {
+     "path": "xtend-maraca/plan-runtime.v3.d.ts",
+     "sha256": "5106ace2a56337c3d0cf923b025893a764ffdc2adb57e24a6b1e167c0cd45942"
+    },
+    {
+     "path": "xtend-maraca/plan-runtime.v4.d.ts",
+     "sha256": "d33cd3a46f7fb156fad32874f392c8790aa7b7aa009a9b5d10d0eb1fdbfb50a0"
+    },
+    {
+     "path": "xtend-maraca/plan-runtime.v5.d.ts",
+     "sha256": "736897403a4dfe0493990a5277aec0f1222fc649ab0ddd5b4061f1062503f506"
+    },
+    {
+     "path": "xtend-maraca/plan-runtime.v6.d.ts",
+     "sha256": "7b67cdeaba29fafe8512571ac9d05b0e04073c207b2b78fb8a2ff7593f98530d"
+    },
+    {
+     "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+     "sha256": "2e4b5d450ceb2fbc0a62d04b8c7f9f060e9c9875db2aa0719c60dea51ad036f6"
+    },
+    {
+     "path": "xtend-maraca/xtension-composition-runtime.mjs",
+     "sha256": "adcaa75c87fcb20bec7f8bfbdbbb0c2da11351baaf9afd301cf004006d7e5add"
+    }
+   ]
+  },
+  {
+   "familyId": "xtend.maraca.xtension-composition-port",
+   "profileSelections": {
+    "csr": "xtend.maraca.xtension-composition-port.v10",
+    "ssr": "xtend.maraca.xtension-composition-port.v11"
+   },
+   "currentVersion": 11,
+   "activeSchemaId": "xtend.maraca.xtension-composition-port.v11",
+   "versions": [
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": "sha256:083faf116e2414c51586cb14f3c19903ec6b3a452aec27085b64e994b4889323",
+     "schemaId": "xtend.maraca.xtension-composition-port.v1",
+     "version": 1
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.xtension-composition-port.v2",
+     "version": 2
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.xtension-composition-port.v3",
+     "version": 3
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.xtension-composition-port.v4",
+     "version": 4
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.xtension-composition-port.v5",
+     "version": 5
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.xtension-composition-port.v6",
+     "version": 6
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.xtension-composition-port.v7",
+     "version": 7
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.xtension-composition-port.v8",
+     "version": 8
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "deprecated"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.xtension-composition-port.v9",
+     "version": 9
+    },
+    {
+     "lifecycle": {
+      "rollout": "planned",
+      "status": "active"
+     },
+     "releasedFingerprintSetHash": null,
+     "schemaId": "xtend.maraca.xtension-composition-port.v10",
+     "version": 10
+    },
+    {
+     "schemaId": "xtend.maraca.xtension-composition-port.v11",
+     "version": 11,
+     "lifecycle": {
+      "status": "active",
+      "rollout": "planned"
+     },
+     "releasedFingerprintSetHash": null
+    }
+   ],
+   "tombstones": [],
+   "schemas": [
+    {
+     "schemaId": "xtend.maraca.xtension-composition-port.v1",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+      "symbol": "MaracaXTensionCompositionPort",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:28c82122611b5ec0a4bf95d414b7d1da0277296851e124815046ff63217b9f50"
+     ],
+     "authoritativeFingerprints": [
+      "sha256:28c82122611b5ec0a4bf95d414b7d1da0277296851e124815046ff63217b9f50"
+     ],
+     "releasedFingerprintSetHash": "sha256:083faf116e2414c51586cb14f3c19903ec6b3a452aec27085b64e994b4889323"
+    },
+    {
+     "schemaId": "xtend.maraca.xtension-composition-port.v2",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+      "symbol": "MaracaXTensionSSRCompositionPort",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:9b5ca00614523c56051b66e344d9ba7d72805c1c670beff8ef6932acddd5a7f1"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.xtension-composition-port.v3",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+      "symbol": "MaracaComponentXTensionCompositionPort",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:bfd346262048f2f14287a0e404cba9c388227fe4fa92f262f7c73bc55c960ff8"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.xtension-composition-port.v4",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+      "symbol": "MaracaScopedComponentPort",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:a0d86fa0805c57580e644fd7f9938bd96f4c9d2c9f4db214eb34b7e7168488e9"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.xtension-composition-port.v5",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+      "symbol": "MaracaScopedSSRPort",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:5b05b899478d4366b25714165ea69733fbb465d396fec2674218b3078526605f",
+      "sha256:a7a730c94c48407a08238db711e70e5733d630a5cc3300142447a7e59705dd6b"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.xtension-composition-port.v6",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+      "symbol": "ProjectionComponentPort",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:cd86c4f51d0b086dbae929129d7f610c8431f4f00dad472acd28f380e7cd391e"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.xtension-composition-port.v7",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+      "symbol": "NativeComponentPort",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:ed7e7508b595beaeda2686c8bf53391e9b31f2343362f7351bd448040d03c826"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.xtension-composition-port.v8",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+      "symbol": "LifecycleComponentPort",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:649370a87a2b078fb0c5c0f95d9b1a443557006cc7001ea40f8f34d00af4348f"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.xtension-composition-port.v9",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+      "symbol": "OrchestratedComponentPort",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:791e679d23f33225fdf3c50ec6a657f46ec52bc0153bc346902aefa3c738f98c"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.xtension-composition-port.v10",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+      "symbol": "ManagedComponentPort",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:e16f6ea53756869e6cb04b2b86c7eb4f9bdc290c22b21ee51cf89ca36211c4e1"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    },
+    {
+     "schemaId": "xtend.maraca.xtension-composition-port.v11",
+     "canonicalDefinition": {
+      "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+      "symbol": "MaracaRmtxSSRCompositionPort",
+      "definitionType": "typescript-declaration",
+      "role": "definition",
+      "visibility": "public"
+     },
+     "observedFingerprints": [
+      "sha256:af6d4864301f2251f5ef5e89d04cb95ad882809200a70c33fcba8c366388c438"
+     ],
+     "authoritativeFingerprints": [],
+     "releasedFingerprintSetHash": null
+    }
+   ],
+   "sources": [
+    {
+     "path": "development/rmtx-a06/automatic-composition.md",
+     "sha256": "c40e9d72d73b539e3627110fc4c8d1854d465a07a8a6afc82b69a21400babd45"
+    },
+    {
+     "path": "scripts/release/core-auth.cjs",
+     "sha256": "11910dc8ed3474f0fb34f2a444aece9bcbad936279a0bea6a4f0e5c88b1a699e"
+    },
+    {
+     "path": "scripts/release/core-evidence.cjs",
+     "sha256": "01b4235780eb2424c741edf84110a6fca839492f5a150598d803242e12fdaf56"
+    },
+    {
+     "path": "scripts/release/github.cjs",
+     "sha256": "3756ff465e6bfb9410b49183dc184c283caa9b7bfcfb6880a9b9c017e86decbc"
+    },
+    {
+     "path": "scripts/release/profile.cjs",
+     "sha256": "f7bc4ebd0b807349acccc1bf2b894464b1485020bb7670835d1152fd51e14ecb"
+    },
+    {
+     "path": "scripts/release/rmtx-core-evidence.cjs",
+     "sha256": "52c9837288551ba31e2a25853b4a1b338a315b6e75bef17be1250b44d5ef867d"
+    },
+    {
+     "path": "scripts/release/rmtx-imported-ci.cjs",
+     "sha256": "a2bbd396d86c11968d0eebc866cf984b335ebfa82aa46d27971af3aa436e9d13"
+    },
+    {
+     "path": "scripts/release/rmtx-qualification.cjs",
+     "sha256": "aa22f34da751338f7c409fbe0e82c739993aeb7fc48ae3c91242052f34dfc51c"
+    },
+    {
+     "path": "scripts/release/rmtx-release-contract.cjs",
+     "sha256": "5c51868b933498980bbd5853b1ed6dad84776474c15018c77ab47a9fa84f2bbf"
+    },
+    {
+     "path": "tests/types/rmtx_ssr_handoff.mts",
+     "sha256": "a2c9e8a8ce4c747023c7e7a214c2e88f682fc2f83a0322495a7fbb2d1a24f3a3"
+    },
+    {
+     "path": "tests/types/xtensions_integrated_composition.mts",
+     "sha256": "0e7de34ce7c4324143fabf822ac6c83aba229f90f9368ac5b65250311bd2b601"
+    },
+    {
+     "path": "tests/xtensions/native-composition-profile.test.cjs",
+     "sha256": "c350c61993e13372e0002af6b347d7b56949ae194486e34f9a516e52e4f2217d"
+    },
+    {
+     "path": "tests/xtensions/scoped-components.test.cjs",
+     "sha256": "2992845d16b99682d40b3be7e1e7da2143913233b48487ed63124f9bf9c664dc"
+    },
+    {
+     "path": "tools/schema-inventory/engine.cjs",
+     "sha256": "1ed3b4b4804e5a9dace2fd7267c981395fcd221f6fdb63c66ceec9fc1a496837"
+    },
+    {
+     "path": "tools/schema-inventory/rmtx-release-registration.cjs",
+     "sha256": "f1e202cab8a0b5bd9b1075bf48fe7acaf45f041b11eb7c6653ccfe8d14fc513f"
+    },
+    {
+     "path": "xtend-maraca/browser-composition-runtime.d.ts",
+     "sha256": "6cf7d2dcf19cdbff7ec48692cf15c7411b2c08134d03a4e4a09eb8ef1032281a"
+    },
+    {
+     "path": "xtend-maraca/browser-composition-runtime.mjs",
+     "sha256": "64be74d76654c82a6a2b8dece7c70223e060d30f2244686cbeed88fbc20a00a1"
+    },
+    {
+     "path": "xtend-maraca/native-lifecycle-ssr-runtime.d.ts",
+     "sha256": "1cf429795a9bca542f79ee2ea5fe7b98422ea3f2c3d4316a2ff6b47e30f1698d"
+    },
+    {
+     "path": "xtend-maraca/native-managed-integration.mjs",
+     "sha256": "19ae1230f8139b6a0d5bb9ab2d144b20e7a46518e15dc44a5224b183caef97b3"
+    },
+    {
+     "path": "xtend-maraca/native-managed-runtime.d.ts",
+     "sha256": "abc0de25e381552bead6bea66a8dd63a8463590be091ec0eba02c49725dd6f52"
+    },
+    {
+     "path": "xtend-maraca/native-managed-runtime.mjs",
+     "sha256": "22986b96d90e4b99827b2484eec3d7e27bcc60f7f39bc06e41b503fe8ce208d9"
+    },
+    {
+     "path": "xtend-maraca/native-managed-ssr-runtime.d.ts",
+     "sha256": "6c8f06e3bade80c4aee478ed90a7f45e6092411ebffafb114bf21ccd3ebceef5"
+    },
+    {
+     "path": "xtend-maraca/native-managed-ssr-runtime.mjs",
+     "sha256": "ef751cae55e54e25230e9507546ea8e2fd8e4a31173f7d5e7bf4abccb70fa325"
+    },
+    {
+     "path": "xtend-maraca/native-orchestration-integration.mjs",
+     "sha256": "cc195f30b72d0a62e1b8133d39aeb8b6b8c89ca1eac4dd5c1988095126cdc1cf"
+    },
+    {
+     "path": "xtend-maraca/native-orchestration-ssr-runtime.d.ts",
+     "sha256": "312a002cc493036b8377b1d8bc95fefe9f1e32c4736f4730526313e9694b2bda"
+    },
+    {
+     "path": "xtend-maraca/plan-runtime.d.ts",
+     "sha256": "07737eef3bb457ce776162e53211499bc1ef3df967c216e4dfb363e505809690"
+    },
+    {
+     "path": "xtend-maraca/plan-runtime.mjs",
+     "sha256": "a04f7d8b0ea295c3e6b25b0433e2cd658712168e30fb52a5f8cca7db671e0118"
+    },
+    {
+     "path": "xtend-maraca/xtension-composition-runtime.d.ts",
+     "sha256": "2e4b5d450ceb2fbc0a62d04b8c7f9f060e9c9875db2aa0719c60dea51ad036f6"
+    },
+    {
+     "path": "xtend-maraca/xtension-composition-runtime.mjs",
+     "sha256": "adcaa75c87fcb20bec7f8bfbdbbb0c2da11351baaf9afd301cf004006d7e5add"
+    }
+   ]
+  }
+ ]
+}

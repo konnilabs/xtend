@@ -130,7 +130,7 @@
     },
     {
       "file": "tools/rmt-language/semantic-graph.js",
-      "sha256": "c641e0675f0f327bf76728ad2da3bf3d4a7b84437ba11f4d9cbeb8752f871df2"
+      "sha256": "9553f23ebb2283afb3a3f57c4f73a125a70d43f3c332619fd58e6bb9b532c4a6"
     },
     {
       "file": "tools/rmt-language/vnext-compiler.d.ts",
@@ -138,7 +138,7 @@
     },
     {
       "file": "tools/rmt-language/vnext-compiler.js",
-      "sha256": "f6ce4b76cffaffa8a5c3261b131d6a9f74499a181ff4391ec205a985f9eda642"
+      "sha256": "ebf054eb7abaf839be7a609cce2e4c570e30a64effe69c1a96c98e96f8dc2071"
     },
     {
       "file": "tools/rmt-language/vnext-composition.js",
@@ -170,7 +170,7 @@
     },
     {
       "file": "xtend-maraca/plan-runtime.mjs",
-      "sha256": "d1e0cb46f64eb9e1c63d120a53df71d10f3c6dc54c5b450bec6dc9b81512e6c5"
+      "sha256": "a04f7d8b0ea295c3e6b25b0433e2cd658712168e30fb52a5f8cca7db671e0118"
     },
     {
       "file": "xtendrmt/contracts/portable-render.v2.json",
@@ -194,7 +194,7 @@
     },
     {
       "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-      "sha256": "7f80dc3f645869cfc13154852163dd0052dc43389045637c468b3816ba262389"
+      "sha256": "16d20952ebc15141588d42e6ac35462aba8bcc1f7914aecd5936e9790852f879"
     },
     {
       "file": "xtendrmt/rmt-event-routing-runtime.d.ts",
@@ -7791,7 +7791,7 @@
             "replace-children"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4162,
+          "line": 4201,
           "symbol": "validateCommitRequest"
         }
       ],
@@ -8024,7 +8024,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4178,
+          "line": 4217,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8033,7 +8033,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4178,
+          "line": 4217,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8042,7 +8042,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4185,
+          "line": 4224,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8051,7 +8051,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4185,
+          "line": 4224,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8060,7 +8060,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4197,
+          "line": 4236,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8069,7 +8069,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4238,
+          "line": 4277,
           "symbol": "createBindingCommitState"
         },
         {
@@ -8078,7 +8078,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4277,
+          "line": 4316,
           "symbol": "prepareDescriptor"
         },
         {
@@ -8087,7 +8087,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4277,
+          "line": 4316,
           "symbol": "prepareDescriptor"
         },
         {
@@ -8096,61 +8096,34 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4285,
+          "line": 4324,
           "symbol": "prepareDescriptor"
         },
         {
           "values": [
             "reconcile-children"
-          ],
-          "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4294,
-          "symbol": "prepareDescriptor"
-        },
-        {
-          "values": [
-            "reconcile-element"
-          ],
-          "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4306,
-          "symbol": "prepareDescriptor"
-        },
-        {
-          "values": [
-            "create-node"
-          ],
-          "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4323,
-          "symbol": "<anonymous>"
-        },
-        {
-          "values": [
-            "create-node"
-          ],
-          "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4332,
-          "symbol": "<anonymous>"
-        },
-        {
-          "values": [
-            "replace-children"
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
           "line": 4333,
-          "symbol": "<anonymous>"
+          "symbol": "prepareDescriptor"
         },
         {
           "values": [
-            "reconcile-children"
+            "reconcile-element"
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4334,
+          "line": 4345,
+          "symbol": "prepareDescriptor"
+        },
+        {
+          "values": [
+            "create-node"
+          ],
+          "dispatch": "operation",
+          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "line": 4362,
           "symbol": "<anonymous>"
         },
         {
@@ -8159,16 +8132,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4337,
-          "symbol": "<anonymous>"
-        },
-        {
-          "values": [
-            "create-node"
-          ],
-          "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4338,
+          "line": 4371,
           "symbol": "<anonymous>"
         },
         {
@@ -8177,7 +8141,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4347,
+          "line": 4372,
           "symbol": "<anonymous>"
         },
         {
@@ -8186,7 +8150,43 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4355,
+          "line": 4373,
+          "symbol": "<anonymous>"
+        },
+        {
+          "values": [
+            "create-node"
+          ],
+          "dispatch": "operation",
+          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "line": 4376,
+          "symbol": "<anonymous>"
+        },
+        {
+          "values": [
+            "create-node"
+          ],
+          "dispatch": "operation",
+          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "line": 4377,
+          "symbol": "<anonymous>"
+        },
+        {
+          "values": [
+            "replace-children"
+          ],
+          "dispatch": "operation",
+          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "line": 4386,
+          "symbol": "<anonymous>"
+        },
+        {
+          "values": [
+            "reconcile-children"
+          ],
+          "dispatch": "operation",
+          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "line": 4394,
           "symbol": "<anonymous>"
         }
       ],
@@ -18277,91 +18277,91 @@
           "name": "LEGACY_PLAN_RUNTIME_SCHEMA",
           "value": "xtend.maraca.plan-runtime.v3",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 5,
+          "line": 6,
           "symbol": "<anonymous>"
         },
         {
           "name": "PLAN_RUNTIME_SCHEMA",
           "value": "xtend.maraca.plan-runtime.v7",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 6,
+          "line": 7,
           "symbol": "<anonymous>"
         },
         {
           "name": "SSR_XTENSION_PLAN_RUNTIME_SCHEMA",
           "value": "xtend.maraca.plan-runtime.v9",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 7,
+          "line": 8,
           "symbol": "<anonymous>"
         },
         {
           "name": "SCOPED_COMPONENT_PLAN_RUNTIME_SCHEMA",
           "value": "xtend.maraca.plan-runtime.v11",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 8,
+          "line": 9,
           "symbol": "<anonymous>"
         },
         {
           "name": "COMPONENT_SSR_PLAN_RUNTIME_SCHEMA",
           "value": "xtend.maraca.plan-runtime.v12",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 9,
+          "line": 10,
           "symbol": "<anonymous>"
         },
         {
           "name": "RMTX_PLAN_RUNTIME_SCHEMA",
           "value": "xtend.maraca.plan-runtime.v13",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 10,
+          "line": 11,
           "symbol": "<anonymous>"
         },
         {
           "name": "NATIVE_RMTX_PLAN_RUNTIME_SCHEMA",
           "value": "xtend.maraca.plan-runtime.v14",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 11,
+          "line": 12,
           "symbol": "<anonymous>"
         },
         {
           "name": "LIFECYCLE_RMTX_PLAN_RUNTIME_SCHEMA",
           "value": "xtend.maraca.plan-runtime.v15",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 12,
+          "line": 13,
           "symbol": "<anonymous>"
         },
         {
           "name": "MANAGED_RMTX_PLAN_RUNTIME_SCHEMA",
           "value": "xtend.maraca.plan-runtime.v17",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 13,
+          "line": 14,
           "symbol": "<anonymous>"
         },
         {
           "name": "ORCHESTRATED_RMTX_PLAN_RUNTIME_SCHEMA",
           "value": "xtend.maraca.plan-runtime.v16",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 14,
+          "line": 15,
           "symbol": "<anonymous>"
         },
         {
           "name": "COMPONENT_XTENSION_PLAN_RUNTIME_SCHEMA",
           "value": "xtend.maraca.plan-runtime.v10",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 15,
+          "line": 16,
           "symbol": "<anonymous>"
         },
         {
           "name": "XTENSION_PLAN_RUNTIME_SCHEMA",
           "value": "xtend.maraca.plan-runtime.v8",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 16,
+          "line": 17,
           "symbol": "<anonymous>"
         },
         {
           "name": "DOM_COMMIT_SCHEMA",
           "value": "xtend.rmt.dom-commit-result.v1",
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 18,
+          "line": 19,
           "symbol": "<anonymous>"
         }
       ],
@@ -18377,7 +18377,7 @@
             "writer:change"
           ],
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 21,
+          "line": 22,
           "symbol": "<anonymous>"
         },
         {
@@ -18388,7 +18388,7 @@
             "hidden"
           ],
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 181,
+          "line": 182,
           "symbol": "<anonymous>"
         },
         {
@@ -18402,7 +18402,7 @@
             "invalid"
           ],
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 182,
+          "line": 183,
           "symbol": "<anonymous>"
         },
         {
@@ -18419,7 +18419,7 @@
             "will-change"
           ],
           "file": "xtend-maraca/plan-runtime.mjs",
-          "line": 183,
+          "line": 184,
           "symbol": "<anonymous>"
         }
       ],

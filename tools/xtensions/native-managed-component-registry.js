@@ -16,8 +16,9 @@ function createManagedNativeComponentRegistry(program, supplied = null) {
     const attributes=values?.attributes||{},properties=values?.properties||{};
     if(Object.hasOwn(attributes,'surface-id')&&attributes['surface-id']!==null&&attributes['surface-id']!==checked.binding.surfaceId)throw new TypeError('Native surface-id must retain the exact owning Surface instance.');
     if(Object.hasOwn(attributes,'manager-id')&&attributes['manager-id']!==null){
-      const owner=element?bridge.resolveManagedComponent(element)?.owner:supplied?.nativeRuntimeHost?.resolve?.(freeze(clone(checked.binding)),context)?.owner;
-      if(!owner||owner.documentId!==header.documentId||owner.surfaceId!==checked.binding.surfaceId||typeof owner.controllerId!=='string'||attributes['manager-id']!==owner.controllerId)throw new TypeError('Native manager-id must retain the actual owning Controller.');
+      const identity=!element&&typeof supplied?.nativeRuntimeHost?.inspectControllerIdentity==='function'?supplied.nativeRuntimeHost.inspectControllerIdentity():null;
+      const owner=element?bridge.resolveManagedComponent(element)?.owner:identity||supplied?.nativeRuntimeHost?.resolve?.(freeze(clone(checked.binding)),context)?.owner;
+      if(!owner||owner.documentId!==header.documentId||(!identity&&owner.surfaceId!==checked.binding.surfaceId)||typeof owner.controllerId!=='string'||attributes['manager-id']!==owner.controllerId)throw new TypeError('Native manager-id must retain the actual owning Controller.');
     }
     if(checked.component.tag==='x-surface-portal'){
       const surface=program.surfaces.find(row=>row.id===checked.declaration.surface),portal=(program.portals||[]).find(row=>row.id===surface?.portal);

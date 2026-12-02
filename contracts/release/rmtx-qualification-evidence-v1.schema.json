@@ -1,0 +1,318 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "xtend.release.rmtx-qualification-evidence.v1",
+  "title": "rmtx-qualification-evidence-v1",
+  "$comment": "Portable complete two-lane qualification producer structure. Authentication, unchanged ZIP/raw bytes, complete standard profile, source/catalog/run/lane equality, actual 47-role/120-target/53-case verification and existing source/authority/publish guards remain mandatory. Never release authorization.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "xtend.release.rmtx-qualification-evidence.v1"
+    },
+    "apiVersion": {
+      "const": "1.0.0"
+    },
+    "profile": {
+      "const": "rmtx-joint-release"
+    },
+    "sourceSha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "runAttempt": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        }
+      },
+      "required": [
+        "runId",
+        "runAttempt"
+      ],
+      "additionalProperties": true
+    },
+    "lanes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "node": {
+                "const": "24.18.0"
+              },
+              "archive": {
+                "const": "core-evidence/rmtx/24.18.0.zip"
+              },
+              "metadata": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "expired": {
+                    "const": false
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  },
+                  "workflow_run": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$"
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          }
+                        ]
+                      },
+                      "head_sha": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{40}$"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "head_sha"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "expired",
+                  "digest",
+                  "workflow_run"
+                ],
+                "additionalProperties": true
+              },
+              "execution": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "const": "core-evidence/rmtx/24.18.0/xtend-test-execution.json"
+                  },
+                  "integrity": {
+                    "type": "string",
+                    "pattern": "^sha512-[A-Za-z0-9+/]{86}==$"
+                  }
+                },
+                "required": [
+                  "file",
+                  "integrity"
+                ],
+                "additionalProperties": false
+              },
+              "binding": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "const": "core-evidence/rmtx/24.18.0/imported-ci-binding.json"
+                  },
+                  "integrity": {
+                    "type": "string",
+                    "pattern": "^sha512-[A-Za-z0-9+/]{86}==$"
+                  }
+                },
+                "required": [
+                  "file",
+                  "integrity"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "node",
+              "archive",
+              "metadata",
+              "execution",
+              "binding"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "node": {
+                "const": "26.5.0"
+              },
+              "archive": {
+                "const": "core-evidence/rmtx/26.5.0.zip"
+              },
+              "metadata": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      }
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "expired": {
+                    "const": false
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[a-f0-9]{64}$"
+                  },
+                  "workflow_run": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$"
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          }
+                        ]
+                      },
+                      "head_sha": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{40}$"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "head_sha"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "expired",
+                  "digest",
+                  "workflow_run"
+                ],
+                "additionalProperties": true
+              },
+              "execution": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "const": "core-evidence/rmtx/26.5.0/xtend-test-execution.json"
+                  },
+                  "integrity": {
+                    "type": "string",
+                    "pattern": "^sha512-[A-Za-z0-9+/]{86}==$"
+                  }
+                },
+                "required": [
+                  "file",
+                  "integrity"
+                ],
+                "additionalProperties": false
+              },
+              "binding": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "const": "core-evidence/rmtx/26.5.0/imported-ci-binding.json"
+                  },
+                  "integrity": {
+                    "type": "string",
+                    "pattern": "^sha512-[A-Za-z0-9+/]{86}==$"
+                  }
+                },
+                "required": [
+                  "file",
+                  "integrity"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "node",
+              "archive",
+              "metadata",
+              "execution",
+              "binding"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "node": {
+                "const": "24.18.0"
+              }
+            },
+            "required": [
+              "node"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "node": {
+                "const": "26.5.0"
+              }
+            },
+            "required": [
+              "node"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "apiVersion",
+    "profile",
+    "sourceSha",
+    "context",
+    "lanes"
+  ],
+  "additionalProperties": false
+}

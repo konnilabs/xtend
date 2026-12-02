@@ -1,4 +1,4 @@
-import { componentState, markManagedComponentClass } from './native-managed.js';
+import { componentState, markManagedComponentClass, isManagedComponent } from './native-managed.js';
 import { managedProfile } from './native-ui-profiles.js';
 import { createComponentStyle, componentNode } from './component-dom.js';
 import { xtendState } from './xtend-state.definition.js';
@@ -560,7 +560,7 @@ class XToggle extends HTMLElement {
     reportValidity() {
         this.syncFormValue();
         const valid = this.control.reportValidity();
-        if (!valid)
+        if (!valid && !isManagedComponent(this))
             this.handleInvalid();
         return valid;
     }
@@ -625,7 +625,10 @@ class XToggle extends HTMLElement {
         }
     }
     handleInvalid() {
-        this.setAttribute('invalid', '');
+        if (isManagedComponent(this))
+            this.syncFormValue();
+        else
+            this.setAttribute('invalid', '');
         this.dispatchEvent(new CustomEvent('toggle-invalid', {
             detail: {
                 checked: this.checked,
@@ -649,6 +652,14 @@ class XToggle extends HTMLElement {
     }
     syncFormValue() {
         this.control.setAttribute('aria-checked', String(this.checked));
+        if (isManagedComponent(this)) {
+            this.control.setCustomValidity('');
+            const invalid = this.control.willValidate && !this.control.validity.valid;
+            this.control.setAttribute('aria-invalid', String(this.hasAttribute('invalid') || invalid));
+            this.internalsRef?.setValidity?.(invalid ? { valueMissing: this.control.validity.valueMissing } : {}, invalid ? this.control.validationMessage : '');
+            this.internalsRef?.setFormValue(this.checked ? this.value : null);
+            return;
+        }
         if (this.hasAttribute('required') && !this.checked) {
             this.control.setCustomValidity('This toggle is required.');
             this.setAttribute('invalid', '');

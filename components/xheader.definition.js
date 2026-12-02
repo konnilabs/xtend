@@ -262,6 +262,11 @@ class XHeader extends HTMLElement {
     this._brandResizeObserver = null;
     this._brandObservedSlots = [];
     this._brandFitScheduled = false;
+    this._brandTrackingEpoch = 0;
+    this._brandMediaQueryCleanup = null;
+    this._menuProjectionCleanup = null;
+    this._menuProjectionEpoch = 0;
+    this._menuProjectionApproved = null;
     this._lastBrandFit = null;
     this._drawerTracking = false;
     this._suppressMenuOpenAttribute = false;
@@ -282,6 +287,7 @@ class XHeader extends HTMLElement {
   connectedCallback() {
     if (!this.id) this.id = `xheader-${Math.random().toString(36).slice(2, 10)}`;
     this._render();
+    this._startMenuProjectionTracking();
     this._syncResponsiveState();
     this._syncBrandPresentation({ source: "connected", emit: false });
     componentListen(this, window, "resize", this._onResize);
@@ -310,6 +316,7 @@ class XHeader extends HTMLElement {
     if (this._unsubscribeState) this._unsubscribeState();
     this._unsubscribeState = null;
     window.removeEventListener("resize", this._onResize);
+    this._stopMenuProjectionTracking();
     this._stopBrandTracking();
     this._teardownBurgerMenu();
     this._applyMenuModality(false);
@@ -322,6 +329,7 @@ class XHeader extends HTMLElement {
           if (this.id) this._syncState(true);
           return;
         }
+        if (name === "menu-breakpoint") this._startBrandTracking();
         this._syncResponsiveState();
         this._syncMenuPresentation({ source: "attribute" });
         if (name === "menu-mode") this._emitMenuConfigurationChange("menu-mode-changed", oldValue, newValue);
@@ -471,7 +479,7 @@ class XHeader extends HTMLElement {
           color: var(--header-fg);
           border: var(--xtend-header-border-width) solid var(--header-border);
           border-radius: var(--header-radius);
-          box-shadow: var(--header-shadow);
+          box-shadow: ${isManagedComponent(this) && !this.hasAttribute("shadow") ? "none" : "var(--header-shadow)"};
           backdrop-filter: blur(var(--header-blur));
           position: relative;
           top: 0;
@@ -981,10 +989,37 @@ class XHeader extends HTMLElement {
   _startBrandTracking() {
     if (!this.isConnected || !this.shadowRoot) return;
     this._stopBrandTracking();
+    const epoch = this._brandTrackingEpoch;
+    const context = getManagedContext(this);
+    if (context && (!context.isActive() || context.signal.aborted)) return;
+    const current = () => this._brandTrackingEpoch === epoch && this.isConnected
+      && (!context || getManagedContext(this) === context && !context.signal.aborted && context.isActive());
+    const view = this.ownerDocument?.defaultView;
+    const media = view?.matchMedia?.(`(max-width: ${this._resolveMenuBreakpoint()})`);
+    const responsiveChanged = () => {
+      if (!current()) return;
+      this._syncResponsiveState();
+      this._scheduleBrandPresentation("media-query");
+      this._positionMenu();
+    };
+    if (typeof media?.addEventListener === "function") {
+      media.addEventListener("change", responsiveChanged);
+      this._brandMediaQueryCleanup = () => media.removeEventListener("change", responsiveChanged);
+    } else if (typeof media?.addListener === "function") {
+      media.addListener(responsiveChanged);
+      this._brandMediaQueryCleanup = () => media.removeListener(responsiveChanged);
+    }
     const header = this.shadowRoot.querySelector("header");
     const brand = this.shadowRoot.querySelector(".title");
     if (typeof ResizeObserver === "function" && header && brand) {
-      this._brandResizeObserver = new ResizeObserver(() => this._scheduleBrandPresentation("resize-observer"));
+      this._brandResizeObserver = new ResizeObserver(() => {
+        if (!current()) return;
+        // Managed headers scope window listeners to their owner. Observe their
+        // actual local geometry so viewport changes still update presentation.
+        this._syncResponsiveState();
+        this._positionMenu();
+        this._scheduleBrandPresentation("resize-observer");
+      });
       this._brandResizeObserver.observe(header);
       this._brandResizeObserver.observe(brand);
     }
@@ -992,12 +1027,16 @@ class XHeader extends HTMLElement {
     this._brandObservedSlots.forEach((slot) => slot.addEventListener("slotchange", this._onBrandSlotChange));
     if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        if (this.isConnected) this._scheduleBrandPresentation("fonts-ready");
+        if (current()) this._scheduleBrandPresentation("fonts-ready");
       }).catch(() => {});
     }
     this._scheduleBrandPresentation("tracking-start");
   }
   _stopBrandTracking() {
+    this._brandTrackingEpoch += 1;
+    this._brandFitScheduled = false;
+    this._brandMediaQueryCleanup?.();
+    this._brandMediaQueryCleanup = null;
     if (this._brandResizeObserver) this._brandResizeObserver.disconnect();
     this._brandResizeObserver = null;
     this._brandObservedSlots.forEach((slot) => slot.removeEventListener("slotchange", this._onBrandSlotChange));
@@ -1006,9 +1045,12 @@ class XHeader extends HTMLElement {
   _scheduleBrandPresentation(source = "layout") {
     if (this._brandFitScheduled) return;
     this._brandFitScheduled = true;
+    const epoch = this._brandTrackingEpoch;
+    const context = getManagedContext(this);
     const run = () => {
+      if (epoch !== this._brandTrackingEpoch) return;
       this._brandFitScheduled = false;
-      if (this.isConnected) this._syncBrandPresentation({ source });
+      if (this.isConnected && (!context || getManagedContext(this) === context && !context.signal.aborted && context.isActive())) this._syncBrandPresentation({ source });
     };
     if (typeof queueMicrotask === "function") queueMicrotask(run);
     else Promise.resolve().then(run);
@@ -1059,6 +1101,8 @@ class XHeader extends HTMLElement {
       fits: requiredWidth <= availableWidth
     };
 
+    const context = getManagedContext(this);
+    if (presentation !== previousPresentation && context && !context.isApplyingUpdate?.() && this._menuProjectionApproved) this._menuProjectionApproved.brand = presentation;
     if (presentation !== previousPresentation && options.emit !== false) {
       this.dispatchEvent(new CustomEvent("header-brand-visibility-changed", {
         detail: {
@@ -1268,8 +1312,44 @@ class XHeader extends HTMLElement {
     if (body.dataset[key] === lease.token) delete body.dataset[key];
     XHEADER_MENU_MODALITY_OWNERS.delete(body);
   }
+  _startMenuProjectionTracking() {
+    this._stopMenuProjectionTracking();
+    const context = getManagedContext(this);
+    const port = context?.projectionCommitPortV1;
+    if (!port || port.schema !== "xtend.rmt.native-projection-commit-port.v1" || port.apiVersion !== "1.0.0") return;
+    const epoch = this._menuProjectionEpoch;
+    let approved = { mode: this.getAttribute("menu-mode"), placement: this.getAttribute("menu-placement"), brand: this.hasAttribute("logo-only") ? "logo-only" : "logo-title" };
+    this._menuProjectionApproved = approved;
+    this._menuProjectionCleanup = port.subscribe(() => {
+      if (!context.isActive() || context.signal.aborted || getManagedContext(this) !== context) return;
+      const next = { mode: this.getAttribute("menu-mode"), placement: this.getAttribute("menu-placement"), brand: this.hasAttribute("logo-only") ? "logo-only" : "logo-title" };
+      const previous = approved; approved = next; this._menuProjectionApproved = next;
+      const signal = context.activitySignal || context.signal;
+      if (previous.brand !== next.brand) queueMicrotask(() => {
+        if (epoch !== this._menuProjectionEpoch || signal.aborted || !context.isActive() || getManagedContext(this) !== context
+          || (this.hasAttribute("logo-only") ? "logo-only" : "logo-title") !== next.brand) return;
+        this.dispatchEvent(new CustomEvent("header-brand-visibility-changed", { detail: { ...this.snapshot(), previousPresentation: previous.brand, source: "model-projection" }, bubbles: true, composed: true }));
+      });
+      for (const [field, attribute, type] of [["mode", "menu-mode", "menu-mode-changed"], ["placement", "menu-placement", "menu-placement-changed"]]) {
+        if (previous[field] === next[field]) continue;
+        // Emit only after a successful Model projection, with the same active
+        // owner and still-current value. Rejected setters grant no completion.
+        queueMicrotask(() => {
+          if (epoch !== this._menuProjectionEpoch || signal.aborted || !context.isActive()
+            || getManagedContext(this) !== context || this.getAttribute(attribute) !== next[field]) return;
+          this._emitMenuConfigurationChange(type, previous[field], next[field]);
+        });
+      }
+    });
+  }
+  _stopMenuProjectionTracking() {
+    this._menuProjectionEpoch += 1;
+    this._menuProjectionCleanup?.();
+    this._menuProjectionCleanup = null;
+    this._menuProjectionApproved = null;
+  }
   _emitMenuConfigurationChange(type, oldValue, newValue) {
-    if (!this.isConnected) return;
+    if (!this.isConnected || getManagedContext(this)?.isApplyingUpdate?.()) return;
     this.dispatchEvent(new CustomEvent(type, {
       detail: {
         ...this.snapshot(),
@@ -1298,14 +1378,20 @@ class XHeader extends HTMLElement {
     logoContainer.style.width = size.endsWith("px") ? size : size + "px";
     logoContainer.style.height = size.endsWith("px") ? size : size + "px";
     if (src) {
-      const img = document.createElement("img");
+      const img = this.ownerDocument.createElement("img");
+      const context = getManagedContext(this), signal = context?.activitySignal || context?.signal;
+      const current = () => !context || this.isConnected && getManagedContext(this) === context && context.isActive() && !signal.aborted
+        && this.shadowRoot.querySelector(".logo-container") === logoContainer && logoContainer.contains(img) && this.getAttribute("src") === src;
       img.src = src;
       img.alt = "Logo";
       img.style.width = "100%";
       img.style.height = "100%";
       img.style.objectFit = "contain";
-      img.onload = () => this.dispatchEvent(new CustomEvent("logo-loaded", { bubbles: true, composed: true }));
+      img.onload = () => {
+        if (current()) this.dispatchEvent(new CustomEvent("logo-loaded", { ...(context ? { detail: { src } } : {}), bubbles: true, composed: true }));
+      };
       img.onerror = () => {
+        if (!current()) return;
         console.error("Failed to load logo image.");
         logoContainer.innerHTML = "<span>Logo</span>";
       };

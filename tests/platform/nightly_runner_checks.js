@@ -237,11 +237,16 @@ async function runNightlyRunnerChecks({ check, temp, identity, rootDir }) {
     assert(catalog.profiles['ci-nightly'].requireNoSkips);
     assert(catalog.ci['ci-nightly'].additionalChecks.every(check=>check.advisory===false));
     const workflow=fs.readFileSync(path.join(rootDir,'.github/workflows/xtend-nightly-build.yml'),'utf8');
-    assert(!workflow.includes('install_erp'));assert(!workflow.includes('--verify '));
+    assert(!workflow.includes('install_erp'));
+    const mainJob = workflow.split('  nightly-build:\n')[1].split(/\n  [\w-]+:\n/)[0];
+    assert(!mainJob.includes('--verify '), 'The bounded legacy Nightly phase still executes its suite plan once');
+    const rmtxProducer = workflow.split('  rmtx-release-acceptance:\n')[1].split(/\n  [\w-]+:\n/)[0];
+    assert.equal((workflow.match(/--verify /g)||[]).length, 1, 'Only the separate actual RMTX producer re-verifies its execution');
+    assert(rmtxProducer.includes('--verify rmtx-joint-release'));
     assert.equal((workflow.match(/nightly.js phase full_release/g)||[]).length,1);
     assert(workflow.includes('runs-on: ubuntu-24.04'));
     const jobs=workflow.slice(workflow.indexOf('\njobs:\n')).split(/\n  [\w-]+:\n/).slice(1);
-    assert.equal(jobs.length,3);
+    assert.equal(jobs.length,4);
     for(const job of jobs){
       const setup=job.indexOf('uses: actions/setup-node@');
       const configure=job.indexOf('name: Configure npm download cache');

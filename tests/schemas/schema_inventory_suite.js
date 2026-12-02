@@ -834,6 +834,18 @@ function familyVersionSchemaIds(family) {
 function validateSchemaFamilies(inventory, entries) {
   if (!Array.isArray(inventory && inventory.schemaFamilies)) return ['schemaFamilies must be an array'];
   const issues = [];
+  let coreUnreleasedRegistration = null;
+  if (coreContext) {
+    try {
+      // Only the original branded context and its own scanner may authenticate
+      // the exact reviewed supplement. Pure relation results and caller options
+      // are not authority for otherwise forbidden multi-current families.
+      require('../../scripts/release/core-source.cjs').assertCoreSchemaContext(coreContext);
+      coreUnreleasedRegistration = coreContext.scanner.assertCoreUnreleasedContracts(
+        inventory, coreContext.scan, sourceProvider
+      );
+    } catch (error) { issues.push(`Authenticated Core family registration: ${error.message}`); }
+  }
   const entryById = new Map(entries.filter(isRecord).map((entry) => [entry.schemaId, entry]));
   const entriesByFamily = new Map();
   entries.filter(isRecord).forEach((entry) => {
@@ -872,10 +884,26 @@ function validateSchemaFamilies(inventory, entries) {
     }
     const managedEntries = actualEntries.filter((entry) => entry.aliasOf === null);
     const active = managedEntries.filter((entry) => entry.lifecycle && entry.lifecycle.status === 'active');
-    if (!profileFamily && managedEntries.length > 0 && active.length !== 1) {
+    const reviewedCoreCoexistence = family.familyId === 'xtend.release.core-evidence'
+      && coreUnreleasedRegistration !== null
+      && coreUnreleasedRegistration.schemaIds.includes('xtend.release.core-evidence.v2');
+    const reviewedRuntimeProfile = coreUnreleasedRegistration?.runtimeProfiles?.find(
+      (selection) => selection.familyId === family.familyId
+    );
+    const reviewedActiveIds = reviewedCoreCoexistence
+      ? ['xtend.release.core-evidence.v1', 'xtend.release.core-evidence.v2']
+      : reviewedRuntimeProfile ? Object.values(reviewedRuntimeProfile.profileSelections) : null;
+    const reviewedCoexistence = reviewedActiveIds !== null
+      && sameStringSet(active.map((entry) => entry.schemaId), reviewedActiveIds);
+    if (!profileFamily && managedEntries.length > 0 && active.length !== 1 && !reviewedCoexistence) {
       issues.push(`${label} must have exactly one current non-alias schema`);
     }
     const activeEntry = entryById.get(family.activeSchemaId);
+    const reviewedCurrentId = reviewedCoreCoexistence ? 'xtend.release.core-evidence.v2'
+      : reviewedRuntimeProfile?.profileSelections.ssr;
+    if (reviewedCurrentId && family.activeSchemaId !== reviewedCurrentId) {
+      issues.push(`${label}.activeSchemaId must identify the authenticated current profile schema`);
+    }
     if (!profileFamily && (!activeEntry || activeEntry.familyId !== family.familyId
       || managedEntries.length > 0 && (activeEntry.aliasOf !== null
         || !activeEntry.lifecycle || activeEntry.lifecycle.status !== 'active'))) {

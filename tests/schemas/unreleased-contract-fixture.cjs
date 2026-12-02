@@ -11,6 +11,8 @@ const profile = ['xtend', 'npm', 'core-only', 'v1'].join('.');
 const ids = ['artifact.v2', 'canary.v2', 'core-evidence.v1'].map(name => ['xtend', 'release', name].join('.'));
 const candidateIds = [1, 2].map(version => ['xtend', 'product-candidates', 'v' + version].join('.'));
 const maracaIds = ['build-config', 'tune-report'].map(name => ['xtend', 'maraca', name, 'v1'].join('.'));
+const supplement = require('../../tools/schema-inventory/rmtx-release-registration.cjs');
+const supplementIds = supplement.specs.map(row => row.schemaId).filter(id => scan.entries.some(row => row.schemaId === id));
 const inventoryFile = 'tests/schemas/core-release-inventory.json';
 const policyFile = 'scripts/release/core-projection-policy.json';
 const decisionFile = 'development/core-release-authority-decision.json';
@@ -27,7 +29,7 @@ const validators = [
 ];
 function reviewedFixtureData() {
   const inventory = read(inventoryFile), candidate = read(candidateFile), decision = read(decisionFile), policy = read(policyFile);
-  for (const id of [...candidateIds, ...ids, ...maracaIds]) {
+  for (const id of [...candidateIds, ...ids, ...maracaIds, ...supplementIds]) {
     const target = entry(inventory, id), observed = entry(scan, id);
     target.shapeFingerprints = structuredClone(observed.shapeFingerprints);
     target.canonicalDefinition = structuredClone(observed.canonicalDefinition);
@@ -67,7 +69,14 @@ function reviewedFixtureData() {
         authoritativeFingerprints: current.shapePolicy.authoritativeFingerprints,
         releasedFingerprintSetHash: null};
     })};
-  return {inventory, candidate, decision, policy, overrides: {}};
+  const overrides = {};
+  if (supplementIds.length) {
+    // Explicit controlled unit relation fixture, never a productive review.
+    const reviewedSupplement = supplement.draft({inventory,scan,readCurrent:file=>fs.readFileSync(path.join(root,file))});
+    reviewedSupplement.status = 'reviewed-current-source';
+    overrides[supplement.FILE] = data(reviewedSupplement);
+  }
+  return {inventory, candidate, decision, policy, overrides};
 }
 function create(t, mutate = () => {}, {pending = false, current = false} = {}) {
   const folder = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'core-unreleased-contract-')));

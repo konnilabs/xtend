@@ -1,4 +1,4 @@
-import type { XtendCustomEventMap, XtendLayoutDisplayMediaUxProfile, XtendPublicEventContract } from './xtend-public-types';
+import type { XtendCustomEventMap, XtendLayoutDisplayMediaUxProfile, XtendPublicEventContract } from './xtend-public-types.js';
 
 export type XMasonryAttributeName = 'columns' | 'gap' | 'save-positions';
 export type XMasonryEventName = 'masonry-layout';
@@ -28,6 +28,7 @@ export interface XMasonryElement extends HTMLElement {
 
   snapshot(): XMasonrySnapshot;
   addEventListener<K extends keyof XMasonryEventMap>(type: K, listener: (event: XMasonryEventMap[K]) => void, options?: boolean | AddEventListenerOptions): void;
+  addEventListener(type: string, listener: EventListenerOrEventListenerObject | null, options?: boolean | AddEventListenerOptions): void;
 }
 
 declare global {

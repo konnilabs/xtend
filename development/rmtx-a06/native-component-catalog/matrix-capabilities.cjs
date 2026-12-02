@@ -23,7 +23,7 @@ const runtimeRequests = Object.freeze({
   'x-masonry': ['layout.bind'],
   'x-menu': ['focus.request'],
   'x-modal': ['overlay.acquire', 'resource.image'],
-  'x-player': ['media.request'],
+  'x-player': ['media.request','resource.media'],
   'x-popover': ['overlay.acquire'],
   'x-progress': [],
   'x-radio': ['focus.request'],

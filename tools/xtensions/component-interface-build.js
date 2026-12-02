@@ -37,8 +37,13 @@ async function captureComponentInterfaces({ rootDir, interfaces }, providerGraph
   if (providerGraph.schema !== 'xtend.maraca.xtension-composition-manifest.v2' || typeof providerGraph.capture !== 'function') throw new TypeError('An explicit v2 provider graph capture port is required.');
   const providers = records.map(({ definition: value }) => ({ id: value.providerId, framework: value.framework, version: value.componentVersion,
     entry: { module: value.entry.module, exportName: value.entry.exportName }, integrity: { sha256: value.entry.sha256 }, peers: value.peers }));
+  // Provider identity order and local file order are independent. Preserve the
+  // existing provider/record order; the strict graph contract pins paths canonically.
   const graph = await providerGraph.capture(rootDir, { schema: providerGraph.schema, providers,
-    modules: providers.map(provider => ({ module: provider.entry.module, sha256: provider.integrity.sha256 })) });
+    // Module provenance is canonically ordered by local path independently of
+    // provider IDs and the caller's interface order. Keep the graph guard strict.
+    modules: providers.map(provider => ({ module: provider.entry.module, sha256: provider.integrity.sha256 }))
+      .sort((left, right) => left.module < right.module ? -1 : left.module > right.module ? 1 : 0) });
   // v1 component capture is deliberately a single function module per provider.
   // The wider A04 provider graph remains a separate unchanged contract.
   if (graph.modules.some(module => module.imports.length)) throw new TypeError('Component interface build v1 requires self-contained provider factory modules.');

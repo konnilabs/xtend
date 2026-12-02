@@ -4,7 +4,7 @@ const path = require('node:path');
 const REQUIRED = ['rmtx', 'xtensions-2'];
 const covered = version => /^0\.9\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/u.test(version);
 
-function evaluateFeatureScope(rootDir = path.resolve(__dirname, '../..'), options = {}) {
+function evaluateLegacyFeatureScope(rootDir = path.resolve(__dirname, '../..'), options = {}) {
   const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json')));
   const plan = JSON.parse(fs.readFileSync(path.join(rootDir, 'scripts/release/feature-scope.json')));
   const errors = [], blockers = [];
@@ -58,6 +58,12 @@ function evaluateFeatureScope(rootDir = path.resolve(__dirname, '../..'), option
   return { schema: 'xtend.release.feature-readiness.v2', targetVersion: plan.targetVersion, applicable: covered(version),
     state: plan.state, planValid: errors.length === 0, ready: errors.length === 0 && blockers.length === 0,
     errors, blockers, features: features.map(({ id, name, status, required, targetVersion }) => ({ id, name, status, required, targetVersion })) };
+}
+function evaluateFeatureScope(rootDir = path.resolve(__dirname, '../..'), options = {}) {
+  const plan = JSON.parse(fs.readFileSync(path.join(rootDir, 'scripts/release/feature-scope.json')));
+  return plan.schema === 'xtend.release.feature-scope.v3'
+    ? require('./rmtx-qualification.cjs').evaluateFeatureScopeV3(rootDir, plan, options)
+    : evaluateLegacyFeatureScope(rootDir, options);
 }
 function assertReleaseFeaturePlan(rootDir, options = {}) {
   const version = options.version || JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'))).version;

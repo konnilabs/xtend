@@ -31,6 +31,14 @@ function validateRmtxSSRRuntimeReport(report, node = process.version) {
 function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
   const id = browser ? 'xtensions-runtime-browser' : 'xtensions-runtime';
   const context = createSuiteContext({id,label:`Actual XTensions ${browser ? 'Chromium' : 'jsdom'} acceptance`});
+  const rawReports = Object.create(null);
+  const readRaw = file => {
+    const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const name = path.basename(file);
+    if (Object.hasOwn(rawReports, name)) throw Error('Duplicate actual runtime raw report: ' + name);
+    rawReports[name] = { canonicalSha256: require('node:crypto').createHash('sha256').update(JSON.stringify(raw)).digest('hex'), raw };
+    return raw;
+  };
   try {
     const artifact = path.join(rootDir,'.xtend-test-results',`xtend-${id}-report.json`);
     fs.mkdirSync(path.dirname(artifact),{recursive:true});
@@ -43,7 +51,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
     }
     const output = npmCommand(['run',browser ? 'test:xtensions-runtime:browser' : 'test:xtensions-runtime','--','--report',artifact],{cwd:rootDir,env,encoding:'utf8',timeout:90000,maxBuffer:16*1024*1024});
     console.log(output);
-    const report = JSON.parse(fs.readFileSync(artifact,'utf8'));
+    const report = readRaw(artifact);
     context.assert(report.ok === true && report.failed.length === 0 && report.passed.length >= 341,'Complete real adapter acceptance, including compiled A02.2 state bindings and retained safeguards, passes');
     context.assert(report.passed.filter((name) => name.startsWith('A02:')).length >= 12,'A02 executes the two-instance, typed intent and lifecycle reference in the actual environment');
     context.assert(report.passed.filter((name) => name.startsWith('A02.2:')).length >= 9,'Compiled Classic/Maraca state binding reference and lifecycle guards execute in the actual environment');
@@ -72,7 +80,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
     fs.rmSync(scopedArtifact,{force:true});
     const scopedExecution=spawnSync(process.execPath,['development/rmtx-a06/scoped-test.cjs',...(browser?['--browser']:[]),'--output',scopedArtifact],{cwd:rootDir,env,encoding:'utf8',timeout:120000,maxBuffer:16*1024*1024});
     context.assert(!scopedExecution.error&&scopedExecution.status===0,`Actual component key scopes pass: ${scopedExecution.stderr||scopedExecution.stdout||scopedExecution.error||''}`);
-    const scoped=JSON.parse(fs.readFileSync(scopedArtifact,'utf8'));
+    const scoped=readRaw(scopedArtifact);
     context.assert(scoped.schema==='xtend.xtensions.component-scope-acceptance.v1'&&scoped.passed&&scoped.node===process.version&&scoped.cases>=6&&scoped.mode===(browser?'chromium-sealed-native-esm':'jsdom-native-esm')&&(!browser||Boolean(scoped.browserVersion)&&scoped.pageErrors.length===0)&&scoped.typedKeyScopes&&scoped.ssrAcceptancePerformed===false,'Nested typed component scopes, lifetime and State paths are independently required');
     const rmtxArtifact = path.join(rootDir, '.xtend-test-results', `xtend-rmtx-frontend-runtime-${browser ? 'browser' : 'node'}-report.json`);
     fs.rmSync(rmtxArtifact, { force: true });
@@ -80,7 +88,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       cwd: rootDir, env, encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024
     });
     context.assert(!rmtxExecution.error && rmtxExecution.status === 0, `Actual productive RMTX frontend acceptance passes: ${rmtxExecution.stderr || rmtxExecution.stdout || rmtxExecution.error || ''}`);
-    const rmtx = JSON.parse(fs.readFileSync(rmtxArtifact, 'utf8'));
+    const rmtx = readRaw(rmtxArtifact);
     context.assert(rmtx.schema === 'xtend.rmtx.frontend-runtime-acceptance.v1' && rmtx.passed && rmtx.node === process.version && rmtx.cases >= 8
       && rmtx.mode === (browser ? 'chromium-sealed-native-esm' : 'jsdom-native-esm')
       && (!browser || Boolean(rmtx.browserVersion) && rmtx.pageErrors.length === 0)
@@ -94,7 +102,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       cwd: rootDir, env, encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024
     });
     context.assert(!selectorExecution.error && selectorExecution.status === 0, `Actual RMTX selector/action/provider acceptance passes: ${selectorExecution.stderr || selectorExecution.stdout || selectorExecution.error || ''}`);
-    const selector = JSON.parse(fs.readFileSync(selectorArtifact, 'utf8'));
+    const selector = readRaw(selectorArtifact);
     context.assert(selector.schema === 'xtend.rmtx.selector-runtime-acceptance.v1' && selector.passed && selector.node === process.version && selector.cases >= 11
       && selector.mode === (browser ? 'chromium-sealed-native-esm' : 'jsdom-native-esm')
       && (!browser || Boolean(selector.browserVersion) && selector.pageErrors.length === 0)
@@ -110,7 +118,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       cwd: rootDir, env, encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024
     });
     context.assert(!keyedExecution.error && keyedExecution.status === 0, `Actual RMTX typed host-scope acceptance passes: ${keyedExecution.stderr || keyedExecution.stdout || keyedExecution.error || ''}`);
-    const keyed = JSON.parse(fs.readFileSync(keyedArtifact, 'utf8'));
+    const keyed = readRaw(keyedArtifact);
     context.assert(keyed.schema === 'xtend.rmtx.keyed-runtime-acceptance.v1' && keyed.passed && keyed.node === process.version && keyed.cases >= 9
       && keyed.mode === (browser ? 'chromium-sealed-native-esm' : 'jsdom-native-esm')
       && (!browser || Boolean(keyed.browserVersion) && keyed.pageErrors.length === 0)
@@ -129,7 +137,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       cwd: rootDir, env, encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024
     });
     context.assert(!orchestrationExecution.error && orchestrationExecution.status === 0, `Actual RMTX inline orchestration acceptance passes: ${orchestrationExecution.stderr || orchestrationExecution.stdout || orchestrationExecution.error || ''}`);
-    const orchestration = JSON.parse(fs.readFileSync(orchestrationArtifact, 'utf8'));
+    const orchestration = readRaw(orchestrationArtifact);
     context.assert(orchestration.schema === 'xtend.rmtx.orchestration-runtime-acceptance.v1' && orchestration.passed && orchestration.node === process.version && orchestration.cases >= 12
       && orchestration.mode === (browser ? 'chromium-sealed-native-esm' : 'jsdom-native-esm')
       && (!browser || Boolean(orchestration.browserVersion) && orchestration.pageErrors.length === 0)
@@ -153,7 +161,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       cwd: rootDir, env, encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024
     });
     context.assert(!nativeExecution.error && nativeExecution.status === 0, `Actual RMTX native HTML View acceptance passes: ${nativeExecution.stderr || nativeExecution.stdout || nativeExecution.error || ''}`);
-    const native = JSON.parse(fs.readFileSync(nativeArtifact, 'utf8'));
+    const native = readRaw(nativeArtifact);
     context.assert(native.schema === 'xtend.rmtx.native-view-runtime-acceptance.v1' && native.passed && native.node === process.version && native.cases >= 20
       && native.mode === (browser ? 'chromium-sealed-native-esm' : 'jsdom-native-esm')
       && (!browser || Boolean(native.browserVersion) && native.pageErrors.length === 0)
@@ -174,7 +182,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       cwd: rootDir, env, encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024
     });
     context.assert(!lifecycleExecution.error && lifecycleExecution.status === 0, `Actual RMTX lifecycle admission passes: ${lifecycleExecution.stderr || lifecycleExecution.stdout || lifecycleExecution.error || ''}`);
-    const lifecycle = JSON.parse(fs.readFileSync(lifecycleArtifact, 'utf8'));
+    const lifecycle = readRaw(lifecycleArtifact);
     context.assert(lifecycle.schema === 'xtend.rmtx.native-lifecycle-runtime-acceptance.v1' && lifecycle.passed && lifecycle.node === process.version && lifecycle.cases >= 8
       && lifecycle.mode === (browser ? 'chromium-sealed-native-esm' : 'jsdom-native-esm')
       && (!browser || Boolean(lifecycle.browserVersion) && lifecycle.pageErrors.length === 0)
@@ -190,7 +198,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       cwd:rootDir, env, encoding:'utf8', timeout:180000, maxBuffer:16*1024*1024
     });
     context.assert(!orchestratedExecution.error && orchestratedExecution.status === 0, `Actual Source7 native orchestration passes: ${orchestratedExecution.stderr || orchestratedExecution.stdout || orchestratedExecution.error || ''}`);
-    const orchestrated = JSON.parse(fs.readFileSync(orchestratedArtifact, 'utf8'));
+    const orchestrated = readRaw(orchestratedArtifact);
     context.assert(orchestrated.schema === 'xtend.rmtx.native-orchestration-runtime-acceptance.v1' && orchestrated.passed && orchestrated.node === process.version && orchestrated.cases >= 9
       && orchestrated.mode === (browser ? 'chromium-sealed-native-esm' : 'jsdom-native-esm') && (!browser || Boolean(orchestrated.browserVersion) && orchestrated.pageErrors.length === 0)
       && orchestrated.compileChecks?.passed === true && orchestrated.compileChecks.checks >= 10
@@ -206,7 +214,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       cwd:rootDir, env, encoding:'utf8', timeout:300000, maxBuffer:16*1024*1024
     });
     context.assert(!managedExecution.error && managedExecution.status === 0, `Actual Source8 managed catalog acceptance passes: ${managedExecution.stderr || managedExecution.stdout || managedExecution.error || ''}`);
-    const managed = JSON.parse(fs.readFileSync(managedArtifact, 'utf8'));
+    const managed = readRaw(managedArtifact);
     context.assert(managed.schema === 'xtend.rmtx.native-managed-runtime-acceptance.v1' && managed.passed && managed.node === process.version && managed.cases === 12
       && managed.mode === (browser ? 'chromium-sealed-native-esm' : 'jsdom-native-esm') && (!browser || Boolean(managed.browserVersion) && managed.pageErrors.length === 0)
       && managed.compileChecks?.passed === true && managed.compileChecks.checks === 10
@@ -225,7 +233,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
         cwd:rootDir, env, encoding:'utf8', timeout:300000, maxBuffer:16*1024*1024
       });
       context.assert(!uiExecution.error && uiExecution.status === 0, `Actual catalog Chromium functional cases pass: ${uiExecution.stderr || uiExecution.stdout || uiExecution.error || ''}`);
-      const ui = JSON.parse(fs.readFileSync(uiArtifact, 'utf8'));
+      const ui = readRaw(uiArtifact);
       context.assert(ui.schema === 'xtend.rmtx.native-catalog-browser-acceptance.v1' && ui.passed === true && ui.node === process.version
         && Boolean(ui.browserVersion) && ui.pageErrors.length === 0 && ui.acceptedForRelease === false
         && Object.entries({ui:61,renderer:8,demo:1,platform:9,services:7}).every(([id,count]) => {
@@ -239,7 +247,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
         cwd:rootDir,env,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024
       });
       context.assert(!coldExecution.error&&coldExecution.status===0,`Actual cold catalog constructors pass: ${coldExecution.stderr||coldExecution.stdout||coldExecution.error||''}`);
-      const cold=JSON.parse(fs.readFileSync(coldArtifact,'utf8'));
+      const cold=readRaw(coldArtifact);
       const uiTags=JSON.parse(fs.readFileSync(path.join(rootDir,'tools/rmt-language/rmtx-native-components-v2.json'),'utf8')).components.filter(row=>row.role==='ui').map(row=>row.tag).sort();
       context.assert(cold.schema==='xtend.rmtx.native-cold-registry-browser-acceptance.v1'&&cold.passed&&cold.node===process.version&&Boolean(cold.browserVersion)
         &&cold.pageErrors.length===0&&cold.unexpectedRequests.length===0&&cold.sourceHashesStable===true&&cold.acceptedForRelease===false
@@ -252,7 +260,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       const componentSSRArtifact=path.join(rootDir,'.xtend-test-results','xtend-component-ssr-report.json');fs.rmSync(componentSSRArtifact,{force:true});
       const execution=spawnSync(process.execPath,['development/rmtx-a06/scoped-ssr-test.cjs','--output',componentSSRArtifact],{cwd:rootDir,env,encoding:'utf8',timeout:180000,maxBuffer:16*1024*1024});
       context.assert(!execution.error&&execution.status===0,`Actual component SSR v2 passes: ${execution.stderr||execution.stdout||execution.error||''}`);
-      const result=JSON.parse(fs.readFileSync(componentSSRArtifact,'utf8'));
+      const result=readRaw(componentSSRArtifact);
       context.assert(result.schema==='xtend.xtensions.component-ssr-acceptance.v1'&&result.passed&&result.node===process.version&&result.cases>=35&&result.ssrWireVersion===2&&result.nativeSealedJavaScript&&result.trustedServerComposedDocument&&result.acceptedForRelease===false,'Actual signed component SSR, raw-provider replay and native adoption are mandatory');
     }
     if (browser) {
@@ -260,7 +268,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       fs.rmSync(ssrArtifact, { force: true });
       const ssrExecution = spawnSync(process.execPath, ['scripts/test_xtensions_ssr.cjs', '--report', ssrArtifact], { cwd: rootDir, env, encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024 });
       context.assert(!ssrExecution.error && ssrExecution.status === 0, `Actual Node SSR/native adoption passes: ${ssrExecution.stderr || ssrExecution.stdout || ssrExecution.error || ''}`);
-      const ssr = JSON.parse(fs.readFileSync(ssrArtifact, 'utf8'));
+      const ssr = readRaw(ssrArtifact);
       context.assert(ssr.schema === 'xtend.xtensions.ssr-acceptance-report.v1' && ssr.ok && ssr.node === process.version && ssr.checks >= 84 && ssr.cases.every(row => row.passed), 'Actual SSR/restore/adoption/replay and separately reported fallback are mandatory');
       const rmtxSSRArtifact = path.join(rootDir, '.xtend-test-results', 'xtend-rmtx-ssr-runtime-report.json');
       fs.rmSync(rmtxSSRArtifact, { force: true });
@@ -268,7 +276,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
         { cwd: rootDir, env, encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024 });
       context.assert(!rmtxSSRExecution.error && rmtxSSRExecution.status === 0,
         `Actual versioned RMTX Node SSR/native adoption passes: ${rmtxSSRExecution.stderr || rmtxSSRExecution.stdout || rmtxSSRExecution.error || ''}`);
-      const rmtxSSR = JSON.parse(fs.readFileSync(rmtxSSRArtifact, 'utf8'));
+      const rmtxSSR = readRaw(rmtxSSRArtifact);
       context.assert(validateRmtxSSRRuntimeReport(rmtxSSR), 'RMTX wire3 requires actual mixed and native-only production Node/Chromium acceptance with signed source identity, restore/adoption/replay and negative cases');
       context.assert(Object.values(ssr.sizes).every(row => Number.isFinite(row.frameworkBytes) && row.frameworkBytes <= 2200000 && row.runtimeBytes <= 240000), 'SSR JavaScript stays fully inside the unchanged framework/runtime ceilings');
       context.assert(ssr.signedSnapshotRequired && ssr.restoreBeforeReplay && ssr.ownership === 'exclusive-container' && ssr.releaseAccepted === false, 'SSR retains signature, restore and bounded ownership contracts');
@@ -276,14 +284,14 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       fs.rmSync(deliveryArtifact,{force:true});
       const execution = spawnSync(process.execPath,['scripts/test_xtensions_delivery.cjs','--report',deliveryArtifact],{cwd:rootDir,env,encoding:'utf8',timeout:90000,maxBuffer:16*1024*1024});
       context.assert(!execution.error && execution.status===0,`Actual HTTP/CSP delivery acceptance passes: ${execution.stderr || execution.stdout || execution.error || ''}`);
-      const delivery = JSON.parse(fs.readFileSync(deliveryArtifact,'utf8'));
+      const delivery = readRaw(deliveryArtifact);
       context.assert(delivery.schema==='xtend.xtensions.delivery-acceptance-report.v1' && delivery.ok && delivery.node===process.version && delivery.checks>=12 && delivery.cases.every(row=>row.passed),'All native HTTP/CSP cases and the independent response-body audit are mandatory');
       context.assert(delivery.productionByteIntegrityEnforced===false && delivery.cases.filter(row=>row.scenario==='tamper').every(row=>!row.responseAudit.matchesBuild && row.responseAudit.mismatches.length===1),'CSP origin checks cannot substitute for byte-integrity evidence');
       const integrityArtifact = path.join(rootDir,'.xtend-test-results','xtend-xtensions-integrity-report.json');
       fs.rmSync(integrityArtifact,{force:true});
       const sealed = spawnSync(process.execPath,['scripts/test_xtensions_integrity.cjs','--report',integrityArtifact],{cwd:rootDir,env,encoding:'utf8',timeout:120000,maxBuffer:16*1024*1024});
       context.assert(!sealed.error && sealed.status===0,`Actual native SRI/import-map acceptance passes: ${sealed.stderr || sealed.stdout || sealed.error || ''}`);
-      const integrity = JSON.parse(fs.readFileSync(integrityArtifact,'utf8'));
+      const integrity = readRaw(integrityArtifact);
       context.assert(integrity.schema==='xtend.xtensions.integrity-acceptance-report.v1' && integrity.ok && integrity.node===process.version && integrity.checks>=23 && integrity.cases.every(row=>row.passed),'All sealed native browser cases are mandatory');
       context.assert(integrity.browserByteIntegrityEnforced===true && integrity.trustedDocumentRequired===true && integrity.scope==='sealed-browser-javascript-graph','Native byte enforcement explicitly retains the trusted document boundary');
       for(const scenario of ['tamper-bootstrap','tamper-peers','tamper-app','tamper-platform','tamper-kernel','tamper-companion','tamper-helper','no-map','no-helper-pin','sw-tamper','sw-cache','redirect-tamper','unlisted']) context.assert(integrity.cases.some(row=>row.scenario===scenario),`Required native integrity scenario: ${scenario}`);
@@ -291,7 +299,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       fs.rmSync(runtimeArtifact,{force:true});
       const runtimeExecution=spawnSync(process.execPath,['scripts/test_xtensions_deployment_runtime.cjs','--report',runtimeArtifact],{cwd:rootDir,env,encoding:'utf8',timeout:120000,maxBuffer:16*1024*1024});
       context.assert(!runtimeExecution.error&&runtimeExecution.status===0,`Actual PWA/AppServices deployment acceptance passes: ${runtimeExecution.stderr||runtimeExecution.stdout||runtimeExecution.error||''}`);
-      const deploymentRuntime=JSON.parse(fs.readFileSync(runtimeArtifact,'utf8'));
+      const deploymentRuntime=readRaw(runtimeArtifact);
       context.assert(deploymentRuntime.schema==='xtend.xtensions.deployment-runtime-acceptance-report.v1'&&deploymentRuntime.ok&&deploymentRuntime.node===process.version&&deploymentRuntime.checks>=10&&deploymentRuntime.cases.every(row=>row.passed),'All PWA/AppServices browser/HTTP cases are mandatory');
       context.assert(deploymentRuntime.browserByteIntegrityEnforced===true&&deploymentRuntime.trustedWorkerRequired===true&&deploymentRuntime.trustedDocumentRequired===true&&deploymentRuntime.workerRegistrationIntegrityEnforced===false&&deploymentRuntime.offlineMode==='static-fallback','Module integrity retains the explicit document/worker trust boundary');
       for(const scenario of ['cache-tamper','install-tamper','install-redirect','private-http','offline','api-network-only','legacy-worker-blocked'])context.assert(deploymentRuntime.cases.some(row=>row.scenario===scenario),`Required deployment runtime scenario: ${scenario}`);
@@ -299,7 +307,7 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
       fs.rmSync(updatesArtifact,{force:true});
       const updatesExecution=spawnSync(process.execPath,['scripts/test_xtensions_updates.cjs','--report',updatesArtifact],{cwd:rootDir,env,encoding:'utf8',timeout:120000,maxBuffer:16*1024*1024});
       context.assert(!updatesExecution.error&&updatesExecution.status===0,`Actual revision/update/cache acceptance passes: ${updatesExecution.stderr||updatesExecution.stdout||updatesExecution.error||''}`);
-      const updates=JSON.parse(fs.readFileSync(updatesArtifact,'utf8'));
+      const updates=readRaw(updatesArtifact);
       context.assert(updates.schema==='xtend.xtensions.deployment-update-acceptance-report.v1'&&updates.ok&&updates.node===process.version&&updates.checks>=64&&updates.cases.every(row=>row.passed),'All actual revision coexistence and client-acknowledged cache cases are mandatory');
       context.assert(updates.nativeBrowserExecution===true&&updates.activation==='natural'&&updates.retirement==='explicit-unanimous-client-ack','Updates retain explicit client participation and natural worker activation');
       for(const scenario of ['coexisting-revisions','old-controller-blocks-retirement','unknown-client-blocks-retirement','replayed-acknowledgement-rejected','arbitrary-cache-authority-rejected','unanimous-current-clients-retire-only-owned-cache','legacy-v2-and-v3-coexist','legacy-cache-retires-after-natural-activation','single-tab-discovers-new-revision','snapshot-restart-without-ancestor','snapshot-cache-retirement-after-natural-activation','second-current-client-blocks-retirement','concurrent-retirement-blocked','revoked-client-lease-blocks-retirement','foreign-head-rejected','missing-head-blocks-discovery','redirected-head-rejected'])context.assert(updates.cases.some(row=>row.scenario===scenario),`Required coordinated update scenario: ${scenario}`);
@@ -310,6 +318,6 @@ function runXTensionsRuntimeGate({ rootDir, browser = false } = {}) {
     }
 
   } catch (error) { context.fail(error.stack || String(error)); }
-  return context.result();
+  return context.result(context.failures.length ? {} : { report: { schema: 'xtend.rmtx.runtime-policy-evidence.v1', node: process.version, mode: browser ? 'chromium' : 'jsdom', rawReports } });
 }
 module.exports = { runXTensionsRuntimeGate, validateRmtxSSRRuntimeReport };

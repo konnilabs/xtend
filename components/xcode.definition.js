@@ -1,5 +1,5 @@
 import { highlightManagedCode } from './native-highlighting.js';
-import { componentState, markManagedComponentClass, componentListen, isManagedComponent, getManagedContext, requestManaged } from './native-managed.js';
+import { onManagedCleanup, componentState, markManagedComponentClass, componentListen, isManagedComponent, getManagedContext, requestManaged } from './native-managed.js';
 import { managedProfile } from './native-ui-profiles.js';
 import { xtendState } from './xtend-state.definition.js';
 
@@ -525,17 +525,27 @@ class XCode extends HTMLElement {
       </button>
       <pre part="root pre"><code part="code" class="language-${lang}" data-x-code-highlight-engine="${escapeAttribute(highlightedCode.engine)}">${highlightedCode.html}</code></pre>
     `;
+    const copyContext=getManagedContext(this),copyActivity=copyContext?.activitySignal;
+    if(copyContext){this._managedCopyStatusCleanup?.();this._managedCopyStatusCleanup=null;}
     const copyBtn = this.shadowRoot.querySelector('.copy-btn');
+    const currentCopy=()=>!copyContext||getManagedContext(this)===copyContext&&!copyActivity.aborted&&copyContext.isActive()&&this.shadowRoot.contains(copyBtn);
+
     copyBtn.addEventListener('click', async () => {
+      if(!currentCopy())return;
       try {
         if (isManagedComponent(this)) await requestManaged(this, 'clipboard.write', { text: rawCode });
         else await navigator.clipboard.writeText(rawCode);
+        if(!currentCopy())return;
         copyBtn.classList.add('success');
         copyBtn.setAttribute('aria-label', 'Kopiert!');
-        setTimeout(() => {
-          copyBtn.classList.remove('success');
-          copyBtn.setAttribute('aria-label', 'Code kopieren');
-        }, 1500);
+        let releaseTimer;
+        const timer=setTimeout(()=>{
+          releaseTimer?.();
+          if(!currentCopy())return;
+          copyBtn.classList.remove('success');copyBtn.setAttribute('aria-label','Code kopieren');
+        },1500);
+        if(copyContext){releaseTimer=onManagedCleanup(this,()=>clearTimeout(timer));this._managedCopyStatusCleanup=releaseTimer;}
+
         // Update state, optionally for copy status
         if (this.id) {
           const nextLanguageMeta = this._getLanguageMeta();
@@ -548,11 +558,12 @@ class XCode extends HTMLElement {
           });
         }
         this.dispatchEvent(new CustomEvent('code-copied', {
-          detail: this.snapshot(),
+          detail: copyContext?{code:rawCode,language:languageMeta.language}:this.snapshot(),
           bubbles: true,
           composed: true
         }));
       } catch (err) {
+        if(!currentCopy())return;
         console.error('Failed to copy code:', err);
         copyBtn.setAttribute('aria-label', 'Fehler beim Kopieren');
       }

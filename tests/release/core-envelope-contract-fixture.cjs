@@ -1,11 +1,11 @@
 'use strict';
 // Controlled protocol fixture. Only source-authority resolution and Linux native
-// security execution are scoped doubles; real API identity, ZIP, raw digest,
+// security and complete RMTX acceptance execution are scoped doubles; real API identity, ZIP, raw digest,
 // installed-lock and lane validators execute. Never release evidence.
 const fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
 const {zip,hash}=require('./union-fixture.cjs'),{installedProof}=require('./contract-proof-fixture.cjs');
 const profile=require('../../scripts/release/profile.cjs'),artifactModule=require('../../scripts/release/artifact.cjs');
-function scoped(file,overrides){file=path.resolve(__dirname,'../../scripts/release/'+file);const m=new Module(file,module),real=Module.createRequire(file);m.filename=file;m.require=n=>Object.hasOwn(overrides,n)?overrides[n]:real(n);m._compile(fs.readFileSync(file,'utf8'),file);return m.exports;}
+function scoped(file,overrides){file=path.resolve(__dirname,'../../scripts/release/'+file);const m=new Module(file,module),real=Module.createRequire(file);m.filename=file;const controlledRmtx={async collect({directory}){fs.mkdirSync(directory);const bytes=Buffer.from(JSON.stringify({controlled:true,notReleaseEvidence:true})+'\n');fs.writeFileSync(path.join(directory,'index.json'),bytes);return{file:'core-evidence/rmtx/index.json',integrity:artifactModule.digest(bytes)};},verifyStored(envelope,{directory}){const bytes=fs.readFileSync(path.join(directory,envelope.rmtxQualification.file));if(artifactModule.digest(bytes)!==envelope.rmtxQualification.integrity)throw Error('Controlled RMTX binding differs');return true;}};m.require=n=>Object.hasOwn(overrides,n)?overrides[n]:n==='./rmtx-core-evidence.cjs'?controlledRmtx:real(n);m._compile(fs.readFileSync(file,'utf8'),file);return m.exports;}
 async function envelopeFixture(f,{env:envPatch={},mutate=()=>{},authorityError=false,defer=false}={}){
  const artifact=await f.verify(),now=Date.now(),context={runId:'441',runAttempt:'1'},sourceSha=artifact.sourceSha,zeros='a'.repeat(64),repository='konnilabs/xtend',workflow='.github/workflows/xtend-default-gates.yml';
  const expected={profile:profile.PROFILE,producerMode:'committed',sourceSha,archiveSha256:zeros,manifestSha256:zeros,context};
@@ -20,7 +20,7 @@ async function envelopeFixture(f,{env:envPatch={},mutate=()=>{},authorityError=f
  needs['core-source-artifact'].outputs={'artifact-id':'901','core-sha':sourceSha,'archive-sha256':zeros,'manifest-sha256':zeros};needs['core-security-browser'].outputs={'artifact-id':'904'};
  const env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:repository,GITHUB_SHA:sourceSha,GITHUB_RUN_ID:context.runId,GITHUB_RUN_ATTEMPT:context.runAttempt,GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main',GITHUB_WORKFLOW_REF:repository+'/'+workflow+'@refs/heads/main',XTEND_RELEASE_PUBLISH:'true'};
  const run={id:441,run_attempt:1,head_sha:sourceSha,head_branch:'main',event:'workflow_dispatch',repository:{full_name:repository},head_repository:{full_name:repository},workflow_id:16},workflowMetadata={id:16,path:workflow};
- const jobs=['Verify committed Core source artifact','Core security browser (Node 24.18.0)',...profile.lanes.map(n=>'Core installed consumer (Node '+n+')')].map(name=>({name,status:'completed',conclusion:'success',run_id:441,head_sha:sourceSha,run_attempt:1}));
+ const jobs=['Verify committed Core source artifact','Core security browser (Node 24.18.0)',...profile.lanes.map(n=>'Core installed consumer (Node '+n+')'),...profile.lanes.map(n=>'RMTX release acceptance (Node '+n+')')].map(name=>({name,status:'completed',conclusion:'success',run_id:441,head_sha:sourceSha,run_attempt:1}));
  const metadata=[],bytes=new Map();function add(id,name,entries){const raw=zip(path.join(f.f.directory,'controlled-'+id+'.zip'),entries);bytes.set(id,raw);metadata.push({id,name,expired:false,digest:'sha256:'+hash(raw),workflow_run:{id:441,head_sha:sourceSha}});}
  add(901,'xtend-core-source-441-1',{'sources.tar.gz':Buffer.from('CONTROLLED UNSUITABLE SOURCE; explicit fixture double only')});
  const original=JSON.parse(fs.readFileSync(path.join(f.directory,'manifest.json')));

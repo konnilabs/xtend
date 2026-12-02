@@ -11,7 +11,8 @@ const config = () => ({schema:'xtend.maraca.browser-composition-root.v11',buildP
 test('SSR builder rejects missing, unknown or widened request versions before compiling', async () => {
   const { buildMaracaRmtxSSRBundleAsync, MARACA_RMTX_SSR_BUILD_API_VERSION } = require('../../xtend-maraca');
   assert.equal(MARACA_RMTX_SSR_BUILD_API_VERSION, '1.0.0');
-  for (const request of [null, {}, {schema:'xtend.maraca.rmtx-ssr-build-options.v2',input:{}}, {schema:'xtend.maraca.rmtx-ssr-build-options.v1',input:{},enableAnything:true}]) {
+  const validRequest = {schema:'xtend.maraca.rmtx-ssr-build-options.v1',input:{}};
+  for (const request of [null, {}, {...validRequest,schema:validRequest.schema.replace(/\.v1$/u,'.v2')}, {...validRequest,enableAnything:true}]) {
     const result = await buildMaracaRmtxSSRBundleAsync(request);
     assert.equal(result.schema, 'xtend.maraca.rmtx-ssr-build-result.v1');
     assert.equal(result.ok, false);
@@ -32,7 +33,7 @@ test('retained browser entry rejects SSRv3 and direct adoption before host work'
 test('explicit browser wrapper and v3 options cannot be substituted by old wire or caller adoption', async () => {
   const { createMaracaRmtxSSRCompositionRoot } = await load('xtend-maraca/browser-composition-runtime.mjs');
   const wrapper = () => ({schema:'xtend.maraca.rmtx-ssr-browser-root.v1',configuration:config(),sourceIdentity:identity()});
-  assert.throws(() => createMaracaRmtxSSRCompositionRoot({...wrapper(),schema:'xtend.maraca.rmtx-ssr-browser-root.v2'}), /wrapper v1/);
+  assert.throws(() => createMaracaRmtxSSRCompositionRoot({...wrapper(),schema:wrapper().schema.replace(/\.v1$/u,'.v2')}), /wrapper v1/);
   assert.throws(() => createMaracaRmtxSSRCompositionRoot({...wrapper(),extra:true}), /wrapper v1/);
   const mismatch = wrapper();mismatch.sourceIdentity.sourceHash='c'.repeat(64);
   assert.throws(() => createMaracaRmtxSSRCompositionRoot(mismatch), /differs/);

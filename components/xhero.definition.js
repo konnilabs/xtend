@@ -2,7 +2,7 @@ import { XIcon } from './xicon.definition.js';
 import { componentState, markManagedComponentClass, componentListen, isManagedComponent, getManagedContext } from './native-managed.js';
 import { managedProfile } from './native-ui-profiles.js';
 import { xtendState } from './xtend-state.definition.js';
-import {prepareManagedHero,managedHeroPresentation,applyManagedHeroPresentation} from './native-hero-presentation.js';
+import {prepareManagedHero,managedHeroPresentation,applyManagedHeroPresentation,connectManagedHeroPresentation} from './native-hero-presentation.js';
 
 
 // <x-hero>
@@ -243,6 +243,7 @@ class XHero extends HTMLElement {
   }
 
   _prepareManagedHero(context) { prepareManagedHero(this,context); }
+  _connectManagedHeroPresentation() { connectManagedHeroPresentation(this); }
 
   render() {
     const managed=getManagedContext(this);
@@ -332,7 +333,7 @@ class XHero extends HTMLElement {
           top: 0; left: 0;
           width: 100%;
           height: 100%;
-          background: var(--overlay-color, var(--xtend-layout-overlay, var(--xtend-layout-overlay-default, rgba(0, 0, 0, 0.4))));
+          ${managed ? "background-color" : "background"}: var(--overlay-color, var(--xtend-layout-overlay, var(--xtend-layout-overlay-default, rgba(0, 0, 0, 0.4))));
           z-index: 0;
           border-radius: var(--hero-media-radius);
         }
@@ -396,7 +397,7 @@ class XHero extends HTMLElement {
           outline-offset: 2px;
         }
 
-        .hero-title-box {
+        ${managed ? ':host([text-box="true"]) ::slotted(h1[slot="hero-title"])' : '.hero-title-box'} {
           display: inline-block;
           background: var(--hero-title-bg, var(--xtend-layout-surface, rgba(255,255,255,0.18)));
           box-shadow: var(--hero-title-shadow, var(--xtend-layout-elevation, 0 2px 8px rgba(40,60,120,0.10)));

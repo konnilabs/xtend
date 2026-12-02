@@ -695,3 +695,5 @@ export { XMasonry };
 
 export default XMasonry;
 export const nativeDependencies = Object.freeze([]);
+
+export {NATIVE_MASONRY_PERSIST_REQUEST_SCHEMA_V1,NATIVE_MASONRY_PERSIST_REQUEST_API_VERSION_V1} from './native-masonry-persist-request-v1.js';

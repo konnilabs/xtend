@@ -1,3 +1,5 @@
+import {constrainSurfaceBounds} from './surface-bounds-limits.js';
+
 function createXtendSurfaceControllerModule() {
   const SURFACE_CONTROLLER_SCHEMA = 'xtend.surface.controller.v2';
   const SURFACE_RECORD_SCHEMA = 'xtend.surface.record.v1';
@@ -338,6 +340,30 @@ function createXtendSurfaceControllerModule() {
       ? () => options.clock.now()
       : options.now;
     const registry = new Map();
+    const boundsLimits = new Map();
+    const boundsKey = record => JSON.stringify([record.id, record.generation || 1]);
+    function maximumInput(input) {
+      const maxima = {};
+      for (const name of ['maxWidth','maxHeight']) {
+        const descriptor = Object.getOwnPropertyDescriptor(input, name);
+        if (!descriptor) continue;
+        if (!Object.hasOwn(descriptor, 'value')) throw new TypeError('Surface maxima must be own numeric data.');
+        maxima[name] = descriptor.value;
+      }
+      return maxima;
+    }
+    function inspectBounds(record, input, merge = true) {
+      const maxima = maximumInput(input);
+      const base = normalizeSurfaceBounds(merge ? {...record.bounds, ...input} : input, record.type);
+      return constrainSurfaceBounds(base, maxima, boundsLimits.get(boundsKey(record)));
+    }
+    function commitBounds(record, result) {
+      boundsLimits.set(boundsKey(record), result.limits);
+      return result.bounds;
+    }
+    function controlledBounds(record, input, merge = true) {
+      return commitBounds(record, inspectBounds(record, input, merge));
+    }
     const diagnostics = [];
     const subscribers = new Set();
     const maxDiagnostics = Math.max(1, toNumber(options.maxDiagnostics, 50));
@@ -625,6 +651,10 @@ function createXtendSurfaceControllerModule() {
           record.mode = previous.mode;
         }
       }
+      const source = extractSurfaceSource(recordInput);
+      const rawBounds = source.initialBounds || source.bounds || source.geometry?.initial || recordInput.initialBounds || recordInput.bounds || {};
+      const maximums = maximumInput(rawBounds);
+      record.bounds = controlledBounds(record, maximums);
       registry.set(record.id, record);
       if (record.status === 'open') {
         record.zIndex = ++zIndexCursor;
@@ -637,31 +667,40 @@ function createXtendSurfaceControllerModule() {
     }
 
     function openSurface(id, input = {}) {
+      const readyFailure = assertReady('open');
+      if (readyFailure) return readyFailure;
       let record = registry.get(id);
-      if (record && record.status === 'destroyed' && input && input.recreate === true) {
+      const recreate = record && record.status === 'destroyed' && input && input.recreate === true;
+      let prepared = null;
+      if (recreate) {
+        // Validate against the next generation before changing the tombstone.
+        // A refused/invalid open cannot revive a record or leak new constraints.
+        const next = {...record, generation: (record.generation || 1) + 1};
+        const capabilityFailure = hasCapability(next, 'open', 'open');
+        if (capabilityFailure) return capabilityFailure;
+        prepared = isObject(input.bounds) ? inspectBounds(next, input.bounds, false) : null;
         record.status = 'closed';
         record.destroyedAt = null;
         record.destroyReason = null;
         record.releasedResources = [];
         record.lastBounds = null;
         record.tombstone = null;
-        record.generation = (record.generation || 1) + 1;
+        record.generation = next.generation;
       }
       const lookup = getRecord(id, 'open');
       if (lookup.failure) return lookup.failure;
       record = lookup.record;
       const capabilityFailure = hasCapability(record, 'open', 'open');
       if (capabilityFailure) return capabilityFailure;
-      if (isObject(input.bounds)) {
-        record.bounds = normalizeSurfaceBounds(input.bounds, record.type);
-      }
+      if (prepared) record.bounds = commitBounds(record, prepared);
+      else if (isObject(input.bounds)) record.bounds = controlledBounds(record, input.bounds, false);
       record.status = 'open';
       record.minimized = false;
       deactivateActive(record.id);
       record.active = true;
       record.zIndex = ++zIndexCursor;
       activeSurfaceId = record.id;
-      return commit(record, 'open', 'open', 'xtend.surface.opened', `Surface ${record.id} opened.`);
+      return commit(record, 'open', 'open', 'xtend.surface.opened', 'Surface '+record.id+' opened.');
     }
 
     function closeSurface(id, reason) {
@@ -699,6 +738,7 @@ function createXtendSurfaceControllerModule() {
         ...(Array.isArray(optionsForDestroy.releasedResources) ? optionsForDestroy.releasedResources : []),
         ...(Array.isArray(optionsForDestroy.resourceIds) ? optionsForDestroy.resourceIds : [])
       ].map(String));
+      boundsLimits.delete(boundsKey(record));
       record.status = 'destroying';
       record.active = false;
       record.minimized = false;
@@ -740,11 +780,12 @@ function createXtendSurfaceControllerModule() {
     function updateSurface(id, patch = {}) {
       const { record, failure } = getRecord(id, 'update');
       if (failure) return failure;
+      const nextBounds = isObject(patch.bounds) ? controlledBounds(record, patch.bounds) : null;
       if (typeof patch.label === 'string') record.label = patch.label;
       if (Array.isArray(patch.capabilities) || Array.isArray(patch.disabledCapabilities)) {
         record.capabilities = normalizeCapabilities(record.type, patch.capabilities || record.capabilities, patch.disabledCapabilities);
       }
-      if (isObject(patch.bounds)) record.bounds = normalizeSurfaceBounds({ ...record.bounds, ...patch.bounds }, record.type);
+      if (nextBounds) record.bounds = nextBounds;
       if (typeof patch.placement === 'string') record.placement = patch.placement;
       if (typeof patch.mode === 'string') record.mode = patch.mode;
       if (typeof patch.pinned === 'boolean') record.pinned = patch.pinned;
@@ -771,7 +812,7 @@ function createXtendSurfaceControllerModule() {
       if (failure) return failure;
       const capabilityFailure = hasCapability(record, 'resize', 'resize');
       if (capabilityFailure) return capabilityFailure;
-      record.bounds = normalizeSurfaceBounds({ ...record.bounds, ...bounds }, record.type);
+      record.bounds = controlledBounds(record, bounds);
       return commit(record, 'resize', 'resize.commit', 'xtend.surface.resized', `Surface ${record.id} resized.`);
     }
 
@@ -809,7 +850,7 @@ function createXtendSurfaceControllerModule() {
       if (failure) return failure;
       const capabilityFailure = hasCapability(record, 'restore', 'restore');
       if (capabilityFailure) return capabilityFailure;
-      if (record.previousBounds) record.bounds = normalizeSurfaceBounds(record.previousBounds, record.type);
+      if (record.previousBounds) record.bounds = controlledBounds(record, record.previousBounds, false);
       record.previousBounds = null;
       record.status = 'open';
       record.minimized = false;
@@ -936,6 +977,7 @@ function createXtendSurfaceControllerModule() {
 
       const before = {
         records: Array.from(registry.entries()).map(([id, record]) => [id, cloneControllerRecord(record)]),
+        limits: Array.from(boundsLimits.entries()),
         diagnostics: diagnostics.slice(),
         activeSurfaceId,
         zIndexCursor,
@@ -981,6 +1023,8 @@ function createXtendSurfaceControllerModule() {
       if (failedResult || thrownError) {
         registry.clear();
         before.records.forEach(([id, record]) => registry.set(id, cloneControllerRecord(record)));
+        boundsLimits.clear();
+        before.limits.forEach(([key, limits]) => boundsLimits.set(key, limits));
         diagnostics.splice(0, diagnostics.length, ...before.diagnostics);
         activeSurfaceId = before.activeSurfaceId;
         zIndexCursor = before.zIndexCursor;
@@ -1047,6 +1091,7 @@ function createXtendSurfaceControllerModule() {
     function dispose() {
       if (disposed) return createOperationResult(managerId, 'dispose', null, true, null, snapshotVersion);
       registry.clear();
+      boundsLimits.clear();
       activeSurfaceId = null;
       disposed = true;
       snapshotVersion += 1;

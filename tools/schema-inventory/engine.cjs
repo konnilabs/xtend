@@ -31,6 +31,7 @@ const SOURCE_EXCLUDES = new Set([
   'tests/schemas/core-release-inventory.json',
   'development/core-candidate-authority.json',
   'development/core-release-authority-decision.json',
+  'development/rmtx-a06/release-acceptance/source-registration.v1.json',
   INVENTORY_SUITE_PATH,
   SCANNER_PATH,
   'package-lock.json',
@@ -59,7 +60,7 @@ const SOURCE_EXCLUDES = new Set([
   'tools/schema-inventory/authority-sources/src/components/x-surface-manager/surface-record.ts',
   'tools/schema-inventory/authority-sources/components/xsurfacemanager-controller.d.ts',
 
-  'tools/schema-inventory/engine.cjs', 'tools/schema-inventory/profile-registry.cjs', 'tools/schema-inventory/index.cjs',
+  'tools/schema-inventory/engine.cjs', 'tools/schema-inventory/rmtx-release-registration.cjs', 'tools/schema-inventory/profile-registry.cjs', 'tools/schema-inventory/index.cjs',
   'tools/schema-inventory/index.d.ts', 'tools/schema-inventory/ownership.cjs',
   'tools/schema-inventory/ownership-ledger.json', 'tools/schema-inventory/selection.json',
   'tools/schema-inventory/authority-bindings.json', 'tests/schemas/ownership-101.json', 'tests/schemas/ownership-103.json', 'tools/schema-inventory/command-lexical-overlay.json', 'tools/schema-inventory/form-validation-lexical-overlay.json'
@@ -1223,6 +1224,11 @@ function assertCoreUnreleasedContracts(inventory, scan, provider) {
   demand(stableEqual(inventory, reviewed.inventory), 'inventory differs from authenticated reviewed bytes');
   const decision = JSON.parse(provider.readCurrent('development/core-release-authority-decision.json'));
   const registration = decision.unreleasedContracts;
+  const supplement = require('./rmtx-release-registration.cjs');
+  const hasRmtxSupplement = scan.entries.some(row => supplement.specs.some(spec => spec.schemaId === row.schemaId));
+  const rmtxSupplement = hasRmtxSupplement ? supplement.validate(JSON.parse(provider.readCurrent(supplement.FILE)), {
+    inventory, scan, readCurrent: sourcePath => provider.readCurrent(sourcePath)
+  }) : null;
   const ids = CORE_UNRELEASED_CONTRACTS.map(spec => spec.schemaId);
   demand(registration && stableEqual(Object.keys(registration).sort(),
     ['format', 'publicationGuardRetired', 'registrations', 'status'])
@@ -1259,7 +1265,7 @@ function assertCoreUnreleasedContracts(inventory, scan, provider) {
     demand(stableEqual(entry.canonicalDefinition, canonical) && stableEqual(observed.canonicalDefinition, canonical)
       && JSON.parse(provider.readCurrent(spec.declaration)).$id === spec.schemaId
       && stableEqual(entry.shapeFingerprints, observed.shapeFingerprints)
-      && stableEqual(uniqueSorted(observed.shapeFingerprints.flatMap(row => row.sourcePaths)), spec.observations)
+      && stableEqual(uniqueSorted(observed.shapeFingerprints.flatMap(row => row.sourcePaths)), hasRmtxSupplement && spec.schemaId === 'xtend.release.core-evidence.v1' ? [spec.declaration] : spec.observations)
       && authority.length === 1 && observed.shapeFingerprints.filter(row => row.authoritative).every(row =>
         row.completeness === 'complete' && stableEqual(row.sourcePaths, [spec.declaration])
         && row.evidence.length === 1 && stableEqual(row.evidence[0], {
@@ -1292,13 +1298,14 @@ function assertCoreUnreleasedContracts(inventory, scan, provider) {
         && stableEqual((inventory.releaseRecords || []).filter(row => row.schemaId === legacyId),
           (historical.releaseRecords || []).filter(row => row.schemaId === legacyId)),
         'legacy v1 release facts changed: ' + legacyId);
-    } else demand(stableEqual(families[0], { familyId: spec.familyId, tombstones: [], currentVersion: 1,
+    } else if (!(hasRmtxSupplement && spec.schemaId === 'xtend.release.core-evidence.v1')) demand(stableEqual(families[0], { familyId: spec.familyId, tombstones: [], currentVersion: 1,
       activeSchemaId: spec.schemaId, versions: [{ schemaId: spec.schemaId, version: 1,
         lifecycle: { status: 'active', rollout: 'planned' }, releasedFingerprintSetHash: null }] }),
       'exact first-version family required: ' + spec.schemaId);
   }
   provider.files();
-  return { schemaIds: ids, decisionSha256: reviewed.decisionSha256, released: false, publicationGuardRetired: false };
+  return { schemaIds: hasRmtxSupplement ? [...ids, ...supplement.specs.map(spec => spec.schemaId)] : ids, decisionSha256: reviewed.decisionSha256, released: false, publicationGuardRetired: false,
+    ...(rmtxSupplement ? { runtimeProfiles: rmtxSupplement.runtimeProfiles } : {}) };
 }
 
 function selectCanonicalDefinition(record, provider) {
@@ -2452,8 +2459,20 @@ function validateInventoryDocument(inventory, scan, options = {}) {
       catch (error) { errors.push(issue('profile-family-registration', error.message, { familyId: family.familyId })); }
     } else {
       const activeVersions = expectedEntries.filter((entry) => entry.lifecycle && entry.lifecycle.status === 'active');
-      if (activeVersions.length > 1) errors.push(issue('multiple-current-family-version', 'A family may have only one active/current version.', { familyId: family.familyId }));
-      const current = activeVersions[0] || expectedEntries.slice().sort((left, right) => right.version - left.version)[0] || null;
+      // These results exist only after the complete authenticated Core review,
+      // including the versioned supplement's exact Core wire and CSR/SSR
+      // selections. Unreviewed proposals and unrelated families retain the
+      // ordinary single-current rule.
+      const reviewedCoreCoexistence = family.familyId === 'xtend.release.core-evidence'
+        && coreUnreleasedRegistration !== null
+        && coreUnreleasedRegistration.schemaIds.includes('xtend.release.core-evidence.v2');
+      const reviewedRuntimeProfile = coreUnreleasedRegistration?.runtimeProfiles?.find((selection) => selection.familyId === family.familyId);
+      if (activeVersions.length > 1 && !reviewedCoreCoexistence && !reviewedRuntimeProfile) errors.push(issue('multiple-current-family-version', 'A family may have only one active/current version.', { familyId: family.familyId }));
+      const current = reviewedCoreCoexistence
+        ? expectedEntries.find((entry) => entry.schemaId === 'xtend.release.core-evidence.v2')
+        : reviewedRuntimeProfile
+          ? expectedEntries.find((entry) => entry.schemaId === reviewedRuntimeProfile.profileSelections.ssr)
+          : activeVersions[0] || expectedEntries.slice().sort((left, right) => right.version - left.version)[0] || null;
       if (current && (family.currentVersion !== current.version || family.activeSchemaId !== current.schemaId)) {
         errors.push(issue('invalid-current-family-version', 'Family currentVersion and activeSchemaId must identify its sole active version.', { familyId: family.familyId }));
       }

@@ -1,0 +1,28 @@
+import {RMT,model,input} from '@ccslabs/xtend/rmt-language/rmtx';
+export default <RMT.Program id="a066.native.io">
+  <RMT.State id="controls" type="object" initial={{enabled:false,suspended:false,resume:false}}/>
+  <RMT.State id="observed" type="object" initial={{navigate:false,after:false,fallback:false,cancel:false,cancelAfter:false}}/>
+  <RMT.Action id="controls.replace"><RMT.Input name="controls" type="object"/><RMT.Reduce state="controls" value={input.controls}/></RMT.Action>
+  <RMT.Action id="navigate"><RMT.Input name="href" type="string"/><RMT.Reduce state="observed" path="navigate" value={true}/><RMT.Effect kind="navigation" path="/owned-completed"/></RMT.Action>
+  <RMT.Action id="after"><RMT.Input name="path" type="string"/><RMT.Reduce state="observed" path="after" value={true}/></RMT.Action>
+  <RMT.Action id="fallback"><RMT.Input name="href" type="string"/><RMT.Reduce state="observed" path="fallback" value={true}/></RMT.Action>
+  <RMT.Action id="cancel"><RMT.Input name="href" type="string"/><RMT.Reduce state="observed" path="cancel" value={true}/><RMT.Effect kind="navigation" path="/owned-cancelled"/></RMT.Action>
+  <RMT.Action id="cancelAfter"><RMT.Input name="path" type="string"/><RMT.Reduce state="observed" path="cancelAfter" value={true}/></RMT.Action>
+  <RMT.Surface id="owner" component="section">
+    <RMT.Lane name="visible"><RMT.Mount target="owner"/><RMT.Hydrate target="owner"/><RMT.Suspend target="owner" when={model.controls.suspended}/><RMT.Resume target="owner" when={model.controls.resume}/></RMT.Lane>
+    <RMT.View>
+      <RMT.Component ref="navigate" tag="x-link" attributes={{href:"/owned-completed"}}>
+        <RMT.On event="before-navigate" action="navigate" payload={{href:"detail.href"}} when={model.controls.enabled === true}/>
+        <RMT.On event="after-navigate" action="after" payload={{path:"detail.path"}}/>
+      </RMT.Component>
+      <RMT.Component ref="fallback" tag="x-link" attributes={{href:"/no-effect"}}>
+        <RMT.On event="before-navigate" action="fallback" payload={{href:"detail.href"}}/>
+        <RMT.On event="after-navigate" action="after" payload={{path:"detail.path"}}/>
+      </RMT.Component>
+      <RMT.Component ref="cancel" tag="x-link" attributes={{href:"/owned-cancelled"}}>
+        <RMT.On event="before-navigate" action="cancel" payload={{href:"detail.href"}}/>
+        <RMT.On event="after-navigate" action="cancelAfter" payload={{path:"detail.path"}}/>
+      </RMT.Component>
+    </RMT.View>
+  </RMT.Surface>
+</RMT.Program>;

@@ -74,7 +74,7 @@ export function renderMaracaXTensionSSR(options:ComponentNodeSSROptions):Promise
 
 /** Separate RMTX wire profile; no v1/v2 snapshot is widened implicitly. */
 export const RMTX_XTENSION_SSR_API_VERSION: '3.0.0';
-export type RmtxSSRSourceIdentity = import('./xtension-rmtx-ssr-contract.mjs').RmtxSSRSourceIdentity;
+export type RmtxSSRSourceIdentity = import('./xtension-rmtx-ssr-contract.mjs', {with: {'resolution-mode': 'import'}}).RmtxSSRSourceIdentity;
 export interface RmtxSSRIntent extends Omit<ComponentSSRIntent,'schema'> {readonly schema:'xtend.maraca.xtension-ssr-intent.v3'}
 export interface RmtxSSRHostSnapshot extends ComponentSSRHostSnapshot {readonly ownerInstance:string}
 export interface RmtxSSRPayload extends Omit<ComponentSSRPayload,'schema'|'hosts'> {
