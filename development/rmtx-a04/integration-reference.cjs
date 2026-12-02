@@ -61,6 +61,18 @@ function withDeliveryProfile(input) {
   value.xtensionComposition.delivery = { schema: 'xtend.maraca.xtension-delivery-policy.v1', mode: 'same-origin-external-esm' }; return value;
 }
 
+function assertDeploymentEnvelope(build, deployment, applicationBytes) {
+  const { accounting, manifest, manifestFile, outputDir } = deployment;
+  const { accounting: captured, framework } = build.sizeBudgetReport;
+  const capturedBytes = captured.files.reduce((sum, row) => sum + row.bytes, 0);
+  const manifestBytes = fs.statSync(path.join(outputDir, manifestFile)).size;
+  const publicBytes = manifest.files.reduce((sum, row) => sum + row.bytes, manifestBytes);
+  assert.equal(accounting.publicBytes, publicBytes);
+  assert.equal(accounting.applicationBytes, applicationBytes);
+  assert.equal(accounting.envelopeBytes, publicBytes - capturedBytes - applicationBytes);
+  assert.equal(accounting.frameworkBytes, framework.bytes + accounting.envelopeBytes);
+}
+
 // Keep the real measurements in written evidence. The fresh build and its
 // budget checks still run for --check. Only counters that depend on the
 // checkout/output locations may retain the prior sample during comparison.
@@ -80,7 +92,9 @@ function assertBuildEvidence(file, evidence, message, {
     assert(sample, `${message}: missing budget sample`);
     for (const row of [live, sample]) {
       for (const field of sampleFields) {
-        assert(Number.isSafeInteger(row[field]) && row[field] >= 0, `${message}: invalid ${field}`);
+        // The envelope can remove more captured bytes than it adds.
+        const signedDelta = field === 'envelopeBytes';
+        assert(Number.isSafeInteger(row[field]) && (signedDelta || row[field] >= 0), `${message}: invalid ${field}`);
       }
       if (!singleBudget) assert(row.frameworkBytes <= 2200000, `${message}: framework ceiling exceeded`);
       const baseline = row.frameworkBaselineBytes ?? row.baselineBytes;
@@ -96,4 +110,4 @@ function assertBuildEvidence(file, evidence, message, {
   assert.equal(JSON.stringify(comparable, null, 2) + '\n', expected, message);
 }
 
-module.exports = { createBuildInput, buildIntegratedReference, withProviderGraph, withDeferredProviders, withSharedPeers, createSharedPairInput, withDeliveryProfile, assertBuildEvidence };
+module.exports = { createBuildInput, buildIntegratedReference, withProviderGraph, withDeferredProviders, withSharedPeers, createSharedPairInput, withDeliveryProfile, assertBuildEvidence, assertDeploymentEnvelope };

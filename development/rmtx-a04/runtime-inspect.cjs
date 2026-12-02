@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{createHash}=require('node:crypto');
-const {assertBuildEvidence}=require('./integration-reference.cjs');
+const {assertBuildEvidence,assertDeploymentEnvelope}=require('./integration-reference.cjs');
 const root=path.resolve(__dirname,'../..'),hash=b=>createHash('sha256').update(b).digest('hex');
 async function inspect(){
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'xtend-a0436-contract-')),names=[],sizes={},api=require('../../xtend-maraca/xtension-composition'),reference=require('./runtime-reference.cjs');let config,sealed,build;
@@ -13,6 +13,7 @@ async function inspect(){
    const value={schema:'xtend.maraca.xtension-deployment-config.v2',build:built,application,origin:'http://127.0.0.1:8233',publicPath:'/runtime/',outputDir:path.join(directory,'public'),...(framework!=='mixed'?{serverOutputDir:path.join(directory,'private')}:{}),runtime:{schema:'xtend.maraca.xtension-deployment-runtime-policy.v1',pwa:'verified-static-cache',appServices:framework==='mixed'?'disabled':'separate-server'}};
    const result=api.buildMaracaXTensionDeployment(value);assert.equal(api.XTENSION_COMPOSITION_BUILD_API_VERSION,'17.0.0');assert.equal(api.XTENSION_DEPLOYMENT_API_VERSION,'3.0.0');assert.equal(result.apiVersion,'2.0.0');assert.equal(result.schema,'xtend.maraca.xtension-deployment-result.v2');assert.equal(result.manifest.schema,'xtend.maraca.xtension-deployment-manifest.v2');assert.equal(result.runtimeExecutionVerified,false);
    assert(result.accounting.withinBudget);assert(result.accounting.frameworkBytes<=2200000);assert(result.accounting.xtensionRuntimeBytes<=240000);assert.equal(result.accounting.xtensionRuntimeBytes,built.sizeBudgetReport.xtensions.runtimeBytes);
+   assertDeploymentEnvelope(built,result,Buffer.byteLength(code));
    assert.equal(result.accounting.totalBytes,result.accounting.publicBytes+result.accounting.serverBytes);assert.equal(result.accounting.serverBytes,result.manifest.serverFiles.reduce((sum,row)=>sum+row.bytes,0));
    const pwa=result.manifest.pwa,webmanifest=JSON.parse(fs.readFileSync(path.join(result.outputDir,pwa.manifestFile)));assert.equal(webmanifest.start_url,value.publicPath);assert.equal(webmanifest.scope,value.publicPath);const worker=fs.readFileSync(path.join(result.outputDir,pwa.workerFile),'utf8');assert(worker.includes('crypto.subtle.digest'));assert(!worker.includes('importScripts')&&!worker.includes('skipWaiting(')&&!worker.includes('caches.delete('));assert(result.headers['Content-Security-Policy'].endsWith('worker-src '+value.origin+value.publicPath+pwa.workerFile));
    assert(!fs.existsSync(path.join(result.outputDir,'xtend.service-worker.js')));assert(!fs.existsSync(path.join(result.outputDir,'xtend.offline.html')));assert(!fs.existsSync(path.join(result.outputDir,'xtend.pwa.report.json')));
@@ -50,7 +51,7 @@ async function inspect(){
   const text=JSON.stringify(evidence,null,2)+'\n',output=path.join(__dirname,'runtime-evidence.json');
   if(process.argv.includes('--write'))fs.writeFileSync(output,text);
   if(process.argv.includes('--check'))assertBuildEvidence(output,evidence,'A04.3.6 deployment runtime source/contract drift',
-   {sampleFields:['totalBytes','frameworkBytes','publicBytes','serverBytes']});
+   {sampleFields:['totalBytes','frameworkBytes','publicBytes','serverBytes','envelopeBytes']});
   console.log(`A04.3.6: ${names.length} deployment runtime checks; 10 actual browser/HTTP cases are a separate mandatory gate.`);return evidence;
  }finally{fs.rmSync(temp,{recursive:true,force:true});}
 }

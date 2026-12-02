@@ -58,15 +58,15 @@
   ],
   "sizes": {
     "react": {
-      "frameworkBytes": 1702173,
+      "frameworkBytes": 1701888,
       "xtensionRuntimeBytes": 180242
     },
     "vue": {
-      "frameworkBytes": 1700777,
+      "frameworkBytes": 1700492,
       "xtensionRuntimeBytes": 179037
     },
     "mixed": {
-      "frameworkBytes": 1738238,
+      "frameworkBytes": 1737953,
       "xtensionRuntimeBytes": 198315
     }
   },
@@ -80,7 +80,7 @@
     "xtend-maraca/xtension-composition-runtime.d.ts": "2e4b5d450ceb2fbc0a62d04b8c7f9f060e9c9875db2aa0719c60dea51ad036f6",
     "xtend-maraca/package.json": "a125f7e7a462212c5032e85dfa6ec9153965c823a92663556fec3adf98e794be",
     "development/rmtx-a04/graph-inspect.cjs": "40770a0acab6f673dd7cea91b1abdf224fa9b14b0122436c02cacea0b6a93ca1",
-    "development/rmtx-a04/integration-reference.cjs": "8943f0d34dae202d403830a8d73ec3da77a50283afb3a7efa7f4856e4a3c0ea0",
+    "development/rmtx-a04/integration-reference.cjs": "4afca056014d8db37cbfda75541d8c80c69f124873111989680acbec7c0b3863",
     "development/rmtx-a04/providers/graph/controlled-react-component.mjs": "b292d8c28f6182f99bccccdd3959102ef14378be65d38f0c58e55477c46636b3",
     "development/rmtx-a04/providers/graph/controlled-react-panel.mjs": "4c433fcb7efc588f9258198b651cdb1682e116635df5e491e77c0a7525c322f7",
     "development/rmtx-a04/providers/graph/controlled-vue-component.mjs": "d7ee4c49f36ad7706d14ec4f6235235d10135e83544725bd0c803402094f00d7",

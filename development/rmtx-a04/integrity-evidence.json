@@ -47,28 +47,28 @@
   ],
   "sizes": {
     "react": {
-      "totalBytes": 1729985,
+      "totalBytes": 1729635,
       "applicationBytes": 87,
       "envelopeBytes": 7262,
-      "frameworkBytes": 1713701,
+      "frameworkBytes": 1713351,
       "frameworkBaselineBytes": 2777285,
       "xtensionRuntimeBytes": 182878,
       "withinBudget": true
     },
     "vue": {
-      "totalBytes": 1728507,
+      "totalBytes": 1728157,
       "applicationBytes": 87,
       "envelopeBytes": 7254,
-      "frameworkBytes": 1712223,
+      "frameworkBytes": 1711873,
       "frameworkBaselineBytes": 2775212,
       "xtensionRuntimeBytes": 181634,
       "withinBudget": true
     },
     "mixed": {
-      "totalBytes": 1769322,
+      "totalBytes": 1768972,
       "applicationBytes": 87,
       "envelopeBytes": 8244,
-      "frameworkBytes": 1753038,
+      "frameworkBytes": 1752688,
       "frameworkBaselineBytes": 2809475,
       "xtensionRuntimeBytes": 202349,
       "withinBudget": true
@@ -84,7 +84,7 @@
     "xtend-maraca/xtension-composition.js": "2993a3229d76a4f4cb275d7e82033b1269d5b11157116bc05117bea4eca2aa15",
     "xtend-maraca/xtension-composition.d.ts": "96e17c6feba12a9f1a725e11df78bb5d6bde2c0ec6035df54b5981d83fc3fd2a",
     "xtend-maraca/package.json": "a125f7e7a462212c5032e85dfa6ec9153965c823a92663556fec3adf98e794be",
-    "development/rmtx-a04/integration-reference.cjs": "8943f0d34dae202d403830a8d73ec3da77a50283afb3a7efa7f4856e4a3c0ea0",
+    "development/rmtx-a04/integration-reference.cjs": "4afca056014d8db37cbfda75541d8c80c69f124873111989680acbec7c0b3863",
     "development/rmtx-a04/integrity-inspect.cjs": "10528cef966929fbecb46360e6534fd83d877bc3ca1e50606b168f827089e15c",
     "scripts/test_xtensions_integrity.cjs": "c61da961dcdd114de793d443a8add804e2326559ab78c9bd4813fbbaa7b7cff3",
     "tests/xtensions/xtensions_runtime_gate_suite.js": "314787f8eff29d10e0b5abff1461326fe35c98ede61443eace7488ed18dd7bbd",

@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict'),{createHash}=require('node:crypto');
-const {assertBuildEvidence}=require('./integration-reference.cjs');
+const {assertBuildEvidence,assertDeploymentEnvelope}=require('./integration-reference.cjs');
 const root=path.resolve(__dirname,'../..'),hash=b=>createHash('sha256').update(b).digest('hex');
 async function inspect(){
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'xtend-a0437-contract-')),names=[],sizes={},api=require('../../xtend-maraca/xtension-composition'),reference=require('./runtime-reference.cjs');
@@ -13,6 +13,7 @@ async function inspect(){
    const a=api.buildMaracaXTensionDeployment(value),b=api.buildMaracaXTensionDeployment({...value,outputDir:path.join(directory,'b'),retainedDeployments:[a],retainedByteBudget:5_000_000});
    assert.equal(api.XTENSION_COMPOSITION_BUILD_API_VERSION,'17.0.0');assert.equal(api.XTENSION_DEPLOYMENT_API_VERSION,'3.0.0');assert.equal(b.schema,'xtend.maraca.xtension-deployment-result.v3');assert.equal(b.apiVersion,'3.0.0');assert.notEqual(a.manifest.revision.id,b.manifest.revision.id);
    assert(b.accounting.frameworkBytes<=2200000);assert(b.accounting.xtensionRuntimeBytes<=240000);assert.equal(b.accounting.xtensionRuntimeBytes,build.sizeBudgetReport.xtensions.runtimeBytes);assert(b.accounting.retainedBytes>0);assert.equal(b.accounting.hostedBytes,b.accounting.totalBytes+b.accounting.retainedBytes);
+   assertDeploymentEnvelope(build,b,Buffer.byteLength(code));
    assert.equal(b.manifest.retained.length,1);assert(b.manifest.files.every(row=>row.fileName===b.manifest.documentFile||row.fileName===b.manifest.headFile||row.fileName.startsWith(b.manifest.revision.assetRoot)));
    const html=fs.readFileSync(path.join(b.outputDir,b.manifest.documentFile),'utf8');assert(html.includes('src="'+b.manifest.publicPath+b.manifest.bootstrap+'"'));assert(!html.includes('integrity="undefined"'));assert(!b.manifest.files.some(row=>row.fileName===a.manifest.bootstrap));assert(!fs.existsSync(path.join(b.outputDir,a.manifest.bootstrap)));
    const loaded=api.loadMaracaXTensionDeployment({rootDir:b.outputDir,manifestSha256:b.manifestSha256,retainedDeployments:[a]});assert.equal(loaded.manifest.revision.id,b.manifest.revision.id);assert.equal(loaded.accounting,undefined);
@@ -84,7 +85,7 @@ async function inspect(){
   const text=JSON.stringify(evidence,null,2)+'\n',output=path.join(__dirname,'updates-evidence.json');
   if(process.argv.includes('--write'))fs.writeFileSync(output,text);
   if(process.argv.includes('--check'))assertBuildEvidence(output,evidence,'A04.3.7 update contract/source drift',
-   {sampleFields:['totalBytes','frameworkBytes','retainedBytes','hostedBytes','publicBytes']});
+   {sampleFields:['totalBytes','frameworkBytes','retainedBytes','hostedBytes','publicBytes','envelopeBytes']});
   console.log(`A04.3.7: ${names.length} update/revision checks; 64 real browser cases are a separate mandatory gate.`);return evidence;
  }finally{fs.rmSync(temp,{recursive:true,force:true});}
 }

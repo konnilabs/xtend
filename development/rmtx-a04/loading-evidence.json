@@ -41,15 +41,15 @@
   ],
   "sizes": {
     "react": {
-      "frameworkBytes": 1704092,
+      "frameworkBytes": 1703807,
       "xtensionRuntimeBytes": 181197
     },
     "vue": {
-      "frameworkBytes": 1702630,
+      "frameworkBytes": 1702345,
       "xtensionRuntimeBytes": 179959
     },
     "mixed": {
-      "frameworkBytes": 1741789,
+      "frameworkBytes": 1741504,
       "xtensionRuntimeBytes": 200074
     }
   },
@@ -64,7 +64,7 @@
     "xtend-maraca/browser-composition-runtime.mjs": "64be74d76654c82a6a2b8dece7c70223e060d30f2244686cbeed88fbc20a00a1",
     "xtend-maraca/plan-runtime.mjs": "a04f7d8b0ea295c3e6b25b0433e2cd658712168e30fb52a5f8cca7db671e0118",
     "development/rmtx-a04/loading-inspect.cjs": "87e4a438b04ec0231482151d9a80d5b2856d2001348dab514685c83e04a8018e",
-    "development/rmtx-a04/integration-reference.cjs": "8943f0d34dae202d403830a8d73ec3da77a50283afb3a7efa7f4856e4a3c0ea0",
+    "development/rmtx-a04/integration-reference.cjs": "4afca056014d8db37cbfda75541d8c80c69f124873111989680acbec7c0b3863",
     "scripts/test_xtensions_runtime_adapters.cjs": "d9df3dfd883ea4e46c87bb94359b4728602ca15d1c535205fcaa5755a42a39b8",
     "tests/xtensions/integrated-composition-acceptance.js": "dd939eaa421e398354a4a1b78c20e7edaa896b991fb7105bd1bfa11381bd1d68",
     "tests/xtensions/xtensions_runtime_gate_suite.js": "314787f8eff29d10e0b5abff1461326fe35c98ede61443eace7488ed18dd7bbd",

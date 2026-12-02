@@ -57,7 +57,7 @@
       "profile": "production",
       "mode": "strict",
       "baselineBytes": 2773222,
-      "frameworkBytes": 1696114,
+      "frameworkBytes": 1695829,
       "xtensionRuntimeBytes": 177242,
       "xtensionBaselineBytes": 315368
     },
@@ -65,7 +65,7 @@
       "profile": "max",
       "mode": "strict",
       "baselineBytes": 2771206,
-      "frameworkBytes": 1694762,
+      "frameworkBytes": 1694477,
       "xtensionRuntimeBytes": 176059,
       "xtensionBaselineBytes": 313352
     },
@@ -73,7 +73,7 @@
       "profile": "production",
       "mode": "strict",
       "baselineBytes": 2802281,
-      "frameworkBytes": 1727387,
+      "frameworkBytes": 1727102,
       "xtensionRuntimeBytes": 192868,
       "xtensionBaselineBytes": 336027
     }
@@ -95,7 +95,7 @@
     "xtend-maraca/browser-composition-runtime.mjs": "64be74d76654c82a6a2b8dece7c70223e060d30f2244686cbeed88fbc20a00a1",
     "xtend-maraca/browser-composition-runtime.d.ts": "6cf7d2dcf19cdbff7ec48692cf15c7411b2c08134d03a4e4a09eb8ef1032281a",
     "xtend-maraca/browser-host-adapter.mjs": "8b41c3f0d86a6b820c925df95d113be622d101dc4d143a7602bfc83cb65bca07",
-    "development/rmtx-a04/integration-reference.cjs": "8943f0d34dae202d403830a8d73ec3da77a50283afb3a7efa7f4856e4a3c0ea0",
+    "development/rmtx-a04/integration-reference.cjs": "4afca056014d8db37cbfda75541d8c80c69f124873111989680acbec7c0b3863",
     "development/rmtx-a04/integration-inspect.cjs": "b881673ff94e295b349f74ff526e9398100fa1cf5d426f49391aee184f3e7c42",
     "development/rmtx-a04/providers/controlled-react-panel.mjs": "dfa9d11234d670f015c2885a120bf4b56c67122baf2c05e9beb4d57f9789f39b",
     "development/rmtx-a04/providers/controlled-vue-panel.mjs": "73a063a4750d9dbc2403dd1c814f91cc4308240f20cae59027376f5e2864d2d9",

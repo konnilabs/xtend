@@ -35,7 +35,7 @@
     "components/xrouter.d.ts": "761f8ff71d1b89a8d8db795f7a558866ebaa0667ed2162665194305ce60f8259",
     "components/xrouter.js": "d329cfb8ceb067f5babefcd2a3270f390bef65303fd0ff7c459b03fecdf16256",
     "components/xsurfacemanager-controller.js": "57efe37c95b28e9b7db0ffe0e597410f7650c3dfdf34479c8de3614bbf66a094",
-    "development/rmtx-a04/integration-reference.cjs": "8943f0d34dae202d403830a8d73ec3da77a50283afb3a7efa7f4856e4a3c0ea0",
+    "development/rmtx-a04/integration-reference.cjs": "4afca056014d8db37cbfda75541d8c80c69f124873111989680acbec7c0b3863",
     "development/rmtx-a06/automatic-reference.cjs": "5d12d3ba201ce94ce8330058fc08e854f5018cec84536eacc73e5c4e040e302a",
     "development/rmtx-a06/keyed-profile/runtime-acceptance.mjs": "384a5c861f0a080051d1003097bf5faa98f904e24d8379662d3e5104ac9cd081",
     "development/rmtx-a06/lifecycle-profile/inspect.cjs": "fba67f84ca2efc5081c888692269da899c0bd04c415f6e615eaaa222d513e9ab",
