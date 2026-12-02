@@ -3,13 +3,13 @@
 // Reuses the checked-in UI/Renderer/Demo test bodies against real Chromium APIs.
 // Node performs the normal compile boundary; the browser accepts exact captured
 // source/options pairs only. No DOM, media, ResizeObserver or form API is mocked.
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto');
 const http=require('node:http'),{spawnSync}=require('node:child_process'),{createRequire}=require('node:module');
 const extraSuites=require('./browser-suite-transform.cjs');
 const root=path.resolve(__dirname,'../../..');
 const args=process.argv.slice(2),option=(name,fallback)=>{const at=args.indexOf(name);return at<0?fallback:args[at+1];};
-const out=path.resolve(option('--out','/tmp/xtend-native-catalog-v2/ui/chromium'));
-const reportFile=path.resolve(option('--output',path.join(out,'report.json')));
+const prepareOnly=args.includes('--prepare-only'),browserOnly=args.includes('--browser-only');
+let out,reportFile;
 const node=option('--node',process.execPath);
 const peerRoot=path.resolve(option('--dependencies',process.env.XTENSIONS_TEST_PEERS||'/tmp/xtend-rmtx-a0642/locked-tools'));
 const dependencyRoot=fs.existsSync(path.join(peerRoot,'node_modules'))?path.join(peerRoot,'node_modules'):peerRoot;
@@ -34,8 +34,6 @@ function classifyAttackDiagnostics(reports,messages,allowed){
   const expectedMessage=message=>message.text.startsWith('Executing inline event handler violates the following Content Security Policy directive')&&expectedAttackReports.some(report=>message.location.url===report.sourceFile&&message.location.lineNumber+1===report.line);
   return{expectedAttackReports,unexpectedCspReports,expectedAttackConsoleMessages:messages.filter(expectedMessage),consoleErrors:messages.filter(message=>!expectedMessage(message)).map(message=>message.text)};
 }
-fs.mkdirSync(out,{recursive:true});
-
 function prepareCapture(suite){
   const preloader=path.join(out,`${suite.id}.capture.cjs`),capture=path.join(out,`${suite.id}.compile.json`);
   fs.writeFileSync(preloader,`'use strict';const fs=require('node:fs');const compiler=require(${JSON.stringify(path.join(root,'tools/rmt-language/rmtx-compiler'))});const environment={node:process.version,timezone:process.env.TZ||null,nodeEnv:process.env.NODE_ENV||null,compilerSha256:${JSON.stringify(sha(read('tools/rmt-language/rmtx-compiler.js')))}};const actual=compiler.compileRmtxSource,rows=new Map();compiler.compileRmtxSource=function(source,options){const result=actual.apply(this,arguments);const key=JSON.stringify({source,options,environment});rows.set(key,{key,environment,result:{ok:result.ok,diagnostics:result.diagnostics,orchestrationArtifacts:result.orchestrationArtifacts}});return result;};process.on('exit',()=>fs.writeFileSync(${JSON.stringify(capture)},JSON.stringify([...rows.values()],null,2)+'\\n'));`);
@@ -167,11 +165,17 @@ globalThis.__nativeParserControlResult={inert:attackDocument.defaultView===null,
 }
 
 (async()=>{
+  const isolated=!args.includes('--out')&&!prepareOnly&&!browserOnly;
+  out=isolated?fs.mkdtempSync(path.join(os.tmpdir(),'xtend-native-catalog-ui-')):path.resolve(option('--out','/tmp/xtend-native-catalog-v2/ui/chromium'));
+  if(!isolated)fs.mkdirSync(out,{recursive:true});
+  reportFile=path.resolve(option('--output',path.join(out,'report.json')));
   let manifest;
-  if(!args.includes('--browser-only')){
+  if(!browserOnly){
     const prepared=[];for(const suite of suites){const records=prepareCapture(suite);prepared.push(await bundleSuite(suite,records));}
     manifest={schema:'xtend.native-ui-browser-inputs.v1',generatedAt:new Date().toISOString(),node:process.version,esbuild:require('esbuild/package.json').version,playwright:externalRequire('playwright/package.json').version,suites:prepared};
     write('inputs.json',json(manifest));assertSources(manifest);
   }else manifest=JSON.parse(fs.readFileSync(path.join(out,'inputs.json'),'utf8'));
-  if(!args.includes('--prepare-only'))await runBrowser(manifest);
-})().catch(error=>{process.stderr.write(error.stack+'\n');process.exitCode=1;});
+  if(!prepareOnly)await runBrowser(manifest);
+  if(isolated&&args.includes('--output')&&!process.exitCode)fs.rmSync(out,{recursive:true,force:true});
+  else if(isolated)process.stderr.write(`Browser artifacts: ${out}\n`);
+})().catch(error=>{process.stderr.write(error.stack+'\n');if(out)process.stderr.write(`Browser artifacts: ${out}\n`);process.exitCode=1;});

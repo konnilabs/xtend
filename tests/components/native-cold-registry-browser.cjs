@@ -3,12 +3,12 @@
 // One real, cold Chromium registry per UI tag. Existing functional assertions
 // and fixtures are reused verbatim; collection cases also consume exact Node
 // compilation records and the actual Renderer. No browser API is replaced.
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),http=require('node:http');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),http=require('node:http');
 const {spawnSync}=require('node:child_process'),{createRequire}=require('node:module');
 const root=path.resolve(__dirname,'../..'),argv=process.argv.slice(2);
 const option=(name,fallback)=>{const index=argv.indexOf(name);return index<0?fallback:argv[index+1];};
-const out=path.resolve(option('--out','/tmp/xtend-native-catalog-v2/ui/cold36'));
-const output=path.resolve(option('--output',path.join(out,'report.json')));
+const prepareOnly=argv.includes('--prepare-only'),browserOnly=argv.includes('--browser-only');
+let out,output;
 const peerRoot=path.resolve(option('--dependencies',process.env.XTENSIONS_TEST_PEERS||'/tmp/xtend-rmtx-a0642/locked-tools'));
 const node=option('--node',process.execPath),chrome=process.env.CHROME_BIN||'/home/konni/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome';
 const peers=createRequire(path.join(peerRoot,'package.json'));
@@ -32,7 +32,6 @@ const template=(name)=>{const match=sharedHarness.match(new RegExp('const '+name
 const assertionModule=template('assertModule');
 const baseTestModule=template('testModule');
 if(!baseTestModule.includes('queue.push({name,fn});'))throw Error('Existing test registration boundary changed');
-fs.mkdirSync(out,{recursive:true});
 
 function caseNames(tag){return ['functional profile '+tag+profileSuffix,...(collectionTests[tag]?[collectionTests[tag]]:[])];}
 function nodeCapture(row){
@@ -117,4 +116,18 @@ async function chromiumProof(prepared){
  fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');if(!report.passed)process.exitCode=1;
 }
 
-(async()=>{let prepared;if(!argv.includes('--browser-only')){prepared=[];for(const row of ui)prepared.push(await bundle(row,nodeCapture(row)));write('inputs.json',prepared);}else prepared=JSON.parse(fs.readFileSync(path.join(out,'inputs.json'),'utf8'));if(!argv.includes('--prepare-only'))await chromiumProof(prepared);})().catch(error=>{process.stderr.write(error.stack+'\n');process.exitCode=1;});
+(async()=>{
+ const isolated=!argv.includes('--out')&&!prepareOnly&&!browserOnly;
+ out=isolated?fs.mkdtempSync(path.join(os.tmpdir(),'xtend-native-catalog-cold-')):path.resolve(option('--out','/tmp/xtend-native-catalog-v2/ui/cold36'));
+ if(!isolated)fs.mkdirSync(out,{recursive:true});
+ output=path.resolve(option('--output',path.join(out,'report.json')));
+ let prepared;
+ if(!browserOnly){
+  prepared=[];
+  for(const row of ui)prepared.push(await bundle(row,nodeCapture(row)));
+  write('inputs.json',prepared);
+ }else prepared=JSON.parse(fs.readFileSync(path.join(out,'inputs.json'),'utf8'));
+ if(!prepareOnly)await chromiumProof(prepared);
+ if(isolated&&argv.includes('--output')&&!process.exitCode)fs.rmSync(out,{recursive:true,force:true});
+ else if(isolated)process.stderr.write(`Browser artifacts: ${out}\n`);
+})().catch(error=>{process.stderr.write(error.stack+'\n');if(out)process.stderr.write(`Browser artifacts: ${out}\n`);process.exitCode=1;});

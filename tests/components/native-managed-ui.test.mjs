@@ -32,12 +32,18 @@ function register(tag, module) {
   for (const [dependency, constructor] of module.nativeDependencies || []) if (!customElements.get(dependency)) customElements.define(dependency, constructor);
   if (!customElements.get(tag)) customElements.define(tag, module.default);
 }
-function create(tag, input = {}, bindings = [], dispatch) {
+function create(tag, input = {}, bindings = [], dispatch, observeIntent) {
   const descriptor = descriptors.find((entry) => entry.tag === tag);
   register(tag, definitions.get(tag));
   const element = document.createElement(tag), intents = [], requests = [], resources={overlayAcquires:0,overlayReleases:0,overlayLive:0,overlayPeak:0};
   const context = prepareNativeComponent(element, { descriptor, owner: { documentId:'ui-test', surfaceId:'surface', controllerId:'controller', generation:1 }, ref:`component${++sequence}`, keys:[], isCurrent:()=>true,
-    ports:{ dispatch(capability,args,lease) { requests.push({capability,args}); if(dispatch)return dispatch(capability,args,lease); if(capability==='overlay.acquire'){resources.overlayAcquires++;resources.overlayLive++;resources.overlayPeak=Math.max(resources.overlayPeak,resources.overlayLive);let live=true;return {release(){if(!live)return false;live=false;resources.overlayLive--;resources.overlayReleases++;return true;}};} return capability === 'writer.save' ? { status: 200, response: null } : capability === 'writer.markdown' ? args.html.replace(/<[^>]*>/g, '') : null; }, dispatchValidatedIntent(action,payload) { intents.push({action,payload}); } } });
+    ports:{ dispatch(capability,args,lease) { requests.push({capability,args}); if(dispatch)return dispatch(capability,args,lease); if(capability==='overlay.acquire'){resources.overlayAcquires++;resources.overlayLive++;resources.overlayPeak=Math.max(resources.overlayPeak,resources.overlayLive);let live=true;return {release(){if(!live)return false;live=false;resources.overlayLive--;resources.overlayReleases++;return true;}};} return capability === 'writer.save' ? { status: 200, response: null } : capability === 'writer.markdown' ? args.html.replace(/<[^>]*>/g, '') : null; },
+      dispatchValidatedIntent(action,payload) {
+        intents.push({action,payload});
+        observeIntent?.(action);
+      }
+    }
+  });
   bindNativeComponentEvents(element, bindings);
   updateNativeComponent(element, input);
   document.querySelector('main').append(element); active.push(element);
@@ -368,17 +374,20 @@ test('managed Select preserves Model-invalid state while native constraints and 
 
 test('managed Type completes actual typing and erasure with valid event DTOs',async()=>{
   const before=structuredClone(xtendState.snapshot().data);
+  const {promise:erased,resolve,reject}=Promise.withResolvers();
+  let onErased=resolve;
   const f=create('x-type',{attributes:{speed:'1',pause:'1',loop:false},properties:{texts:['AB']}},[
     {event:'typing-started',action:'started',payload:{text:'detail.text'}},
     {event:'typing-completed',action:'completed',payload:{text:'detail.text'}},
     {event:'text-erased',action:'erased',payload:{text:'detail.text'}}
-  ]);
+  ],undefined,action=>{if(action==='erased')onErased?.();});
+  const deadline=setTimeout(()=>reject(new Error('x-type did not route text-erased')),2000);
   try{
-    await new Promise(resolve=>setTimeout(resolve,35));
+    await erased;
     assert.deepEqual(f.intents,[{action:'started',payload:{text:'AB'}},{action:'completed',payload:{text:'AB'}},{action:'erased',payload:{text:'AB'}}]);
     assert.equal(f.element._textSpan.textContent,'');assert.equal(f.element._typing,false);
     assert.deepEqual(xtendState.snapshot().data,before);
-  }finally{destroy(f.element);}
+  }finally{clearTimeout(deadline);onErased=null;destroy(f.element);}
 });
 
 test('managed Type held erasure cannot clear the next admitted activity',async()=>{
