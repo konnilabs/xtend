@@ -63,8 +63,10 @@ test('development checks validate Classic drift, observations, versions and scop
     ['scripts/release/feature-scope.cjs', '--check-plan']
   ]);
   const calls = [];
-  assert.equal(runReleasePreparationChecks({ rootDir: root, execute: (binary, command, options) => {
+  const env = { XTENSIONS_TEST_PEERS: '/test/peers', NODE_PATH: '/test/peers/node_modules' };
+  assert.equal(runReleasePreparationChecks({ rootDir: root, env, execute: (binary, command, options) => {
     assert.equal(binary, process.execPath); assert.equal(options.cwd, root);assert.equal(options.timeout,240000);
+    assert.equal(options.env, env);
     calls.push(command); return { status: 0 };
   } }), 0);
   assert.deepEqual(calls, CHECKS.map(command => ['--max-old-space-size=1024', ...(command[0]==='--test'&&!command.some(value=>value.startsWith('--test-concurrency='))?['--test-concurrency=1']:[]), ...command]));

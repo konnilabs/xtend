@@ -85,7 +85,8 @@ async function inspect() {
     const evidence = { format: 1, stage: 'A04.3.3-shared-peer-groups', status: 'implemented', manifestVersion: 4, artifactVersion: 5, buildReportVersion: 5, loadPlanVersion: 2, apiVersion: '5.0.0', peerLoading: 'shared', cacheScope: 'host-factory', nativeImportTransportAbortable: false, peerTransportAbortCooperative: true, runtimeExecutionVerified: false, acceptedForRelease: false, checks: names.length, names, sizes,
       sources: Object.fromEntries(sources.map(file => [file, hash(fs.readFileSync(path.join(root, file)))])) };
     const text = JSON.stringify(evidence, null, 2) + '\n', output = path.join(__dirname, 'peer-evidence.json');
-    if (process.argv.includes('--write')) fs.writeFileSync(output, text); if (process.argv.includes('--check')) assert.equal(fs.readFileSync(output, 'utf8'), text, 'A04.3.3 source/contract drift');
+    if (process.argv.includes('--write')) fs.writeFileSync(output, text);
+    if (process.argv.includes('--check')) reference.assertBuildEvidence(output, evidence, 'A04.3.3 source/contract drift');
     console.log(`A04.3.3: ${names.length} shared-peer/build/contract checks; real host lifetimes have a separate mandatory runtime gate.`); return evidence;
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 }

@@ -92,7 +92,8 @@ async function inspect() {
     const evidence = { format: 1, stage: 'A04.3.2-deferred-provider-load-plan', status: 'implemented', manifestVersion: 3, artifactVersion: 4, buildReportVersion: 4, loadPlanVersion: 1, apiVersion: '4.0.0', peerLoading: 'per-host', nativeImportTransportAbortable: false, runtimeExecutionVerified: false, acceptedForRelease: false, checks: names.length, names, sizes,
       sources: Object.fromEntries(sources.map(file => [file, hash(fs.readFileSync(path.join(root, file)))])) };
     const text = JSON.stringify(evidence, null, 2) + '\n', output = path.join(__dirname, 'loading-evidence.json');
-    if (process.argv.includes('--write')) fs.writeFileSync(output, text); if (process.argv.includes('--check')) assert.equal(fs.readFileSync(output, 'utf8'), text, 'A04.3.2 source/contract drift');
+    if (process.argv.includes('--write')) fs.writeFileSync(output, text);
+    if (process.argv.includes('--check')) reference.assertBuildEvidence(output, evidence, 'A04.3.2 source/contract drift');
     console.log(`A04.3.2: ${names.length} deferred-load/build/contract checks; actual native imports have a separate mandatory runtime gate.`); return evidence;
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 }

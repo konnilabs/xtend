@@ -59,15 +59,23 @@ const CHECKS = Object.freeze([
   ['scripts/release/feature-scope.cjs', '--check-plan']
 ].map(command => Object.freeze(command)));
 
-function runReleasePreparationChecks({ rootDir = path.resolve(__dirname, '..'), execute = spawnSync } = {}) {
+function runReleasePreparationChecks({ rootDir = path.resolve(__dirname, '..'), execute = spawnSync, env = process.env } = {}) {
   for (const command of CHECKS) {
     const bounded = command[0] === '--test' && !command.some(value => value.startsWith('--test-concurrency='))
       ? ['--test-concurrency=1', ...command] : command;
-    const result = execute(process.execPath, ['--max-old-space-size=1024', ...bounded], { cwd: rootDir, stdio: 'inherit', timeout:240000 });
+    const result = execute(process.execPath, ['--max-old-space-size=1024', ...bounded], { cwd: rootDir, env, stdio: 'inherit', timeout:240000 });
     if (result.error) throw result.error;
     if (result.status !== 0) return result.status || 1;
   }
   return 0;
 }
-if (require.main === module) process.exitCode = runReleasePreparationChecks();
+if (require.main === module) {
+  const { peerRoot } = require('./prepare_xtensions_test_peers').prepareXTensionsTestPeers();
+  const env = {
+    ...process.env,
+    XTENSIONS_TEST_PEERS: peerRoot,
+    NODE_PATH: path.join(peerRoot, 'node_modules')
+  };
+  process.exitCode = runReleasePreparationChecks({ env });
+}
 module.exports = { CHECKS, runReleasePreparationChecks };

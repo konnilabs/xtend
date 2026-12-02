@@ -60,13 +60,13 @@
     "xtend-maraca/browser-composition-runtime.d.ts": "6cf7d2dcf19cdbff7ec48692cf15c7411b2c08134d03a4e4a09eb8ef1032281a",
     "xtend-maraca/plan-runtime.mjs": "a04f7d8b0ea295c3e6b25b0433e2cd658712168e30fb52a5f8cca7db671e0118",
     "xtend-maraca/plan-runtime.d.ts": "07737eef3bb457ce776162e53211499bc1ef3df967c216e4dfb363e505809690",
-    "development/rmtx-a04/integration-reference.cjs": "58ff4d03422edf792c84ba9166830de20c412b12aabe802b223f346c1f4773a8",
-    "development/rmtx-a04/delivery-inspect.cjs": "e3508c4e0269c1b986b3aea6dc4227561391066317ffad176b3085a8376787d6",
+    "development/rmtx-a04/integration-reference.cjs": "8943f0d34dae202d403830a8d73ec3da77a50283afb3a7efa7f4856e4a3c0ea0",
+    "development/rmtx-a04/delivery-inspect.cjs": "1b31e737f0522573bb226d71c5a8c48c2fe53ce58f39e9f18223a529a77e9049",
     "scripts/test_xtensions_delivery.cjs": "aed5dec01d8d70885155d480bd27844f03faff81a154e60aee34873f104e10e4",
     "tests/xtensions/xtensions_runtime_gate_suite.js": "314787f8eff29d10e0b5abff1461326fe35c98ede61443eace7488ed18dd7bbd",
     "tests/xtensions/xtensions_consumer_package_suite.js": "70830eff9f88790b5c7d46d6b710ae03719976d6c26f5076a9c98a5b83e19ffd",
     "tests/types/xtensions_integrated_composition.mts": "0e7de34ce7c4324143fabf822ac6c83aba229f90f9368ac5b65250311bd2b601",
-    "scripts/check_release_preparation.cjs": "d6667be24c15f80e8d02c71e0b44fd97acd455136fa88865a9ec4e396547b699",
-    "tests/release/preparation-gates.test.cjs": "7916e500547b14437fe3cc858351eab8b64428e2620826079f803e486bd53c6a"
+    "scripts/check_release_preparation.cjs": "1eb7f652f9cdbed339d31ce0e21c07a90fa831b46b2fbc542ec319e00d38a10a",
+    "tests/release/preparation-gates.test.cjs": "8d338556bf0e0324e2df6a1c3288a4ed059eafa6e2bed036a6c0d46812c28544"
   }
 }

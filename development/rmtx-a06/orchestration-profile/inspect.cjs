@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
+const { assertBuildEvidence } = require('../../rmtx-a04/integration-reference.cjs');
 const root = path.resolve(__dirname, '../../..');
 const sourceFiles = [
   'package.json', 'tools/package.json',
@@ -26,6 +27,7 @@ const sourceFiles = [
     'plan-runtime.d.ts', 'browser-composition-runtime.d.ts', 'xtension-component-binding-disabled.mjs', 'package.json'].map(file => 'xtend-maraca/' + file),
   'xtendrmt/rmt-action-effect-runtime.js', 'xtendrmt/rmt-event-routing-runtime.js',
   'components/xrouter-url-state.js', 'components/xrouter-url-state.d.ts', 'components/xrouter.js', 'components/xrouter.d.ts',
+  'development/rmtx-a04/integration-reference.cjs',
   ...['source.rmtx', 'reference.cjs', 'providers.json', 'react.interface.v2.json', 'runtime-test.cjs', 'runtime-acceptance.mjs', 'inspect.cjs'].map(file => 'development/rmtx-a06/orchestration-profile/' + file),
   ...['providers/vue.interface.json', 'scoped-fixture.mjs', 'scoped-model.cjs', 'scoped-reference.cjs', 'automatic-reference.cjs',
     'two-host-reference.cjs', 'keyed-profile/runtime-acceptance.mjs'].map(file => 'development/rmtx-a06/' + file),
@@ -151,7 +153,11 @@ async function inspect({ write = false, check = false } = {}) {
     for (const [file, value] of Object.entries(outputs)) {
       const bytes = JSON.stringify(value, null, 2) + '\n', output = path.join(__dirname, file);
       if (write) fs.writeFileSync(output, bytes);
-      if (check) assert.equal(fs.readFileSync(output, 'utf8'), bytes, `RMTX orchestration ${file} drift`);
+      if (check && file === 'evidence.json') {
+        assertBuildEvidence(output, value, `RMTX orchestration ${file} drift`, { budgetKey: 'productionBudget' });
+      } else if (check) {
+        assert.equal(fs.readFileSync(output, 'utf8'), bytes, `RMTX orchestration ${file} drift`);
+      }
     }
     return evidence;
   } finally { fs.rmSync(temporary, { recursive: true, force: true }); }

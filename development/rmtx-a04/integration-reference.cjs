@@ -1,5 +1,6 @@
 'use strict';
 const path = require('node:path'), fs = require('node:fs'), { createHash } = require('node:crypto');
+const assert = require('node:assert/strict');
 const { createManifest } = require('./reference.cjs');
 const root = path.resolve(__dirname, '../..');
 function createBuildInput(framework, outputDir, extra = {}) {
@@ -59,4 +60,40 @@ function withDeliveryProfile(input) {
   value.xtensionComposition.schema = 'xtend.maraca.xtension-composition-manifest.v5';
   value.xtensionComposition.delivery = { schema: 'xtend.maraca.xtension-delivery-policy.v1', mode: 'same-origin-external-esm' }; return value;
 }
-module.exports = { createBuildInput, buildIntegratedReference, withProviderGraph, withDeferredProviders, withSharedPeers, createSharedPairInput, withDeliveryProfile };
+
+// Keep the real measurements in written evidence. The fresh build and its
+// budget checks still run for --check. Only counters that depend on the
+// checkout/output locations may retain the prior sample during comparison.
+function assertBuildEvidence(file, evidence, message, {
+  budgetKey = 'sizes',
+  sampleFields = ['frameworkBytes']
+} = {}) {
+  const expected = fs.readFileSync(file, 'utf8');
+  const stored = JSON.parse(expected);
+  const comparable = structuredClone(evidence);
+  const measured = comparable[budgetKey];
+  const recorded = stored[budgetKey];
+  const singleBudget = budgetKey === 'productionBudget';
+  const rows = singleBudget ? [[measured, recorded]] :
+    Object.entries(measured).map(([name, row]) => [row, recorded[name]]);
+  for (const [live, sample] of rows) {
+    assert(sample, `${message}: missing budget sample`);
+    for (const row of [live, sample]) {
+      for (const field of sampleFields) {
+        assert(Number.isSafeInteger(row[field]) && row[field] >= 0, `${message}: invalid ${field}`);
+      }
+      if (!singleBudget) assert(row.frameworkBytes <= 2200000, `${message}: framework ceiling exceeded`);
+      const baseline = row.frameworkBaselineBytes ?? row.baselineBytes;
+      if (baseline !== undefined) assert(row.frameworkBytes < baseline, `${message}: framework exceeds its source baseline`);
+      if ('publicBytes' in row) assert.equal(row.totalBytes, row.publicBytes + row.serverBytes, message);
+      if ('retainedBytes' in row) {
+        assert(row.retainedBytes > 0 && row.retainedBytes <= 5000000, `${message}: retained budget exceeded`);
+        assert.equal(row.hostedBytes, row.totalBytes + row.retainedBytes, message);
+      }
+    }
+    for (const field of sampleFields) live[field] = sample[field];
+  }
+  assert.equal(JSON.stringify(comparable, null, 2) + '\n', expected, message);
+}
+
+module.exports = { createBuildInput, buildIntegratedReference, withProviderGraph, withDeferredProviders, withSharedPeers, createSharedPairInput, withDeliveryProfile, assertBuildEvidence };

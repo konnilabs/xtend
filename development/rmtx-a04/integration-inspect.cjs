@@ -135,7 +135,8 @@ async function inspect() {
       sizeBudgets: Object.fromEntries(Object.entries(builtReferences).map(([framework, { report }]) => [framework, { profile: report.plan.profile, mode: report.sizeBudgetReport.mode, baselineBytes: report.sizeBudgetReport.baselineBytes, frameworkBytes: report.sizeBudgetReport.framework.bytes, xtensionRuntimeBytes: report.sizeBudgetReport.xtensions.runtimeBytes, xtensionBaselineBytes: report.sizeBudgetReport.xtensions.baselineBytes }])),
       sources: Object.fromEntries(sources.map(file => [file, hash(fs.readFileSync(path.join(root, file)))])) };
     const output = path.join(__dirname, 'integration-evidence.json'), text = JSON.stringify(report, null, 2) + '\n';
-    if (process.argv.includes('--write')) fs.writeFileSync(output, text); if (process.argv.includes('--check')) assert.equal(fs.readFileSync(output, 'utf8'), text, 'A04.2 source/contract drift');
+    if (process.argv.includes('--write')) fs.writeFileSync(output, text);
+    if (process.argv.includes('--check')) reference.assertBuildEvidence(output, report, 'A04.2 source/contract drift', { budgetKey: 'sizeBudgets' });
     console.log(`A04.2: ${names.length} regular-build/contract checks; actual generated-browser execution has a separate mandatory gate.`); return report;
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 }

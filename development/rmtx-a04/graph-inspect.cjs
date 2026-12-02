@@ -153,7 +153,8 @@ async function inspect() {
     const evidence = { format: 1, stage: 'A04.3.1-local-static-provider-graphs', status: 'implemented', manifestVersion: 2, artifactVersion: 3, buildReportVersion: 3, apiVersion: '3.0.0', cycles: 'rejected', runtimeExecutionVerified: false, acceptedForRelease: false, checks: names.length, names, sizes,
       sources: Object.fromEntries(sources.map(file => [file, hash(fs.readFileSync(path.join(root, file)))])) };
     const text = JSON.stringify(evidence, null, 2) + '\n', output = path.join(__dirname, 'graph-evidence.json');
-    if (process.argv.includes('--write')) fs.writeFileSync(output, text); if (process.argv.includes('--check')) assert.equal(fs.readFileSync(output, 'utf8'), text, 'A04.3.1 source/contract drift');
+    if (process.argv.includes('--write')) fs.writeFileSync(output, text);
+    if (process.argv.includes('--check')) integrated.assertBuildEvidence(output, evidence, 'A04.3.1 source/contract drift');
     console.log(`A04.3.1: ${names.length} graph/build/contract checks; actual browser execution has a separate mandatory gate.`); return evidence;
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 }

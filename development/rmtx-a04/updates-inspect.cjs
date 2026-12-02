@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict'),{createHash}=require('node:crypto');
+const {assertBuildEvidence}=require('./integration-reference.cjs');
 const root=path.resolve(__dirname,'../..'),hash=b=>createHash('sha256').update(b).digest('hex');
 async function inspect(){
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'xtend-a0437-contract-')),names=[],sizes={},api=require('../../xtend-maraca/xtension-composition'),reference=require('./runtime-reference.cjs');
@@ -78,9 +79,13 @@ async function inspect(){
    const snapshot=api.loadMaracaXTensionDeploymentSnapshot({rootDir:serviceResult.outputDir,manifestSha256:serviceResult.manifestSha256});assert(snapshot.files.every(row=>!row.fileName.includes('/server/')&&!row.fileName.includes('xtend.maraca.services.')));
    const current=api.buildMaracaXTensionDeployment({...config,outputDir:path.join(temp,'private-history'),retainedDeployments:[snapshot],retainedByteBudget:5_000_000});assert.equal(api.loadMaracaXTensionDeployment({rootDir:current.outputDir,manifestSha256:current.manifestSha256,retainedDeployments:[snapshot]}).apiVersion,'3.0.0');
   });
-  const sources=['xtend-maraca/xtension-deployment.js','xtend-maraca/xtension-deployment-updates.js','xtend-maraca/xtension-deployment-client.d.ts','xtend-maraca/xtension-deployment-lifecycle.js','xtend-maraca/xtension-deployment-lifecycle-client.d.ts','xtend-maraca/xtension-composition.js','xtend-maraca/xtension-composition.d.ts','xtend-maraca/package.json','development/rmtx-a04/updates-inspect.cjs','scripts/test_xtensions_updates.cjs','tests/xtensions/xtensions_runtime_gate_suite.js','tests/xtensions/xtensions_consumer_package_suite.js','tests/types/xtensions_integrated_composition.mts','scripts/check_release_preparation.cjs','tests/release/preparation-gates.test.cjs','scripts/test-runner/catalog.json','.github/workflows/xtend-default-gates.yml','.github/workflows/xtend-migration-completion.yml','.github/workflows/xtend-nightly-build.yml'];
+  const sources=['xtend-maraca/xtension-deployment.js','xtend-maraca/xtension-deployment-updates.js','xtend-maraca/xtension-deployment-client.d.ts','xtend-maraca/xtension-deployment-lifecycle.js','xtend-maraca/xtension-deployment-lifecycle-client.d.ts','xtend-maraca/xtension-composition.js','xtend-maraca/xtension-composition.d.ts','xtend-maraca/package.json','development/rmtx-a04/integration-reference.cjs','development/rmtx-a04/updates-inspect.cjs','scripts/test_xtensions_updates.cjs','tests/xtensions/xtensions_runtime_gate_suite.js','tests/xtensions/xtensions_consumer_package_suite.js','tests/types/xtensions_integrated_composition.mts','scripts/check_release_preparation.cjs','tests/release/preparation-gates.test.cjs','scripts/test-runner/catalog.json','.github/workflows/xtend-default-gates.yml','.github/workflows/xtend-migration-completion.yml','.github/workflows/xtend-nightly-build.yml'];
   const evidence={format:1,stage:'A04.3.7-coordinated-updates',status:'implemented',buildApiVersion:'14.0.0',deploymentApiVersion:'3.0.0',runtimeApiVersion:'11.0.0',clientApiVersion:'1.0.0',browserCases:64,checks:names.length,names,sizes,activation:'natural',retirement:'explicit-unanimous-client-ack',acceptedForRelease:false,sources:Object.fromEntries(sources.map(file=>[file,hash(fs.readFileSync(path.join(root,file)))]))};
-  const text=JSON.stringify(evidence,null,2)+'\n',output=path.join(__dirname,'updates-evidence.json');if(process.argv.includes('--write'))fs.writeFileSync(output,text);if(process.argv.includes('--check'))assert.equal(fs.readFileSync(output,'utf8'),text,'A04.3.7 update contract/source drift');console.log(`A04.3.7: ${names.length} update/revision checks; 64 real browser cases are a separate mandatory gate.`);return evidence;
+  const text=JSON.stringify(evidence,null,2)+'\n',output=path.join(__dirname,'updates-evidence.json');
+  if(process.argv.includes('--write'))fs.writeFileSync(output,text);
+  if(process.argv.includes('--check'))assertBuildEvidence(output,evidence,'A04.3.7 update contract/source drift',
+   {sampleFields:['totalBytes','frameworkBytes','retainedBytes','hostedBytes','publicBytes']});
+  console.log(`A04.3.7: ${names.length} update/revision checks; 64 real browser cases are a separate mandatory gate.`);return evidence;
  }finally{fs.rmSync(temp,{recursive:true,force:true});}
 }
 if(require.main===module)inspect().catch(e=>{console.error(e);process.exitCode=1;});module.exports={inspect};

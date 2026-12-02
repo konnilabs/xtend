@@ -95,8 +95,8 @@
     "xtend-maraca/browser-composition-runtime.mjs": "64be74d76654c82a6a2b8dece7c70223e060d30f2244686cbeed88fbc20a00a1",
     "xtend-maraca/browser-composition-runtime.d.ts": "6cf7d2dcf19cdbff7ec48692cf15c7411b2c08134d03a4e4a09eb8ef1032281a",
     "xtend-maraca/browser-host-adapter.mjs": "8b41c3f0d86a6b820c925df95d113be622d101dc4d143a7602bfc83cb65bca07",
-    "development/rmtx-a04/integration-reference.cjs": "58ff4d03422edf792c84ba9166830de20c412b12aabe802b223f346c1f4773a8",
-    "development/rmtx-a04/integration-inspect.cjs": "21847a9e6bec1323ebe7f07bad3088b01cffbc4b95e193ca0c36de83af267048",
+    "development/rmtx-a04/integration-reference.cjs": "8943f0d34dae202d403830a8d73ec3da77a50283afb3a7efa7f4856e4a3c0ea0",
+    "development/rmtx-a04/integration-inspect.cjs": "b881673ff94e295b349f74ff526e9398100fa1cf5d426f49391aee184f3e7c42",
     "development/rmtx-a04/providers/controlled-react-panel.mjs": "dfa9d11234d670f015c2885a120bf4b56c67122baf2c05e9beb4d57f9789f39b",
     "development/rmtx-a04/providers/controlled-vue-panel.mjs": "73a063a4750d9dbc2403dd1c814f91cc4308240f20cae59027376f5e2864d2d9",
     "tests/xtensions/integrated-composition-acceptance.js": "dd939eaa421e398354a4a1b78c20e7edaa896b991fb7105bd1bfa11381bd1d68",
@@ -104,7 +104,7 @@
     "tests/xtensions/xtensions_consumer_package_suite.js": "70830eff9f88790b5c7d46d6b710ae03719976d6c26f5076a9c98a5b83e19ffd",
     "tests/types/xtensions_integrated_composition.mts": "0e7de34ce7c4324143fabf822ac6c83aba229f90f9368ac5b65250311bd2b601",
     "scripts/test_xtensions_runtime_adapters.cjs": "d9df3dfd883ea4e46c87bb94359b4728602ca15d1c535205fcaa5755a42a39b8",
-    "scripts/check_release_preparation.cjs": "d6667be24c15f80e8d02c71e0b44fd97acd455136fa88865a9ec4e396547b699",
-    "tests/release/preparation-gates.test.cjs": "7916e500547b14437fe3cc858351eab8b64428e2620826079f803e486bd53c6a"
+    "scripts/check_release_preparation.cjs": "1eb7f652f9cdbed339d31ce0e21c07a90fa831b46b2fbc542ec319e00d38a10a",
+    "tests/release/preparation-gates.test.cjs": "8d338556bf0e0324e2df6a1c3288a4ed059eafa6e2bed036a6c0d46812c28544"
   }
 }
