@@ -3,15 +3,16 @@
 
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { resolveNpmCli } = require('../../../scripts/release/toolchain.cjs');
 
 const EXTENSION_DIR = __dirname;
 const REPO_ROOT = path.resolve(EXTENSION_DIR, '../../..');
-const BUILD_ROOT = path.join(EXTENSION_DIR, '.xtend-test-results', 'vscode-vsix-build');
-const STAGE_DIR = path.join(BUILD_ROOT, 'stage');
-const EXTENSION_STAGE_DIR = path.join(STAGE_DIR, 'extension');
+let BUILD_ROOT;
+let STAGE_DIR;
+let EXTENSION_STAGE_DIR;
 const LEGACY_DEPENDENCY_VSIX = path.join(EXTENSION_DIR, 'xtend-rmt-language-0.0.0-enterprise-readiness.vsix');
 const EXPECTED_MCP_VERSION = '0.2.0';
 const XTEND_PEER = '@ccslabs/xtend';
@@ -330,7 +331,6 @@ function stageDependencyTree() {
 }
 
 function stageExtension() {
-  fs.rmSync(BUILD_ROOT, { recursive: true, force: true });
   ensureDir(EXTENSION_STAGE_DIR);
   const dependencyTreeStaged = stageDependencyTree();
 
@@ -377,9 +377,16 @@ function main() {
     ? process.argv[outputArgIndex + 1]
     : `${pkg.name}-${pkg.version}.vsix`;
   const outputPath = path.resolve(EXTENSION_DIR, outputName);
-  const result = stageExtension();
-
-  packageVsix(outputPath);
+  BUILD_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'xtend-vsix-build-'));
+  STAGE_DIR = path.join(BUILD_ROOT, 'stage');
+  EXTENSION_STAGE_DIR = path.join(STAGE_DIR, 'extension');
+  let result;
+  try {
+    result = stageExtension();
+    packageVsix(outputPath);
+  } finally {
+    fs.rmSync(BUILD_ROOT, { recursive: true, force: true });
+  }
 
   const stat = fs.statSync(outputPath);
   process.stdout.write(`${JSON.stringify({

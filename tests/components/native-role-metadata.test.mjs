@@ -40,7 +40,15 @@ for(const [tag,key]of Object.entries({'xtend-state':'state','x-utils':'utils','x
 generated+=`import type {XtendI18nEventDetailMap} from '../../components/xtend-i18n.js';\nimport type {XThemeEventName} from '../../components/xtheme.js';\n`;
 for(const[tag,type]of [['xtend-i18n','keyof XtendI18nEventDetailMap'],['x-theme','XThemeEventName']]){const names=(serviceMembers.members[tag].events||[]).filter(name=>name.includes('-'));generated+=`type Events_${tag.replace(/-/gu,'_')}=Assert<Equal<Exclude<${names.map(name=>JSON.stringify(name)).join('|')||'never'},${type}>,never>>;\n`;}
 const virtualFile=path.join(rootDir,'tests/components/__native_role_metadata_qualification.mts');
-const options={strict:true,noEmit:true,skipLibCheck:false,types:[],target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.NodeNext,moduleResolution:ts.ModuleResolutionKind.NodeNext,lib:['lib.es2022.d.ts','lib.dom.d.ts']};
+const xtend = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+// Nested workspace declarations resolve the root package through these declared exports.
+const paths = Object.fromEntries(Object.entries(xtend.exports).flatMap(([subpath, entry]) => {
+  const target = typeof entry === 'string' ? entry : entry.node?.types ?? entry.types;
+  if (typeof target !== 'string') return [];
+  const specifier = subpath === '.' ? xtend.name : `${xtend.name}/${subpath.slice(2)}`;
+  return [[specifier, [path.resolve(rootDir, target)]]];
+}));
+const options={strict:true,noEmit:true,skipLibCheck:false,types:[],target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.NodeNext,moduleResolution:ts.ModuleResolutionKind.NodeNext,lib:['lib.es2022.d.ts','lib.dom.d.ts'],paths};
 const host=ts.createCompilerHost(options),read=host.readFile.bind(host),exists=host.fileExists.bind(host);
 host.readFile=file=>path.resolve(file)===virtualFile?generated:read(file);host.fileExists=file=>path.resolve(file)===virtualFile||exists(file);
 const program=ts.createProgram([virtualFile],options,host),diagnostics=ts.getPreEmitDiagnostics(program);

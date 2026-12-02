@@ -45,10 +45,13 @@ function sha256(value) {
 async function checkTool(client, name, args, schema, status) {
   const result = await client.callTool({ name, arguments: args });
   const data = result.structuredContent?.data;
-  assert.ok(!result.isError && data?.ok === true, `${name} failed: ${JSON.stringify(result.content)}`);
+  const errors = Array.isArray(data?.diagnostics) ? data.diagnostics.filter(item => item.severity === 'error')
+    .slice(0, 6).map(({ code, message }) => ({ code, message: String(message).slice(0, 350) })) : [];
+  const message = result.content?.find(item => item.type === 'text')?.text?.slice(0, 350);
+  assert.ok(!result.isError && data?.ok === true, `${name} failed: ${JSON.stringify({ status: data?.status, message, errors })}`);
   assert.equal(data.schema, schema);
   assert.equal(data.status, status);
-  assert.ok(data.diagnostics.every(diagnostic => diagnostic.severity !== 'error'), `${name} reported source errors`);
+  assert.ok(data.diagnostics.every(diagnostic => diagnostic.severity !== 'error'), `${name} reported source errors: ${JSON.stringify(errors)}`);
   return data;
 }
 

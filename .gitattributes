@@ -1,3 +1,12 @@
 # Hash-checked MCP knowledge artifacts must remain byte-identical on every runner.
 tools/rmt-language/generated/rmt-ai-developer-kit/** text eol=lf
 products/xtend-mcp/generated/** text eol=lf
+
+# RMTX native catalogs bind the raw bytes of component modules and dependencies.
+/components/*.js text eol=lf
+/components/icon-packs/*.js text eol=lf
+/tools/xtensions/native-component-contract-v2.js text eol=lf
+/tools/xtensions/native-component-managed.js text eol=lf
+/tools/xtensions/state-binding-contract.js text eol=lf
+/tools/xtensions/state-binding-projection.js text eol=lf
+/xtendrmt/html-sanitizer.mjs text eol=lf

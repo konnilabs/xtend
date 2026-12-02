@@ -11,6 +11,13 @@ function command(name,args,options) {
   if(r.error||r.status!==0)throw r.error||Error(`${name} failed: ${r.stderr}\n${r.stdout}`);
   return r.stdout;
 }
+function packPackage(source, destination) {
+  const packages = JSON.parse(npmCommand([
+    'pack', source, '--offline', '--workspaces=false', '--json', '--ignore-scripts', '--pack-destination', destination
+  ], { cwd: destination, encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024 }));
+  assert.equal(packages.length, 1, `Expected one npm tarball for ${source}`);
+  return packages[0];
+}
 async function runXTensionsConsumerPackageSuite({ rootDir } = {}) {
   const context = createSuiteContext({id:'xtensions-consumer-package',label:'Packed XTensions consumers without implicit framework dependencies'});
   const temp = fs.mkdtempSync(path.join(os.tmpdir(),'xtend-packed-consumer-'));
@@ -21,7 +28,7 @@ async function runXTensionsConsumerPackageSuite({ rootDir } = {}) {
     fs.writeFileSync(path.join(temp,'package.json'),JSON.stringify({name:'isolated-xtend-consumer',private:true}));
     const packedPackages=[];
     for(const directory of [rootDir,path.join(rootDir,'tools')]){
-      const [pack]=JSON.parse(npmCommand(['pack','--json','--ignore-scripts','--pack-destination',temp],{cwd:directory,encoding:'utf8',timeout:90000,maxBuffer:16*1024*1024}));
+      const pack = packPackage(directory, temp);
       assert(!pack.files.some(file=>/node_modules\/(react|react-dom|vue)(\/|$)|runtime-peers/.test(file.path)),'Packed package must not contain test peers or framework runtimes');
       const target=path.join(temp,'node_modules',pack.name);fs.mkdirSync(target,{recursive:true});
       command('tar',['-xzf',path.join(temp,pack.filename),'-C',target,'--strip-components=1']);
@@ -40,7 +47,7 @@ async function runXTensionsConsumerPackageSuite({ rootDir } = {}) {
       context.pass(`${pack.name}: actual npm tarball contains the reviewed runtime targets and no framework dependencies`);
     }
     {
-      const [pack] = JSON.parse(npmCommand(['pack', '--json', '--ignore-scripts', '--pack-destination', temp], { cwd: path.join(rootDir, 'xtend-maraca'), encoding: 'utf8', timeout: 90000, maxBuffer: 16 * 1024 * 1024 }));
+      const pack = packPackage(path.join(rootDir, 'xtend-maraca'), temp);
       const target = path.join(temp, 'node_modules', pack.name); fs.mkdirSync(target, { recursive: true });
       command('tar', ['-xzf', path.join(temp, pack.filename), '-C', target, '--strip-components=1']);
       const manifest = JSON.parse(fs.readFileSync(path.join(target, 'package.json')));
