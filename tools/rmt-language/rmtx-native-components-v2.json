@@ -3210,7 +3210,7 @@
         },
         {
           "module": "components/xhero.definition.js",
-          "sha256": "9fbf006648a99756f5d289b1f918c52196ec3d308ae3f93f97747eb86f9e73bd"
+          "sha256": "cc19522fff31a52b9e9ccb553f94491dd32f82e0470f89557ba53327f0f60e3c"
         },
         {
           "module": "components/xicon.definition.js",
@@ -11593,7 +11593,7 @@
         },
         {
           "module": "components/xwriter.definition.js",
-          "sha256": "cc14061706d6efaf9614f04a47eda69441d291f01f79e7ff6a3ec05c0f05c0bf"
+          "sha256": "267f07efd8425a4edf4abd7511860f92dc33d65ec88ae9bcf80e8126c7526b13"
         },
         {
           "module": "tools/xtensions/native-component-contract-v2.js",

@@ -76,9 +76,8 @@ jobs:
           node scripts/prepare_product_browser_toolchain.cjs "$RUNNER_TEMP/rmtx-browser"
           echo "CHROME_BIN=$RUNNER_TEMP/rmtx-browser/chrome-linux64/chrome" >> "$GITHUB_ENV"
           node scripts/prepare_rmtx_editor_toolchain.cjs "$RUNNER_TEMP/rmtx-editor"
-      - name: Prepare committed isolated runtime peers
-        run: |
-          node -e 'const fs=require("node:fs"),path=require("node:path");const {peerRoot}=require("./scripts/prepare_xtensions_test_peers").prepareXTensionsTestPeers();fs.appendFileSync(process.env.GITHUB_ENV,"XTENSIONS_TEST_PEERS="+peerRoot+"\nNODE_PATH="+path.join(peerRoot,"node_modules")+"\n");'
+      # Each acceptance suite installs its own locked runtime peers in a private
+      # directory. Do not export the path of a completed installer process.
       - name: Capture exact runtime and warning policy
         run: |
           node scripts/capture_node_runtime_evidence.js --lane "${{ matrix.runtime_lane }}"
