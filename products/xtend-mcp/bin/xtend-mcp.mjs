@@ -105,7 +105,7 @@ async function main() {
     version: XTEND_MCP_VERSION,
     url: handle.url,
     healthUrl: handle.healthUrl,
-    bearerToken: handle.token,
+    ...(!process.env.XTEND_MCP_HTTP_TOKEN ? { bearerToken: handle.token } : {}),
     ephemeralToken: !process.env.XTEND_MCP_HTTP_TOKEN,
     workspaceWrites: options.allowWorkspaceWrite
   }));

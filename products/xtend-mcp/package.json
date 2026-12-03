@@ -1,6 +1,6 @@
 {
   "name": "@ccslabs/xtend-mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": false,
   "description": "Local-first MCP server for XTend documentation, XTendRMT knowledge and deterministic language tooling.",
   "type": "module",
@@ -47,9 +47,9 @@
     "prepack": "node scripts/build-knowledge.mjs --check --quiet"
   },
   "dependencies": {
-    "@ccslabs/xtend-compiler": "0.9.0",
-    "@ccslabs/xtend-maraca": "0.9.0",
-    "@ccslabs/xtend-rmt": "0.9.0",
+    "@ccslabs/xtend-compiler": "0.9.1",
+    "@ccslabs/xtend-maraca": "0.9.1",
+    "@ccslabs/xtend-rmt": "0.9.1",
     "@modelcontextprotocol/client": "2.3.0",
     "@modelcontextprotocol/node": "2.1.2",
     "@modelcontextprotocol/server": "2.4.0",

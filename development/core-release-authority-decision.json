@@ -5,7 +5,7 @@
  "status": "reviewed-core-owned-projection",
  "inventoryFile": "tests/schemas/core-release-inventory.json",
  "inventorySha256": "42025412f1ab84beecc33a672c0d6bd9f64a22ecc55c6f64801abd2794410b7b",
- "sourceMembershipSha256": "7017d96f0a269f8fa1532d10c5ea3d0f8c7886abc0e116b82ebeea1eff09d973",
+ "sourceMembershipSha256": "6672ff662b9402e9ca3e171441523d9856533c10e06d16663805f3699a6ab16c",
  "reviewProposal": "development/core-projection-review.json.gz",
  "profileRegistry": {
   "format": 1,
@@ -76729,5 +76729,18 @@
     "releaseAcceptancePerformed": false
    }
   ]
+ },
+ "securityUpdate091Review": {
+  "date": "2026-12-03",
+  "status": "security-update-candidate-local-regressions",
+  "baseCommit": "b0427b80d5e6c2d1e604755daeb5a01c77b22efb",
+  "coreVersion": "0.9.1",
+  "mcpVersion": "0.2.1",
+  "scope": "security/XTEND-0.9.1-SECURITY.md",
+  "newFindingCorrections": 12,
+  "retainedPriorHardeningFindings": 9,
+  "releaseAcceptancePerformed": false,
+  "publicationGuardRetired": false,
+  "historicalEvidenceReusedForChangedSource": false
  }
 }

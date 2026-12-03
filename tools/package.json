@@ -1,6 +1,6 @@
 {
   "name": "@ccslabs/xtend-compiler",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": false,
   "description": "XTendRMT compiler, parser, linter and language tooling for 0.9.0 orchestration, XSurface Shard and XScaler flows.",
   "license": "Apache-2.0",
@@ -281,8 +281,8 @@
     "node": ">=24"
   },
   "peerDependencies": {
-    "@ccslabs/xtend-maraca": "0.9.0",
-    "@ccslabs/xtend-rmt": "0.9.0"
+    "@ccslabs/xtend-maraca": "0.9.1",
+    "@ccslabs/xtend-rmt": "0.9.1"
   },
   "peerDependenciesMeta": {
     "@ccslabs/xtend-maraca": {

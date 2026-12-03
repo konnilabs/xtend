@@ -4,6 +4,8 @@ export const NATIVE_VIEW_PROJECTION_API_VERSION: '1.0.0';
 export const NATIVE_VIEW_SCHEMA: 'xtend.rmt.native-view.v1';
 /** Explicit rejection limit in UTF-16 code units; keys are never truncated. */
 export const NATIVE_VIEW_MAX_KEY_LENGTH: 4096;
+/** Total emitted descriptors across all nested repeat expansions, checked before allocation. */
+export const NATIVE_VIEW_MAX_MATERIALIZED_NODES: 50000;
 export type NativeViewTagName = 'a' | 'abbr' | 'address' | 'article' | 'aside' | 'audio' | 'b' | 'bdi' | 'bdo' | 'blockquote' | 'br' | 'button' | 'caption' | 'code' | 'col' | 'colgroup' | 'data' | 'datalist' | 'dd' | 'del' | 'details' | 'dfn' | 'dialog' | 'div' | 'dl' | 'dt' | 'em' | 'fieldset' | 'figcaption' | 'figure' | 'footer' | 'form' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'header' | 'hgroup' | 'hr' | 'i' | 'img' | 'input' | 'ins' | 'kbd' | 'label' | 'legend' | 'li' | 'main' | 'mark' | 'menu' | 'meter' | 'nav' | 'ol' | 'optgroup' | 'option' | 'output' | 'p' | 'picture' | 'pre' | 'progress' | 'q' | 'rp' | 'rt' | 'ruby' | 's' | 'samp' | 'section' | 'select' | 'small' | 'source' | 'span' | 'strong' | 'sub' | 'summary' | 'sup' | 'table' | 'tbody' | 'td' | 'textarea' | 'tfoot' | 'th' | 'thead' | 'time' | 'tr' | 'track' | 'u' | 'ul' | 'var' | 'video' | 'wbr';
 export const NATIVE_VIEW_TAG_NAMES: readonly NativeViewTagName[];
 export type NativeViewPropertyName = 'value' | 'checked' | 'disabled' | 'selected' | 'readOnly' | 'required' | 'multiple' | 'indeterminate' | 'tabIndex' | 'title' | 'placeholder' | 'name' | 'type' | 'id' | 'open';
@@ -14,7 +16,9 @@ export const NATIVE_VIEW_VOID_TAG_NAMES: readonly string[];
 export function assertNativeAttributeName(name: string): void;
 export function assertNativePropertyName(name: string): void;
 export function assertNativeDomId(value: unknown): void;
-/** Rejects accessors, non-JSON containers and negative zero before serialization. */
+/** Rejects accessors, non-JSON containers and negative zero before serialization.
+ * Before cloning, caps data at 1,000,000 values, depth 128, 100,000 entries per
+ * array and 16,777,216 UTF-16 code units across string values and property names. */
 export function assertNativeCanonicalData(value: unknown, allowUndefined?: boolean): void;
 export type NativeViewScalar = string | boolean | number | null;
 /** Unmaterialized scalar IR3; repeat markers become trusted key selectors internally. */

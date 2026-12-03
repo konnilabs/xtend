@@ -14,6 +14,7 @@ export declare const XSURFACE_SHARD_DEGRADATION_BLOCKED_CODE = "xsurface.shard.d
 export declare const XSURFACE_SHARD_FALLBACK_MISSING_CODE = "xsurface.shard.fallback_missing";
 export declare const XSURFACE_SHARD_LIFECYCLE_INVALID_TRANSITION_CODE = "xsurface.shard.lifecycle_invalid_transition";
 export declare const XSURFACE_SHARD_NON_SERIALIZABLE_PAYLOAD_CODE = "xsurface.shard.non_serializable_payload";
+export declare const XSURFACE_SHARD_PAYLOAD_LIMIT_CODE = "xsurface.shard.payload_limit";
 export declare const XSURFACE_SHARD_SURFACE_NOT_FOUND_CODE = "xsurface.shard.surface_not_found";
 export declare const XSURFACE_SHARD_SERVER_DISPOSED_CODE = "xsurface.shard.server_disposed";
 
@@ -26,6 +27,17 @@ export declare const LIFECYCLE_FALLBACK = "fallback_active";
 export type XSurfaceShardDecision = "ready" | "degraded" | "refused";
 export type XSurfaceShardLifecycleState = "planned" | "attached" | "detached" | "cancelled" | "fallback_active";
 export type XSurfaceShardAtcHandoff = XScalerAtcHandoff;
+
+export interface XSurfaceShardResourceLimits {
+  /** Positive limits enforced before cloning JSON (defaults: 64 levels, 10000 nodes, 1048576 bytes). */
+  maxPayloadDepth?: number;
+  maxPayloadNodes?: number;
+  maxPayloadBytes?: number;
+  /** Snapshot metadata budgets (defaults: 100 fragments and 4194304 serialized metadata bytes). Payloads are not retained. */
+  maxRetainedFragments?: number;
+  maxRetainedFragmentBytes?: number;
+  [key: string]: unknown;
+}
 
 export interface XSurfaceShardDiagnostic {
   code: string;
@@ -184,19 +196,19 @@ export interface XSurfaceShardSnapshot {
 }
 
 export interface XSurfaceShardServer {
-  plan(input?: Record<string, unknown>, options?: Record<string, unknown>): XSurfaceShardPlan;
+  plan(input?: Record<string, unknown>, options?: XSurfaceShardResourceLimits): XSurfaceShardPlan;
   attach(surfaceRef: string | Record<string, unknown>, options?: Record<string, unknown>): XSurfaceShardHandoff;
   detach(surfaceRef: string | Record<string, unknown>, options?: Record<string, unknown>): XSurfaceShardHandoff;
   cancel(surfaceRef: string | Record<string, unknown>, options?: Record<string, unknown>): XSurfaceShardHandoff;
   activateFallback(surfaceRef: string | Record<string, unknown>, options?: Record<string, unknown>): XSurfaceShardHandoff;
-  publishFragment(input?: Record<string, unknown>, options?: Record<string, unknown>): XSurfaceShardFragment;
+  publishFragment(input?: Record<string, unknown>, options?: XSurfaceShardResourceLimits): XSurfaceShardFragment;
   snapshot(): XSurfaceShardSnapshot;
   dispose(): XSurfaceShardSnapshot;
 }
 
-export declare function createXSurfaceShardPlan(input?: Record<string, unknown>, options?: Record<string, unknown>): XSurfaceShardPlan;
-export declare function createXSurfaceShardServer(options?: Record<string, unknown>): XSurfaceShardServer;
-export declare function partitionXSurfaceShardSurfaces(input?: Record<string, unknown>, options?: Record<string, unknown>): XSurfaceShardRecord[];
-export declare function createXSurfaceAtcHandoff(input?: Record<string, unknown>, options?: Record<string, unknown>): XSurfaceShardHandoff;
-export declare function createXSurfaceStreamFragment(input?: Record<string, unknown>, options?: Record<string, unknown>): XSurfaceShardFragment;
+export declare function createXSurfaceShardPlan(input?: Record<string, unknown>, options?: XSurfaceShardResourceLimits): XSurfaceShardPlan;
+export declare function createXSurfaceShardServer(options?: XSurfaceShardResourceLimits): XSurfaceShardServer;
+export declare function partitionXSurfaceShardSurfaces(input?: Record<string, unknown>, options?: XSurfaceShardResourceLimits): XSurfaceShardRecord[];
+export declare function createXSurfaceAtcHandoff(input?: Record<string, unknown>, options?: XSurfaceShardResourceLimits): XSurfaceShardHandoff;
+export declare function createXSurfaceStreamFragment(input?: Record<string, unknown>, options?: XSurfaceShardResourceLimits): XSurfaceShardFragment;
 export declare function serializeXSurfaceShardPlan(plan: XSurfaceShardPlan): string;

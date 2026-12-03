@@ -2,6 +2,13 @@
 
 Alle sichtbaren Produktaenderungen werden in diesem Dokument gesammelt. XTend ist fuer RC1-Publish-Prep auf `private: false` geoeffnet; der eigentliche Publish-Befehl bleibt ein separater manueller Owner-Schritt.
 
+## Unreleased – 0.9.1 security update
+
+- Gemeinsame Korrektur der neuen Daybreak-Befunde: Classic-Hero-/Writer- und Descriptor-/SSR-Grenzen, sichere Dev-Server-Dateizugriffe und paketgebundene Compiler-Auflösung.
+- Begrenzte Remote-Preflight-Antworten, Shard-Payloads und -Aufbewahrung, Laravel-Anfragegrößen sowie aggregierte native Repeat-Ausgabe; private frische Release-Testabhängigkeiten statt ausführbarer öffentlicher Cache-Verzeichnisse.
+- Core-Pakete 0.9.1; separat versionierter MCP-Server 0.2.1 ohne Protokollierung konfigurierter Zugangstokens. Bestehende Sicherheitskorrekturen bleiben erhalten.
+- [Befundzuordnung, Kompatibilität und ausstehende Release-Abnahme](security/XTEND-0.9.1-SECURITY.md). Dieser Quellstand ist ein Update-Kandidat; eine Veröffentlichung erfordert neue quellgebundene Nachweise.
+
 ## Unreleased – 0.9.0
 
 - A05: Echte React-/Vue-SSR unter Node und DOM-Adoption über Kernel, Fabric und Surface-Ressourcen. Signierte, quell- und schlüsselgebundene Model-Snapshots werden vor Intent-Replay wiederhergestellt; frischer Mount-Fallback bleibt ausdrücklich getrennt. Build-API 10, Composition-/Browser-/Host-API 7, Plan-Runtime v9, Resume-Registry 3 und SSR-Verträge v1; ältere Verträge und feste Größenbudgets bleiben erhalten. Das exklusive Container-Profil ersetzt keine vollständige 0.9-Abnahme.

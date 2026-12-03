@@ -8,6 +8,8 @@ export interface MaracaRemoteSurfaceBinding {
   closeAction?:string;cancelAction?:string;
   allowInsecureLoopback?:boolean;capabilities?:string[];failureMessage?:string;
   maxAdapterBytes?:number;verificationTimeoutMs?:number;
+  /** Positive limits applied before parsing an untrusted preflight response (262144 bytes, depth 32, 10000 nodes by default). */
+  maxPreflightBytes?:number;maxPreflightDepth?:number;maxPreflightNodes?:number;
 }
 export function bindMaracaRemoteSurface(options:{runtime:MaracaBrowserFacade;root:Element;client:PageClient;binding:MaracaRemoteSurfaceBinding;window?:Window}):{snapshot():unknown;dispose():Promise<void>};
 export function createMaracaRemoteSurfaceAdapter(configuration:{createComposition():MaracaBrowserCompositionRoot;origin:string;rootId:string;inputState:string;streamState:string;streamService:string;resultState:string;cancelState:string;errorState:string;css?:string}):XScalerRemoteAdapter;

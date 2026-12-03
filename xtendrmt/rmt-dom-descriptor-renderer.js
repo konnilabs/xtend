@@ -13,7 +13,13 @@
   const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';
   const DEFAULT_DIAGNOSTIC_CHANNEL = 'rmt.app_platform.dom_descriptor';
   const SAFE_TAG_NAME = /^[a-z][a-z0-9.-]*$/u;
-  const BLOCKED_TAG_NAMES = new Set(['script', 'object', 'embed', 'iframe', 'frame', 'frameset', 'meta', 'link', 'base', 'applet', 'param']);
+  // Descriptor rendering shares the restrictive HTML boundary. Raw-text
+  // elements must also be rejected before DOM creation: their serialized text
+  // can become active markup when an SSR shell is reparsed by a browser.
+  const BLOCKED_TAG_NAMES = new Set([
+    'script', 'object', 'embed', 'iframe', 'frame', 'frameset', 'meta', 'link', 'base', 'applet', 'param',
+    'style', 'form', 'svg', 'math', 'template', 'xmp', 'noembed', 'noframes', 'plaintext', 'noscript'
+  ]);
   const URL_ATTRIBUTE_NAMES = new Set(['href', 'src', 'action', 'formaction', 'poster', 'xlink:href']);
   const URL_PROPERTY_NAMES = new Set(['href', 'src', 'action', 'formaction', 'poster']);
   const UNSAFE_PATH_SEGMENTS = new Set(['__proto__', 'prototype', 'constructor']);

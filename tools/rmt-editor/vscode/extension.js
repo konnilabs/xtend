@@ -118,7 +118,7 @@ function createXtendMcpServerDefinitionConfig(vscodeApi, context = {}, options =
     args,
     env,
     cwd,
-    version: '0.2.0',
+    version: '0.2.1',
     workspaceRoots: roots,
     workspaceWrites: allowWorkspaceWrite,
     sourceOfTruth: '@ccslabs/xtend-mcp'

@@ -48,8 +48,32 @@ function pathnameFromRequestUrl(requestUrl) {
   return String(requestUrl || '/').split('?')[0] || '/';
 }
 
+function openPublicFile(rootDir, filePath) {
+  let fd;
+  try {
+    if (typeof filePath !== 'string') return null;
+    const canonical = fs.realpathSync(filePath);
+    const relative = path.relative(rootDir, canonical);
+    if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) return null;
+    fd = fs.openSync(canonical, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0) | (fs.constants.O_NONBLOCK || 0));
+    // O_NOFOLLOW covers the final component only. Verify the opened object,
+    // rather than just rechecking a pathname that an ancestor swap can restore.
+    if (process.platform === 'linux') {
+      const openedPath = fs.realpathSync(`/proc/self/fd/${fd}`);
+      const openedRelative = path.relative(rootDir, openedPath);
+      if (!openedRelative || openedRelative === '..' || openedRelative.startsWith(`..${path.sep}`) || path.isAbsolute(openedRelative)) throw new Error('Opened file is outside the static root.');
+    }
+    const opened = fs.fstatSync(fd), current = fs.statSync(filePath);
+    if (!opened.isFile() || opened.dev !== current.dev || opened.ino !== current.ino || fs.realpathSync(filePath) !== canonical) throw new Error('Static file changed.');
+    return { fd, filePath: canonical };
+  } catch (_) {
+    if (fd !== undefined) fs.closeSync(fd);
+    return null;
+  }
+}
+
 function createXtendDevServer(options = {}) {
-  const rootDir = path.resolve(options.rootDir || process.cwd());
+  const rootDir = fs.realpathSync(path.resolve(options.rootDir || process.cwd()));
   const defaultPath = options.defaultPath || DEFAULT_INDEX;
   return http.createServer((request, response) => {
     let filePath = null;
@@ -66,7 +90,14 @@ function createXtendDevServer(options = {}) {
     }
 
     if(!fs.existsSync(filePath)&&typeof options.resolveAsset==='function'){try{filePath=options.resolveAsset(path.relative(rootDir,filePath).split(path.sep).join('/'));}catch{}}
-    fs.readFile(filePath, (error, content) => {
+    const opened = openPublicFile(rootDir, filePath);
+    if (!opened) {
+      response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+      response.end('Not found');
+      return;
+    }
+    fs.readFile(opened.fd, (error, content) => {
+      fs.closeSync(opened.fd);
       if (error) {
         response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
         response.end('Not found');
@@ -75,7 +106,7 @@ function createXtendDevServer(options = {}) {
 
       const headers = {
         'cache-control': options.cacheControl || 'no-store',
-        'content-type': contentTypeFor(filePath),
+        'content-type': contentTypeFor(opened.filePath),
         'x-xtend-dev-server': SERVER_CONTRACT
       };
       if (options.contentSecurityPolicy) headers['content-security-policy'] = options.contentSecurityPolicy;

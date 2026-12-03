@@ -4,6 +4,18 @@
 // Shared Model-key traversal. Consumers provide their own projection and
 // lifetime semantics; this module never creates hosts or DOM nodes.
 const { fields, name, segments, readBindingPath } = require('./state-binding-contract');
+const MAX_REPEAT_SCOPE_ROWS = 50000;
+const budgets = new WeakSet();
+
+/** A traversal-wide ceiling also bounds intermediate nested scope products. */
+function createRepeatScopeBudget() {
+  let remaining = MAX_REPEAT_SCOPE_ROWS;
+  const budget = Object.freeze({ reserve(count) {
+    if (!Number.isSafeInteger(count) || count < 0 || count > remaining) throw new TypeError('Repeat expansion exceeds its 50000-row materialization budget.');
+    remaining -= count;
+  } });
+  budgets.add(budget); return budget;
+}
 
 function validateRepeat(repeat) {
   if (repeat === undefined) return;
@@ -31,11 +43,16 @@ function templatePath(source, entry, keys) {
 
 /** Depth-first callbacks preserve the binding materializer's error ordering. */
 function expandRepeatScopes(repeat, snapshot, visit, context = {}) {
+  const budget = context.budget === undefined ? createRepeatScopeBudget() : context.budget;
+  if (!budgets.has(budget)) throw new TypeError('Repeat expansion requires an owned traversal budget.');
   const walk = (level, item, keys) => {
     if (repeat && level < repeat.length) {
       const scope = repeat[level];
       const collection = readBindingPath(level === 0 ? snapshot.states[scope.state] : item, scope.path);
       if (!Array.isArray(collection)) throw new TypeError('Repeat sources must be Model arrays.');
+      // Check the whole collection before allocating its uniqueness set or
+      // visiting rows; all nested products consume the same traversal budget.
+      budget.reserve(collection.length);
       const seen = new Set();
       for (const child of collection) {
         const key = readBindingPath(child, scope.key); segments([key]);
@@ -50,4 +67,4 @@ function expandRepeatScopes(repeat, snapshot, visit, context = {}) {
   walk(context.level || 0, context.item === undefined ? null : context.item, context.keys || []);
 }
 
-module.exports = { validateRepeat, templatePath, expandRepeatScopes };
+module.exports = { MAX_REPEAT_SCOPE_ROWS, createRepeatScopeBudget, validateRepeat, templatePath, expandRepeatScopes };

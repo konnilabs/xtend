@@ -30,7 +30,8 @@ test('a smaller scope or declared ready flag cannot replace v3 execution observa
 test('v2 keeps its original separate ready-plus-bound-evidence semantics', t => {
   const f = fixture(t), legacy = f.plan;
   legacy.schema = 'xtend.release.feature-scope.v2'; legacy.state = 'preparing';
-  for (const feature of legacy.features) { feature.status = 'preparing'; feature.testProfile = null; feature.executionEvidence = null; }
+  legacy.targetVersion = '0.9.0';
+  for (const feature of legacy.features) { feature.targetVersion = '0.9.0'; feature.status = 'preparing'; feature.testProfile = null; feature.executionEvidence = null; }
   delete legacy.nativeCatalog.testProfile; delete legacy.nativeCatalog.executionEvidence;
   for (const milestone of legacy.milestones) { milestone.status = milestone.id === 'A06.5' ? 'implemented' : 'preparing'; milestone.testProfile = null; milestone.executionEvidence = null; }
   fs.writeFileSync(f.file, JSON.stringify(legacy));

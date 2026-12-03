@@ -19,7 +19,7 @@ import {
   toolingProvenance
 } from './tooling.mjs';
 
-export const XTEND_MCP_VERSION = '0.2.0';
+export const XTEND_MCP_VERSION = '0.2.1';
 export const XTEND_MCP_RESULT_SCHEMA = 'xtend.mcp.tool-result.v1';
 export const XTEND_MCP_INSTRUCTIONS = [
   'Use XTend MCP as the authoritative access layer for XTend documentation and RMT tooling.',
