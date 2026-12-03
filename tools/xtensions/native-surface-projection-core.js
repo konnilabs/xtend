@@ -3,8 +3,9 @@
 const {data,fields,clone,freeze}=require('./state-binding-contract');
 const {assertNativeCanonicalData}=require('./native-data');
 const projections=require('./state-binding-projection');
-const {templatePath,expandRepeatScopes}=require('./repeat-scopes');
+const {templatePath,expandRepeatScopes,createRepeatScopeBudget}=require('./repeat-scopes');
 const {createNativeSurfaceViewValidation}=require('./native-surface-validation-core');
+const MAX_MATERIALIZED_NODES = 50000;
 function createNativeSurfaceViewRuntime(profile) {
 const {scopes,lifecycle,managed=false,registryFactory,validateComponentValues}=profile;
 const {NATIVE_SURFACE_VIEW_API_VERSION,NATIVE_SURFACE_VIEW_SCHEMA,validateNativeSurfaceViewProgram,validateRoot,symbols,key,scalar,invalid,validated,booleanProperties,booleanAttributes}=createNativeSurfaceViewValidation(profile);
@@ -40,6 +41,51 @@ function materializeNativeSurfaceView(input, snapshot, root, restriction) {
       if (Array.isArray(node)) { for (let i = node.length - 1; i >= 0; i--) if (node[i]?.surface === id) node.splice(i, 1); else remove(node[i], id); return; }
       if (node.children) remove(node.children, id); if (node.slots) node.slots.forEach(slot => remove(slot.children, id)); }
     for (const row of nested) { const child = templates.get(row.surface), parent = templates.get(row.parentId); remove(renderRoot, row.surface); parent.children ||= []; parent.children.push(child); }
+    const instancesBySurface = new Map();
+    for (const row of materialization.instances) {
+      if (!instancesBySurface.has(row.surfaceId)) instancesBySurface.set(row.surfaceId, []);
+      instancesBySurface.get(row.surfaceId).push(row);
+    }
+    function eachInstance(declaration, context, visit) {
+      const scope = scopeMap.get(declaration);
+      for (const row of instancesBySurface.get(declaration) || []) {
+        if (admission[row.id] !== false && (!context.id || !scope.parentId || row.parentId === context.id)) visit(row);
+      }
+    }
+    function condition(node, context) {
+      const enabled = projections.evaluateProjection(scopes.scopeNativeProjection(node.test, context), current);
+      if (typeof enabled !== 'boolean') invalid('Native conditions require Boolean, not truthiness.');
+      return enabled;
+    }
+    // Measure the actual expanded tree, including named-text slot wrappers,
+    // before allocating descriptors. All Surface instances and native repeats
+    // share one total; per-template/per-parent limits do not bound products.
+    const preflightRows = createRepeatScopeBudget();
+    let remainingNodes = MAX_MATERIALIZED_NODES;
+    function reserveNode() {
+      if (--remainingNodes < 0) invalid('Native View exceeds its 50000-node materialization budget.');
+    }
+    function preflight(node, context = { repeat: [], keys: [], item: null, id: null }, namedSlot = false) {
+      if (Array.isArray(node)) { for (const child of node) preflight(child, context, namedSlot); return; }
+      if (node.surface) {
+        eachInstance(node.surface, context, row => {
+          reserveNode();
+          if (Object.hasOwn(node, 'children')) preflight(node.children, { ...row, item: row.record });
+        }); return;
+      }
+      if (node.type === 'native-repeat') {
+        expandRepeatScopes(node.repeat, current, (keys, item) => preflight(node.children, { ...context, repeat: node.repeat, keys, item }, namedSlot),
+          { level: context.repeat?.length || 0, keys: context.keys, item: context.item, budget: preflightRows }); return;
+      }
+      if (node.type === 'native-when') { if (condition(node, context)) preflight(node.children, context, namedSlot); return; }
+      reserveNode();
+      if (namedSlot && !['element', 'component', 'native-component'].includes(node.type)) reserveNode();
+      if (node.type === 'native-component') {
+        for (const slot of node.slots) preflight(slot.children, context, slot.name !== 'default');
+      } else if (Object.hasOwn(node, 'children')) preflight(node.children, context);
+    }
+    preflight(renderRoot);
+    const materializedRows = createRepeatScopeBudget();
     function unique(declaration, keys) { const result = key(header.documentId, declaration, keys); if (nativeKeys.has(result)) invalid('Materialized native identities must be unique.'); nativeKeys.add(result); return result; }
     function value(marker, context, structured = false) { const resolved=marker.op === 'literal' ? marker.value : projections.evaluateProjection(scopes.scopeNativeProjection(marker.projection, context), current); if(structured){data(resolved);return resolved;} return scalar(resolved,'Native sink'); }
     function sink(marker, kind, name, context, component) {
@@ -57,26 +103,27 @@ function materializeNativeSurfaceView(input, snapshot, root, restriction) {
     function project(node, context = { repeat: [], keys: [], item: null, id: null }) {
       if (Array.isArray(node)) return node.flatMap(child => { const result = project(child, context); return Array.isArray(result) ? result : [result]; });
       if (node.surface) {
-        const declaration = node.surface, scope = scopeMap.get(declaration);
-        return materialization.instances.filter(row => row.surfaceId === declaration && admission[row.id] !== false && (!context.id || !scope.parentId || row.parentId === context.id)).map(row => {
+        const instances = [];
+        eachInstance(node.surface, context, row => {
           const result = { ...node, surface: row.id, id: 'surface:' + row.id, key: row.id, attributes: { ...node.attributes },
             bindings: (node.bindings || []).map(id => id + ':rmtx:' + JSON.stringify(row.keys)) };
           for (const name of ['data-rmt-surface', 'data-maraca-surface', 'data-rmt-primitive-id']) result.attributes[name] = { op: 'literal', value: row.id };
           // An omitted children field is the foreign provider's exclusive root.
           // Adding [] would direct the shared renderer to erase framework DOM.
           if (Object.hasOwn(node, 'children')) result.children = project(node.children, { ...row, item: row.record });
-          return result;
+          instances.push(result);
         });
+        return instances;
       }
       if (!node.nativeDeclarationId) return { ...node, ...(Object.hasOwn(node, 'children') ? { children: project(node.children, context) } : {}) };
       if (node.type === 'native-repeat') {
         const result = [];
-        expandRepeatScopes(node.repeat, current, (keys, item) => result.push(...project(node.children, { ...context, repeat: node.repeat, keys, item })), { level: context.repeat?.length || 0, keys: context.keys, item: context.item }); return result;
+        expandRepeatScopes(node.repeat, current, (keys, item) => {
+          for (const child of project(node.children, { ...context, repeat: node.repeat, keys, item })) result.push(child);
+        }, { level: context.repeat?.length || 0, keys: context.keys, item: context.item, budget: materializedRows }); return result;
       }
       if (node.type === 'native-when') {
-        const enabled = projections.evaluateProjection(scopes.scopeNativeProjection(node.test, context), current);
-        if (typeof enabled !== 'boolean') invalid('Native conditions require Boolean, not truthiness.');
-        return enabled ? project(node.children, context) : [];
+        return condition(node, context) ? project(node.children, context) : [];
       }
       const identity = unique(node.nativeDeclarationId, context.keys);
       if (node.type === 'text') return { type: 'text', text: { op: 'literal', value: value(node.value, context) }, key: { op: 'literal', value: identity } };

@@ -14,7 +14,7 @@ let BUILD_ROOT;
 let STAGE_DIR;
 let EXTENSION_STAGE_DIR;
 const LEGACY_DEPENDENCY_VSIX = path.join(EXTENSION_DIR, 'xtend-rmt-language-0.0.0-enterprise-readiness.vsix');
-const EXPECTED_MCP_VERSION = '0.2.0';
+const EXPECTED_MCP_VERSION = '0.2.1';
 const XTEND_PEER = '@ccslabs/xtend';
 const XTEND_PEER_RUNTIME = [
   'api.js',

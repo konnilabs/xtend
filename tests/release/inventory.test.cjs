@@ -8,7 +8,7 @@ const { selectRelease } = require('../../scripts/release/selection.cjs');
 test('real inventory covers all ten packages and preserves seven/one/two groups and versions', () => {
   const result = loadInventory(repo);
   assert.equal(result.packages.length, 10);
-  for (const [group, count, version] of [['core', 7, '0.9.0'], ['mcp', 1, '0.2.0'], ['material', 2, '0.1.0']]) {
+  for (const [group, count, version] of [['core', 7, '0.9.1'], ['mcp', 1, '0.2.1'], ['material', 2, '0.1.0']]) {
     const entries = result.packages.filter(entry => entry.group === group);
     assert.equal(entries.length, count); assert.ok(entries.every(entry => entry.version === version));
   }

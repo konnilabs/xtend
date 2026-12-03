@@ -41,7 +41,7 @@
     "node": ">=24"
   },
   "peerDependencies": {
-    "@ccslabs/xtend-maraca": "0.9.0"
+    "@ccslabs/xtend-maraca": "0.9.1"
   },
   "publishConfig": {
     "access": "public",

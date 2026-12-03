@@ -2327,7 +2327,6 @@ function getMaracaToolchainAvailability(rootDir = process.cwd()) {
 
 function loadClassicCompiler(rootDir) {
   const localPaths = [
-    path.join(rootDir, 'tools', 'rmt-language', 'classic-compiler.js'),
     path.join(__dirname, '..', 'tools', 'rmt-language', 'classic-compiler.js')
   ];
   for (const localPath of localPaths) {
@@ -2340,11 +2339,10 @@ function loadClassicCompiler(rootDir) {
 
 function loadRmtxHostScopeTools(rootDir) {
   const localPaths = [
-    path.join(rootDir, 'tools', 'rmt-language', 'rmtx-compiler.js'),
     path.join(__dirname, '..', 'tools', 'rmt-language', 'rmtx-compiler.js')
   ];
   const compilerPath = localPaths.find(candidate => fs.existsSync(candidate))
-    || require.resolve('@ccslabs/xtend-compiler/rmt-language/rmtx-compiler', { paths: [rootDir, __dirname] });
+    || require.resolve('@ccslabs/xtend-compiler/rmt-language/rmtx-compiler', { paths: [__dirname] });
   const compilerDirectory = path.dirname(compilerPath);
   return {
     compilerDirectory,

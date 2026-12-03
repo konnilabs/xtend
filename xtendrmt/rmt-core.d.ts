@@ -1,4 +1,4 @@
-// XTendRMT 0.9.0 type definitions
+// XTendRMT 0.9.1 type definitions
 import type { RmtJobContext, RmtJobHandle, RmtKernelScheduler } from './rmt-kernel-scheduler.js';
 
 export {

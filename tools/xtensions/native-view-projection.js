@@ -4,11 +4,12 @@
 const { data, fields, name, segments, bindingPath, clone, freeze } = require('./state-binding-contract');
 const { assertNativeCanonicalData } = require('./native-data');
 const projections = require('./state-binding-projection');
-const { validateRepeat, templatePath, expandRepeatScopes } = require('./repeat-scopes');
+const { validateRepeat, templatePath, expandRepeatScopes, createRepeatScopeBudget } = require('./repeat-scopes');
 
 const NATIVE_VIEW_PROJECTION_API_VERSION = '1.0.0';
 const NATIVE_VIEW_SCHEMA = 'xtend.rmt.native-view.v1';
 const NATIVE_VIEW_MAX_KEY_LENGTH = 4096;
+const NATIVE_VIEW_MAX_MATERIALIZED_NODES = 50000;
 const NATIVE_VIEW_TAG_NAMES = Object.freeze(('a abbr address article aside audio b bdi bdo blockquote br button caption code col colgroup data datalist dd del details dfn dialog div dl dt em fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr i img input ins kbd label legend li main mark menu meter nav ol optgroup option output p picture pre progress q rp rt ruby s samp section select small source span strong sub summary sup table tbody td textarea tfoot th thead time tr track u ul var video wbr').split(' '));
 const NATIVE_VIEW_PROPERTY_NAMES = Object.freeze(('value checked disabled selected readOnly required multiple indeterminate tabIndex title placeholder name type id open').split(' '));
 const NATIVE_VIEW_VOID_TAG_NAMES = Object.freeze('br col hr img input source track wbr'.split(' '));
@@ -225,6 +226,30 @@ function materializeNativeProfile(input, snapshot, root, lifecycleAuthority, adm
       surfaces: new Map((program.surfaces || []).map(surface => [surface.id, surface])) };
     validateRoot(root, header, symbols);
     const keys = new Set(), ids = new Set();
+    // Validate the expanded size without producing descriptor arrays. Template
+    // size alone cannot bound the product of Model rows and nested templates.
+    const preflightRows = createRepeatScopeBudget();
+    let remainingNodes = NATIVE_VIEW_MAX_MATERIALIZED_NODES;
+    function condition(node, context) {
+      const test = projections.evaluateProjection(mapScopeProjection(node.test, context.repeat, context.keys), current);
+      if (typeof test !== 'boolean') invalid('Native conditions require a boolean, not truthiness.');
+      return test;
+    }
+    function preflight(node, context = { repeat: [], keys: [], item: null }) {
+      if (Array.isArray(node)) { for (const child of node) preflight(child, context); return; }
+      if (!node || typeof node !== 'object' || node.surface && blocked.has(String(node.surface))) return;
+      if (node.type === 'native-repeat') {
+        expandRepeatScopes(node.repeat, current, (keys, item) => preflight(node.children, { repeat: node.repeat, keys, item }),
+          { level: context.repeat.length, keys: context.keys, item: context.item, budget: preflightRows }); return;
+      }
+      if (node.type === 'native-when') { if (condition(node, context)) preflight(node.children, context); return; }
+      if (--remainingNodes < 0) invalid('Native View exceeds its 50000-node materialization budget.');
+      for (const key of node.nativeDeclarationId ? ['children'] : ['children', 'then', 'else', 'template', 'node', 'child', 'content', 'fallback', 'descriptors', 'nodes']) {
+        if (node[key] && typeof node[key] === 'object') preflight(node[key], context);
+      }
+    }
+    preflight(root);
+    const materializedRows = createRepeatScopeBudget();
     function value(marker, context) {
       const resolved = marker.op === 'literal' ? marker.value : projections.evaluateProjection(mapScopeProjection(marker.projection, context.repeat, context.keys), current);
       return scalar(resolved, 'Native sink');
@@ -254,13 +279,13 @@ function materializeNativeProfile(input, snapshot, root, lifecycleAuthority, adm
       }
       if (node.type === 'native-repeat') {
         const rows = [];
-        expandRepeatScopes(node.repeat, current, (keys, item) => rows.push(...project(node.children, { repeat: node.repeat, keys, item })), { level: context.repeat.length, keys: context.keys, item: context.item });
+        expandRepeatScopes(node.repeat, current, (keys, item) => {
+          for (const child of project(node.children, { repeat: node.repeat, keys, item })) rows.push(child);
+        }, { level: context.repeat.length, keys: context.keys, item: context.item, budget: materializedRows });
         return rows;
       }
       if (node.type === 'native-when') {
-        const test = projections.evaluateProjection(mapScopeProjection(node.test, context.repeat, context.keys), current);
-        if (typeof test !== 'boolean') invalid('Native conditions require a boolean, not truthiness.');
-        return test ? project(node.children, context) : [];
+        return condition(node, context) ? project(node.children, context) : [];
       }
       const key = nativeKey(header.documentId, declaration, context.keys);
       if (keys.has(key)) invalid('Materialized native DOM identities must be unique.'); keys.add(key);
@@ -278,5 +303,5 @@ const NATIVE_LIFECYCLE_VIEW_RUNTIME = Object.freeze({
   validateNativeViewProgram: validateNativeLifecycleViewProgram, materializeNativeView: materializeNativeLifecycleView
 });
 
-module.exports = { NATIVE_LIFECYCLE_VIEW_RUNTIME, validateNativeLifecycleViewProgram, materializeNativeLifecycleView, NATIVE_VIEW_PROJECTION_API_VERSION, NATIVE_VIEW_SCHEMA, NATIVE_VIEW_MAX_KEY_LENGTH, NATIVE_VIEW_TAG_NAMES, NATIVE_VIEW_PROPERTY_NAMES, NATIVE_VIEW_VOID_TAG_NAMES,
+module.exports = { NATIVE_LIFECYCLE_VIEW_RUNTIME, validateNativeLifecycleViewProgram, materializeNativeLifecycleView, NATIVE_VIEW_PROJECTION_API_VERSION, NATIVE_VIEW_SCHEMA, NATIVE_VIEW_MAX_KEY_LENGTH, NATIVE_VIEW_MAX_MATERIALIZED_NODES, NATIVE_VIEW_TAG_NAMES, NATIVE_VIEW_PROPERTY_NAMES, NATIVE_VIEW_VOID_TAG_NAMES,
   assertNativeAttributeName, assertNativePropertyName, assertNativeDomId, assertNativeCanonicalData, validateNativeViewProgram, materializeNativeView };

@@ -1,7 +1,7 @@
 {
   "productName": "XTendRMT",
-  "version": "0.9.0",
-  "apiVersion": "0.9.0",
+  "version": "0.9.1",
+  "apiVersion": "0.9.1",
   "releaseStage": "pre-release",
   "classicGlobalName": "xtend.rmt",
   "runtimeContract": {

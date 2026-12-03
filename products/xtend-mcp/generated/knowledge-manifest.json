@@ -1,6 +1,6 @@
 {
   "schema": "xtend.mcp.knowledge-manifest.v1",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "generatedAt": "static-local",
   "sourceOfTruth": {
     "docs": [

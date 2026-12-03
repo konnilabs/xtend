@@ -15,11 +15,11 @@ function readContained(rootDir, relative) {
 }
 function validatePlan(plan) {
   const keys = ['schema', 'targetVersion', 'releaseTrain', 'state', 'features', 'nativeCatalog', 'milestones'];
-  if (!contract.exactKeys(plan, keys) || plan.schema !== contract.PLAN_SCHEMA || plan.targetVersion !== '0.9.0' || plan.releaseTrain !== '0.9' || plan.state !== 'implemented') throw Error('Exact implemented 0.9 feature-scope v3 required; readiness is observed, not declared.');
+  if (!contract.exactKeys(plan, keys) || plan.schema !== contract.PLAN_SCHEMA || !/^0\.9\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$/u.test(plan.targetVersion) || plan.releaseTrain !== '0.9' || plan.state !== 'implemented') throw Error('Exact implemented 0.9 feature-scope v3 required; readiness is observed, not declared.');
   const expectedFeatures = ['rmtx', 'xtensions-2'];
   if (!Array.isArray(plan.features) || plan.features.length !== 2 || !same(plan.features.map(row => row.id), expectedFeatures)) throw Error('Both ordered mandatory 0.9 features are required.');
   for (const feature of plan.features) {
-    if (!contract.exactKeys(feature, ['id', 'name', 'required', 'targetVersion', 'status', 'acceptance', 'testProfile', 'executionEvidence']) || feature.required !== true || feature.targetVersion !== '0.9.0' || feature.status !== 'implemented' || feature.testProfile !== contract.PROFILES.joint || typeof feature.name !== 'string' || !feature.name.trim() || !Array.isArray(feature.acceptance) || !feature.acceptance.length || feature.acceptance.some(value => typeof value !== 'string' || !value.trim())) throw Error('Feature implementation and complete joint qualification must be declared without ready flags.');
+    if (!contract.exactKeys(feature, ['id', 'name', 'required', 'targetVersion', 'status', 'acceptance', 'testProfile', 'executionEvidence']) || feature.required !== true || feature.targetVersion !== plan.targetVersion || feature.status !== 'implemented' || feature.testProfile !== contract.PROFILES.joint || typeof feature.name !== 'string' || !feature.name.trim() || !Array.isArray(feature.acceptance) || !feature.acceptance.length || feature.acceptance.some(value => typeof value !== 'string' || !value.trim())) throw Error('Feature implementation and complete joint qualification must be declared without ready flags.');
     contract.validateBindings(feature.executionEvidence);
   }
   const native = plan.nativeCatalog;

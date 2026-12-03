@@ -3,7 +3,46 @@ import { componentState, markManagedComponentClass, componentListen, isManagedCo
 import { managedProfile } from './native-ui-profiles.js';
 import { xtendState } from './xtend-state.definition.js';
 import {prepareManagedHero,managedHeroPresentation,applyManagedHeroPresentation,connectManagedHeroPresentation} from './native-hero-presentation.js';
+import { managedColor, managedImageURL, managedImageCSS } from './native-style-values.js';
 
+const heroColorAttributes = ['background', 'background-light', 'background-dark', 'overlay-light', 'overlay-dark', 'font-color', 'font-color-light', 'font-color-dark'];
+function classicHeroPresentation(element) {
+  const values = {};
+  for (const name of heroColorAttributes) {
+    const value = element.getAttribute(name);
+    if (value) values[name] = managedColor(element, value, name);
+  }
+  const align = element.getAttribute('align') || 'center';
+  const vertical = element.getAttribute('vertical-align') || 'center';
+  if (!['left', 'center', 'right', 'start', 'end', 'justify', 'match-parent'].includes(align)) throw new TypeError('Invalid Hero align');
+  if (!['top', 'center', 'bottom'].includes(vertical)) throw new TypeError('Invalid Hero vertical-align');
+  const image = element.getAttribute('background-image');
+  return { values, align, vertical, image: image ? managedImageURL(element, image) : null };
+}
+
+function applyClassicHeroPresentation(element, checked) {
+  const hero = element.shadowRoot.querySelector('.hero');
+  if (!hero) return;
+  const theme = element.ownerDocument.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  element.toggleAttribute('data-theme-dark', theme === 'dark');
+  const values = checked.values;
+  for (const property of ['--hero-bg', '--hero-text', '--overlay-color']) element.style.removeProperty(property);
+  if (values['background-' + theme]) element.style.setProperty('--hero-bg', values['background-' + theme]);
+  if (values['overlay-' + theme]) element.style.setProperty('--overlay-color', values['overlay-' + theme]);
+  const color = values['font-color-' + theme] || values['font-color'];
+  if (color) element.style.setProperty('--hero-text', color);
+  const background = values['background-' + theme] || values.background;
+  if (background) hero.style.backgroundColor = background;
+  else hero.style.removeProperty('background-color');
+  hero.classList.toggle('has-bgimg', !!checked.image);
+  if (checked.image) {
+    hero.style.backgroundImage = managedImageCSS(checked.image);
+    hero.style.backgroundSize = 'cover';
+    hero.style.backgroundPosition = 'center';
+  } else {
+    for (const property of ['background-image', 'background-size', 'background-position']) hero.style.removeProperty(property);
+  }
+}
 
 // <x-hero>
 class XHero extends HTMLElement {
@@ -210,28 +249,7 @@ class XHero extends HTMLElement {
   }
 
   applyTheme() {
-    const theme = document.documentElement.getAttribute("data-theme") || "light";
-    const themeSuffix = theme === "dark" ? "dark" : "light";
-    this.toggleAttribute("data-theme-dark", theme === "dark");
-    this.shadowRoot.host.style.removeProperty("--hero-bg");
-    this.shadowRoot.host.style.removeProperty("--hero-text");
-    this.shadowRoot.host.style.removeProperty("--overlay-color");
-
-    const themedBackground = this.getAttribute(`background-${themeSuffix}`);
-    if (themedBackground) {
-      this.shadowRoot.host.style.setProperty("--hero-bg", themedBackground);
-    }
-
-    const themedOverlay = this.getAttribute(`overlay-${themeSuffix}`);
-    if (themedOverlay) {
-      this.shadowRoot.host.style.setProperty("--overlay-color", themedOverlay);
-    }
-
-    // Apply custom font color if specified
-    const fontColor = this.getAttribute(`font-color-${themeSuffix}`) || this.getAttribute("font-color");
-    if (fontColor) {
-      this.shadowRoot.host.style.setProperty("--hero-text", fontColor);
-    }
+    applyClassicHeroPresentation(this, classicHeroPresentation(this));
   }
 
   scrollPast() {
@@ -248,15 +266,13 @@ class XHero extends HTMLElement {
   render() {
     const managed=getManagedContext(this);
     if(managed&&!managed.isActive())return;
-    const managedStyle=managed?managedHeroPresentation(this,managed):null;
-    const hasThemedBackground = this.hasAttribute("background-light") || this.hasAttribute("background-dark");
-    const heroSurface = "var(--hero-bg, var(--xtend-layout-surface, var(--xtend-layout-surface-default)))";
-    const bg = managed || hasThemedBackground ? heroSurface : (this.getAttribute("background") || heroSurface);
-    const bgImg = managed ? "" : this.getAttribute("background-image") || "";
+    // Validate every author value before replacing the template. Values reach
+    // only typed CSSOM properties, never the HTML parser or a stylesheet.
+    const presentation = managed ? managedHeroPresentation(this,managed) : classicHeroPresentation(this);
     const fullHeight = this.hasAttribute("fullheight");
     const overlay = this.hasAttribute("overlay");
-    const align = managed ? managedStyle.align : this.getAttribute("align") || "center";
-    const verticalAlign = managed ? managedStyle.vertical : this.getAttribute("vertical-align") || "center";
+    const align = presentation.align;
+    const verticalAlign = presentation.vertical;
     const scrollButton = this.hasAttribute("scroll-button");
     const textBox = this.getAttribute("text-box") === "true";
 
@@ -294,13 +310,12 @@ class XHero extends HTMLElement {
 
         .hero {
           position: relative;
-          background-color: ${bg};
-          ${bgImg ? `background-image: url('${bgImg}'); background-size: cover; background-position: center;` : ""}
-          min-height: ${fullHeight ? "100vh" : "var(--hero-reserved-block-size, var(--xtend-layout-reserved-block-size, auto))"};
+          background-color: var(--hero-bg, var(--xtend-layout-surface, var(--xtend-layout-surface-default)));
+          min-height: var(--hero-reserved-block-size, var(--xtend-layout-reserved-block-size, auto));
           display: flex;
-          justify-content: ${justify};
-          align-items: ${alignItems};
-          text-align: ${align};
+          justify-content: center;
+          align-items: center;
+          text-align: center;
           padding: var(--hero-padding, var(--xtend-layout-spacing, 3.5rem 1.5rem 3.5rem 1.5rem));
           box-sizing: border-box;
           overflow: hidden;
@@ -313,6 +328,7 @@ class XHero extends HTMLElement {
           backdrop-filter: blur(var(--hero-blur));
         }
         .hero[fullheight], .hero.fullheight {
+          min-height: 100vh;
           width: 100% !important;
           max-width: 100vw !important;
           min-width: 0;
@@ -333,7 +349,7 @@ class XHero extends HTMLElement {
           top: 0; left: 0;
           width: 100%;
           height: 100%;
-          ${managed ? "background-color" : "background"}: var(--overlay-color, var(--xtend-layout-overlay, var(--xtend-layout-overlay-default, rgba(0, 0, 0, 0.4))));
+          background-color: var(--overlay-color, var(--xtend-layout-overlay, var(--xtend-layout-overlay-default, rgba(0, 0, 0, 0.4))));
           z-index: 0;
           border-radius: var(--hero-media-radius);
         }
@@ -444,7 +460,7 @@ class XHero extends HTMLElement {
 
     this.shadowRoot.innerHTML = `
       ${style}
-      <section class="hero${bgImg ? ' has-bgimg' : ''}${fullHeight ? ' fullheight' : ''}" part="root" role="banner" aria-label="Hero Section"${fullHeight ? ' fullheight' : ''}>
+      <section class="hero${fullHeight ? ' fullheight' : ''}" part="root" role="banner" aria-label="Hero Section"${fullHeight ? ' fullheight' : ''}>
         ${overlay ? `<div class="overlay" part="overlay"></div>` : ""}
         <div class="content" part="content">
           <slot name="hero-title"></slot>
@@ -454,7 +470,12 @@ class XHero extends HTMLElement {
       </section>
     `;
 
-    if(managedStyle)applyManagedHeroPresentation(this,managedStyle);
+    const hero = this.shadowRoot.querySelector('.hero');
+    hero.style.justifyContent = justify;
+    hero.style.alignItems = alignItems;
+    hero.style.textAlign = align;
+    if (managed) applyManagedHeroPresentation(this, presentation);
+    else applyClassicHeroPresentation(this, presentation);
 
     // After rendering: wrap an existing <h1 slot="hero-title"> when textBox is active
     if (textBox) {

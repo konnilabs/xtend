@@ -111,8 +111,23 @@ class XWriter extends HTMLElement {
     const editor = this.shadowRoot.querySelector('.editor');
     const result = createHtmlSanitizer(this.ownerDocument.defaultView)(editor.innerHTML);
     if (!result.ok) throw new Error('Native writer HTML sanitizer unavailable');
-    if (editor.innerHTML !== result.html) editor.innerHTML = result.html;
+    if (editor.innerHTML !== String(result.html)) editor.innerHTML = result.html;
     return result.html;
+  }
+
+  _setEditorHTML(content) {
+    const editor = this.shadowRoot.querySelector('.editor');
+    if (!editor) return;
+    // Classic setters, shared state and persisted content use the same
+    // fail-closed sanitizer as managed Writer. Keep TrustedHTML at the sink.
+    const sanitized = sanitizeManagedHtml(this, content);
+    if (isManagedComponent(this)) {
+      if (getManagedContext(this).isActive()) {
+        const admitted = admitManagedHtml(this, sanitized);
+        if (editor.innerHTML !== String(admitted)) editor.innerHTML = admitted;
+      }
+      this._managedHTML = sanitized;
+    } else if (editor.innerHTML !== String(sanitized)) editor.innerHTML = sanitized;
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -136,7 +151,7 @@ class XWriter extends HTMLElement {
     // Optional: react to global changes
     this._unsubscribeState = componentState(this, xtendState).subscribe((key, value, all) => {
       if (key === 'xwriter-content' && value !== this.getHTML()) {
-        this.shadowRoot.querySelector('.editor').innerHTML = value || '';
+        this._setEditorHTML(value);
       }
     });
   }
@@ -477,16 +492,8 @@ class XWriter extends HTMLElement {
   }
 
   set value(content) {
-    const editor = this.shadowRoot.querySelector('.editor');
-    if (editor) {
-      if (isManagedComponent(this)) {
-        const sanitized = sanitizeManagedHtml(this, content);
-        if (getManagedContext(this).isActive()) {
-          const admitted = admitManagedHtml(this, sanitized);
-          if (editor.innerHTML !== admitted) editor.innerHTML = admitted;
-        }
-        this._managedHTML = sanitized;
-      } else editor.innerHTML = content == null ? '' : String(content);
+    if (this.shadowRoot.querySelector('.editor')) {
+      this._setEditorHTML(content);
       this.dispatchChangeEvent();
     }
   }
@@ -695,7 +702,7 @@ class XWriter extends HTMLElement {
         const content = JSON.parse(data);
         const editor = this.shadowRoot.querySelector('.editor');
         if (editor && content.html) {
-          editor.innerHTML = content.html;
+          this._setEditorHTML(content.html);
           this.dispatchChangeEvent();
         }
       } catch (e) {

@@ -27,6 +27,7 @@ const XSURFACE_SHARD_DEGRADATION_BLOCKED_CODE = 'xsurface.shard.degradation_bloc
 const XSURFACE_SHARD_FALLBACK_MISSING_CODE = 'xsurface.shard.fallback_missing';
 const XSURFACE_SHARD_LIFECYCLE_INVALID_TRANSITION_CODE = 'xsurface.shard.lifecycle_invalid_transition';
 const XSURFACE_SHARD_NON_SERIALIZABLE_PAYLOAD_CODE = 'xsurface.shard.non_serializable_payload';
+const XSURFACE_SHARD_PAYLOAD_LIMIT_CODE = 'xsurface.shard.payload_limit';
 const XSURFACE_SHARD_SURFACE_NOT_FOUND_CODE = 'xsurface.shard.surface_not_found';
 const XSURFACE_SHARD_SERVER_DISPOSED_CODE = 'xsurface.shard.server_disposed';
 
@@ -44,19 +45,81 @@ function isPlainObject(value) {
   return value != null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function cloneJson(value, fallback = null) {
-  if (value == null) return fallback;
-  return JSON.parse(JSON.stringify(value));
+function positiveLimit(value, fallback) {
+  if (value === undefined) return fallback;
+  if (!Number.isSafeInteger(value) || value <= 0) throw new RangeError('XSurface resource limits must be positive safe integers.');
+  return value;
 }
 
-function stableSort(value) {
-  if (Array.isArray(value)) return value.map(stableSort);
-  if (!isPlainObject(value)) return value;
-  return Object.keys(value).sort().reduce((record, key) => {
-    record[key] = stableSort(value[key]);
-    return record;
-  }, {});
+// Copy JSON iteratively, enforcing budgets before recursion or JSON.stringify can
+// allocate an unbounded graph. Accessors/toJSON are never executed at this boundary.
+function copyBoundedJson(value, options = {}, sortKeys = false) {
+  const maxDepth = positiveLimit(options.maxPayloadDepth, 64);
+  const maxNodes = positiveLimit(options.maxPayloadNodes, 10000);
+  const maxBytes = positiveLimit(options.maxPayloadBytes, 1048576);
+  let bytes = 0, nodes = 1, result;
+  const ancestors = new Set();
+  const stack = [{ value, depth: 0, assign: copy => { result = copy; } }];
+  const resourceError = () => Object.assign(new RangeError('XSurface JSON payload exceeds its resource limit.'), {code: XSURFACE_SHARD_PAYLOAD_LIMIT_CODE});
+  function addBytes(amount) { bytes += amount; if (bytes > maxBytes) throw resourceError(); }
+  function stringBytes(text) {
+    if (text.length > maxBytes) throw resourceError();
+    return new TextEncoder().encode(JSON.stringify(text)).byteLength;
+  }
+  while (stack.length) {
+    const task = stack.pop();
+    if (task.exit) { ancestors.delete(task.exit); continue; }
+    if (task.depth > maxDepth) throw resourceError();
+    const source = task.value;
+    if (source === null) { addBytes(4); task.assign(null); continue; }
+    const type = typeof source;
+    if (type !== 'object') {
+      if (type === 'string') addBytes(stringBytes(source));
+      else if (type === 'boolean') addBytes(source ? 4 : 5);
+      else if (type === 'number' && Number.isFinite(source)) addBytes(String(source).length);
+      else throw Object.assign(new TypeError('XSurface payload must contain finite JSON values.'), {code: XSURFACE_SHARD_NON_SERIALIZABLE_PAYLOAD_CODE});
+      task.assign(source); continue;
+    }
+    const array = Array.isArray(source);
+    const prototype = Object.getPrototypeOf(source);
+    if ((!array && prototype !== Object.prototype && prototype !== null) || ancestors.has(source)) {
+      throw Object.assign(new TypeError('XSurface payload must be an acyclic JSON object.'), {code: XSURFACE_SHARD_NON_SERIALIZABLE_PAYLOAD_CODE});
+    }
+    const keys = [];
+    if (array) {
+      if (source.length > maxNodes - nodes) throw resourceError();
+      for (let index = 0; index < source.length; index++) keys.push(String(index));
+    } else {
+      for (const key in source) if (Object.hasOwn(source, key)) {
+        if (keys.length >= maxNodes - nodes) throw resourceError();
+        addBytes(stringBytes(key) + 1);
+        keys.push(key);
+      }
+      if (sortKeys) keys.sort();
+    }
+    nodes += keys.length;
+    addBytes(2 + Math.max(0, keys.length - 1));
+    const copy = array ? [] : {};
+    task.assign(copy);
+    ancestors.add(source);
+    stack.push({exit: source});
+    for (let index = keys.length - 1; index >= 0; index--) {
+      const key = keys[index], descriptor = Object.getOwnPropertyDescriptor(source, key);
+      if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+        throw Object.assign(new TypeError('XSurface payload cannot contain accessors or sparse arrays.'), {code: XSURFACE_SHARD_NON_SERIALIZABLE_PAYLOAD_CODE});
+      }
+      stack.push({value: descriptor.value, depth: task.depth + 1,
+        assign: item => Object.defineProperty(copy, key, {value:item,enumerable:true,writable:true,configurable:true})});
+    }
+  }
+  return result;
 }
+
+function cloneJson(value, fallback = null, options = {}) {
+  return value == null ? fallback : copyBoundedJson(value, options);
+}
+
+function stableSort(value) { return copyBoundedJson(value, {}, true); }
 
 function normalizeString(value, fallback = '') {
   if (typeof value === 'string') return value.trim() || fallback;
@@ -460,6 +523,7 @@ function planStatus(surfaces) {
 }
 
 function createXSurfaceShardPlan(input = {}, options = {}) {
+  input = cloneJson(input, {}, options);
   const surfaces = collectRemoteSurfaces(input);
   const reports = {
     security: createReportIndex(
@@ -525,15 +589,6 @@ function serializeXSurfaceShardPlan(plan) {
   return `${JSON.stringify(stableSort(plan), null, 2)}\n`;
 }
 
-function isSerializableValue(value, seen = new Set()) {
-  if (value === undefined || typeof value === 'function' || typeof value === 'symbol' || typeof value === 'bigint') return false;
-  if (value === null || typeof value !== 'object') return true;
-  if (seen.has(value)) return false;
-  seen.add(value);
-  if (Array.isArray(value)) return value.every(entry => isSerializableValue(entry, seen));
-  return Object.keys(value).every(key => isSerializableValue(value[key], seen));
-}
-
 function findPlanSurface(plan, surfaceRef) {
   const ref = typeof surfaceRef === 'string' ? surfaceRef : surfaceRef && (surfaceRef.surfaceId || surfaceRef.enterpriseSurfaceId || surfaceRef.name);
   return toArray(plan && plan.surfaces).find(surface =>
@@ -544,6 +599,7 @@ function findPlanSurface(plan, surfaceRef) {
 }
 
 function createXSurfaceAtcHandoff(input = {}, options = {}) {
+  input = cloneJson(input, {}, options);
   const surface = input.surface || input.planSurface || input;
   const diagnostics = toArray(input.diagnostics).concat(toArray(surface && surface.diagnostics)).map(diagnostic => cloneJson(diagnostic, {}));
   const status = normalizeString(input.status || surface.decision, 'ready');
@@ -588,16 +644,22 @@ function createXSurfaceAtcHandoff(input = {}, options = {}) {
 }
 
 function createXSurfaceStreamFragment(input = {}, options = {}) {
+  let validationError = null;
+  try { input = cloneJson(input, {}, options); }
+  catch (error) {
+    validationError = error;
+    input = {};
+  }
   const payload = input.payload == null ? null : input.payload;
   const surfaceId = normalizeString(input.surfaceId, 'remoteSurface:unknown');
   const shardId = normalizeString(input.shardId, 'xsurface-shard:default:default');
-  const serializable = isSerializableValue(payload);
+  const serializable = !validationError;
   const diagnostics = toArray(input.diagnostics).map(diagnostic => cloneJson(diagnostic, {}));
 
   if (!serializable) {
     diagnostics.push(createDiagnostic(
-      XSURFACE_SHARD_NON_SERIALIZABLE_PAYLOAD_CODE,
-      `Stream fragment for ${surfaceId} contains a non-serializable payload.`,
+      validationError.code === XSURFACE_SHARD_PAYLOAD_LIMIT_CODE ? XSURFACE_SHARD_PAYLOAD_LIMIT_CODE : XSURFACE_SHARD_NON_SERIALIZABLE_PAYLOAD_CODE,
+      `Stream fragment for ${surfaceId} contains an invalid or oversized JSON payload.`,
       'error'
     ));
   }
@@ -613,7 +675,7 @@ function createXSurfaceStreamFragment(input = {}, options = {}) {
     sequence: Number.isFinite(Number(input.sequence)) ? Number(input.sequence) : 0,
     surfaceId,
     shardId,
-    payload: serializable ? cloneJson(payload, null) : null,
+    payload: serializable ? payload : null,
     diagnostics,
     runtimeBoundary: {
       remoteRuntimeExecution: false,
@@ -645,9 +707,23 @@ function transitionAllowed(from, action, surface) {
 function createXSurfaceShardServer(options = {}) {
   let disposed = false;
   let currentPlan = createXSurfaceShardPlan(options.input || options.planInput || {}, options);
+  options = { ...options };
+  delete options.input;
+  delete options.planInput;
   const lifecycle = new Map(currentPlan.surfaces.map(surface => [surface.surfaceId, LIFECYCLE_INITIAL_STATE]));
+  const maxRetainedFragments = positiveLimit(options.maxRetainedFragments, 100);
+  const maxRetainedFragmentBytes = positiveLimit(options.maxRetainedFragmentBytes, 4194304);
+  // Only retention metadata is needed by snapshot(); never retain returned payloads.
   const fragments = [];
+  let retainedBytes = 0;
   const serverDiagnostics = [];
+
+  function clearFragments(surfaceId) {
+    for (let index = fragments.length - 1; index >= 0; index--) if (!surfaceId || fragments[index].surfaceId === surfaceId) {
+      retainedBytes -= fragments[index].bytes;
+      fragments.splice(index, 1);
+    }
+  }
 
   function ensureActive(action) {
     if (!disposed) return null;
@@ -658,6 +734,7 @@ function createXSurfaceShardServer(options = {}) {
     const inactive = ensureActive('plan');
     if (inactive) return currentPlan;
     currentPlan = createXSurfaceShardPlan(input, { ...options, ...planOptions });
+    clearFragments();
     lifecycle.clear();
     currentPlan.surfaces.forEach(surface => lifecycle.set(surface.surfaceId, LIFECYCLE_INITIAL_STATE));
     return currentPlan;
@@ -683,6 +760,7 @@ function createXSurfaceShardServer(options = {}) {
       );
     }
     lifecycle.set(surface.surfaceId, action);
+    if ([LIFECYCLE_DETACH, LIFECYCLE_CANCEL, LIFECYCLE_FALLBACK].includes(action)) clearFragments(surface.surfaceId);
     return createXSurfaceAtcHandoff({
       surface,
       action,
@@ -707,7 +785,14 @@ function createXSurfaceShardServer(options = {}) {
         diagnostics: inactive.diagnostics
       });
       const fragment = createXSurfaceStreamFragment(input, { ...options, ...fragmentOptions });
-      if (fragment.ok) fragments.push(fragment);
+      if (fragment.ok) {
+        const bytes = new TextEncoder().encode(JSON.stringify({surfaceId:fragment.surfaceId})).byteLength;
+        if (bytes <= maxRetainedFragmentBytes) {
+          fragments.push({surfaceId:fragment.surfaceId,bytes});
+          retainedBytes += bytes;
+        }
+        while (fragments.length > maxRetainedFragments || retainedBytes > maxRetainedFragmentBytes) retainedBytes -= fragments.shift().bytes;
+      }
       return fragment;
     },
     snapshot: () => ({
@@ -728,6 +813,9 @@ function createXSurfaceShardServer(options = {}) {
     }),
     dispose: () => {
       disposed = true;
+      clearFragments();
+      lifecycle.clear();
+      currentPlan = { ...currentPlan,shardCount:0,surfaceCount:0,shards:[],surfaces:[],diagnostics:[] };
       return {
         schema: XSURFACE_SHARD_SNAPSHOT_SCHEMA,
         packageName: XSURFACE_SHARD_PACKAGE,
@@ -760,6 +848,7 @@ module.exports = {
   XSURFACE_SHARD_HANDOFF_SCHEMA,
   XSURFACE_SHARD_LIFECYCLE_INVALID_TRANSITION_CODE,
   XSURFACE_SHARD_NON_SERIALIZABLE_PAYLOAD_CODE,
+  XSURFACE_SHARD_PAYLOAD_LIMIT_CODE,
   XSURFACE_SHARD_PACKAGE,
   XSURFACE_SHARD_PLAN_SCHEMA,
   XSURFACE_SHARD_RECORD_SCHEMA,

@@ -1,6 +1,7 @@
 import {createXScalerRemoteAdapterLoader, registerXScalerRemoteAdapter} from '@ccslabs/xtend/xscaler/remote-adapter-loader';
 import {evaluateXScalerPreflight} from '@ccslabs/xtend/xscaler/protocol';
 import {createHttpAppServiceTransport} from './app-services.mjs';
+import {readBoundedRemotePreflight} from './remote-preflight.mjs';
 
 const read = (model, path) => String(path).split('.').reduce((value, key) => {
   if (['__proto__','prototype','constructor'].includes(key)) throw new Error('Unsafe remote binding path.');
@@ -33,7 +34,9 @@ export function bindMaracaRemoteSurface({runtime, root, client, binding, window:
         signal:boundedSignal(input.signal),body:JSON.stringify({request:input.request,remoteSurfacePlan:input.remoteSurfacePlan})
       });
       if (!response.ok) throw new Error('Remote preflight HTTP failure.');
-      const result = await response.json();
+      const result = await readBoundedRemotePreflight(response, {
+        maxBytes:binding.maxPreflightBytes,maxDepth:binding.maxPreflightDepth,maxNodes:binding.maxPreflightNodes
+      });
       if (JSON.stringify(result.remoteSurfacePlan) !== JSON.stringify(local.remoteSurfacePlan)) throw new Error('Remote preflight changed the pinned surface plan.');
       return result;
     }
