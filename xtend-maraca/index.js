@@ -178,6 +178,10 @@ const VALIDATION_RUNTIME_MODULES = Object.freeze([
   'xtendrmt/rmt-form-validation-runtime.js'
 ]);
 const TRANSITION_RUNTIME_MODULES = Object.freeze([
+  'xtendrmt/rmt-motion-policy-model.js',
+  'xtendrmt/rmt-motion-policy-controller.js',
+  'xtendrmt/rmt-motion-policy-browser-adapter.js',
+  'xtendrmt/rmt-motion-policy-runtime.js',
   'xtendrmt/rmt-animation-engine-runtime.js',
   'xtendrmt/rmt-surface-transition-runtime.js',
   'components/xutils.js',

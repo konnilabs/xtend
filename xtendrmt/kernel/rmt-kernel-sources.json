@@ -492,7 +492,8 @@
       ],
       "consumes": [],
       "ports": [
-        "RmtAnimationPort"
+        "RmtAnimationPort",
+        "RmtMotionPolicyReadPort"
       ],
       "capabilities": [
         "dom.read",
@@ -523,7 +524,8 @@
       "consumes": [],
       "ports": [
         "RmtVisibilityReadPort",
-        "RmtTransitionProjectionPort"
+        "RmtTransitionProjectionPort",
+        "RmtMotionPolicyReadPort"
       ],
       "capabilities": [
         "dom.read",
@@ -2189,7 +2191,8 @@
         "RmtModelCommandPort",
         "RmtDomCommitPort",
         "RmtSurfaceLifecyclePort",
-        "RmtPresentationEffectPort"
+        "RmtPresentationEffectPort",
+        "RmtMotionPolicyReadPort"
       ],
       "capabilities": [
         "state.read"
@@ -2346,6 +2349,110 @@
       "capabilities": [],
       "ownershipDomains": [
         "output.portable-render"
+      ],
+      "targets": [
+        "standalone"
+      ]
+    },
+    {
+      "id": "rmt-motion-policy-model",
+      "sourcePath": "xtendrmt/rmt-motion-policy-model.js",
+      "sourceMode": "canonical",
+      "mvcRole": "model",
+      "adapterDirection": null,
+      "provides": [
+        "createRmtMotionPolicyModel"
+      ],
+      "consumes": [],
+      "dependsOn": [],
+      "ports": [
+        "RmtMotionPolicyModelPort"
+      ],
+      "capabilities": [
+        "state.read",
+        "state.write"
+      ],
+      "ownershipDomains": [
+        "model.motion-policy"
+      ],
+      "targets": [
+        "standalone"
+      ]
+    },
+    {
+      "id": "rmt-motion-policy-controller",
+      "sourcePath": "xtendrmt/rmt-motion-policy-controller.js",
+      "sourceMode": "canonical",
+      "mvcRole": "controller",
+      "adapterDirection": null,
+      "provides": [
+        "createRmtMotionPolicyController"
+      ],
+      "consumes": [],
+      "dependsOn": [
+        "rmt-motion-policy-model"
+      ],
+      "ports": [
+        "RmtMotionPolicyControlPort"
+      ],
+      "capabilities": [
+        "state.read"
+      ],
+      "ownershipDomains": [
+        "controller.motion-policy"
+      ],
+      "targets": [
+        "standalone"
+      ]
+    },
+    {
+      "id": "rmt-motion-policy-browser-adapter",
+      "sourcePath": "xtendrmt/rmt-motion-policy-browser-adapter.js",
+      "sourceMode": "canonical",
+      "mvcRole": "adapter",
+      "adapterDirection": "host",
+      "provides": [
+        "createRmtMotionPolicyBrowserAdapter"
+      ],
+      "consumes": [],
+      "dependsOn": [],
+      "ports": [
+        "RmtMotionPolicyHostPort"
+      ],
+      "capabilities": [
+        "global.read",
+        "host.clock",
+        "host.scheduler",
+        "event.listen"
+      ],
+      "ownershipDomains": [
+        "host.motion-policy"
+      ],
+      "targets": [
+        "standalone"
+      ]
+    },
+    {
+      "id": "rmt-motion-policy-runtime",
+      "sourcePath": "xtendrmt/rmt-motion-policy-runtime.js",
+      "sourceMode": "canonical",
+      "mvcRole": "composition",
+      "adapterDirection": null,
+      "provides": [
+        "createRmtMotionPolicyRuntime"
+      ],
+      "consumes": [],
+      "dependsOn": [
+        "rmt-motion-policy-model",
+        "rmt-motion-policy-controller",
+        "rmt-motion-policy-browser-adapter"
+      ],
+      "ports": [
+        "RmtMotionPolicyReadPort"
+      ],
+      "capabilities": [],
+      "ownershipDomains": [
+        "composition.motion-policy"
       ],
       "targets": [
         "standalone"

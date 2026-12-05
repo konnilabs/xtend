@@ -1779,5 +1779,6 @@ module.exports = {
       load("../tests/browser/browser_smoke_suite")["printBrowserSmokeReport"](result);
       return toRunnerResult('browser', 'Browser smoke harness', result);
     },
-"test-runner": async () => toRunnerResult('test-runner', 'Test runner execution and profile contracts', await load('../tests/platform/test_runner_suite').runTestRunnerSuite({ rootDir }))
+"test-runner": async () => toRunnerResult('test-runner', 'Test runner execution and profile contracts', await load('../tests/platform/test_runner_suite').runTestRunnerSuite({ rootDir })),
+"rmt-adaptive-motion": () => toRunnerResult('rmt-adaptive-motion', 'RMT Adaptive Motion Policy', load('../tests/motion/adaptive_motion_policy_suite.cjs').runAdaptiveMotionPolicySuite({ rootDir }))
 };

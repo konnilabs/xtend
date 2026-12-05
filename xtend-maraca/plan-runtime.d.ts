@@ -1,3 +1,4 @@
+import type { RmtMotionPolicyReadPort } from '../xtendrmt/rmt-motion-policy-runtime.js';
 import type { RmtJobHandle } from '@ccslabs/xtend/rmt/kernel-scheduler' with { 'resolution-mode': 'import' };
 import type { MaracaAbortBoundary, MaracaPresentationToken } from './abort-boundary';
 import type * as URLState from '@ccslabs/xtend/xtensions/url-state';
@@ -354,6 +355,8 @@ export interface MaracaPlanRuntimeOptions {
   documentTarget?: Document;
   windowTarget?: Window;
   xUtils?: unknown;
+  /** Borrowed app-owned motion policy; never disposed by this consumer. */
+  motionPolicy?: RmtMotionPolicyReadPort;
   stateProjectionPort?: RmtStateProjectionPort;
   createStateProjectionPort?: RmtStateProjectionPortFactory;
   /** Host target passed to the injected State Projection adapter. */

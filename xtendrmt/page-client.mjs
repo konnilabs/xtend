@@ -109,7 +109,7 @@ export function createPageClient(options) {
       // Position the destination before its entry animation starts.
       settings.afterRender?.();
     };
-    if (settings.transition && !win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+    if (settings.transition && !options.motionPolicy?.getSnapshot().reduced && !win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
       if (options.transition) await options.transition(apply);
       else {
         await apply();
@@ -117,7 +117,7 @@ export function createPageClient(options) {
         const xUtils = win?.XUtils || globalThis.XUtils;
         if (options.viewTransitions && !disposed && expected === generation && target?.animate && xUtils?.runUiTransition) {
           skipTransition();
-          const animation = pageAnimation = createRmtAnimationEngineRuntime({domRenderer: renderer, windowTarget: win, xUtils});
+          const animation = pageAnimation = createRmtAnimationEngineRuntime({domRenderer: renderer, windowTarget: win, xUtils, motionPolicy: options.motionPolicy});
           // The owned AnimationEngine decorates a committed page. Animation
           // failure or interruption must never delay navigation or replay a commit.
           animation.runTransition({target, phase: 'enter', transition: {

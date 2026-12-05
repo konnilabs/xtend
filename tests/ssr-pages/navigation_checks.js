@@ -22,8 +22,9 @@ async function navigationChecks({check, createPageClient, page}) {
       if (!delayed) finish();
       return transition;
     };
-    win.XUtils = {async runUiTransition({target}) {
+    win.XUtils = {async runUiTransition({target, onHandle}) {
       const animation = target.animate();
+      onHandle?.({finish:()=>animation.run(),cancel:()=>animation.cancel(),release:()=>animation.cancel()});
       await animation.finished;
       if (skipped) throw new Error('Animation unavailable');
       return {status: 'complete'};

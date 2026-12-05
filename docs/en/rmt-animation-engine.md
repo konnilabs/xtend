@@ -155,6 +155,27 @@ template docs.motion.blurExample {
 
 ## Reduced motion and runtime behavior
 
+### Adaptive Motion Policy
+
+The optional `createRmtMotionPolicyRuntime` factory is exported from `@ccslabs/xtend/rmt/motion-policy-runtime` and `@ccslabs/xtend-rmt/motion-policy-runtime`. Pass the same app-owned `motionPolicy` to AnimationEngine, Maraca boot options and Page Client. Existing apps without a policy keep their current behavior. Modes are `full`, `auto` and `reduced`; the system preference always takes precedence. Active reduction completes decorative transitions immediately.
+
+```js
+const motionPolicy = createRmtMotionPolicyRuntime({ mode: settingsStore.get('motionMode') || 'full', windowTarget: window });
+const engine = createRmtAnimationEngineRuntime({ animationPlan, domRenderer, xUtils, motionPolicy });
+motionPolicy.setMode('auto');
+const unsubscribe = motionPolicy.subscribe(snapshot => settingsStore.set('motionMode', snapshot.mode));
+// Consumers borrow the policy. The app owns persistence and disposal.
+engine.dispose();
+unsubscribe();
+motionPolicy.dispose();
+```
+
+An optional `performancePort` reuses the kernel's live browser signals. Auto measures actual rAF callback delivery: two poor 250 ms windows or a single delay of at least 80 ms reduce motion. Recovery requires a five-second minimum hold and two seconds of healthy windows. Hidden time does not count; without rAF, Auto is unavailable while manual/system reduction still works. Thresholds are initial defaults, not a framerate guarantee.
+
+Only owned native/CSS transition handles are finished. Custom Promise-only runners need the optional XUtils `onHandle` contract (`finish`, `cancel`, `release`) for early completion. Intentional skips return `complete`, never an error fallback. Snapshots expose the decision reason and requested, effective and actual duration. The live demo includes a real mode selector alongside the existing effect previews. The app owns persistence; browser handles never enter SSR or compiled RMT data.
+
+Serial surface changes can avoid an exit wait. Page commits already do not wait for decorative entry animations. Independent Classic/CSS animations and blocking business logic are outside this policy.
+
 `reducedMotion fade` replaces the chosen effect with a fade no longer than 120 ms when the browser reports `prefers-reduced-motion: reduce`. Both `instant` and `none` reach the target state without visible movement. Production code should let the runtime read the real preference rather than replacing `matchMedia` globally.
 
 The live demo above this article uses the same runtime and a precompiled plan. Its controls modify only a bounded preview copy of the AOT record. `System preference` follows the browser, while the three preview modes make each fallback observable through an injected test adapter. The demo changes no browser globals and performs no data fetch during replay.

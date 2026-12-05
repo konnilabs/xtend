@@ -1,3 +1,9 @@
+export interface XUtilsUiTransitionHandle {
+  finish(): void;
+  cancel(): void;
+  release(): void;
+}
+
 import type { XtendCustomEventMap, XtendPublicEventContract } from './xtend-public-types.js';
 
 export type XUtilsCategory =
@@ -77,6 +83,7 @@ export type XUtilsUiEffectName =
 export type XUtilsUiEffectSource = 'none' | 'explicit' | 'body' | 'script' | 'rmt' | string;
 
 export interface XUtilsUiEffectsInput {
+  onHandle?: (handle: XUtilsUiTransitionHandle) => void;
   target?: HTMLElement;
   element?: HTMLElement;
   body?: HTMLElement | false;
@@ -118,6 +125,7 @@ export interface XUtilsUiEffectsState {
 }
 
 export interface XUtilsUiTransitionState {
+  onHandle?: (handle: XUtilsUiTransitionHandle) => void;
   schema: 'xtend.utility.ui-transition.v1';
   componentRef: 'x-utils';
   target: HTMLElement | null;

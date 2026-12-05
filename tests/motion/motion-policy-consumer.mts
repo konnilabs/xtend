@@ -1,0 +1,21 @@
+import { createRmtPerformanceRuntime } from '@ccslabs/xtend/rmt';
+import { createRmtMotionPolicyRuntime, type RmtMotionPolicyReadPort } from '@ccslabs/xtend/rmt/motion-policy-runtime';
+import { createRmtMotionPolicyRuntime as createScopedPolicy } from '@ccslabs/xtend-rmt/motion-policy-runtime';
+import type { RmtAnimationEngineRuntimeOptions } from '@ccslabs/xtend/rmt/animation-engine-runtime';
+import type { RmtSurfaceTransitionRuntimeOptions } from '@ccslabs/xtend/rmt/surface-transition-runtime';
+import type { PageClientOptions } from '@ccslabs/xtend/rmt/page-client';
+import type { MaracaPlanRuntimeOptions } from '../../xtend-maraca/plan-runtime.js';
+import type { XUtilsUiEffectsInput } from '../../components/xutils.js';
+
+const policy = createRmtMotionPolicyRuntime({ mode: 'auto', performancePort: createRmtPerformanceRuntime() });
+const scoped = createScopedPolicy({ mode: 'reduced', windowTarget: null });
+const reader: RmtMotionPolicyReadPort = policy;
+const consumers: [RmtAnimationEngineRuntimeOptions, RmtSurfaceTransitionRuntimeOptions, Partial<PageClientOptions>, Partial<MaracaPlanRuntimeOptions>] = [
+  { motionPolicy: reader }, { transitionPlan: { transitions: [] }, motionPolicy: reader }, { motionPolicy: reader }, { motionPolicy: reader }
+];
+const effects: XUtilsUiEffectsInput = { onHandle(handle) { handle.finish(); handle.cancel(); handle.release(); } };
+// @ts-expect-error Consumers borrow a read-only port; the app controls the mode.
+reader.setMode('auto');
+// @ts-expect-error Invalid persisted settings must be validated by the app.
+policy.setMode('automatic');
+policy.dispose(); scoped.dispose(); void consumers; void effects;

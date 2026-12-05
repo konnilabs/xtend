@@ -49,7 +49,7 @@ export function createMaracaPageClient(options) {
     entry = url.href; context = page.contextKey; version = page.version;
     const model = projectPortableRender(page.renderArtifact, props).model;
     const result = await composition.boot({
-      ...options.maraca, root, initialState:model, ssrResponse:initial ? page.ssr : null,
+      ...options.maraca, motionPolicy:options.motionPolicy || options.maraca?.motionPolicy, root, initialState:model, ssrResponse:initial ? page.ssr : null,
       adoptExisting:initial, verifyResumeEnvelope:options.resume?.verifyResumeEnvelope || options.resume?.verify,
       intentQueue:options.intentQueue || [],
       appServiceHeaders:() => ({'X-CSRF-TOKEN':client.page.csrfToken || '', ...(options.serviceHeaders?.() || {})}),

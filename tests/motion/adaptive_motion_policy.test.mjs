@@ -1,0 +1,303 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { createRmtMotionPolicyRuntime } from '../../xtendrmt/rmt-motion-policy-runtime.js';
+import { XUtils } from '../../components/xutils.definition.js';
+import { createRmtAnimationEngineRuntime } from '../../xtendrmt/rmt-animation-engine-runtime.js';
+import { createRmtSurfaceTransitionRuntime } from '../../xtendrmt/rmt-surface-transition-runtime.js';
+import { createPageClient } from '../../xtendrmt/page-client.mjs';
+import { JSDOM } from 'jsdom';
+
+function host() {
+  let time = 0, id = 0;
+  const frames = new Map(), environments = new Set(), signals = new Set();
+  const state = { visible: true, systemReduced: false, autoAvailable: true };
+  return {
+    now: () => time, requestFrame: cb => { frames.set(++id, cb); return id; }, cancelFrame: h => frames.delete(h),
+    readEnvironment: () => ({ ...state }),
+    subscribeEnvironment: cb => { environments.add(cb); return () => environments.delete(cb); },
+    subscribeSignals: cb => { signals.add(cb); return () => signals.delete(cb); },
+    step(ms) { time += ms; const work = [...frames.values()]; frames.clear(); work.forEach(cb => cb()); },
+    change(patch) { Object.assign(state, patch); environments.forEach(cb => cb()); },
+    signal(durationMs) { signals.forEach(cb => cb({ durationMs })); },
+    counts: () => ({ frames: frames.size, environments: environments.size, signals: signals.size })
+  };
+}
+const advance = (h, ms, step = 16) => { for (let t = 0; t < ms; t += step) h.step(step); };
+function target(native = false) {
+  const attributes = new Map();
+  const animations = [];
+  const element = {
+    localName: 'div', style: {}, isConnected: true,
+    hasAttribute: key => attributes.has(key), getAttribute: key => attributes.get(key) ?? null,
+    setAttribute: (key, value) => attributes.set(key, value), removeAttribute: key => attributes.delete(key),
+    getAnimations() { throw new Error('Unscoped animation enumeration is forbidden'); },
+    animations
+  };
+  if (native) element.animate = () => {
+    const a = { finish() { a.onfinish?.(); }, cancel() { a.cancelled = true; a.oncancel?.(); } };
+    animations.push(a); return a;
+  };
+  return element;
+}
+const renderer = { commit({ target: element, descriptor }) {
+  for (const [key, value] of Object.entries(descriptor.attributes || {})) {
+    if (key === 'style') Object.assign(element.style, value);
+    else if (value === null) element.removeAttribute(key);
+    else element.setAttribute(key, value);
+  }
+} };
+const transition = { id: 'motion', durationMs: 2000, effect: 'slide-left', from: ['a'], to: ['b'] };
+function engine(policy, extra = {}) {
+  return createRmtAnimationEngineRuntime({ animationPlan: { transitions: [transition] }, motionPolicy: policy,
+    xUtils: XUtils, domRenderer: renderer, strict: true, ...extra });
+}
+
+test('auto detects sustained load and single severe frames, recovers after minimum hold', () => {
+  const h = host(), policy = createRmtMotionPolicyRuntime({ mode: 'auto', hostPort: h });
+  assert.equal(h.counts().frames, 1);
+  advance(h, 650, 50);
+  assert.equal(policy.getSnapshot().reason, 'sustained-frame-pressure');
+  advance(h, 4900);
+  assert.equal(policy.getSnapshot().reduced, true);
+  advance(h, 300);
+  assert.equal(policy.getSnapshot().reduced, false);
+  h.step(80);
+  assert.equal(policy.getSnapshot().reason, 'critical-frame-pressure');
+  policy.dispose(); policy.dispose();
+  assert.deepEqual(h.counts(), { frames: 0, environments: 0, signals: 0 });
+});
+
+test('hidden time does not count towards recovery; resuming never creates a stale frame gap', () => {
+  const h = host(), policy = createRmtMotionPolicyRuntime({ mode: 'auto', hostPort: h });
+  h.signal(100); h.change({ visible: false }); h.step(20000);
+  assert.equal(h.counts().frames, 0);
+  h.change({ visible: true }); advance(h, 2500);
+  assert.equal(policy.getSnapshot().reduced, true);
+  advance(h, 2700); assert.equal(policy.getSnapshot().reduced, false);
+  h.change({ visible: false }); h.step(20000); h.change({ visible: true }); h.step(16);
+  assert.equal(policy.getSnapshot().reduced, false);
+  policy.dispose();
+});
+
+test('manual/system preferences, unsupported hosts, app isolation, bounded history and observers', () => {
+  const a = host(), b = host();
+  const p = createRmtMotionPolicyRuntime({ hostPort: a }), q = createRmtMotionPolicyRuntime({ mode: 'auto', hostPort: b });
+  assert.equal(a.counts().frames, 0);
+  a.change({ systemReduced: true }); assert.equal(p.getSnapshot().reason, 'system');
+  p.setMode('reduced'); a.change({ systemReduced: false }); assert.equal(p.getSnapshot().reason, 'user');
+  assert.equal(q.getSnapshot().reduced, false);
+  p.setMode('auto'); a.change({ autoAvailable: false });
+  assert.equal(p.getSnapshot().reason, 'unavailable');
+  p.subscribe(() => { throw new Error('consumer'); });
+  for (let i = 0; i < 80; i++) p.setMode(i % 2 ? 'full' : 'reduced');
+  assert.equal(p.getSnapshot().history.length, 50);
+  assert.throws(() => p.setMode('invalid'), TypeError);
+  p.dispose(); q.dispose();
+  const ssr = createRmtMotionPolicyRuntime({ mode: 'auto', windowTarget: null });
+  assert.equal(ssr.getSnapshot().reason, 'unavailable'); ssr.dispose();
+});
+
+test('steady 60/120Hz delivery stays full; system reduction suspends the auto monitor', () => {
+  for (const interval of [1000 / 60, 1000 / 120]) {
+    const h = host(), policy = createRmtMotionPolicyRuntime({ mode: 'auto', hostPort: h });
+    advance(h, 6000, interval); assert.equal(policy.getSnapshot().reduced, false);
+    h.change({ systemReduced: true }); assert.equal(h.counts().frames, 0);
+    assert.equal(policy.getSnapshot().reason, 'system');
+    h.change({ systemReduced: false }); assert.equal(h.counts().frames, 1);
+    policy.dispose();
+  }
+});
+
+test('CSS fallback is finalized by the same policy-driven engine lifecycle', async () => {
+  const h = host(), policy = createRmtMotionPolicyRuntime({ hostPort: h }), runtime = engine(policy), element = target();
+  element.style.opacity = '.6';
+  const pending = runtime.runTransition({ target: element, transition });
+  policy.setMode('reduced');
+  const result = await pending;
+  assert.equal(result.status, 'complete'); assert.equal(result.effectiveDurationMs, 0);
+  assert.equal(element.style.opacity, '.6'); assert.equal(runtime.listActiveAnimations().length, 0);
+  runtime.dispose(); policy.dispose();
+});
+
+test('browser signal port ignores epoch timestamps, stale buffered entries and non-render pressure', () => {
+  let sample;
+  let detached = 0;
+  const windowTarget = { performance: { now: () => 10000 }, requestAnimationFrame: () => 1, cancelAnimationFrame() {} };
+  const policy = createRmtMotionPolicyRuntime({ mode: 'auto', windowTarget,
+    performancePort: { subscribeBrowserSignals(cb) { sample = cb; return () => detached++; } } });
+  sample({ nativeEntryType: 'longtask', durationMs: 100, at: Date.now(), metadata: { startTime: 0 } });
+  assert.equal(policy.getSnapshot().reduced, false);
+  sample({ nativeEntryType: 'memory', durationMs: 100, metadata: { startTime: 9900 } });
+  assert.equal(policy.getSnapshot().reduced, false);
+  sample({ nativeEntryType: 'long-animation-frame', durationMs: 100, at: Date.now(), metadata: { startTime: 9900 } });
+  assert.equal(policy.getSnapshot().reduced, true);
+  policy.dispose(); assert.equal(detached, 1);
+});
+
+test('performance subscription is live-only and isolated from diagnostics/history and listener errors', () => {
+  const global = {};
+  vm.runInNewContext(readFileSync(new URL('../../xtendrmt/kernel/modules/rmt-performance-runtime.js', import.meta.url), 'utf8'), { __XTENDRMT_GLOBAL__: global });
+  const runtime = global.AppModules.createRmtPerformanceRuntime({ collectBrowserSignals: false });
+  runtime.recordBrowserSignalSample({ durationMs: 130 });
+  const received = [];
+  const offBad = runtime.subscribeBrowserSignals(() => { throw Error('subscriber'); });
+  const off = runtime.subscribeBrowserSignals(s => received.push(s.durationMs));
+  assert.equal(received.length, 0);
+  runtime.recordBrowserSignalSample({ durationMs: 90 }); off(); offBad();
+  runtime.recordBrowserSignalSample({ durationMs: 100 });
+  assert.deepEqual(received, [90]);
+  assert.equal(runtime.getBackpressureProfile().pressureLevel, 'critical');
+});
+
+test('native handles finish, cancel and release only their own animation; zero is instant', async () => {
+  const element = target(true);
+  let handle;
+  const pending = XUtils.runUiTransition({ target: element, effect: 'slide-left', durationMs: 2000, onHandle: h => { handle = h; } });
+  handle.finish(); handle.finish();
+  assert.equal((await pending).status, 'complete');
+  handle.release(); handle.cancel();
+  assert.equal(element.animations[0].cancelled, true);
+  const zero = await XUtils.runUiTransition({ target: element, effect: 'fade', durationMs: 0 });
+  assert.equal(zero.status, 'instant'); assert.equal(element.animations.length, 1);
+});
+
+test('CSS fallback finish/cancel clear deferred frames and restore owned styles once', async () => {
+  const before = { raf: globalThis.requestAnimationFrame, cancel: globalThis.cancelAnimationFrame };
+  const frames = new Map(); let id = 0;
+  globalThis.requestAnimationFrame = cb => { frames.set(++id, cb); return id; };
+  globalThis.cancelAnimationFrame = key => frames.delete(key);
+  try {
+    const element = target(); element.style.opacity = '.7';
+    let handle;
+    const pending = XUtils.runUiTransition({ target: element, effect: 'fade', durationMs: 2000, onHandle: h => { handle = h; } });
+    handle.finish();
+    assert.equal((await pending).status, 'complete'); assert.equal(element.style.opacity, '.7'); assert.equal(frames.size, 0);
+    const cancelled = XUtils.runUiTransition({ target: element, effect: 'fade', durationMs: 2000, onHandle: h => { handle = h; } });
+    const callbacks = [...frames.values()]; frames.clear(); callbacks.forEach(cb => cb());
+    handle.cancel(); assert.equal((await cancelled).status, 'cancelled'); assert.equal(element.style.opacity, '.7');
+  } finally { globalThis.requestAnimationFrame = before.raf; globalThis.cancelAnimationFrame = before.cancel; }
+});
+
+test('engine reduces an active effect without disposing app-owned policy or touching foreign animations', async () => {
+  const h = host(), policy = createRmtMotionPolicyRuntime({ mode: 'full', hostPort: h }), runtime = engine(policy), element = target(true);
+  const running = runtime.runTransition({ target: element, transition });
+  policy.setMode('reduced');
+  const result = await running;
+  assert.equal(result.status, 'complete'); assert.equal(result.motionReason, 'user'); assert.equal(result.effectiveDurationMs, 0);
+  assert.equal(runtime.listActiveAnimations().length, 0);
+  assert.equal((await runtime.runTransition({ target: element, transition })).status, 'complete');
+  assert.equal(element.animations.length, 1); assert.equal(runtime.snapshot().fallbackCount, 0);
+  runtime.dispose(); assert.equal(policy.getSnapshot().disposed, false); policy.dispose();
+});
+
+test('serial surface gates finish correctly when reduced during exit', async () => {
+  const h = host(), policy = createRmtMotionPolicyRuntime({ hostPort: h }), animation = engine(policy);
+  const runtime = createRmtSurfaceTransitionRuntime({ transitionPlan: { transitions: [transition] }, animationEngine: animation, motionPolicy: policy, domRenderer: renderer, strict: true });
+  const a = target(true), b = target(true); b.setAttribute('hidden', '');
+  const exit = runtime.applyVisibilityPatch({ surface: 'a', element: a, previousHidden: false, nextHidden: true, transition });
+  const enter = runtime.applyVisibilityPatch({ surface: 'b', element: b, previousHidden: true, nextHidden: false, transition });
+  policy.setMode('reduced');
+  const results = await Promise.all([exit, enter]);
+  assert.ok(results.every(r => r.status === 'complete'));
+  assert.equal(a.hasAttribute('hidden'), true); assert.equal(b.hasAttribute('hidden'), false);
+  assert.equal(b.animations.length, 0); assert.equal(animation.listActiveAnimations().length, 0);
+  runtime.dispose(); animation.dispose(); policy.dispose();
+});
+
+test('standalone surface fallback also owns controllable XUtils handles', async () => {
+  const saved = globalThis.XTendRmtAnimationEngineRuntime;
+  const h = host(), policy = createRmtMotionPolicyRuntime({ hostPort: h });
+  let runtime;
+  try {
+    delete globalThis.XTendRmtAnimationEngineRuntime;
+    runtime = createRmtSurfaceTransitionRuntime({ transitionPlan: { transitions: [transition] }, xUtils: XUtils, motionPolicy: policy, domRenderer: renderer, strict: true });
+  } finally { globalThis.XTendRmtAnimationEngineRuntime = saved; }
+  const element = target(true);
+  const pending = runtime.applyVisibilityPatch({ surface: 'a', element, previousHidden: false, nextHidden: true, transition });
+  policy.setMode('reduced');
+  assert.equal((await pending).status, 'complete'); assert.equal(element.hasAttribute('hidden'), true);
+  assert.equal(element.animations[0].cancelled, true);
+  runtime.dispose(); policy.dispose();
+});
+
+test('replace/cancelTarget/dispose release handles; strict failures leave no active record', async () => {
+  const runtime = engine(null), element = target(true);
+  const old = runtime.runTransition({ target: element, transition });
+  const next = runtime.runTransition({ target: element, transition });
+  runtime.cancelTarget(element);
+  assert.equal((await old).status, 'cancelled'); assert.equal((await next).status, 'cancelled');
+  assert.ok(element.animations.every(a => a.cancelled));
+  runtime.dispose();
+  const failed = engine(null, { xUtils: { runUiTransition() { throw Error('runner'); } } });
+  await assert.rejects(failed.runTransition({ target: element, transition }), /runner/);
+  assert.equal(failed.listActiveAnimations().length, 0); failed.dispose();
+});
+
+test('a policy change in an animation-start consumer cannot create new native motion', async () => {
+  const h = host(), policy = createRmtMotionPolicyRuntime({ hostPort: h });
+  const events = new EventTarget(); events.CustomEvent = CustomEvent;
+  events.addEventListener('xtend-rmt:animation-start', () => policy.setMode('reduced'));
+  const runtime = engine(policy, { windowTarget: events }), element = target(true);
+  const result = await runtime.runTransition({ target: element, transition });
+  assert.equal(result.status, 'complete'); assert.equal(result.effectiveDurationMs, 0);
+  assert.equal(element.animations.length, 0);
+  runtime.dispose(); policy.dispose();
+});
+
+test('interrupt finish waits for the previous owner; disposal cannot resurrect the waiting request', async () => {
+  const runtime = engine(null), element = target(true);
+  const first = runtime.runTransition({ target: element, transition });
+  const second = runtime.runTransition({ target: element, transition: { ...transition, interrupt: 'finish' } });
+  assert.equal(element.animations.length, 1);
+  runtime.dispose();
+  assert.equal((await first).status, 'cancelled'); assert.equal((await second).status, 'cancelled');
+  assert.equal(element.animations.length, 1); assert.equal(runtime.listActiveAnimations().length, 0);
+});
+
+test('promise-only custom runner degrades in-flight finishing and still skips new motion', async () => {
+  const h = host(), policy = createRmtMotionPolicyRuntime({ hostPort: h }); let release;
+  const runtime = engine(policy, { xUtils: { runUiTransition: () => new Promise(resolve => { release = resolve; }) } });
+  const work = runtime.runTransition({ target: target(), transition }); policy.setMode('reduced');
+  assert.ok(runtime.listDiagnostics().some(d => d.code.endsWith('motion_handle_unavailable')));
+  release({ status: 'complete' }); await work;
+  assert.equal((await runtime.runTransition({ target: target(), transition })).effectiveDurationMs, 0);
+  runtime.dispose(); policy.dispose();
+});
+
+const page = name => ({ schema: 'xtend.page-response.v1', kind: 'page', version: '1', contextKey: 'alice',
+  page: name, url: `/${name}`, props: {}, head: [], errors: {}, flash: {}, shared: {}, deferred: {}, once: {}, merge: {}, partial: false, layout: null });
+
+test('page commit never waits for decorative animation and borrows the same policy across visits', async () => {
+  const dom = new JSDOM('<main id="xtend-page"></main>', { url: 'http://localhost/start' });
+  const h = host(), policy = createRmtMotionPolicyRuntime({ hostPort: h });
+  const root = dom.window.document.getElementById('xtend-page');
+  const animations = [];
+  root.animate = () => { const a = { finish() { a.onfinish?.(); }, cancel() { a.cancelled = true; a.oncancel?.(); } }; animations.push(a); return a; };
+  root.getAnimations = () => { throw Error('Must not cancel foreign animation handles'); };
+  dom.window.XUtils = XUtils;
+  const client = createPageClient({ initialPage: page('start'), window: dom.window, root, renderer, motionPolicy: policy,
+    viewTransitions: true, render() {} });
+  try {
+    await client.commit(page('after'), { transition: true });
+    assert.equal(client.page.page, 'after'); assert.equal(animations.length, 1);
+    policy.setMode('reduced'); await Promise.resolve(); await Promise.resolve();
+    await client.commit(page('last'), { transition: true });
+    assert.equal(client.page.page, 'last'); assert.equal(animations.length, 1);
+    assert.equal(animations[0].cancelled, true);
+    client.dispose(); assert.equal(policy.getSnapshot().disposed, false);
+  } finally { client.dispose(); policy.dispose(); dom.window.close(); }
+});
+
+test('reduced pages bypass new custom transition hooks without replaying commits', async () => {
+  const h = host(), policy = createRmtMotionPolicyRuntime({ hostPort: h });
+  let hooks = 0, renders = 0;
+  const client = createPageClient({ initialPage: page('start'), window: { matchMedia: () => ({ matches: false }), addEventListener() {}, removeEventListener() {} },
+    motionPolicy: policy, render() { renders++; }, transition: async update => { hooks++; await update(); } });
+  try {
+    await client.commit(page('first'), { transition: true }); policy.setMode('reduced');
+    await client.commit(page('second'), { transition: true });
+    assert.equal(hooks, 1); assert.equal(renders, 2);
+  } finally { client.dispose(); policy.dispose(); }
+});

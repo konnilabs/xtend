@@ -1144,6 +1144,10 @@
     "./rmt-language/project-watch": {
       "types": "./tools/rmt-language/project-watch.d.ts",
       "default": "./tools/rmt-language/project-watch.js"
+    },
+    "./rmt/motion-policy-runtime": {
+      "types": "./xtendrmt/rmt-motion-policy-runtime.d.ts",
+      "default": "./xtendrmt/rmt-motion-policy-runtime.js"
     }
   },
   "publishConfig": {
@@ -18445,7 +18449,9 @@
     "test:rmtx-target-release": "node scripts/run_xtend_tests.js --profile rmtx-target-release --jobs 1",
     "test:rmtx-joint-release": "node scripts/run_xtend_tests.js --profile rmtx-joint-release --jobs 1",
     "release:rmtx:readiness": "node scripts/release/rmtx-qualification.cjs --check-ready",
-    "release:rmtx:import-ci": "node scripts/release/rmtx-qualification.cjs --import-ci"
+    "release:rmtx:import-ci": "node scripts/release/rmtx-qualification.cjs --import-ci",
+    "test:rmt-adaptive-motion": "node scripts/run_xtend_tests.js rmt-adaptive-motion",
+    "test:rmt-adaptive-motion:performance": "node scripts/measure_adaptive_motion.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",

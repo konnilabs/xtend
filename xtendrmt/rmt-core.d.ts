@@ -2703,6 +2703,7 @@ export interface RmtPerformanceRuntime {
     listBudgetProfiles(): RmtPerformanceBudgetProfile[];
     listEndpointProfiles(): RmtPerformanceEndpointProfile[];
     listMeasurementPhases(): string[];
+    subscribeBrowserSignals(listener: (sample: RmtBrowserNativeMetricSample) => void): () => void;
     recordBrowserSignalSample(sample?: Partial<RmtBrowserNativeMetricSample>, options?: Record<string, unknown>): RmtBrowserNativeMetricSample;
     reportEndpointSample(endpointName: string, sample?: Partial<RmtPerformanceEndpointEvent>, options?: Record<string, unknown>): RmtPerformanceEndpointEvent;
     resolveBudgetProfile(endpointName: string, options?: Record<string, unknown>): RmtPerformanceBudgetProfile;

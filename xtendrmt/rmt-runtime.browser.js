@@ -5213,6 +5213,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             || (hostAdapter && hostAdapter.windowTarget)
             || (typeof globalThis !== 'undefined' ? globalThis : null);
         const browserSignalHistory = [];
+        const browserSignalSubscribers = new Set();
         const browserSignalObserverRecords = [];
         const browserSignalObserverErrors = [];
         let browserSignalCollectionStarted = false;
@@ -5696,7 +5697,17 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
                 publishSnapshot('browser_signal_recorded');
             }
 
-            return Object.freeze(cloneSerializable(entry, {}));
+            const recorded = Object.freeze(cloneSerializable(entry, {}));
+            for (const listener of browserSignalSubscribers) {
+                try { listener(recorded); } catch (_) { /* Consumers must not interrupt collection. */ }
+            }
+            return recorded;
+        }
+
+        function subscribeBrowserSignals(listener) {
+            if (typeof listener !== 'function') throw new TypeError('Browser signal subscriber must be a function.');
+            browserSignalSubscribers.add(listener);
+            return () => browserSignalSubscribers.delete(listener);
         }
 
         function recordPerformanceObserverEntry(entry, fallbackEntryType = '') {
@@ -8574,6 +8585,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             listEndpointProfiles,
             listMeasurementPhases,
             recordBrowserSignalSample,
+            subscribeBrowserSignals,
             reportEndpointSample,
             resolveBudgetProfile,
             resolveEndpointPlan,
