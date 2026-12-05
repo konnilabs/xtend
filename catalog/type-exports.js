@@ -192,7 +192,7 @@ const TYPE_EXPORT_GROUPS = Object.freeze([
     id: 'rmt-runtime',
     priority: 'P1',
     workpackage: 'WP-TypeExports-04',
-    exports: ['./rmt', './rmt/browser', './rmt/browser-scheduler', './rmt/kernel-scheduler', './rmt/dom-descriptor-renderer', './rmt/safe-preview', './rmt/component-capability-registry', './rmt/state-selector-runtime', './rmt/state-host-adapter', './rmt/state-binding-view-projector', './rmt/action-effect-runtime', './rmt/event-routing-runtime', './rmt/maraca-view-projection-adapter', './rmt/presentation-effect-adapter', './rmt/form-validation-runtime', './rmt/animation-engine-runtime', './rmt/surface-transition-runtime', './rmt/surface-resource-graph-runtime', './rmt/kernel-orchestration-controller', './rmt/native-shell-runtime', './rmt/node-ssr-adapter', './rmt/resume-runtime', './rmt/resume-capture-adapter'],
+    exports: ['./rmt', './rmt/browser', './rmt/browser-scheduler', './rmt/kernel-scheduler', './rmt/dom-descriptor-renderer', './rmt/safe-preview', './rmt/component-capability-registry', './rmt/state-selector-runtime', './rmt/state-host-adapter', './rmt/state-binding-view-projector', './rmt/action-effect-runtime', './rmt/event-routing-runtime', './rmt/maraca-view-projection-adapter', './rmt/presentation-effect-adapter', './rmt/form-validation-runtime', './rmt/animation-engine-runtime', './rmt/motion-policy-runtime', './rmt/surface-transition-runtime', './rmt/surface-resource-graph-runtime', './rmt/kernel-orchestration-controller', './rmt/native-shell-runtime', './rmt/node-ssr-adapter', './rmt/resume-runtime', './rmt/resume-capture-adapter'],
     strategy: 'runtime-types-condition-to-rmt-core'
   },
   {

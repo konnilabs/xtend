@@ -303,6 +303,31 @@ function assertScenario(snapshot, browserLogs, scenario) {
   }
 }
 
+async function checkMotionModes(baseUrl, sessionId) {
+  const states = [];
+  for (const mode of ['full', 'auto', 'reduced', 'full']) {
+    const state = await executeScript(baseUrl, sessionId, `
+      const deepQuery = (selector, root = document) => {
+        const found = root.querySelector(selector);
+        if (found) return found;
+        for (const element of root.querySelectorAll('*')) {
+          if (element.shadowRoot) { const result = deepQuery(selector, element.shadowRoot); if (result) return result; }
+        }
+        return null;
+      };
+      const root = deepQuery('[data-docs-animation-engine-demo]');
+      const control = deepQuery('#docs-animation-motion-mode');
+      if (!control || !root?.__xtendDocsAnimationEngineDemo) return null;
+      control.dispatchEvent(new CustomEvent('select-changed', { bubbles: true, composed: true, detail: { value: ${JSON.stringify(mode)} } }));
+      return root.__xtendDocsAnimationEngineDemo.snapshot().motionPolicy;
+    `);
+    assert(state?.mode === mode, `Motion mode control did not select ${mode}.`);
+    if (mode === 'reduced') assert(state.reduced, 'Reduced mode must suppress motion.');
+    states.push(state);
+  }
+  return states;
+}
+
 async function runScenario(baseUrl, webDriverUrl, scenario) {
   const sessionId = await createWebDriverSession(webDriverUrl, scenario);
   try {
@@ -315,9 +340,12 @@ async function runScenario(baseUrl, webDriverUrl, scenario) {
       url: `${baseUrl}/docs/${scenario.locale}/rmt-animation-engine?${params}`
     });
     let snapshot = null;
+    let evidenceCaptured = false;
     try {
       snapshot = await readScenarioSnapshot(webDriverUrl, sessionId, scenario);
+      snapshot.motionModeChecks = await checkMotionModes(webDriverUrl, sessionId);
       const browserLogs = await captureScenarioEvidence(webDriverUrl, sessionId, scenario, snapshot);
+      evidenceCaptured = true;
       assertScenario(snapshot, browserLogs, scenario);
     } catch (error) {
       const failureSnapshot = snapshot || await executeScript(webDriverUrl, sessionId, `
@@ -342,7 +370,9 @@ async function runScenario(baseUrl, webDriverUrl, scenario) {
           demoRootCount: demoRoot ? 1 : 0
         };
       `).catch(() => ({ captureFailed: true }));
-      await captureScenarioEvidence(webDriverUrl, sessionId, scenario, failureSnapshot).catch(() => {});
+      // Reading browser logs drains them. Keep the first evidence on assertion
+      // failure rather than overwriting the useful errors with an empty log.
+      if (!evidenceCaptured) await captureScenarioEvidence(webDriverUrl, sessionId, scenario, failureSnapshot).catch(() => {});
       throw error;
     }
   } finally {

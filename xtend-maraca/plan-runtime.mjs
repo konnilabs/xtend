@@ -3418,6 +3418,7 @@ function createPlanRuntime(inputOptions, rmtxSSR) {
           asRecord(plan.transitions).artifact.animationEngine || asRecord(plan.transitions).artifact
         ),
         xUtils: options.xUtils,
+        motionPolicy: options.motionPolicy,
         windowTarget: options.windowTarget || null,
         diagnostics: asRecord(plan.transitions).diagnostics || [],
         strict: asRecord(plan.transitions).strict === true,
@@ -3435,6 +3436,7 @@ function createPlanRuntime(inputOptions, rmtxSSR) {
         root,
         kernelController: kernel,
         xUtils: options.xUtils,
+        motionPolicy: options.motionPolicy,
         transitionStatePort,
         windowTarget: options.windowTarget || null,
         diagnostics: asRecord(plan.transitions).diagnostics || [],

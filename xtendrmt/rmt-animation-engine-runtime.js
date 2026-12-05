@@ -156,6 +156,8 @@
     let domRenderer = options.domRenderer || options.renderer || null;
     const diagnostics = toArray(options.diagnostics).map(sanitizeDiagnostic);
     const active = new Map();
+    const requestGenerations = new WeakMap();
+    const motionPolicy = options.motionPolicy || null;
     const history = [];
     let fallbackCount = 0;
     let replayGeneration = 0;
@@ -164,6 +166,41 @@
     let compatibilityRendererUnavailableReported = false;
     let ownsDomRenderer = false;
     let disposed = false;
+
+    function remember(entry) { history.push(entry); if (history.length > 50) history.shift(); }
+
+    function control(record, method) {
+      if (!record.handle) return false;
+      try { record.handle[method](); return true; }
+      catch (_) {
+        publishDiagnostic(createDiagnostic('rmt.animation_engine.motion_handle_error', 'warning',
+          'A custom animation lifecycle handle failed.', { transition: record.transition, method }));
+        return false;
+      }
+    }
+
+    function finishForPolicy(record, state) {
+      if (record.cancelled || record.policyFinish) return;
+      if (record.handle) {
+        if (control(record, 'finish')) record.policyFinish = state;
+      } else if (record.runnerStarted && !record.handleWarning) {
+        record.handleWarning = true;
+        publishDiagnostic(createDiagnostic('rmt.animation_engine.motion_handle_unavailable', 'warning',
+          'The custom transition runner cannot finish in-flight motion; new transitions still respect the policy.', { transition: record.transition }));
+      }
+    }
+    const detachMotion = motionPolicy?.subscribe(state => {
+      if (state.reduced) for (const record of active.values()) finishForPolicy(record, state);
+    }) || (() => {});
+
+    function cancelTarget(target) {
+      const record = active.get(target);
+      if (!record) return false;
+      record.cancelled = true; control(record, 'cancel');
+      if (active.get(target) === record) active.delete(target);
+      restoreVisualState(record.target, record.snapshot);
+      return true;
+    }
 
     function dispatchEvent(name, detail) {
       const target = windowTarget || globalTarget;
@@ -174,6 +211,7 @@
     function publishDiagnostic(diagnostic) {
       const safeDiagnostic = sanitizeDiagnostic(diagnostic);
       diagnostics.push(safeDiagnostic);
+      if (diagnostics.length > 160) diagnostics.shift();
       if (typeof options.publishDiagnostic === 'function') options.publishDiagnostic(safeDiagnostic);
       return safeDiagnostic;
     }
@@ -252,20 +290,8 @@
       };
     }
 
-    function cancelNativeAnimations(target) {
-      if (!target || typeof target.getAnimations !== 'function') return;
-      try {
-        target.getAnimations().forEach((animation) => {
-          if (animation && typeof animation.cancel === 'function') animation.cancel();
-        });
-      } catch (_) {
-        // Native animation handles may already have been released.
-      }
-    }
-
     function restoreVisualState(target, snapshot) {
       if (!target || !snapshot) return;
-      cancelNativeAnimations(target);
       const renderer = sharedRenderer(target);
       renderer.commit({
         operation: 'merge-element',
@@ -326,9 +352,11 @@
       sharedRenderer(target);
 
       const key = activeKey({ ...input, transition });
+      const generation = (requestGenerations.get(target) || 0) + 1;
+      requestGenerations.set(target, generation);
       const previous = active.get(key);
       if (previous) {
-        previous.cancelled = true;
+        if (transition.interrupt !== 'finish') previous.cancelled = true;
         dispatchEvent('xtend-rmt:animation-interrupt', {
           schema: 'xtend.rmt.animation-interrupt.v1',
           transition: previous.transition,
@@ -338,17 +366,33 @@
         if (transition.interrupt === 'finish' && previous.promise && typeof previous.promise.then === 'function') {
           await previous.promise.catch(() => null);
         } else {
+          control(previous, 'cancel');
           restoreVisualState(previous.target, previous.snapshot);
         }
       }
 
-      const resolved = resolveReducedMotion(transition, phase, windowTarget);
+      if (disposed || generation !== requestGenerations.get(target)) return { schema: RMT_ANIMATION_ENGINE_RUNTIME_SCHEMA, status: 'cancelled', transition: transition.id, phase };
+      const decision = motionPolicy?.getSnapshot();
+      const policyReduced = Boolean(decision?.reduced);
+      const policyReason = decision?.reason || 'none';
+      const resolved = policyReduced ? { ...transition, effect: 'none', durationMs: 0 } : resolveReducedMotion(transition, phase, windowTarget);
+      if (policyReduced) {
+        const result = { schema: RMT_ANIMATION_ENGINE_RUNTIME_SCHEMA, status: 'complete', transition: transition.id, phase,
+          effect: 'none', durationMs: 0, requestedDurationMs: transition.durationMs, effectiveDurationMs: 0,
+          actualDurationMs: 0, motionReason: policyReason, fallback: false };
+        remember({ ...result, at: Date.now() });
+        dispatchEvent('xtend-rmt:animation-start', { ...result, schema: 'xtend.rmt.animation-start.v1' });
+        dispatchEvent('xtend-rmt:animation-phase', { transition: transition.id, phase, timeline: null });
+        dispatchEvent('xtend-rmt:animation-complete', result);
+        return result;
+      }
       const activeRecord = {
         transition: transition.id,
         phase,
         cancelled: false,
         startedAt: Date.now(),
         target,
+        handle: null, runnerStarted: false,
         snapshot: snapshotVisualState(target)
       };
       active.set(key, activeRecord);
@@ -359,10 +403,11 @@
         effect: resolved.effect,
         phase,
         durationMs: resolved.durationMs,
+        requestedDurationMs: transition.durationMs, effectiveDurationMs: resolved.durationMs, motionReason: policyReason,
         layoutKey: transition.layoutKey || null,
         correlationId: input.metadata && input.metadata.correlationId || null
       };
-      history.push({ ...startDetail, status: 'running', at: activeRecord.startedAt });
+      remember({ ...startDetail, status: 'running', at: activeRecord.startedAt });
       dispatchEvent('xtend-rmt:animation-start', startDetail);
       dispatchEvent('xtend-rmt:animation-phase', {
         schema: 'xtend.rmt.animation-phase.v1',
@@ -373,6 +418,9 @@
 
       const work = (async () => {
         try {
+          if (activeRecord.cancelled || disposed) return { status: 'cancelled' };
+          const latestDecision = motionPolicy?.getSnapshot();
+          if (latestDecision?.reduced) { activeRecord.policyFinish = latestDecision; return { status: 'complete', instant: true }; }
           if (!xUtils || typeof xUtils.runUiTransition !== 'function') {
             fallbackCount += 1;
             publishDiagnostic(createDiagnostic(
@@ -394,8 +442,15 @@
             };
           }
 
+          activeRecord.runnerStarted = true;
           const result = await xUtils.runUiTransition({
             target,
+            onHandle(handle) {
+              if (!handle || typeof handle.finish !== 'function' || typeof handle.cancel !== 'function' || typeof handle.release !== 'function') return;
+              activeRecord.handle = handle;
+              if (activeRecord.cancelled || disposed) handle.cancel();
+              else if (motionPolicy?.getSnapshot().reduced) finishForPolicy(activeRecord, motionPolicy.getSnapshot());
+            },
             effect: resolved.effect,
             phase,
             durationMs: resolved.durationMs,
@@ -429,7 +484,10 @@
         }
       })();
       activeRecord.promise = work;
-      const effectResult = await work;
+      let effectResult;
+      try { effectResult = await work; }
+      catch (error) { if (active.get(key) === activeRecord) active.delete(key); throw error; }
+      finally { control(activeRecord, 'release'); }
 
       if (activeRecord.cancelled || active.get(key) !== activeRecord) {
         return {
@@ -447,11 +505,15 @@
         transition: transition.id,
         phase,
         effect: resolved.effect,
-        durationMs: resolved.durationMs,
+        durationMs: activeRecord.policyFinish ? 0 : resolved.durationMs,
+        requestedDurationMs: transition.durationMs,
+        effectiveDurationMs: activeRecord.policyFinish ? 0 : resolved.durationMs,
+        actualDurationMs: Date.now() - activeRecord.startedAt,
+        motionReason: activeRecord.policyFinish?.reason || policyReason,
         fallback: effectResult && effectResult.status === 'fallback' || false,
         result: cloneSafe(effectResult, {})
       };
-      history.push({ ...result, at: Date.now() });
+      remember({ ...result, at: Date.now() });
       dispatchEvent(result.status === 'fallback' ? 'xtend-rmt:animation-fallback' : 'xtend-rmt:animation-complete', result);
       return result;
     }
@@ -475,7 +537,7 @@
           runSurfaceTransitionPhase({ ...input, target, phase: 'enter', metadata: { ...(input.metadata || {}), replayGeneration: generation } })
         ]);
         const result = { schema: RMT_ANIMATION_ENGINE_RUNTIME_SCHEMA, status: enter.status === 'cancelled' ? 'cancelled' : 'complete', generation, exit, enter, durationMs: Date.now() - startedAt };
-        history.push({ type: 'replay', ...cloneSafe(result, {}), at: Date.now() });
+        remember({ type: 'replay', ...cloneSafe(result, {}), at: Date.now() });
         dispatchEvent('xtend-rmt:animation-replay-complete', result);
         return result;
       } finally {
@@ -490,7 +552,7 @@
 
     function listActiveAnimations() {
       return Array.from(active.values()).map((entry) => {
-        const { target, snapshot: visualSnapshot, promise, ...safeEntry } = entry;
+        const { target, snapshot: visualSnapshot, promise, handle, ...safeEntry } = entry;
         return {
           ...cloneSafe(safeEntry, {}),
           targetConnected: Boolean(target && target.isConnected),
@@ -513,6 +575,7 @@
         activeAnimations: listActiveAnimations(),
         disposed,
         fallbackCount,
+        motionPolicy: motionPolicy?.getSnapshot() || null,
         history: history.slice(-50),
         diagnostics: listDiagnostics()
       };
@@ -528,10 +591,12 @@
         };
       }
       disposed = true;
+      detachMotion();
       replayGeneration += 1;
       const records = Array.from(active.values());
       records.forEach((record) => {
         record.cancelled = true;
+        control(record, 'cancel');
         restoreVisualState(record.target, record.snapshot);
       });
       active.clear();
@@ -558,6 +623,7 @@
       runTransition: runSurfaceTransitionPhase,
       replaySurfaceTransition,
       cancelReplay,
+      cancelTarget,
       findTransition: (metadata = {}) => findTransition(animationPlan, metadata),
       listActiveAnimations,
       listDiagnostics,

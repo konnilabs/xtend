@@ -1,3 +1,4 @@
+import type { RmtMotionPolicyReadPort } from './rmt-motion-policy-runtime.js';
 export const RMT_ANIMATION_ENGINE_DIAGNOSTIC_SCHEMA: 'xtend.rmt.animation-engine-diagnostic.v1';
 export const RMT_ANIMATION_ENGINE_RUNTIME_SCHEMA: 'xtend.rmt.animation-engine-runtime.v1';
 
@@ -72,6 +73,8 @@ export interface RmtAnimationEngineRuntimeOptions {
   plan?: RmtAnimationEnginePlan;
   transitionPlan?: RmtAnimationEnginePlan;
   xUtils?: unknown;
+  /** Borrowed app-owned motion policy; never disposed by this consumer. */
+  motionPolicy?: RmtMotionPolicyReadPort;
   domRenderer?: {
     commit(request: Record<string, unknown>): unknown;
     dispose?(target?: Node, options?: { clearOwnedDom?: boolean }): void;
@@ -112,6 +115,7 @@ export interface RmtAnimationEngineRuntime {
   runTransition(input: RmtAnimationEngineRunInput): Promise<unknown>;
   replaySurfaceTransition(input: RmtAnimationEngineRunInput): Promise<unknown>;
   cancelReplay(): number;
+  cancelTarget(target: Element): boolean;
   findTransition(metadata?: Record<string, unknown>): RmtAnimationTransitionRecord | null;
   listActiveAnimations(): unknown[];
   listDiagnostics(): unknown[];

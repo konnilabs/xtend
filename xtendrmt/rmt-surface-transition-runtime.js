@@ -137,6 +137,7 @@
     let animationEngine = options.animationEngine || null;
     const history = [];
     const active = new Map();
+    const effectHandles = new Map();
     const transitionGroups = new Map();
     const knownVisibility = new Map();
     let fallbackCount = 0;
@@ -145,6 +146,12 @@
     let compatibilityRendererUnavailableReported = false;
     let ownsDomRenderer = false;
     let disposed = false;
+
+    const detachMotion = options.motionPolicy?.subscribe(state => {
+      if (state.reduced) for (const handle of effectHandles.values()) handle.finish();
+    }) || (() => {});
+
+    function remember(entry) { history.push(entry); if (history.length > 50) history.shift(); }
 
     function dispatchEvent(name, detail) {
       const target = options.windowTarget || globalTarget;
@@ -155,6 +162,7 @@
     function publishDiagnostic(diagnostic) {
       const safeDiagnostic = sanitizeDiagnostic(diagnostic);
       diagnostics.push(safeDiagnostic);
+      if (diagnostics.length > 160) diagnostics.shift();
       if (typeof options.publishDiagnostic === 'function') options.publishDiagnostic(safeDiagnostic);
       return safeDiagnostic;
     }
@@ -266,15 +274,7 @@
 
     function resetStyles(element) {
       if (!element) return;
-      if (typeof element.getAnimations === 'function') {
-        try {
-          element.getAnimations().forEach((animation) => {
-            if (animation && typeof animation.cancel === 'function') animation.cancel();
-          });
-        } catch (_) {
-          // Native animation handles may already have been released.
-        }
-      }
+      effectHandles.get(element)?.cancel();
       commitVisibility(element, {
         'data-xt-surface-transitioning': null,
         style: {
@@ -292,6 +292,7 @@
       animationEngine = animationRuntimeFactory({
         animationPlan: transitionPlan.animationEngine || transitionPlan,
         xUtils,
+        motionPolicy: options.motionPolicy,
         domRenderer: renderer,
         documentTarget: options.documentTarget,
         diagnosticsHub: options.diagnosticsHub,
@@ -426,8 +427,20 @@
           metadata
         });
       }
+      if (options.motionPolicy?.getSnapshot().reduced) return { status: 'complete', durationMs: 0, motionReason: options.motionPolicy.getSnapshot().reason };
       if (xUtils && typeof xUtils.runUiTransition === 'function') {
-        return xUtils.runUiTransition(input);
+        let handle;
+        try {
+          return await xUtils.runUiTransition({ ...input, onHandle(value) {
+            handle = value; effectHandles.set(element, value);
+            if (options.motionPolicy?.getSnapshot().reduced) value.finish();
+          } });
+        } finally {
+          if (handle) {
+            if (effectHandles.get(element) === handle) effectHandles.delete(element);
+            handle.release();
+          }
+        }
       }
       fallbackCount += 1;
       publishDiagnostic(createDiagnostic(
@@ -503,6 +516,7 @@
       const previousActive = active.get(surfaceId);
       if (previousActive) {
         previousActive.cancelled = true;
+        animationEngine?.cancelTarget?.(previousActive.element);
         dispatchEvent('xtend-maraca:surface-transition-cancel', {
           schema: 'xtend.rmt.surface-transition-cancel.v1',
           transition: previousActive.transition,
@@ -566,7 +580,7 @@
         durationMs: transition.durationMs,
         correlationId: input.metadata && input.metadata.correlationId || null
       };
-      history.push({ ...startDetail, at: Date.now(), status: 'running' });
+      remember({ ...startDetail, at: Date.now(), status: 'running' });
       dispatchEvent('xtend-maraca:surface-transition-start', startDetail);
 
       try {
@@ -602,7 +616,7 @@
         active.delete(surfaceId);
         completeExitGate(result);
         publishTransitionState(transition, result.status, result);
-        history.push({ ...result, at: Date.now() });
+        remember({ ...result, at: Date.now() });
         dispatchEvent(result.status === 'fallback' ? 'xtend-maraca:surface-transition-fallback' : 'xtend-maraca:surface-transition-complete', result);
         return result;
       } catch (error) {
@@ -666,6 +680,7 @@
       const record = active.get(String(surfaceId));
       if (!record) return false;
       record.cancelled = true;
+      animationEngine?.cancelTarget?.(record.element);
       active.delete(String(surfaceId));
       resetStyles(record.element);
       if (record.completeExitGate) record.completeExitGate({ status: 'superseded', reason });
@@ -711,9 +726,11 @@
         };
       }
       disposed = true;
+      detachMotion();
       const records = Array.from(active.values());
       records.forEach((record) => {
         record.cancelled = true;
+        animationEngine?.cancelTarget?.(record.element);
         resetStyles(record.element);
         if (typeof record.completeExitGate === 'function') {
           record.completeExitGate({
@@ -725,6 +742,7 @@
         }
       });
       active.clear();
+      effectHandles.clear();
       knownVisibility.clear();
       transitionGroups.forEach((group) => {
         const waiters = group.enterWaiters.splice(0, group.enterWaiters.length);

@@ -302,39 +302,60 @@ function transitionKeyframes(effect, phase, options = {}) {
     : [{ opacity: 1 }, { opacity: 0 }];
 }
 
-function runTransitionWithTimeout(target, keyframes, options) {
+const uiTransitionStyleOwners = new WeakMap();
+
+function runTransitionWithTimeout(target, keyframes, options, onHandle) {
   if (!target || !keyframes) {
     return Promise.resolve({
       schema: XUTILS_UI_TRANSITION_RESULT_SCHEMA,
       status: 'instant'
     });
   }
-  if (typeof target.animate === 'function') {
-    const animation = target.animate(keyframes, options);
-    return new Promise((resolve) => {
-      let settled = false;
-      const settle = (status, timedOut = false) => {
-        if (settled) return;
-        settled = true;
-        resolve({
-          schema: XUTILS_UI_TRANSITION_RESULT_SCHEMA,
-          status,
-          engine: 'web-animations',
-          timedOut
-        });
-      };
-      animation.onfinish = () => settle('complete');
-      animation.oncancel = () => settle('cancelled');
-      setTimeout(() => settle('complete', true), Math.max(0, Number(options.duration) || 0) + 80);
-    });
+  let resolveWork, settled = false, released = false, animation = null, timer = null, frameHandle = null;
+  const native = typeof target.animate === 'function';
+  const lease = {};
+  const previous = Object.fromEntries(['transition', 'opacity', 'transform', 'filter', 'transformOrigin'].map(name => [name, target.style?.[name] || '']));
+  const work = new Promise(resolve => { resolveWork = resolve; });
+  const cancelFrame = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
+  function stopScheduling() {
+    if (timer !== null) clearTimeout(timer);
+    if (frameHandle !== null) cancelFrame(frameHandle);
+    timer = null; frameHandle = null;
   }
-  const previousTransition = target.style && target.style.transition || '';
-  const previousOpacity = target.style && target.style.opacity || '';
-  const previousTransform = target.style && target.style.transform || '';
-  const previousFilter = target.style && target.style.filter || '';
-  const previousTransformOrigin = target.style && target.style.transformOrigin || '';
+  function settle(status, timedOut = false) {
+    if (settled) return;
+    settled = true; stopScheduling();
+    resolveWork({ schema: XUTILS_UI_TRANSITION_RESULT_SCHEMA, status, engine: native ? 'web-animations' : 'css-timeout', timedOut });
+  }
+  const handle = Object.freeze({
+    finish() {
+      if (settled || released) return;
+      if (animation) animation.finish();
+      settle('complete');
+    },
+    cancel() { if (released) return; settle('cancelled'); handle.release(); },
+    release() {
+      if (released) return;
+      released = true; stopScheduling();
+      if (animation) { animation.onfinish = null; animation.oncancel = null; animation.cancel(); }
+      if (!native && uiTransitionStyleOwners.get(target) === lease) {
+        uiTransitionStyleOwners.delete(target);
+        if (target.style) Object.assign(target.style, previous);
+      }
+      settle('cancelled');
+    }
+  });
+  if (native) {
+    animation = target.animate(keyframes, options);
+    animation.onfinish = () => settle('complete');
+    animation.oncancel = () => settle('cancelled');
+    timer = setTimeout(() => settle('complete', true), Math.max(0, Number(options.duration) || 0) + 80);
+    try { onHandle?.(handle); } catch (error) { handle.cancel(); throw error; }
+    return typeof onHandle === 'function' ? work : work.finally(handle.release);
+  }
   const first = keyframes[0] || {};
   const last = keyframes[keyframes.length - 1] || {};
+  uiTransitionStyleOwners.set(target, lease);
   if (target.style) {
     const transitionProperties = ['opacity', 'transform'];
     if (first.filter !== undefined || last.filter !== undefined) transitionProperties.push('filter');
@@ -345,30 +366,19 @@ function runTransitionWithTimeout(target, keyframes, options) {
     if (first.transformOrigin !== undefined) target.style.transformOrigin = String(first.transformOrigin);
   }
   const frame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (callback) => setTimeout(callback, 0);
-  return new Promise((resolve) => {
-    frame(() => {
-      if (target.style) {
+  frameHandle = frame(() => {
+      frameHandle = null;
+      if (released || settled) return;
+      if (target.style && uiTransitionStyleOwners.get(target) === lease) {
         if (last.opacity !== undefined) target.style.opacity = String(last.opacity);
         if (last.transform !== undefined) target.style.transform = String(last.transform);
         if (last.filter !== undefined) target.style.filter = String(last.filter);
         if (last.transformOrigin !== undefined) target.style.transformOrigin = String(last.transformOrigin);
       }
-      setTimeout(() => {
-        if (target.style) {
-          target.style.transition = previousTransition;
-          target.style.opacity = previousOpacity;
-          target.style.transform = previousTransform;
-          target.style.filter = previousFilter;
-          target.style.transformOrigin = previousTransformOrigin;
-        }
-        resolve({
-          schema: XUTILS_UI_TRANSITION_RESULT_SCHEMA,
-          status: 'complete',
-          engine: 'css-timeout'
-        });
-      }, options.duration);
+      timer = setTimeout(() => settle('complete'), options.duration);
     });
-  });
+  try { onHandle?.(handle); } catch (error) { handle.cancel(); throw error; }
+  return work.finally(handle.release);
 }
 
 export const XUtils = {
@@ -599,7 +609,8 @@ export const XUtils = {
     const effect = normalizeUiTransitionEffect(options.effect || resolvedEffects.effects[0] || 'fade');
     const reducedMotion = prefersReducedMotion();
     const disabled = resolvedEffects.disabled || reducedMotion || effect === 'none';
-    const durationMs = disabled ? 0 : normalizeUiEffectDuration(
+    const explicitZero = options.durationMs === 0 || options.duration === 0;
+    const durationMs = disabled || explicitZero ? 0 : normalizeUiEffectDuration(
       options.durationMs ||
       options.duration ||
       resolvedEffects.durationMs
@@ -634,7 +645,7 @@ export const XUtils = {
     if (!target || !transition.active) {
       const result = {
         schema: XUTILS_UI_TRANSITION_RESULT_SCHEMA,
-        status: 'fallback',
+        status: target && transition.durationMs === 0 && !transition.disabled ? 'instant' : 'fallback',
         instant: true,
         disabledBy: transition.disabledBy || 'no-target',
         transition
@@ -647,7 +658,7 @@ export const XUtils = {
       duration: transition.durationMs,
       easing: transition.easing,
       fill: 'both'
-    });
+    }, input.onHandle);
     const completed = {
       ...result,
       transition,

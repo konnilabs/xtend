@@ -30,6 +30,7 @@ Modulzahl, Reihenfolge, Targets, Exports und Hashes werden aus dem Source-Manife
 | `rmt-policy-parity.js` | `createRmtKernelPolicyParity` | Compile-/Runtime-Policy-Parität und Security-Regressionen |
 | `rmt-browser-host-adapter.js` | `createRmtBrowserHostAdapter` | Host Timer, Idle Callbacks, Animation Frames, DOM Events und AbortController |
 | `rmt-performance-runtime.js` | `createRmtPerformanceRuntime` | Budgets, Backpressure-Profile, Browser-Signale, CI-Artefakte und Trend-Reports |
+| `rmt-motion-policy-model.js`, `rmt-motion-policy-controller.js`, `rmt-motion-policy-browser-adapter.js`, `rmt-motion-policy-runtime.js` (optionales Standalone-Modul) | `createRmtMotionPolicyRuntime` | App-eigene Adaptive Motion Policy über getrennte Model-, Control- und Host-Ports; Verbraucher erhalten nur den lesenden Port |
 | `rmt-dom-descriptor-renderer.js` | `createRmtDomDescriptorRenderer` | Einziger DOM-Commit-Port für normale UI-Projektion und validierte Application-Binding-Records |
 | `rmt-format.js` | `createRmtFormat` | Reines Format-Model für RMT-Normalisierung und Referenzgraphen |
 | `rmt-input-routing-controller.js` | `createRmtXRouterAdapter` | Input-/Routing-Controller über Route- und Navigation-Ports |

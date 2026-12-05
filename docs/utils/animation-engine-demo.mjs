@@ -1,3 +1,4 @@
+import { createRmtMotionPolicyRuntime } from '/xtendrmt/rmt-motion-policy-runtime.js';
 import { XUtils } from '/components/xutils.js';
 import { createRmtAnimationEngineRuntime } from '/xtendrmt/rmt-animation-engine-runtime.js';
 
@@ -11,6 +12,8 @@ const COPY = Object.freeze({
     duration: 'Dauer',
     easing: 'Easing',
     reducedMotion: 'Bewegungsreduktion',
+    motionMode: 'Bewegungsmodus', full: 'Animationen aktivieren', auto: 'Bei hoher Last reduzieren', reduced: 'Bewegung einschränken',
+    motionFull: 'Volle Bewegung', motionSystem: 'Systemeinstellung', motionUser: 'Dauerhaft reduziert', motionLoad: 'Hohe Last', motionUnavailable: 'Automatik nicht verfügbar',
     system: 'Systemeinstellung',
     fade: 'Fade-Vorschau',
     instant: 'Sofort-Vorschau',
@@ -28,6 +31,8 @@ const COPY = Object.freeze({
     duration: 'Duration',
     easing: 'Easing',
     reducedMotion: 'Reduced motion',
+    motionMode: 'Motion mode', full: 'Enable animations', auto: 'Reduce under high load', reduced: 'Reduce motion',
+    motionFull: 'Full motion', motionSystem: 'System preference', motionUser: 'Always reduced', motionLoad: 'High load', motionUnavailable: 'Auto unavailable',
     system: 'System preference',
     fade: 'Preview fade',
     instant: 'Preview instant',
@@ -315,13 +320,6 @@ function scrubPresentationClone(clone) {
   return clone;
 }
 
-function cancelAnimations(target) {
-  if (!target || typeof target.getAnimations !== 'function') return;
-  target.getAnimations().forEach((animation) => {
-    if (animation && typeof animation.cancel === 'function') animation.cancel();
-  });
-}
-
 function transitionForEffect(animationPlan, effect) {
   return (animationPlan.transitions || []).find((transition) => transition.effect === effect) || null;
 }
@@ -363,6 +361,7 @@ export async function hydrateDocsAnimationEngineDemo(options = {}) {
     effect: defaults.effect || 'crossfade',
     durationMs: Number(defaults.durationMs) || 280,
     easing: defaults.easing || 'ease-out',
+    motionMode: 'full',
     reducedMotionPreview: defaults.reducedMotionPreview || 'system'
   };
   const smokeParams = new URL(window.location.href).searchParams;
@@ -376,7 +375,9 @@ export async function hydrateDocsAnimationEngineDemo(options = {}) {
     state.reducedMotionPreview = smokeReducedMotion;
   }
   const previewWindow = createMotionPreviewWindow(state);
+  const motionPolicy = createRmtMotionPolicyRuntime({ mode: state.motionMode, windowTarget: window });
   const engine = createRmtAnimationEngineRuntime({
+    motionPolicy,
     animationPlan: artifact.animationPlan,
     xUtils: createDemoXUtilsAdapter(),
     windowTarget: previewWindow
@@ -435,13 +436,29 @@ export async function hydrateDocsAnimationEngineDemo(options = {}) {
     message: `${state.effect} · ${state.durationMs} ms`
   });
 
+  const modeSelect = createSelect('docs-animation-motion-mode', copy.motionMode, ['full', 'auto', 'reduced'], state.motionMode, value => copy[value]);
+  modeSelect.style.width = '42%';
+  modeSelect.style.flex = '0 0 42%';
+  status.style.flex = '1';
+  const statusSlot = createControlSlot('status', status);
+  statusSlot.style.gap = '.7rem';
+  statusSlot.append(modeSelect);
+  const motionLabel = () => {
+    const reason = motionPolicy.getSnapshot().reason;
+    return copy[reason === 'system' ? 'motionSystem' : reason === 'user' ? 'motionUser' : reason === 'unavailable' ? 'motionUnavailable' : reason === 'none' ? 'motionFull' : 'motionLoad'];
+  };
+  const detachMotion = motionPolicy.subscribe(snapshot => {
+    root.setAttribute('data-motion-effective', snapshot.effectiveMotion);
+    root.setAttribute('data-motion-reason', snapshot.reason);
+    setStatus(status, copy, 'ready', motionLabel());
+  });
   controlStrip.append(
     createControlSlot('effect', effectSelect),
     createControlSlot('duration', durationSelect),
     createControlSlot('easing', easingSelect),
     createControlSlot('motion', reducedSelect),
     createControlSlot('replay', replayButton),
-    createControlSlot('status', status)
+    statusSlot
   );
   root.replaceChildren(heading, controlStrip);
   root.classList.add('docs-animation-engine-demo');
@@ -502,10 +519,10 @@ export async function hydrateDocsAnimationEngineDemo(options = {}) {
 
   function restorePresentation(localClone = activeClone) {
     if (localClone) {
-      cancelAnimations(localClone);
+      engine.cancelTarget(localClone);
       if (localClone.isConnected) localClone.remove();
     }
-    cancelAnimations(target);
+    engine.cancelTarget(target);
     if (activeTargetStyle === null) target.removeAttribute('style');
     else if (activeTargetStyle !== undefined) target.setAttribute('style', activeTargetStyle);
     const parent = target.parentElement;
@@ -596,7 +613,7 @@ export async function hydrateDocsAnimationEngineDemo(options = {}) {
       root.setAttribute('data-reduced-motion-preview', result.reducedMotionPreview);
       root.setAttribute('data-network-during-replay', String(result.networkDuringReplay));
       root.setAttribute('data-animation-observed', String(result.effect !== 'none' && result.durationMs > 0));
-      setStatus(status, copy, result.status, `${result.effect} · ${result.elapsedMs} ms`);
+      setStatus(status, copy, result.status, `${result.effect} · ${result.elapsedMs} ms · ${motionLabel()}`);
       recordReplayGeometry(result.status);
       window.xtendDocsAnimationEngineDemoLastSnapshot = result;
       window.dispatchEvent(new CustomEvent('xtend-docs-animation-engine-demo-replay', { detail: result }));
@@ -626,8 +643,14 @@ export async function hydrateDocsAnimationEngineDemo(options = {}) {
     if (control === 'docs-animation-effect') state.effect = String(value);
     if (control === 'docs-animation-duration') state.durationMs = Number(value) || 280;
     if (control === 'docs-animation-easing') state.easing = String(value);
+    if (control === 'docs-animation-motion-mode') {
+      const mode = String(value);
+      if (!['full', 'auto', 'reduced'].includes(mode)) return;
+      state.motionMode = mode;
+      motionPolicy.setMode(mode);
+    }
     if (control === 'docs-animation-reduced-motion') state.reducedMotionPreview = String(value);
-    setStatus(status, copy, 'ready', `${state.effect} · ${state.durationMs} ms`);
+    setStatus(status, copy, 'ready', `${state.effect} · ${state.durationMs} ms · ${motionLabel()}`);
   }
 
   function onReplay() {
@@ -645,6 +668,7 @@ export async function hydrateDocsAnimationEngineDemo(options = {}) {
         schema: DEMO_RUNTIME_SCHEMA,
         status: disposed ? 'disposed' : 'ready',
         state: { ...state },
+        motionPolicy: motionPolicy.getSnapshot(),
         engine: engine.snapshot()
       };
     },
@@ -655,6 +679,9 @@ export async function hydrateDocsAnimationEngineDemo(options = {}) {
       engine.cancelReplay();
       disposeSelect();
       disposeReplay();
+      detachMotion();
+      engine.dispose();
+      motionPolicy.dispose();
       restorePresentation();
       target.removeAttribute('data-docs-animation-engine-target');
       root.setAttribute('data-rmt-hydration-state', 'disposed');

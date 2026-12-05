@@ -155,6 +155,36 @@ template docs.motion.blurExample {
 
 ## Reduced Motion und Laufzeitverhalten
 
+### Adaptive Motion Policy
+
+Apps können eine gemeinsame, optionale Policy an AnimationEngine, Maraca und den Page-Client übergeben. Ohne Policy bleibt das bisherige Verhalten erhalten. `full` führt deklarierte Animationen aus, `auto` reduziert bei Renderdruck und `reduced` überspringt dekorative Bewegung dauerhaft. Die Systempräferenz zur Bewegungsreduktion hat in allen drei Modi Vorrang; bei aktiver Reduktion erfolgt der Zustandswechsel sofort.
+
+```js
+import { createRmtMotionPolicyRuntime } from '@ccslabs/xtend/rmt/motion-policy-runtime';
+
+const motionPolicy = createRmtMotionPolicyRuntime({
+  mode: settingsStore.get('motionMode') || 'full',
+  windowTarget: window,
+  // Optional: performancePort: kernelController.performanceRuntime
+});
+const engine = createRmtAnimationEngineRuntime({ animationPlan, domRenderer, xUtils, motionPolicy });
+// Dieselbe Instanz an Maraca boot({ motionPolicy }) und createPageClient({ ..., motionPolicy }) übergeben.
+motionPolicy.setMode('auto');
+const unsubscribe = motionPolicy.subscribe(snapshot => settingsStore.set('motionMode', snapshot.mode));
+// Beim Beenden erst Verbraucher, dann die app-eigene Policy freigeben.
+engine.dispose();
+unsubscribe();
+motionPolicy.dispose();
+```
+
+Der App-Settings-Speicher übernimmt Persistenz. XTend schreibt dafür nicht selbst in Local Storage und serialisiert keine Browser-Handles in SSR- oder RMT-Artefakte. Die Factory ist auch über `@ccslabs/xtend-rmt/motion-policy-runtime` verfügbar. Verbraucher leihen die Instanz und entsorgen sie nicht.
+
+Auto reagiert auf zwei schlechte 250-ms-Fenster oder sofort auf einen Frame-Lieferabstand ab 80 ms. Die Erholung verlangt mindestens fünf Sekunden Haltezeit und zwei Sekunden gesunder Fenster. Hintergrundzeit zählt nicht mit. Ohne rAF ist Auto nicht verfügbar; manuelle und systembedingte Reduktion bleiben wirksam. Die Schwellen sind Startwerte, keine Framerate-Zusicherung.
+
+Die Engine schließt nur eigene native Animationen und CSS-Fallbacks ab. Fremde Animationen bleiben erhalten. Benutzerdefinierte Promise-only-Runner benötigen für vorzeitigen Abschluss den optionalen XUtils-`onHandle`-Vertrag mit `finish()`, `cancel()` und `release()`. `snapshot()` unterscheidet angeforderte, effektive und tatsächliche Laufzeit sowie den Policy-Grund. Übersprungene Übergänge melden `complete` und keinen Fehler-Fallback.
+
+Die Live-Demo ergänzt die bestehenden Vorschauen um eine echte Drei-Modi-Auswahl und zeigt den Entscheidungsgrund. Ein serieller Surface-Wechsel kann durch entfallende Exit-Wartezeit schneller sichtbar werden; der Page-Client wartet bereits nicht auf seine dekorative Enter-Animation. Die Policy beseitigt keine blockierende Geschäftslogik und steuert keine eigenständigen Classic-/CSS-Animationen außerhalb der Engine.
+
 `reducedMotion fade` ersetzt den gewählten Effekt durch einen kurzen Fade von höchstens 120 ms, wenn der Browser `prefers-reduced-motion: reduce` meldet. `instant` und `none` führen ohne sichtbare Bewegung zum Zielzustand. Die Runtime liest die echte Browserpräferenz; Produktionscode darf `matchMedia` dafür nicht überschreiben.
 
 Die Live-Demo oberhalb dieses Artikels verwendet dieselbe Runtime und einen vorab kompilierten Plan. Die Auswahl verändert nur eine begrenzte Vorschaukopie des AOT-Records. `Systemeinstellung` übernimmt die Browserpräferenz, während die drei Vorschauoptionen den jeweiligen Fallback über einen injizierten Testadapter sichtbar machen. Die Demo verändert keine Browser-Globals und lädt während des Replay keine Daten nach.

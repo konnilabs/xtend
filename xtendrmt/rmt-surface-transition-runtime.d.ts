@@ -1,3 +1,4 @@
+import type { RmtMotionPolicyReadPort } from './rmt-motion-policy-runtime.js';
 export const RMT_SURFACE_TRANSITION_DIAGNOSTIC_SCHEMA: 'xtend.rmt.surface-transition-diagnostic.v1';
 export const RMT_SURFACE_TRANSITION_RUNTIME_SCHEMA: 'xtend.rmt.surface-transition-runtime.v1';
 
@@ -81,6 +82,8 @@ export interface RmtSurfaceTransitionRuntimeOptions {
   };
   telemetryPort?: RmtSurfaceTransitionRuntimeOptions['transitionStatePort'];
   xUtils?: unknown;
+  /** Borrowed app-owned motion policy; never disposed by this consumer. */
+  motionPolicy?: RmtMotionPolicyReadPort;
   windowTarget?: Window | typeof globalThis;
   diagnostics?: unknown[];
   strict?: boolean;

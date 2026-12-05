@@ -7594,6 +7594,26 @@
         "repository"
       ],
       "timeoutMs": 300000
+    },
+    {
+      "id": "rmt-adaptive-motion",
+      "label": "RMT Adaptive Motion Policy",
+      "description": "Motion policy decisions, native/CSS lifecycle, ownership and page integration.",
+      "defaultIncluded": true,
+      "handler": "rmt-adaptive-motion",
+      "implementations": [
+        {
+          "path": "tests/motion/adaptive_motion_policy_suite.cjs",
+          "function": "runAdaptiveMotionPolicySuite",
+          "arguments": [
+            "{ rootDir }"
+          ]
+        }
+      ],
+      "resources": [
+        "repository"
+      ],
+      "timeoutMs": 30000
     }
   ],
   "profiles": {
@@ -10783,7 +10803,8 @@
     "ci-rmt": {
       "includes": [
         "rmt-vnext-primitives",
-        "native-first-rmt-owned-release"
+        "native-first-rmt-owned-release",
+        "rmt-adaptive-motion"
       ],
       "suites": [],
       "reports": [],
@@ -11051,6 +11072,13 @@
       ],
       "advisory": [],
       "requireNoSkips": true
+    },
+    "rmt-adaptive-motion": {
+      "suites": [
+        "rmt-adaptive-motion"
+      ],
+      "reports": [],
+      "includes": []
     }
   },
   "scripts": {
@@ -12974,6 +13002,11 @@
     },
     "test:rmtx-joint-release": {
       "profile": "rmtx-joint-release",
+      "report": null,
+      "flags": []
+    },
+    "test:rmt-adaptive-motion": {
+      "profile": "rmt-adaptive-motion",
       "report": null,
       "flags": []
     }

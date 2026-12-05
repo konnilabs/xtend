@@ -108,7 +108,15 @@
     "html-sanitizer.mjs",
     "DOMPurify-LICENSE",
     "page-resource-cache.mjs",
-    "page-resource-cache.d.ts"
+    "page-resource-cache.d.ts",
+    "rmt-motion-policy-model.js",
+    "rmt-motion-policy-controller.js",
+    "rmt-motion-policy-browser-adapter.js",
+    "rmt-motion-policy-runtime.js",
+    "rmt-motion-policy-runtime.d.ts",
+    "rmt-motion-policy-model.d.ts",
+    "rmt-motion-policy-controller.d.ts",
+    "rmt-motion-policy-browser-adapter.d.ts"
   ],
   "exports": {
     ".": {
@@ -260,6 +268,10 @@
     "./page-resource-cache": {
       "types": "./page-resource-cache.d.ts",
       "default": "./page-resource-cache.mjs"
+    },
+    "./motion-policy-runtime": {
+      "types": "./rmt-motion-policy-runtime.d.ts",
+      "default": "./rmt-motion-policy-runtime.js"
     }
   },
   "publishConfig": {
