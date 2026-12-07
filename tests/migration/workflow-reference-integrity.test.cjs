@@ -45,15 +45,17 @@ test('every finalized Nightly workflow output is declared by its actual phase/pr
  const keys=new Set([...Object.keys(catalog.ci['ci-nightly'].phases),...profileGroups('ci-nightly'),'accepted'].map(key=>key.replace(/[^a-zA-Z0-9_]/g,'_')));
  const source=fs.readFileSync(path.resolve(__dirname,'../../.github/workflows/xtend-nightly-build.yml'),'utf8');
  assert.deepEqual(checkNightlyOutputs(source,keys),[]);
- assert.equal(catalog.ci['ci-nightly'].phases.product_candidate.blocking,true);
- assert.match(source,/test "\$\{\{ steps\.nightly_finalize\.outputs\.product_candidate \}\}" = "success"/);
+ assert.equal(catalog.ci['ci-nightly'].phases.core_consumers.blocking,true);
+ assert.match(source,/test "\$\{\{ steps\.nightly_finalize\.outputs\.core_consumers \}\}" = "success"/);
  assert.match(source,/test "\$\{\{ steps\.nightly_finalize\.outputs\.accepted \}\}" = "success"/);
- assert.match(source,/steps\.product_candidate_acceptance\.outcome/);
+ assert.match(source,/steps\.core_consumers_acceptance\.outcome/);
  assert.ok(!source.includes('.xtend-test-results/xtend-maraca-app-services-test-bench-report.json'));
- assert.ok(source.includes('.xtend-test-results/product-candidates/reports/maraca-app-services-test-bench.json'));
+ assert.ok(source.includes('.xtend-test-results/nightly/core-consumer/'));
+ assert.ok(source.includes('.xtend-test-results/nightly-core-candidates/'));
+ assert.ok(source.includes('needs: [core-candidates]'));
  assert.deepEqual(checkNightlyOutputs(source+'\n${{ steps.nightly_finalize.outputs.xtend_llm_app_services_catfood }}',keys),['xtend_llm_app_services_catfood']);
- const missingCandidate=new Set(keys);missingCandidate.delete('product_candidate');
- assert.deepEqual(checkNightlyOutputs(source,missingCandidate),['product_candidate']);
+ const missingCandidate=new Set(keys);missingCandidate.delete('core_consumers');
+ assert.deepEqual(checkNightlyOutputs(source,missingCandidate),['core_consumers']);
 });
 
 // This executes only Node model children, never npm, a browser or a network call.

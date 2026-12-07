@@ -9,12 +9,12 @@ const canonical=fs.readFileSync(path.join(root,'xtend-maraca/plan-runtime.mjs'),
 // Reproduce the current Core production bytes from the bound inputs.
 // Frozen migration and Demo observations have independent pins below.
 const currentCoreGeneration = Object.freeze({
-  canonicalSha256: 'a04f7d8b0ea295c3e6b25b0433e2cd658712168e30fb52a5f8cca7db671e0118',
-  builderSha256: 'efd82c2cbbc0009d96549060f4db0694042877864dd9058783c0936127949a7d',
-  packageLockSha256: '5b88b0e9d680a57942833499e69a2e513dc2066b3b67d64a567642c2f3fe7931',
+  canonicalSha256: '24d30881804372f94a205e3deffacf1a0bbe647d995a5f9e6d35a67269d2b08e',
+  builderSha256: '97f6fded058495d7a51f21365b95f4c9e8b3a3ac3e038b4c77e4e1bc92f2b98c',
+  packageLockSha256: '7f905d48e96bfc8530e6f0ad4c96977719042992fcf561263d937c531be803be',
   terserVersion: '5.51.3',
   typescriptVersion: '5.9.3',
-  outputSha256: '00ce9efb8a2fe5939168297070517ea2ef84d4044a547458beba6c844682d1d9'
+  outputSha256: 'e06967154b44568233427d48f4d66e354c20a1214ea60eed61117068f8a8b8d1'
 });
 const historicalDemoOutputHash = require('../../tools/schema-inventory/current-pair-contract.cjs').generatedMirrors().sourceHashes['products/rmt-maraca-kernel-orchestration/site/build/runtime/xtend-maraca-plan-runtime.mjs'];
 const currentOutputHash = currentCoreGeneration.outputSha256;
