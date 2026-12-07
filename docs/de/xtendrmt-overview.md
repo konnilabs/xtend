@@ -21,3 +21,10 @@ Lerne zuerst Template, State, Action und Surface. Prüfe eine kleine Source im P
 - [RMT Authoring Guide](./rmt-vnext-authoring.md)
 - [RMT Linter](./rmt-linter.md)
 - [RMT Language Server](./rmt-language-server.md)
+
+
+## RMTX in XTend 0.9.1
+
+RMTX ergänzt das Sprachmodell um native Views und verwaltete Komponenten. `RMT.Program` verwendet weiterhin dieselben Model-, Kernel- und Fabriczuständigkeiten.
+
+[RMTX lernen](./learn-rmtx.md) · [RMTX Sprachreferenz](./rmtx-reference.md)

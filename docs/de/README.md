@@ -2,18 +2,17 @@
 
 Willkommen im XTend Developer Center. Diese Dokumentation erklärt XTend für Entwickler, die Web Components, RMT App Shells, lokale Module und SSR in eigenen Produkten einsetzen möchten.
 
-## Releaseziel: 0.9.0 in Vorbereitung
+## XTend 0.9.1
 
-**RMTX und XTensions 2.0 gehören zum verbindlichen Umfang von 0.9.** Der [Releaseplan 0.9](./release-0-9.md) trennt implementierte Grundlagen und noch offene Feature-Abnahmen. Die bisherige RMT-RMT Classic-Sprache heißt [RMT Classic](./rmt-classic-contract.md). Die Paketversion ist bereits 0.9.0; die Freigabe setzt die Abnahme beider neuen Features voraus.
+Der dokumentierte Quellstand ist **XTend 0.9.1**. **RMTX und XTensions 2.0 sind implementiert**: native RMTX-Oberflächen, kontrollierter State, React-/Vue-Integration sowie synchrones Node-SSR mit Restore und Adoption. Die Paketversion bezeichnet den Quellstand; eine Veröffentlichung und die Qualifikation des endgültigen Releasekandidaten sind eigene Schritte. [Änderungen und Migration](./changelog.md) · [Funktionsumfang](./release-0-9.md).
 
-### Vorheriger Funktionsstand: 0.8.0
-
-Der [0.8.0-Changelog](./changelog.md) bündelt Migrationen und neue Funktionen: eine gemeinsame Scheduler-Autorität, [Maraca FastPass und Abort Boundaries](./maraca-fastpass-abort-boundary.md), bedarfsgesteuerte Diagnosen, [Hydrangea JIT](./rmt-jit-hydrangea.md) und die [Seitenlaufzeit für Node und Laravel](./ssr-pages.md). Die Paketvoraussetzung ist Node >=24.
+Beginne neue deklarative Anwendungen mit [RMTX](./learn-rmtx.md). [RMT Classic](./learn-rmt.md) und seine `.rmt`-Quellen bleiben unterstützt. Im [Playground](./learn-rmt-playground.md) kannst du beide Sprachen ausprobieren.
 
 ## Lernpfade
 
 | Ziel | Start |
 | --- | --- |
+| Neue deklarative App mit RMTX | [RMTX lernen](./learn-rmtx.md), [Quick Start](./rmtx-quick-start.md), [Sprachreferenz](./rmtx-reference.md) |
 | Eine ESM-JavaScript- oder SSR-App bauen | [ESM-Registry](./esm-registry.md), [Quick Start Guide](./quick-start-guide.md) |
 | Direkt mit HTML und JavaScript entwickeln | [XTend Classic](./xtend-classic.md), [Quick Start Guide](./quick-start-guide.md) |
 | RMT verstehen | [XTendRMT Überblick](./xtendrmt-overview.md) |

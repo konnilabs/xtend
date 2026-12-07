@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" role="img" aria-labelledby="title desc">
   <title id="title">RMT stack topography</title>
-  <desc id="desc">RMT source and compiler feed runtime services. One microkernel scheduler owns execution. Fabric supplies work intents and telemetry; host adapters connect UI frameworks.</desc>
+  <desc id="desc">RMT Classic and RMTX sources and their shared compiler feed runtime services. One microkernel scheduler owns execution. Fabric supplies work intents and telemetry; host adapters connect UI frameworks.</desc>
   <defs>
     <linearGradient id="kernel" x1="0" x2="1" y1="0" y2="1">
       <stop offset="0" stop-color="#164e63"/>
@@ -36,7 +36,7 @@
   <rect class="bg" width="1120" height="640" rx="28"/>
 
   <rect class="pill" x="56" y="52" width="214" height="64" rx="14"/>
-  <text class="dark" x="82" y="85">RMT source</text>
+  <text class="dark" x="82" y="85">RMT Classic / RMTX</text>
   <text class="muted" x="82" y="106">.rmt documents</text>
 
   <rect class="pill" x="330" y="52" width="214" height="64" rx="14"/>

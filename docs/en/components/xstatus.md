@@ -122,3 +122,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-status` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `type`, `state`, `message`, `polite`, `label`, `dismissible`, `busy` |
+| Properties | — |
+| Events | `status-changed`, `status-dismissed` |
+| Commands | `snapshot`, `dismiss`, `announce` |
+| Slots | `default`, `label` |
+| Host capabilities | `a11y.announce`, `component.command`, `component.snapshot` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-status" ref="view" attributes={{ type: 'success', message: 'Saved' }} />
+```
+
+Controlled fields: `state`, `message`, `busy`. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

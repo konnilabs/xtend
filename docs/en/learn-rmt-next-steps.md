@@ -1,6 +1,6 @@
 # RMT Next Steps
 
-You now know the core RMT-RMT Classic flow: templates define boundaries, surfaces define renderable units, state and selectors define data, actions handle intent, resources describe lifecycle ownership and lanes express scheduling priority.
+You now know the core RMT Classic flow: templates define boundaries, surfaces define renderable units, state and selectors define data, actions handle intent, resources describe lifecycle ownership and lanes express scheduling priority.
 
 ## Where To Go Next
 

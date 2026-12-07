@@ -759,7 +759,7 @@
     "id": "docs.learn.rmt.playground",
     "label": "RMT Playground",
     "group": "learn-rmt",
-    "parent": "learn-rmt",
+    "parent": "learn-rmtx",
     "tier": "basic",
     "rank": 84,
     "labels": {
@@ -6562,6 +6562,260 @@
         "reference",
         "start",
         "first-app"
+      ]
+    }
+  },
+  {
+    "slug": "learn-rmtx",
+    "id": "docs.learn.rmtx",
+    "label": "Learn RMTX",
+    "labels": {
+      "de": "RMTX lernen",
+      "en": "Learn RMTX"
+    },
+    "group": "learn-rmt",
+    "parent": null,
+    "tier": "basic",
+    "rank": 110,
+    "contentType": "orientation",
+    "trunk": "learn-rmt",
+    "section": "orientation",
+    "keywords": {
+      "de": [
+        "RMTX lernen",
+        "learn",
+        "rmtx",
+        "orientation",
+        "learn-rmt",
+        "RMT"
+      ],
+      "en": [
+        "Learn RMTX",
+        "learn",
+        "rmtx",
+        "orientation",
+        "learn-rmt",
+        "RMT"
+      ]
+    }
+  },
+  {
+    "slug": "rmtx-quick-start",
+    "id": "docs.rmtx.quick.start",
+    "label": "RMTX Quick Start",
+    "labels": {
+      "de": "RMTX Quick Start",
+      "en": "RMTX Quick Start"
+    },
+    "group": "learn-rmt",
+    "parent": "learn-rmtx",
+    "tier": "basic",
+    "rank": 109,
+    "contentType": "tutorial",
+    "trunk": "learn-rmt",
+    "section": "practice",
+    "keywords": {
+      "de": [
+        "RMTX Quick Start",
+        "rmtx",
+        "quick",
+        "start",
+        "tutorial",
+        "learn-rmt",
+        "practice",
+        "RMT"
+      ],
+      "en": [
+        "RMTX Quick Start",
+        "rmtx",
+        "quick",
+        "start",
+        "tutorial",
+        "learn-rmt",
+        "practice",
+        "RMT"
+      ]
+    }
+  },
+  {
+    "slug": "rmtx-authoring",
+    "id": "docs.rmtx.authoring",
+    "label": "RMTX Authoring Guide",
+    "labels": {
+      "de": "RMTX Authoring Guide",
+      "en": "RMTX Authoring Guide"
+    },
+    "group": "learn-rmt",
+    "parent": "learn-rmtx",
+    "tier": "basic",
+    "rank": 108,
+    "contentType": "tutorial",
+    "trunk": "learn-rmt",
+    "section": "practice",
+    "keywords": {
+      "de": [
+        "RMTX Authoring Guide",
+        "rmtx",
+        "authoring",
+        "tutorial",
+        "learn-rmt",
+        "practice",
+        "RMT"
+      ],
+      "en": [
+        "RMTX Authoring Guide",
+        "rmtx",
+        "authoring",
+        "tutorial",
+        "learn-rmt",
+        "practice",
+        "RMT"
+      ]
+    }
+  },
+  {
+    "slug": "rmtx-reference",
+    "id": "docs.rmtx.reference",
+    "label": "RMTX language reference",
+    "labels": {
+      "de": "RMTX Sprachreferenz",
+      "en": "RMTX language reference"
+    },
+    "group": "learn-rmt",
+    "parent": "learn-rmtx",
+    "tier": "advanced",
+    "rank": 107,
+    "contentType": "reference",
+    "trunk": "learn-rmt",
+    "section": "practice",
+    "keywords": {
+      "de": [
+        "RMTX Sprachreferenz",
+        "rmtx",
+        "reference",
+        "learn-rmt",
+        "practice",
+        "RMT"
+      ],
+      "en": [
+        "RMTX language reference",
+        "rmtx",
+        "reference",
+        "learn-rmt",
+        "practice",
+        "RMT"
+      ]
+    }
+  },
+  {
+    "slug": "rmtx-native-components",
+    "id": "docs.rmtx.native.components",
+    "label": "Native RMTX components",
+    "labels": {
+      "de": "Native RMTX-Komponenten",
+      "en": "Native RMTX components"
+    },
+    "group": "learn-rmt",
+    "parent": "learn-rmtx",
+    "tier": "advanced",
+    "rank": 106,
+    "contentType": "reference",
+    "trunk": "learn-rmt",
+    "section": "practice",
+    "keywords": {
+      "de": [
+        "Native RMTX-Komponenten",
+        "rmtx",
+        "native",
+        "components",
+        "reference",
+        "learn-rmt",
+        "practice",
+        "RMT"
+      ],
+      "en": [
+        "Native RMTX components",
+        "rmtx",
+        "native",
+        "components",
+        "reference",
+        "learn-rmt",
+        "practice",
+        "RMT"
+      ]
+    }
+  },
+  {
+    "slug": "rmtx-projects",
+    "id": "docs.rmtx.projects",
+    "label": "RMTX and mixed projects",
+    "labels": {
+      "de": "RMTX und gemischte Projekte",
+      "en": "RMTX and mixed projects"
+    },
+    "group": "learn-rmt",
+    "parent": "learn-rmtx",
+    "tier": "advanced",
+    "rank": 105,
+    "contentType": "concept",
+    "trunk": "learn-rmt",
+    "section": "practice",
+    "keywords": {
+      "de": [
+        "RMTX und gemischte Projekte",
+        "rmtx",
+        "projects",
+        "concept",
+        "learn-rmt",
+        "practice",
+        "RMT"
+      ],
+      "en": [
+        "RMTX and mixed projects",
+        "rmtx",
+        "projects",
+        "concept",
+        "learn-rmt",
+        "practice",
+        "RMT"
+      ]
+    }
+  },
+  {
+    "slug": "rmtx-ssr-resume",
+    "id": "docs.rmtx.ssr.resume",
+    "label": "RMTX SSR and resume",
+    "labels": {
+      "de": "RMTX SSR und Resume",
+      "en": "RMTX SSR and resume"
+    },
+    "group": "learn-rmt",
+    "parent": "learn-rmtx",
+    "tier": "advanced",
+    "rank": 104,
+    "contentType": "concept",
+    "trunk": "learn-rmt",
+    "section": "practice",
+    "keywords": {
+      "de": [
+        "RMTX SSR und Resume",
+        "rmtx",
+        "ssr",
+        "resume",
+        "concept",
+        "learn-rmt",
+        "practice",
+        "RMT"
+      ],
+      "en": [
+        "RMTX SSR and resume",
+        "rmtx",
+        "ssr",
+        "resume",
+        "concept",
+        "learn-rmt",
+        "practice",
+        "RMT"
       ]
     }
   }

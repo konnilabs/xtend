@@ -1,6 +1,6 @@
 # RMT Syntax Basics
 
-This page introduces the shape of a valid RMT-RMT Classic source file. You only need basic HTML and JavaScript knowledge before you start.
+This page introduces the shape of a valid RMT Classic source file. You only need basic HTML and JavaScript knowledge before you start.
 
 ## Document Shape
 

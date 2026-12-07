@@ -1,6 +1,6 @@
 # Learn RMT
 
-Learn RMT ist der geführte Einstieg in RMT-RMT Classic. Die Strecke beginnt mit dem Sprachmodell und führt dann zu State, Actions, Ressourcen, Scheduling und dem integrierten Playground. Für ausgelieferte Anwendungen ist Maraca der anschließende Orchestrierungspfad.
+Learn RMT ist der geführte Einstieg in RMT Classic. Die Strecke beginnt mit dem Sprachmodell und führt dann zu State, Actions, Ressourcen, Scheduling und dem integrierten Playground. Für ausgelieferte Anwendungen ist Maraca der anschließende Orchestrierungspfad.
 
 ## Was RMT Ist
 

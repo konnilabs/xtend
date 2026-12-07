@@ -115,3 +115,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-alert` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `type`, `duration`, `aria-label`, `closable`, `overlay` |
+| Properties | — |
+| Events | `alert-shown`, `alert-dismissed` |
+| Commands | `dismiss`, `snapshot` |
+| Slots | `default` |
+| Hostfähigkeiten | `component.snapshot`, `overlay.acquire` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-alert" ref="view" attributes={{ type: 'info', closable: true }} />
+```
+
+Kontrollierte Felder: —. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

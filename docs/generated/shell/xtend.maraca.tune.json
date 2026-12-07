@@ -7,7 +7,7 @@
   "configPath": "docs/maraca.config.json",
   "reportPath": "docs/generated/shell/xtend.maraca.tune.json",
   "output": "docs/generated/shell",
-  "candidateMatrixFingerprint": "8d03ec8a32746b23a3616f7bf6b4025c5aa6d7365c25a0843dd9ca31c17fa068",
+  "candidateMatrixFingerprint": "cdb0caf1167f2a88a06c0a231592f5047ecf815f46c2b28308890df73e5552b5",
   "candidateCount": 12,
   "acceptedCandidateCount": 8,
   "candidates": [
@@ -22,14 +22,14 @@
       "declaredPolicyPreserved": true,
       "declaredDeferredPolicyCount": 8,
       "metrics": {
-        "frameworkBytes": 998198,
+        "frameworkBytes": 1162467,
         "appServiceBytes": 0,
         "serverAppServiceBytes": 0,
-        "eagerBytes": 759384,
-        "totalBytes": 998198,
+        "eagerBytes": 837911,
+        "totalBytes": 1162467,
         "cssBytes": 255,
-        "eagerRequests": 9,
-        "chunkCount": 8
+        "eagerRequests": 10,
+        "chunkCount": 9
       },
       "toolchain": "rollup-terser",
       "warningCount": 6,
@@ -47,14 +47,14 @@
       "declaredPolicyPreserved": true,
       "declaredDeferredPolicyCount": 8,
       "metrics": {
-        "frameworkBytes": 998408,
+        "frameworkBytes": 1162605,
         "appServiceBytes": 0,
         "serverAppServiceBytes": 0,
-        "eagerBytes": 759594,
-        "totalBytes": 998408,
+        "eagerBytes": 838049,
+        "totalBytes": 1162605,
         "cssBytes": 255,
-        "eagerRequests": 10,
-        "chunkCount": 8
+        "eagerRequests": 11,
+        "chunkCount": 9
       },
       "toolchain": "rollup-terser",
       "warningCount": 6,
@@ -72,14 +72,14 @@
       "declaredPolicyPreserved": true,
       "declaredDeferredPolicyCount": 8,
       "metrics": {
-        "frameworkBytes": 998346,
+        "frameworkBytes": 1162471,
         "appServiceBytes": 0,
         "serverAppServiceBytes": 0,
-        "eagerBytes": 759532,
-        "totalBytes": 998346,
+        "eagerBytes": 837915,
+        "totalBytes": 1162471,
         "cssBytes": 255,
-        "eagerRequests": 9,
-        "chunkCount": 8
+        "eagerRequests": 10,
+        "chunkCount": 9
       },
       "toolchain": "rollup-terser",
       "warningCount": 6,
@@ -97,14 +97,14 @@
       "declaredPolicyPreserved": true,
       "declaredDeferredPolicyCount": 8,
       "metrics": {
-        "frameworkBytes": 998556,
+        "frameworkBytes": 1162609,
         "appServiceBytes": 0,
         "serverAppServiceBytes": 0,
-        "eagerBytes": 759742,
-        "totalBytes": 998556,
+        "eagerBytes": 838053,
+        "totalBytes": 1162609,
         "cssBytes": 255,
-        "eagerRequests": 10,
-        "chunkCount": 8
+        "eagerRequests": 11,
+        "chunkCount": 9
       },
       "toolchain": "rollup-terser",
       "warningCount": 6,
@@ -122,14 +122,14 @@
       "declaredPolicyPreserved": false,
       "declaredDeferredPolicyCount": 8,
       "metrics": {
-        "frameworkBytes": 997113,
+        "frameworkBytes": 1160405,
         "appServiceBytes": 0,
         "serverAppServiceBytes": 0,
-        "eagerBytes": 997113,
-        "totalBytes": 997113,
+        "eagerBytes": 1123530,
+        "totalBytes": 1160405,
         "cssBytes": 255,
-        "eagerRequests": 9,
-        "chunkCount": 1
+        "eagerRequests": 10,
+        "chunkCount": 2
       },
       "toolchain": "rollup-terser",
       "warningCount": 6,
@@ -147,14 +147,14 @@
       "declaredPolicyPreserved": false,
       "declaredDeferredPolicyCount": 8,
       "metrics": {
-        "frameworkBytes": 997323,
+        "frameworkBytes": 1160543,
         "appServiceBytes": 0,
         "serverAppServiceBytes": 0,
-        "eagerBytes": 997323,
-        "totalBytes": 997323,
+        "eagerBytes": 1123668,
+        "totalBytes": 1160543,
         "cssBytes": 255,
-        "eagerRequests": 10,
-        "chunkCount": 1
+        "eagerRequests": 11,
+        "chunkCount": 2
       },
       "toolchain": "rollup-terser",
       "warningCount": 6,
@@ -172,14 +172,14 @@
       "declaredPolicyPreserved": true,
       "declaredDeferredPolicyCount": 8,
       "metrics": {
-        "frameworkBytes": 983238,
+        "frameworkBytes": 1143822,
         "appServiceBytes": 0,
         "serverAppServiceBytes": 0,
-        "eagerBytes": 759037,
-        "totalBytes": 983238,
+        "eagerBytes": 837816,
+        "totalBytes": 1143822,
         "cssBytes": 255,
-        "eagerRequests": 9,
-        "chunkCount": 8
+        "eagerRequests": 10,
+        "chunkCount": 9
       },
       "toolchain": "rollup-terser",
       "warningCount": 6,
@@ -197,14 +197,14 @@
       "declaredPolicyPreserved": true,
       "declaredDeferredPolicyCount": 8,
       "metrics": {
-        "frameworkBytes": 983448,
+        "frameworkBytes": 1143960,
         "appServiceBytes": 0,
         "serverAppServiceBytes": 0,
-        "eagerBytes": 759247,
-        "totalBytes": 983448,
+        "eagerBytes": 837954,
+        "totalBytes": 1143960,
         "cssBytes": 255,
-        "eagerRequests": 10,
-        "chunkCount": 8
+        "eagerRequests": 11,
+        "chunkCount": 9
       },
       "toolchain": "rollup-terser",
       "warningCount": 6,
@@ -222,14 +222,14 @@
       "declaredPolicyPreserved": true,
       "declaredDeferredPolicyCount": 8,
       "metrics": {
-        "frameworkBytes": 983386,
+        "frameworkBytes": 1143826,
         "appServiceBytes": 0,
         "serverAppServiceBytes": 0,
-        "eagerBytes": 759185,
-        "totalBytes": 983386,
+        "eagerBytes": 837820,
+        "totalBytes": 1143826,
         "cssBytes": 255,
-        "eagerRequests": 9,
-        "chunkCount": 8
+        "eagerRequests": 10,
+        "chunkCount": 9
       },
       "toolchain": "rollup-terser",
       "warningCount": 6,
@@ -247,14 +247,14 @@
       "declaredPolicyPreserved": true,
       "declaredDeferredPolicyCount": 8,
       "metrics": {
-        "frameworkBytes": 983596,
+        "frameworkBytes": 1143964,
         "appServiceBytes": 0,
         "serverAppServiceBytes": 0,
-        "eagerBytes": 759395,
-        "totalBytes": 983596,
+        "eagerBytes": 837958,
+        "totalBytes": 1143964,
         "cssBytes": 255,
-        "eagerRequests": 10,
-        "chunkCount": 8
+        "eagerRequests": 11,
+        "chunkCount": 9
       },
       "toolchain": "rollup-terser",
       "warningCount": 6,
@@ -272,14 +272,14 @@
       "declaredPolicyPreserved": false,
       "declaredDeferredPolicyCount": 8,
       "metrics": {
-        "frameworkBytes": 982234,
+        "frameworkBytes": 1141760,
         "appServiceBytes": 0,
         "serverAppServiceBytes": 0,
-        "eagerBytes": 982234,
-        "totalBytes": 982234,
+        "eagerBytes": 1107319,
+        "totalBytes": 1141760,
         "cssBytes": 255,
-        "eagerRequests": 9,
-        "chunkCount": 1
+        "eagerRequests": 10,
+        "chunkCount": 2
       },
       "toolchain": "rollup-terser",
       "warningCount": 6,
@@ -297,14 +297,14 @@
       "declaredPolicyPreserved": false,
       "declaredDeferredPolicyCount": 8,
       "metrics": {
-        "frameworkBytes": 982444,
+        "frameworkBytes": 1141898,
         "appServiceBytes": 0,
         "serverAppServiceBytes": 0,
-        "eagerBytes": 982444,
-        "totalBytes": 982444,
+        "eagerBytes": 1107457,
+        "totalBytes": 1141898,
         "cssBytes": 255,
-        "eagerRequests": 10,
-        "chunkCount": 1
+        "eagerRequests": 11,
+        "chunkCount": 2
       },
       "toolchain": "rollup-terser",
       "warningCount": 6,
@@ -318,14 +318,14 @@
     "lazy": "route",
     "css": "inline",
     "metrics": {
-      "frameworkBytes": 983238,
+      "frameworkBytes": 1143822,
       "appServiceBytes": 0,
       "serverAppServiceBytes": 0,
-      "eagerBytes": 759037,
-      "totalBytes": 983238,
+      "eagerBytes": 837816,
+      "totalBytes": 1143822,
       "cssBytes": 255,
-      "eagerRequests": 9,
-      "chunkCount": 8
+      "eagerRequests": 10,
+      "chunkCount": 9
     }
   },
   "config": {
@@ -390,17 +390,17 @@
       "cssProviderFallback": "none"
     },
     "toolchain": {
-      "rollup": "4.62.2",
-      "terser": "5.48.0",
+      "rollup": "4.60.4",
+      "terser": "5.51.3",
       "mode": "rollup-terser"
     },
-    "candidateMatrixFingerprint": "8d03ec8a32746b23a3616f7bf6b4025c5aa6d7365c25a0843dd9ca31c17fa068",
-    "configFingerprint": "efb010a59d5966ca5cd9e8f01eb2be138b42deabe120719dc8bf80c5e0989fcd"
+    "candidateMatrixFingerprint": "cdb0caf1167f2a88a06c0a231592f5047ecf815f46c2b28308890df73e5552b5",
+    "configFingerprint": "e75a7e125739ac00f36476b12fc812b74d6b385dd1f011e7238f80e82e73cbaa"
   },
   "configMatches": true,
   "finalBuild": {
     "status": "built",
-    "bytes": 982449,
+    "bytes": 1143452,
     "entry": "docs/generated/shell/xtend.maraca.mjs",
     "toolchain": "rollup-terser"
   },

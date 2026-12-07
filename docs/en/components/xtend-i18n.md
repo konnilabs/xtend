@@ -120,3 +120,21 @@ Component binding can happen automatically through `applyLabels(root)` or direct
 - [Public Component Types](../public-component-types.md)
 - [XTend State](./xtend-state.md)
 - [x-router](./xrouter.md)
+
+
+## Native RMTX integration (profile 8)
+
+`xtend-i18n` has the **service** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | — |
+| Properties | — |
+| Events | — |
+| Commands | — |
+| Slots | — |
+| Host capabilities | `i18n.read`, `i18n.locale`, `i18n.labels` |
+
+Inject this service role through `createManagedNativeServices({ root, owner, ports, signal })` from `components/native-services.js`. It grants no DOM permissions. Use the bound service port and release it with its owner.
+
+Controlled fields: —. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

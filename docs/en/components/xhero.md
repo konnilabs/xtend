@@ -131,3 +131,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-hero` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `background`, `background-light`, `background-dark`, `background-image`, `align`, `vertical-align`, `overlay-light`, `overlay-dark`, `font-color`, `font-color-light`, `font-color-dark`, `text-box`, `fullheight`, `overlay`, `animate`, `scroll-button` |
+| Properties | — |
+| Events | `hero-rendered`, `hero-animated` |
+| Commands | `scrollPast`, `snapshot` |
+| Slots | `default`, `hero-title` |
+| Host capabilities | `component.snapshot`, `focus.request`, `resource.image` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-hero" ref="view" attributes={{ align: 'start' }} />
+```
+
+Controlled fields: —. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

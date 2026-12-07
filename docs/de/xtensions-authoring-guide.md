@@ -1,5 +1,7 @@
 # XTensions Authoring Guide
 
+Für neue RMTX-Projekte beginne mit **XTensions 2.0: kontrollierter State und Provider** weiter unten sowie dem ausführbaren React-/Vue-Beispiel. Die folgenden HostController-Abschnitte beschreiben weiterhin unterstützte Adapterintegrationen.
+
 Eine XTension bindet eine bestehende Framework- oder Library-Insel kontrolliert an eine XTend- oder RMT-App an. Sie ist sinnvoll, wenn ein Team eine vorhandene React-, Vue-, Three.js-, OpenUI5-, Angular- oder imperative Oberfläche weiterverwenden muss. Für neue XTend-Komponenten bleibt die native Web-Component-Oberfläche der einfachere Standard.
 
 Der Kernel sieht dabei keine Framework-Objekte. Er arbeitet mit serialisierbaren Lifecycle-, Capability-, Signal-, Event- und Diagnostic-Records. Der HostController übersetzt zwischen diesen Records und der konkreten Runtime.
@@ -120,3 +122,38 @@ Werden Events nicht empfangen, vergleiche Richtung, Owner, Payload-Schema und La
 - [XTend Fabric](./xtend-fabric.md)
 - [Supply Chain Checks](./supply-chain-gates.md)
 - [XScaler-Protokoll](./xscaler-protocol.md)
+
+
+## XTensions 2.0: kontrollierter State und Provider
+
+In XTend 0.9.1 besitzt RMT Model den kontrollierten fachlichen Zustand. Ein Provider erhält DTO-Props und sendet validierte Intents an deklarierte Actions zurück. Privater Frameworkzustand darf ausschließlich lokale UI-Aufgaben behalten. Die Zahl `1` und der String `"1"` sind unterschiedliche Instanzkeys; Repeat-, Owner- und Generationgrenzen bleiben auch bei verzögerten Antworten erhalten.
+
+`RMT.XTension` benennt den Provider, seine owning Surface, Lane, Props und Intentzuordnung. `rmtx.providers.json` verwendet `xtend.maraca.rmtx-providers.v1`; der Build prüft Modul, Export, Interface, transitive Quellen und gemeinsame exakte Peers. Normales Provider-TSX ist ausführbarer Providercode und kein deklaratives RMTX-Modul. Die [Projektanleitung](./rmtx-projects.md) zeigt den regulären CLI-Pfad.
+
+## URL, Scheduling und Cleanup
+
+URL-/History-Restore darf nur ausdrücklich freigegebene Modelpfade verändern. Validierte Intents laufen als Business-Actions über den Modelbesitzer. Kernel und Fabric planen die tatsächlich zugelassenen Operationen; ein Adapter verspricht keine allgemeine Präemption des privaten Framework-Schedulers. Suspend, Cancellation und Unmount widerrufen Besitzerrechte und räumen Fetches, Listener, Timer und Renderloops auf.
+
+## Migration, SSR und Grenzen
+
+Überführe gemeinsam benötigten Zustand zuerst in deklarierte Model-Slices. Ersetze danach direkte Frameworkkommunikation durch Props und typisierte Intents und prüfe fehlende Peers, falsche Keys, veraltete Antworten und Cleanup. React/Vue und native Inhalte unterstützen den getrennten synchronen Node-SSR-Pfad mit Restore vor Adoption und Replay. [SSR und Resume](./rmtx-ssr-resume.md) beschreibt Signatur, Fallback und Identität. Daraus folgt keine entsprechende SSR-Freigabe für Angular, OpenUI5 oder Three.js.
+
+Verwende [RMTX Authoring](./rmtx-authoring.md) für vollständige native Beispiele. Die bestehenden HostController-Verträge bleiben für ihre dokumentierten Integrationen gültig; sie ersetzen nicht den kontrollierten State-/Providervertrag von XTensions 2.0.
+
+
+## Ausführbares React-/Vue-Projekt
+
+`docs/examples/xtensions/app.rmtx` verbindet eine React-Galerie und eine Vue-Sortierung mit einem gemeinsamen kontrollierten Model. Die Providerdateien und ihre Interfaces liegen neben der gepinnten `rmtx.providers.json`. Props fließen in die Provider; `selectImage` und `changeSort` fließen als DTO-Intents zurück in Actions.
+
+Führe diese Befehle im Repository aus. Die Peerinstallation gehört nur zum Beispiel; das Framework übernimmt diese Abhängigkeiten nicht versteckt.
+
+```bash
+cd docs/examples/xtensions
+npm install
+npm run check
+npm run build
+```
+
+Das Beispiel liefert CSR. Für synchrones SSR muss der eigene [SSR-Buildvertrag](./rmtx-ssr-resume.md) einschließlich Signierer, tatsächlichen Peers und Restore/Replay verwendet werden. Änderungen an Providerbytes oder Interfaces erfordern aktualisierte explizite Hashpins.
+
+Starte danach im Repository einen statischen HTTP-Server, etwa `php -S 127.0.0.1:8080`, und öffne `/docs/examples/xtensions/index.html`. Das Beispiel lädt die lokal gebauten Peers und zeigt beide kontrollierten Provider. Es benötigt keine CDN-Imports.

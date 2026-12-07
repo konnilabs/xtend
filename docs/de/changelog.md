@@ -1,8 +1,17 @@
-# Changelog – XTend 0.9.0 in Vorbereitung
+# Changelog – XTend 0.9.1
 
-RMTX und XTensions 2.0 sind Pflichtumfang von 0.9.0. Der [Releaseplan](./release-0-9.md) dokumentiert die noch offenen Abnahmen. Der gemeinsame [RMT-Classic-Compilervertrag](./rmt-classic-contract.md) und das Classic-Rebranding sind implementierte Grundlagen dieser Vorbereitung. Die Features selbst stehen noch in Umsetzungsvorbereitung.
+Diese Seite beschreibt den implementierten Quellstand 0.9.1. Die Veröffentlichung und die zum endgültigen Kandidaten gehörende Releasequalifikation werden getrennt nachgewiesen.
 
-Diese Seite beschreibt den 0.8.0-Stand der Codebase und seine Migrationen. Die Paketversion allein bestätigt keine Veröffentlichung; den ausgelieferten Stand bestimmen Manifest, Exports und Build-Artefakte.
+## Änderungen in 0.9.1 und 0.9
+
+| Bereich | Verhalten und Migration |
+| --- | --- |
+| RMTX | Deklarative TSX-Grammatik in `.rmtx`, geschlossene Sourceprofile 1–8, native Views und verwaltete Komponenten. Neue Projekte wählen Profil 8 ausdrücklich; der rohe Compiler behält Profil 1 als Default. [Einstieg](./learn-rmtx.md) |
+| XTensions 2.0 | RMT Model besitzt den kontrollierten Zustand; Provider erhalten Props und senden validierte Intents an Actions. Stabile typisierte Keys, URL/History, Kernel/Fabric und Cleanup gehören zum Vertrag. [Authoring](./xtensions-authoring-guide.md) |
+| SSR und Resume | Native Inhalte und React/Vue unterstützen synchrones Node-SSR mit Restore vor Adoption und Intent-Replay. Portable PHP-Seiten bleiben ein eigener Pfad. [SSR und Resume](./rmtx-ssr-resume.md) |
+| Sicherheit in 0.9.1 | Validierung von DOM-Deskriptoren und Styles, kanonischen Dateipfaden, Provider- und Toolchainquellen; begrenzte Remote-, Shard-, Model- und Repeat-Daten. MCP 0.2.1 protokolliert konfigurierte Tokens nicht. [Sicherheitsgrenzen](./xtensions-security-checklist.md) |
+| Motion Policy | Die optionale gemeinsame Policy verbindet AnimationEngine, Maraca und Page Client. `full`, `auto` und `reduced` berücksichtigen die Systempräferenz. [Motion Policy](./rmt-animation-engine.md) |
+| RMT Classic | `.rmt`, bestehende URLs und technische `vnext-*`-Exporte bleiben kompatibel. Classic Compiler API 4.9.0 und kompatible vNext API 1.10.0 teilen den geprüften Backendvertrag. [Compilervertrag](./rmt-classic-contract.md) |
 
 ## XTend 0.9.0 – Renderer- und Resume-Verträge
 
@@ -24,7 +33,7 @@ Renderer v2 behandelt Strings in `attributes`/`attrs` als Literale, auch bei gle
 | Docs Shell | Nach einem Sprachwechsel verwenden Suche und Navigation denselben aktualisierten Locale-Service. Der gemeinsame FastPass-Validator bleibt mit dem älteren Docs-Bridge-Host kompatibel. [DEV Surface](./xtend-dev-surface.md) |
 | Tooling und Nightly | Ein gemeinsamer Testkatalog, geprüfte Runner-Fähigkeiten und an den Run gebundene Artefakte halten lokale und CI-Evidence nachvollziehbar. [Release-Verifikation](./release-verification.md) |
 
-## Migration und Defaults
+## Migration und Defaults aus 0.8.0 (historisch)
 
 0.8.0 ist ein Breaking Release innerhalb der Pre-1.0-Policy. Neue Kernel-Aufträge verwenden `user-blocking`, `visible`, `transition`, `idle`, `background` oder `diagnostics`. `inline` und `runInline` umgehen die Queue nicht mehr. Product Surface und Prewarm sind explizite Opt-ins; ESM-Importe booten keine Runtime. Fabric liefert Work-Intents und Backpressure und besitzt keine zweite Scheduler-Queue.
 

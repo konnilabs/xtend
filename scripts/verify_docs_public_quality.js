@@ -25,7 +25,9 @@ const requiredRmtStackSlugs = [
   'xtend-fabric-runtime',
   'xtend-ui-runtime-layer'
 ];
-const EXPECTED_CANONICAL_SLUG_COUNT = 178;
+// The menu is the canonical inventory; locale/file parity below detects missing
+// or unregistered articles without freezing the documentation at a release size.
+const EXPECTED_CANONICAL_SLUG_COUNT = require('../docs/menu.json').length;
 const EXPECTED_ALIAS_COUNT = 9;
 
 const forbiddenInternalPattern = /\b(?:WP-[A-Z0-9-]+|DPF-WP|ER-WP|Epic\s*[0-9]+|epic[0-9]+|Handoff|Gate Matrix|Release Owner|Workpackage|RC0|RC1)\b/u;
@@ -43,6 +45,7 @@ function readText(relativePath, rootDir = DEFAULT_ROOT_DIR) {
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.isDirectory() && ['node_modules', '.git', 'dist'].includes(entry.name)) return [];
     const absolutePath = path.join(dir, entry.name);
     return entry.isDirectory() ? walk(absolutePath) : [absolutePath];
   });

@@ -1,35 +1,40 @@
-# XTend 0.9 – Releasevorbereitung
+# XTend 0.9.1 – Funktionsumfang und Qualifikation
 
-**RMTX und XTensions 2.0 sind verbindlicher Umfang von 0.9.0.** Der Releaseplan führt beide Features als implementiert. Die Freigabe erfordert vollständige Prüfnachweise für den Releasekandidaten.
+Diese Dokumentation beschreibt den **Quellstand 0.9.1**. **RMTX und XTensions 2.0 sind implementiert**. Die Paketversion bezeichnet keine automatische Veröffentlichung; die Qualifikation muss zum endgültigen Releasekandidaten und seinen tatsächlich ausgeführten Berichten gehören.
 
-## Implementierter Stand
+## Implementierter Umfang
 
-| Baustein | Vorhanden | Noch abzunehmen |
-| --- | --- | --- |
-| RMT Classic | Umbenennung, gemeinsamer Compiler und erhaltene `.rmt`-Verträge | Kompatibilität am finalen Freigabestand |
-| RMTX | Sourceprofile 1–8, native Views und verwalteter Katalog, gemischte Projekte sowie semantisches CLI-, MCP- und Editortooling | Rollen-, Ziel- und Toolingprüfung am Releasekandidaten |
-| XTensions 2.0 | Kontrollierter State und Actions, URL/History, Kernel und Fabric, Providerkette und expliziter RMTX-Anschluss für React-/Vue-SSR | Gemeinsame 0.9-Qualifikation am Releasekandidaten |
+| Bereich | Unterstützter Pfad |
+| --- | --- |
+| RMT Classic | `.rmt`, gemeinsame geprüfte Backendpipeline und erhaltene technische Exporte/Wirekennungen |
+| RMTX | `.rmtx`, deklarative TSX-Grammatik, Sourceprofile 1–8 und gemischte Classic-/RMTX-Projekte |
+| Native Komponenten | 46 produktive Rollen: 36 UI-, sechs Plattform- und vier Dienstrollen; eine zusätzliche Lifecycle-Demorolle bleibt getrennt |
+| XTensions 2.0 | Kontrollierter State und Actions, typisierte Instanzkeys, URL/History, echte Kernel-/Fabric-Orchestrierung und gepinnte Providerkomposition |
+| Browser und Server | Native Inhalte und React/Vue mit CSR sowie synchronem Node-SSR über einen eigenen SSR-/Resume-Einstieg |
+| Tooling | Semantische Projektprüfung, CLI-/MCP-Diagnosen, Compilation Session, Hydrangea und RMTX-Editorunterstützung |
 
-Die [Bestandsaufnahme](../../development/XTend-0.9-RMTX-und-XTensions-2.0-Bestandsaufnahme.md) führt den Gesamtstand. [A06.5](../../development/rmtx-a06/project-tooling/implementation.md) ist implementiert und lokal geprüft. Die bestätigte [A06.6-Zielentscheidung](../../development/rmtx-a06/release-acceptance/implementation.md) wählt native RMTX-Inhalte und React/Vue mit CSR und synchronem Node-SSR für 0.9.
+Der rohe RMTX-Compiler behält Sourceprofil 1 als Default. Neue Projekte und Beispiele wählen Profil 8 ausdrücklich. Lanes regeln Prioritäten; Autoren bestimmen weiterhin Container und Styles. [RMTX lernen](./learn-rmtx.md) · [Sprachreferenz](./rmtx-reference.md).
 
-## SSR und Resume
+## SSR, Restore und Adoption
 
-Der SSR-Anschluss für RMTX besitzt einen eigenen Build- und Browsereinstieg API 1. Er bindet signierte Quell- und Projektidentität über SSR-Wire 3, Resume-API 4, Composition-Port 11 und Planruntime 18. Restore geschieht vor der DOM-Übernahme und der Wiedergabe validierter Providerintents. Typisierte Keys, Ownership, Integrität, Fallback und Cancellation sind Teil der Prüffälle. [SSR-Vertrag](../../development/rmtx-a06/release-acceptance/rmtx-ssr-contract.md) · [Ausführungsstand](../../development/rmtx-a06/release-acceptance/ssr-execution-summary.md).
+Der getrennte SSR-Build bindet signierte Quell- und Projektidentität über SSR-Wire 3, Resume-API 4, Composition-Port 11 und Planruntime 18. Restore geschieht vor DOM-Adoption und validiertem Providerintent-Replay. Native SSR liefert Light-DOM und verwaltete Host-Shells; Shadow-DOM-Initialisierung und Ressourcenaktivierung bleiben clientseitig.
 
-Die erhaltenen CSR-Einstiege erhalten dadurch keine implizite SSR-Freigabe. [A05-SSR v1](../../development/rmtx-a05/README.md) und [Scoped-/Komponenten-SSR v2](../../development/rmtx-a06/scoped-components.md) behalten ihre eigenen Verträge. Native SSR erzeugt Light-DOM und stabile verwaltete Host-Shells; Komponenteninternas und Ressourcenaktivierung bleiben clientseitig. Externe Assets benötigen im neuen Node-Aufruf die konfigurierte tatsächliche Entry-URL `moduleBaseURL`.
+CSR-Einstiege erhalten keine implizite SSR-Freigabe. Portable RMTX-Page-Ausgabe unter PHP, weitere Frameworks, Streaming, Cross-Ownership-Portale und universelles natives DOM-Eventreplay sind eigene Folgeprofile. Ein frischer Mount meldet Fallback und behauptet keine erhaltene DOM-Identität. Externe Assets mit tatsächlichem `import.meta` benötigen die konfigurierte Entry-URL `moduleBaseURL`. [SSR und Resume](./rmtx-ssr-resume.md).
 
-Native Source6-/Source7-/Source8-Laufzeiten besitzen eigene API1-Module `@ccslabs/xtend-maraca/native-lifecycle-ssr-runtime`, `native-orchestration-ssr-runtime` und `native-managed-ssr-runtime`. Die bisherigen CSR-Module behalten ihre API-Versionen und exakt ihre bisherigen Exporte; private Integrationsports werden gemeinsam verwendet. [Modulgrenze](../../development/rmtx-a06/release-acceptance/rmtx-ssr-contract.md#getrennte-native-runtimeeinstiege).
+## Migration und Sicherheitsupdate
 
-Portable RMTX-Page-Ausgabe unter Node/PHP, weitere Frameworks, Streaming, Cross-Ownership-Portale und universelles natives DOM-Eventreplay sind eigene Folgeprofile. Autoren definieren Container und Styles. Lanes regeln die Ausführungspriorität und Bytebudgets die Auslieferungsgröße. Der rohe Compiler verwendet weiterhin Sourceprofil 1 als Default.
+Bestehende Classic-Quellen und URLs bleiben erreichbar. Nutze den [Projektcompiler](./rmtx-projects.md), um Classic- und RMTX-Module gemeinsam zu prüfen. Für XTensions werden gemeinsame fachliche Zustände in RMT Model deklariert und Frameworkrückmeldungen als validierte Intents an Actions gebunden. [Migration und Koexistenz](./xtensions-migration-coexistence-guide.md).
 
-## Releaseprüfung und nächste Schritte
+0.9.1 verschärft DOM-, Style-, Dateipfad-, Provider- und Größenprüfungen. Neu abgewiesene unsichere Eingaben dürfen nicht durch einen stillen Fallback wieder zugelassen werden. Der separat versionierte MCP-Server steht auf 0.2.1. Die optionale gemeinsame Motion Policy ergänzt AnimationEngine, Maraca und Page Client. [Changelog](./changelog.md) · [Sicherheitsgrenzen](./xtensions-security-checklist.md).
 
-A06.6.3–6 bestand die vollständige lokale Prüfung auf Snapshot `e04a1873` unter Node 24.18.0 und 26.5.0. Je Lane sind 47 Katalogrollen, 120 Zielkombinationen in 81 Produktionsbuilds und alle 53 Pflichtfälle belegt. Für den Releasekandidaten werden die gemeinsamen Prüfungen frisch ausgeführt und an dessen Commit sowie die unveränderten Ausführungsberichte gebunden. [Lokale Nachweislage](../../development/XTend-0.9-RMTX-und-XTensions-2.0-Bestandsaufnahme.md#9-nachweislage-und-bekannte-prüfgrenzen).
+## Qualifikation des endgültigen Kandidaten
 
-Der Releaseplan v3 prüft beide Features, den Katalog und die Meilensteine A06.5/A06.6. Zur Toolingabnahme gehören aktuelle MCP-Wissensquellen und echte RMTX-Aufrufe aus der gepackten VS-Code-Erweiterung. Der Hosted-Wissensdienst besitzt eine eigene Snapshotbindung. Der Prepare-/Seal-Ablauf und die Veröffentlichung haben getrennte Freigaben. [Releaseplan](../../scripts/release/feature-scope.json) · [MCP-Tooling](./xtend-mcp.md).
+Aktuelle Freigaben müssen die vorgesehenen Node-Lanes, tatsächliche Browser-/Frameworktests, Paket- und Artefaktparität sowie die gemeinsame RMTX-/XTensions-Prüfung belegen. Historische lokale oder CI-Berichte werden nicht auf geänderte Quellen umetikettiert. Veröffentlichungen bleiben ein eigener Schritt.
 
-```sh
-npm run check:release-preparation
-npm run release:features:plan
-npm run release:features:check
+```bash
+npm run release:sync-versions:check
+npm run test:rmtx-joint-release
+npm run release:rmtx:readiness
 ```
+
+[Release Verification](./release-verification.md) erklärt die Prüfgrenzen. Die [nativen Komponenten](./rmtx-native-components.md) und [XTensions-Anleitung](./xtensions-authoring-guide.md) beschreiben den produktiven Einsatz ohne interne Entwicklungsberichte vorauszusetzen.

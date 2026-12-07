@@ -130,3 +130,25 @@ Die Tab-Reihenfolge umfasst Controls in zugewiesenen Slots und offenen Shadow Ro
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-dialog` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `title`, `width`, `height`, `open`, `overlay` |
+| Properties | — |
+| Events | `dialog-opened`, `dialog-closed` |
+| Commands | `open`, `close`, `snapshot` |
+| Slots | `default`, `actions` |
+| Hostfähigkeiten | `component.snapshot`, `overlay.acquire` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-dialog" ref="view" attributes={{ title: 'Details', open: false }} />
+```
+
+Kontrollierte Felder: `open`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

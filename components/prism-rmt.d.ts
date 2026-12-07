@@ -21,6 +21,7 @@ export interface XtendRmtPrismApi {
   aliases: string[];
   normalizeLanguage(language?: string): string;
   createRmtGrammar(prism?: unknown): Record<string, unknown>;
+  createRmtxGrammar(prism: unknown): Record<string, unknown>;
   register(prism: unknown): boolean;
   createHighlighter(prism: unknown): XtendRmtPrismHighlighter;
 }

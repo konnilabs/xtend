@@ -1,0 +1,11 @@
+import { RMT, model } from '@ccslabs/xtend/rmt-language/rmtx';
+
+export default <RMT.Program id="docs.rmtx.text">
+  <RMT.State id="message" type="string" initial="Hello RMTX" />
+  <RMT.Surface id="main" component="section">
+    <RMT.Lane name="visible"><RMT.Mount target="main" /></RMT.Lane>
+    <RMT.View>
+      <RMT.Element tag="p"><RMT.Text value={model.message} /></RMT.Element>
+    </RMT.View>
+  </RMT.Surface>
+</RMT.Program>;

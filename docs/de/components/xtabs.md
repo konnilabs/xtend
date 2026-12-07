@@ -159,3 +159,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
   --xtend-nav-disabled-opacity: 0.42;
 }
 ```
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-tabs` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `text-color`, `orientation` |
+| Properties | `items`, `selectedKey` |
+| Events | `tab-selected`, `tab-selection-requested` |
+| Commands | `selectTab` |
+| Slots | `default` |
+| Hostfähigkeiten | `component.command`, `layout.bind` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-tabs" ref="view" attributes={{ orientation: 'horizontal' }} properties={{ items: [], selectedKey: null }} />
+```
+
+Kontrollierte Felder: `items`, `selectedKey`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

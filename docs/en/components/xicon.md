@@ -108,3 +108,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 The private shadow shell is constructed with DOM APIs. No `innerHTML` setter is used. Pack SVG strings are parsed as inert XML and rebuilt from supported geometry and attributes; script, event handlers, embedded HTML, external image nodes, DTDs and external paint URLs are not materialized. URL icons use a native image element and reject executable schemes and non-image data URLs. Prefer node-based local packs to avoid parsing entirely.
 
 Maraca still owns the host view and state through the existing RMT contract. This component change does not introduce another renderer or router. The internal icon root remains stable across updates.
+
+
+## Native RMTX integration (profile 8)
+
+`x-icon` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `name`, `pack`, `src`, `label`, `size`, `stroke-width`, `color`, `decorative` |
+| Properties | `name` |
+| Events | `icon-ready`, `icon-missing`, `icon-pack-registered` |
+| Commands | `snapshot`, `setIcon` |
+| Slots | — |
+| Host capabilities | `component.snapshot`, `resource.icon` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-icon" ref="view" attributes={{ name: 'home', pack: 'core', label: 'Home' }} />
+```
+
+Controlled fields: —. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

@@ -1,3 +1,4 @@
+import { resolveDocsSearchResource } from './search-resources.mjs';
 import {
   createRmtAppRuntime,
   createRmtSearchRuntime
@@ -286,21 +287,7 @@ function ensureRouterRoutesFor(activeLocale) {
   return registeredRouteLocale === normalized || registerRouterRoutes(normalized);
 }
 
-async function resolveSearchResource(resourceId) {
-  const match = String(resourceId || '').match(/docs\.search\.(compact|fulltext)\.(de|en)$/);
-  if (!match) return [];
-  const response = await fetch(`/docs/generated/search/${match[2]}.${match[1]}.json`, {
-    credentials: 'same-origin',
-    cache: 'force-cache'
-  });
-  if (!response.ok) throw new Error(`Search index request failed with ${response.status}.`);
-  const payload = await response.json();
-  const expectedSchema = match[1] === 'compact' ? 'xtend.docs.search-index.v1' : 'xtend.docs.search-fulltext-index.v1';
-  if (!payload || payload.schema !== expectedSchema || payload.locale !== match[2] || !Array.isArray(payload.entries)) {
-    throw new Error('Search index contract mismatch.');
-  }
-  return payload.entries;
-}
+const resolveSearchResource = resolveDocsSearchResource;
 
 const searchRuntime = createRmtSearchRuntime({
   hostPort: appHostPort,

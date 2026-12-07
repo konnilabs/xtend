@@ -111,3 +111,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-spinner` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `size`, `color`, `speed`, `type`, `aria-label`, `aria-busy`, `aria-valuetext`, `paused`, `overlay` |
+| Properties | — |
+| Events | `spinner-started`, `spinner-stopped`, `paused`, `resumed` |
+| Commands | `snapshot`, `pause`, `resume` |
+| Slots | `default` |
+| Hostfähigkeiten | `component.command`, `component.snapshot`, `overlay.acquire` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-spinner" ref="view" attributes={{ size: '24' }} />
+```
+
+Kontrollierte Felder: `paused`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

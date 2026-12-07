@@ -153,3 +153,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-input` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `type`, `name`, `value`, `placeholder`, `accept`, `required`, `disabled`, `multiple`, `density`, `busy`, `invalid` |
+| Properties | `value` |
+| Events | `input-changed`, `validation-failed` |
+| Commands | `focus`, `validate`, `reset`, `checkValidity`, `reportValidity` |
+| Slots | `label`, `hint`, `error` |
+| Host capabilities | `component.command`, `component.validity`, `file.read`, `focus.request` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-input" ref="view" attributes={{ type: 'email', name: 'email' }} properties={{ value: '' }} />
+```
+
+Controlled fields: `value`. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

@@ -108,3 +108,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 Die interne Shadow-DOM-Hülle entsteht mit DOM-APIs ohne `innerHTML`-Setter. SVG-Strings aus Packs werden als inertes XML gelesen und aus erlaubter Geometrie und Attributen neu aufgebaut. Scripts, Event-Handler, eingebettetes HTML, externe Bildknoten, DTDs und externe Paint-URLs werden nicht übernommen. URL-Icons verwenden ein natives Bildelement; ausführbare Schemes und Data-URLs ohne Bildformat werden abgewiesen. Lokale Packs mit Geometrieknoten benötigen keinen Parser.
 
 Maraca bleibt über den vorhandenen RMT-Vertrag für Host-Ansicht und Zustand verantwortlich. Es entsteht kein zusätzlicher Renderer oder Router. Der interne Icon-Root bleibt bei Aktualisierungen erhalten.
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-icon` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `name`, `pack`, `src`, `label`, `size`, `stroke-width`, `color`, `decorative` |
+| Properties | `name` |
+| Events | `icon-ready`, `icon-missing`, `icon-pack-registered` |
+| Commands | `snapshot`, `setIcon` |
+| Slots | — |
+| Hostfähigkeiten | `component.snapshot`, `resource.icon` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-icon" ref="view" attributes={{ name: 'home', pack: 'core', label: 'Home' }} />
+```
+
+Kontrollierte Felder: —. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

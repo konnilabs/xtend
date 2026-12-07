@@ -137,3 +137,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 Prefer `icon-name` and `icon-pack` for local icons. Legacy `icon` SVG strings use the same geometry allowlist as XIcon; they cannot provide arbitrary HTML, event handlers or external SVG resources. Root presentation attributes such as `fill` and `stroke` remain supported. Legacy image URLs are assigned to a native image element rather than interpolated into HTML. Executable schemes and non-image data URLs are rejected.
 
 The button shell uses native DOM construction. Icon selection is synchronous; unrelated label, variant or busy updates preserve the existing icon, native control and default slot. No delayed icon import may replace a newer selection. Label attributes remain literal text. Public parts, slots, events and RMT command contracts are unchanged.
+
+
+## Native RMTX integration (profile 8)
+
+`x-button` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `label`, `data-label`, `text`, `variant`, `size`, `icon`, `icon-name`, `icon-pack`, `aria-label`, `aria-busy`, `disabled`, `loading`, `overlay` |
+| Properties | `title` |
+| Events | `loading-start`, `loading-end`, `click`, `focus`, `blur`, `button-interaction` |
+| Commands | `focus`, `setLoading` |
+| Slots | `default` |
+| Host capabilities | `component.command`, `focus.request`, `resource.icon` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-button" ref="view" attributes={{ label: 'Save', variant: 'primary' }} />
+```
+
+Controlled fields: `disabled`, `loading`. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

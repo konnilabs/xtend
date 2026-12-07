@@ -95,3 +95,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-surface-portal` has the **platform** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `portal-id`, `policy`, `layer`, `for`, `z-index-start`, `z-step` |
+| Properties | — |
+| Events | — |
+| Commands | `update` |
+| Slots | `default` |
+| Host capabilities | `surface.portal.bind`, `surface.portal.update` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-surface-portal" ref="view" attributes={{ 'portal-id': 'help', layer: 'overlay' }} />
+```
+
+Controlled fields: —. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

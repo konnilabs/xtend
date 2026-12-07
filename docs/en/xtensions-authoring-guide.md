@@ -1,5 +1,7 @@
 # XTensions Authoring Guide
 
+For new RMTX projects, start with **XTensions 2.0: controlled state and providers** below and the executable React/Vue example. The HostController sections describe the supported adapter integrations.
+
 An XTension connects an existing framework or library island to an XTend or RMT app through an explicit boundary. Use one when a team must retain a React, Vue, Three.js, OpenUI5, Angular or imperative surface. Native Web Components remain the simpler default for new XTend-owned UI.
 
 The kernel never receives framework objects. It works with serializable lifecycle, capability, signal, event and diagnostic records. A HostController translates between those records and the concrete runtime.
@@ -119,3 +121,38 @@ If events are not received, compare direction, owner, payload schema and lane. A
 - [XTensions Security Checklist](./xtensions-security-checklist.md)
 - [XTend Fabric](./xtend-fabric.md)
 - [Supply Chain Checks](./supply-chain-gates.md)
+
+
+## XTensions 2.0: controlled state and providers
+
+In XTend 0.9.1 RMT Model owns controlled business state. A provider receives DTO props and sends validated intents back to declared Actions. Private framework state may retain strictly local UI responsibilities. Numeric `1` and string `"1"` are distinct instance keys; repeat, owner and generation boundaries remain valid for delayed responses.
+
+`RMT.XTension` names the provider, owning Surface, lane, props and intent mapping. `rmtx.providers.json` uses `xtend.maraca.rmtx-providers.v1`; the build checks module, export, interface, transitive sources and shared exact peers. Ordinary provider TSX is executable provider code, not a declarative RMTX module. The [project guide](./rmtx-projects.md) shows the regular CLI path.
+
+## URL, scheduling and cleanup
+
+URL/history restore may change only explicitly admitted Model paths. Validated intents run as business Actions through the Model owner. Kernel and Fabric schedule actual admitted operations; an adapter does not promise universal preemption of a private framework scheduler. Suspend, cancellation and unmount revoke ownership rights and release fetches, listeners, timers and render loops.
+
+## Migration, SSR and limits
+
+Move shared state into declared Model slices first. Then replace direct framework communication with props and typed intents, and check missing peers, wrong keys, stale replies and cleanup. React/Vue and native content support the separate synchronous Node SSR path with restore before adoption and replay. [SSR and resume](./rmtx-ssr-resume.md) explains signature, fallback and identity. This does not grant corresponding SSR support to Angular, OpenUI5 or Three.js.
+
+Use [RMTX authoring](./rmtx-authoring.md) for complete native examples. Existing HostController contracts remain valid for their documented integrations; they do not replace the controlled state/provider contract of XTensions 2.0.
+
+
+## Executable React/Vue project
+
+`docs/examples/xtensions/app.rmtx` connects a React gallery and Vue sort control to one controlled Model. Provider files and interfaces live beside the pinned `rmtx.providers.json`. Props flow into providers; `selectImage` and `changeSort` flow back as DTO intents to Actions.
+
+Run these commands from the repository. Peer installation belongs to this example; the framework does not hide these dependencies inside its packages.
+
+```bash
+cd docs/examples/xtensions
+npm install
+npm run check
+npm run build
+```
+
+This example delivers CSR. Synchronous SSR requires the separate [SSR build contract](./rmtx-ssr-resume.md), including a signer, actual peers and restore/replay. Changes to provider bytes or interfaces require updated explicit hash pins.
+
+Then start a static HTTP server at the repository root, for example `php -S 127.0.0.1:8080`, and open `/docs/examples/xtensions/index.html`. The example loads locally built peers and displays both controlled providers without CDN imports.

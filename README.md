@@ -8,7 +8,7 @@
 
 XTend is a native-first Web Component, XTendRMT, Fabric, Maraca, XScaler, and XSurface Shard application-orchestration toolkit. It gives teams browser-native primitives, owned UI components, auditable contracts, and a path from small HTML hosts to declarative RMT-driven application shells without requiring a heavyweight UI framework.
 
-Release **0.9.0 is in preparation**, with **RMTX and XTensions 2.0 both required**. See the [release scope and acceptance status](docs/en/release-0-9.md). The existing RMT authoring language is now **RMT Classic**; existing technical identifiers remain compatible.
+The current source version is **0.9.1**, with **RMTX and XTensions 2.0 implemented**. Start with [RMTX](docs/en/learn-rmtx.md), or retain supported [RMT Classic](docs/en/learn-rmt.md) sources. See [changes and migration](docs/en/changelog.md) and [feature scope and qualification](docs/en/release-0-9.md). Source version, final candidate qualification and publication are distinct.
 
 ### Package portfolio
 
@@ -97,7 +97,7 @@ The loader reads `components/manifest.json`, loads requested custom elements, an
 
 XTendRMT keeps state, selectors, actions, events, resources, surfaces, and scheduling in `.rmt` source. Host adapters connect compiled records to XTend UI, XRouter, Fabric, browser APIs, and server rendering. Maraca turns that source into loaderless modern ESM application bundles and emits reviewable production evidence.
 
-The existing declarative authoring language is **RMT Classic** (formerly RMT vNext). RMTX is the forthcoming template frontend. Both can target the versioned [Classic compiler contract](./docs/en/rmt-classic-contract.md). New integrations use `@ccslabs/xtend/rmt-language/classic-parser` and `classic-compiler`; existing `vnext-*` APIs, artifact discriminators and documentation URLs remain compatible.
+The existing declarative authoring language is **RMT Classic** (formerly RMT vNext). RMTX is the declarative TSX frontend for `.rmtx` sources, including native managed components. Both can target the versioned [Classic compiler contract](./docs/en/rmt-classic-contract.md). New integrations use `@ccslabs/xtend/rmt-language/classic-parser` and `classic-compiler`; existing `vnext-*` APIs, artifact discriminators and documentation URLs remain compatible.
 
 ```bash
 xt rmt lint app.rmt --json
@@ -165,6 +165,8 @@ XTend is licensed under the Apache License 2.0. See [LICENSE](./LICENSE).
 [English](#english) | **Deutsch**
 
 XTend ist ein Native-First-Toolkit für die App-Orchestrierung mit Web Components, XTendRMT, Fabric, Maraca, XScaler und XSurface Shard. Es bietet Teams browsernative Primitiven, eigene UI-Komponenten, prüfbare Verträge und einen Weg von kleinen HTML-Hosts zu deklarativen, RMT-gesteuerten App-Shells, ohne ein schwergewichtiges UI-Framework vorauszusetzen.
+
+Der aktuelle Quellstand ist **0.9.1**. **RMTX und XTensions 2.0 sind implementiert**. Für neue deklarative Anwendungen beginne mit [RMTX lernen](./docs/de/learn-rmtx.md); [RMT Classic](./docs/de/learn-rmt.md) bleibt unterstützt. [Änderungen](./docs/de/changelog.md) und [Funktionsumfang](./docs/de/release-0-9.md) unterscheiden Quellstand, Kandidatenqualifikation und Veröffentlichung.
 
 ### Paketportfolio
 

@@ -39,3 +39,10 @@ Linte die Source vor dem Compile. Behebe Syntaxfehler zuerst, danach unbekannte 
 - [RMT Authoring Guide](./rmt-vnext-authoring.md)
 - [RMT Reference](./rmt-reference.md)
 - [RMT Language Server](./rmt-language-server.md)
+
+
+## RMTX in XTend 0.9.1
+
+Verwende für RMTX die semantische Projektprüfung. Classic-Reparaturen dürfen RMTX nicht an den Classic-Parser oder dessen Codeaktionen weiterreichen.
+
+[RMTX und gemischte Projekte](./rmtx-projects.md) · [RMTX Sprachreferenz](./rmtx-reference.md)

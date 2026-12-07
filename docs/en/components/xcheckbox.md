@@ -154,3 +154,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-checkbox` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `name`, `value`, `label`, `checked`, `disabled`, `required`, `indeterminate`, `density`, `busy`, `invalid` |
+| Properties | `checked`, `value`, `indeterminate` |
+| Events | `checkbox-changed`, `checkbox-invalid` |
+| Commands | `focus`, `validate`, `reset`, `checkValidity`, `reportValidity`, `toggle` |
+| Slots | `default`, `label`, `hint`, `error` |
+| Host capabilities | `component.command`, `component.validity`, `focus.request` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-checkbox" ref="view" attributes={{ label: 'Accept terms' }} properties={{ checked: false }} />
+```
+
+Controlled fields: `checked`, `value`. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

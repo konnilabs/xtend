@@ -72,3 +72,10 @@ Importiere ausschließlich einen Eintrag aus `package.json#exports` und lasse Ty
 - [XTend Builder Types](./xtend-builder-types.md)
 - [XTend Catalog Types](./xtend-catalog-types.md)
 - [XTend Vendor Types](./xtend-vendor-types.md)
+
+
+## RMTX in XTend 0.9.1
+
+Die RMTX-Authoringtypen beschreiben die geschlossenen Operatorprofile. Der Compiler prüft zusätzlich Ausdrucks- und Ownergrenzen; eine TypeScript-Typzusage ersetzt diese Laufzeitverträge nicht.
+
+[RMTX Sprachreferenz](./rmtx-reference.md) · [Native RMTX-Komponenten](./rmtx-native-components.md)

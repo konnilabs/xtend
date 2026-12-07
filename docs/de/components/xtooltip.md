@@ -122,3 +122,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-tooltip` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `for`, `placement`, `delay`, `label`, `open` |
+| Properties | `open` |
+| Events | `tooltip-opened`, `tooltip-closed` |
+| Commands | `show`, `hide`, `toggle`, `snapshot` |
+| Slots | `default`, `trigger` |
+| Hostfähigkeiten | `component.snapshot`, `focus.request`, `overlay.acquire` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-tooltip" ref="view" attributes={{ label: 'More information', placement: 'top' }} properties={{ open: false }} />
+```
+
+Kontrollierte Felder: `open`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

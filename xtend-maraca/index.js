@@ -7325,22 +7325,39 @@ function writeJson(filePath, value) {
   fs.writeFileSync(filePath, `${stableJson(value)}\n`);
 }
 
+function legacyBaselineFiles(entries, rootDir, parser) {
+  const roots = [rootDir, path.dirname(__dirname)].filter(Boolean).map(root => fs.realpathSync(root));
+  const queue = entries.map(entry => entry.absolutePath).filter(Boolean);
+  const visited = new Set();
+  while (queue.length) {
+    let file;
+    try { file = fs.realpathSync(queue.shift()); } catch (_) { continue; }
+    if (visited.has(file) || !roots.some(root => file === root || file.startsWith(root + path.sep)) || !fs.statSync(file).isFile()) continue;
+    visited.add(file);
+    if (!parser || !/\.m?js$/iu.test(file)) continue;
+    // Parse actual imports, not examples in comments or strings. These are bytes
+    // the manifest/ESM delivery path fetches, including shared pure definitions.
+    const source = parser.createSourceFile(file, fs.readFileSync(file, 'utf8'), parser.ScriptTarget.Latest, true, parser.ScriptKind.JS);
+    function visit(node) {
+      const specifier = (parser.isImportDeclaration(node) || parser.isExportDeclaration(node)) ? node.moduleSpecifier
+        : parser.isCallExpression(node) && node.expression.kind === parser.SyntaxKind.ImportKeyword && node.arguments.length === 1 ? node.arguments[0] : null;
+      if (specifier && parser.isStringLiteral(specifier) && specifier.text.startsWith('.')) {
+        queue.push(path.resolve(path.dirname(file), specifier.text.split(/[?#]/u)[0]));
+      }
+      parser.forEachChild(node, visit);
+    }
+    visit(source);
+  }
+  return visited;
+}
+
 function createMaracaSizeBudgetReport(input) {
   const plan = input.plan;
-  const selectedBytes = plan.components.selected.reduce((sum, entry) => {
-    try {
-      return sum + fs.statSync(entry.absolutePath).size;
-    } catch (_) {
-      return sum;
-    }
-  }, 0);
-  const stackBytes = (plan.stackModules || []).reduce((sum, entry) => {
-    try {
-      return sum + fs.statSync(entry.absolutePath).size;
-    } catch (_) {
-      return sum;
-    }
-  }, 0);
+  const parser = requireOptional('typescript', plan.rootDir);
+  const selectedFiles = legacyBaselineFiles(plan.components.selected, plan.rootDir, parser.available ? parser.module : null);
+  const stackFiles = legacyBaselineFiles(plan.stackModules || [], plan.rootDir, parser.available ? parser.module : null);
+  const selectedBytes = [...selectedFiles].reduce((sum, file) => sum + fs.statSync(file).size, 0);
+  const stackBytes = [...stackFiles].filter(file => !selectedFiles.has(file)).reduce((sum, file) => sum + fs.statSync(file).size, 0);
   let loaderBytes = 0;
   try {
     loaderBytes = fs.statSync(path.join(path.dirname(path.dirname(__filename)), 'xtend-loader.js')).size;

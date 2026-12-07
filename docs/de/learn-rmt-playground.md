@@ -1,6 +1,6 @@
 # RMT Playground
 
-Der RMT Playground kompiliert RMT-RMT Classic-Quelle direkt im Developer Center. Er nutzt `x-surface-manager` als Arbeitsfläche, `x-textarea` für die erste Editor-Version, Diagnose- und JSON-Ausgabeflächen sowie ein sicheres Preview-Ziel, das niemals rohes Compiler-HTML rendert.
+Der RMT Playground startet mit RMTX-Profil 8 und einer nativen CSR-Vorschau. Die Sprachauswahl bietet weiterhin RMT Classic; beide Editorstände bleiben während der Sitzung erhalten. Editor, Diagnosen, Core-JSON und Vorschau verwenden die gemeinsame XTend-Toolingpipeline.
 
 ## Ausprobieren
 
@@ -56,3 +56,12 @@ Schließe den Lernpfad mit [Nächste Schritte](./learn-rmt-next-steps.md) ab.
 Der Playground hält höchstens einen Compile-/Diagnose-Request gleichzeitig aktiv und merkt sich je Operation nur den neuesten wartenden Stand. Automatisches Kompilieren wartet 300 ms, Diagnose 160 ms; Run führt den neuesten Stand ohne weitere Debounce aus. Veraltete Antworten, Preset-Ladevorgänge und Preview-Boots dürfen keinen neueren Stand überschreiben. Beim Verlassen werden Fetch, Scheduler und Preview-Runtime freigegeben. Eine neue Vorschau bootet weiterhin vollständig; es gibt keinen Live-DOM-Patch.
 
 Das Backend ist standardmäßig `legacy`. Hosts können [Hydrangea JIT](./rmt-jit-hydrangea.md) explizit aktivieren, um Compile, Safe Preview und Maraca-Vorbereitung in einem Node-Prozess zu bündeln und verifizierte Framework-Artefakte wiederzuverwenden. Request-Koordination und Generationsschutz gelten unabhängig von diesem Backend-Schalter.
+
+
+## Native RMTX-Vorschau
+
+Die vier Presets zeigen Text, State/Action/Event, eine bedingte Ansicht und Komponenten mit typisierten Repeat-Keys. Ein Klick auf den Button liefert ein validiertes Event an eine Action; der Modelcommit aktualisiert die native Darstellung. Es wird kein aus dem Editor erzeugtes JavaScript ausgeführt.
+
+Die begrenzte Browserumgebung erlaubt native Container und `x-button`, `x-header`, `x-status`, `x-alert`, `x-progress` und `x-spinner`. Benötigte zusätzliche Hostdienste, weitere Komponenten, Frameworkprovider, Dateisystemimporte und Effects gehören in ein [lokales RMTX-Projekt](./rmtx-projects.md). Der Quelltext bleibt auf 64 KiB begrenzt; eine konservative Repeat-Prüfung begrenzt die native Vorschau auf 1000 Knoten.
+
+Compile- und Diagnoseanfragen enthalten Sprache und Profil. Native RMTX-Anfragen verwenden Antwortvertrag v2 und Tooling-Bridge v2; ältere Anfragen ohne Sprachangabe bleiben Classic v1. Hydrangea nutzt dieselbe RMTX-Projektpipeline. Sprach-, Preset- und Routenwechsel verwerfen alte Antworten und geben native Owner, Controller und Fabricressourcen frei. [RMTX Authoring](./rmtx-authoring.md) erklärt die Syntax.

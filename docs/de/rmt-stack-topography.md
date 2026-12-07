@@ -34,3 +34,10 @@ Im Scheduler-Modell läuft der RMT Kernel als orchestrierende Schicht neben best
 `tools/rmt-language/vnext-parser.js` liest die Source, `tools/rmt-language/vnext-compiler.js` erzeugt Core-Records und `xtendrmt/rmt-app-runtime.js` übergibt sie an explizite Host-Adapter. Diese drei Einstiegspunkte helfen bei der Zuordnung: Syntaxfehler gehören zum Parser, Referenzfehler zum Compiler und fehlende Browserdienste zum Adapter.
 
 [Maraca FastPass und Abort Boundary](./maraca-fastpass-abort-boundary.md) ergänzt explizite Shell-Priorität und Präsentationsepochen auf dieser Architektur. Der [Migrationsleitfaden](./rmt-kernel-0-8-migration.md) nennt die geänderten 0.8.0-Verträge.
+
+
+## RMTX in XTend 0.9.1
+
+Classic und RMTX sind zwei Frontends vor demselben geprüften Backend. Native Plattformrollen und XTensions bleiben hinter expliziten Hostports.
+
+[Native RMTX-Komponenten](./rmtx-native-components.md) · [RMTX Sprachreferenz](./rmtx-reference.md)

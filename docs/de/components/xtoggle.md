@@ -136,3 +136,25 @@ Die Komponente veröffentlicht `xtoggle-checked-<id>` und `xtoggle-state-<id>` i
 - [Komponenten entwickeln](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-toggle` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `name`, `value`, `label`, `density`, `checked`, `disabled`, `required`, `busy`, `invalid` |
+| Properties | `checked`, `value` |
+| Events | `toggle-changed`, `toggle-invalid` |
+| Commands | `focus`, `validate`, `reset`, `checkValidity`, `reportValidity`, `toggle` |
+| Slots | `default`, `label`, `hint`, `error` |
+| Hostfähigkeiten | `component.command`, `component.validity`, `focus.request` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-toggle" ref="view" attributes={{ label: 'Notifications' }} properties={{ checked: true }} />
+```
+
+Kontrollierte Felder: `checked`, `value`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

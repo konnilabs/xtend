@@ -153,3 +153,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-radio` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `name`, `value`, `label`, `checked`, `disabled`, `required`, `density`, `busy`, `invalid` |
+| Properties | `checked`, `value` |
+| Events | `radio-changed`, `radio-invalid` |
+| Commands | `focus`, `validate`, `reset`, `checkValidity`, `reportValidity`, `check` |
+| Slots | `default`, `label`, `hint`, `error` |
+| Hostfähigkeiten | `component.command`, `component.validity`, `focus.request` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-radio" ref="view" attributes={{ name: 'sort', label: 'Recent' }} properties={{ value: 'recent', checked: true }} />
+```
+
+Kontrollierte Felder: `checked`, `value`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

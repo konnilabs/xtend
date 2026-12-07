@@ -49,7 +49,7 @@
   "recordCounts": {
     "reference": 32,
     "recipes": 6,
-    "sources": 43
+    "sources": 44
   },
   "artifacts": {
     "rmt-ai-kit.compact.md": {
@@ -96,13 +96,13 @@
     },
     {
       "path": "docs/de/learn-rmt-next-steps.md",
-      "sha256": "992d8cf09434eb67753cc1383a1fd1afc2970daad50d0185c6f0b95857dbc117",
-      "bytes": 2028
+      "sha256": "44ac348a73d9ae31c8c9ebd80a3bf895cc7e58c0ebfea7158a1458e2c172d87c",
+      "bytes": 2024
     },
     {
       "path": "docs/de/learn-rmt-playground.md",
-      "sha256": "3204930df0b57c8c777d7eecc83172d4c5a93248c07139ce5d01492de7a85136",
-      "bytes": 3880
+      "sha256": "a920d9206e2ab6adf4d80b8ebbed7da647c84679c417de0f4f59c5f1fa8c6a0f",
+      "bytes": 5044
     },
     {
       "path": "docs/de/learn-rmt-scheduling-lanes.md",
@@ -121,8 +121,8 @@
     },
     {
       "path": "docs/de/learn-rmt-syntax-basics.md",
-      "sha256": "911d55f6c2cba4e6ece5aa53507dea13fad1e51c85f3f6c4cbd50bab0c0f4551",
-      "bytes": 3135
+      "sha256": "cbf2e6078023a83a6bbf9e7a7e99d9c4e3adb7b1dad340b014897d6dee026964",
+      "bytes": 3131
     },
     {
       "path": "docs/de/learn-rmt-templates-surfaces.md",
@@ -131,8 +131,13 @@
     },
     {
       "path": "docs/de/learn-rmt.md",
-      "sha256": "a9f3f5736e03676dcec68342db0b985f868ddd083ce1aca4048c6b96cd693519",
-      "bytes": 1831
+      "sha256": "c97d92dcd885fb6e0dca973aa2d451468a4d67076460564224c8ba8a01730f2b",
+      "bytes": 1827
+    },
+    {
+      "path": "docs/de/learn-rmtx.md",
+      "sha256": "702ff3ed32ca479da3d295feeebf26977ce6bd79fcdb5d5bae93f919b7c7a8e2",
+      "bytes": 1900
     },
     {
       "path": "docs/de/maraca-fastpass-abort-boundary.md",
@@ -141,23 +146,23 @@
     },
     {
       "path": "docs/de/release-0-9.md",
-      "sha256": "170d0819607b0f6ccf6c359daf00338d369d58a28a5ebca996d493a6a28ffd08",
-      "bytes": 4246
+      "sha256": "acb00a644db6d178deb9b0c424de3d78cd5281d0c1ad15a6740bb1b7b55cb934",
+      "bytes": 3855
     },
     {
       "path": "docs/de/rmt-app-platform-tooling.md",
-      "sha256": "c8cc09fef36784872540da07f5ddc8688bd039b01e61c269406c859e09b4cb8c",
-      "bytes": 3176
+      "sha256": "039a67449681eb06ecb122727bfbd666ab15688c7fcc67a41057f9c40b32f7e3",
+      "bytes": 3486
     },
     {
       "path": "docs/de/rmt-classic-contract.md",
-      "sha256": "4ce782b370d5c2453b43ab300a6e0311d15d881f6857f3773031f3c9d927c9eb",
-      "bytes": 5384
+      "sha256": "16f270926bd25d7f44a9677474c889421e8e747fbc002bfe5dc5011834ac7fbd",
+      "bytes": 2606
     },
     {
       "path": "docs/de/rmt-reference-actions-events.md",
-      "sha256": "be695d0b70efb7c37337f5c86036d59fdff92afeeec8a5de8910dc6f42999dff",
-      "bytes": 13977
+      "sha256": "8000b64af24b0308b68968c3557aef983c2f705939d24e7e266151e7be5ad84a",
+      "bytes": 13978
     },
     {
       "path": "docs/de/rmt-reference-conditions-expressions.md",
@@ -211,13 +216,13 @@
     },
     {
       "path": "docs/de/rmt-vnext-authoring.md",
-      "sha256": "5cd16fd84398b68db17d26d93d422cc75de8ce231bbd2ecee78d1f91cd50ce1b",
-      "bytes": 8238
+      "sha256": "388baaa362776b12d5e5a9cbe0182ee6ed8a46f9b602b057f1bab5e62f9a15e4",
+      "bytes": 8519
     },
     {
       "path": "docs/de/xtend-maraca-orchestration.md",
-      "sha256": "e1625f1e3cd5b22e3fcdc0afa81ff964b118c1d96610092d4fe1495f97fe870a",
-      "bytes": 10468
+      "sha256": "b73b95a7fe82d5664760eb4062bab4eab46191fd29ca5d70c78aefbcce8451ed",
+      "bytes": 10757
     },
     {
       "path": "docs/de/xtendrmt-app-dsl.md",
@@ -231,13 +236,13 @@
     },
     {
       "path": "docs/en/release-0-9.md",
-      "sha256": "bcee1af4fb68dc9c44aa401bcc6df8311e5b0b27d5237346f3b688c787ff8747",
-      "bytes": 3964
+      "sha256": "4650400f811e7d890362077063a498de1278c7f0cad16d3b06c1beb9f174d3a5",
+      "bytes": 3514
     },
     {
       "path": "docs/en/rmt-classic-contract.md",
-      "sha256": "57cdb3b1cd8eaad9484baca4eb2311fc873b6f3ed85f376636b7d85764ff2b8c",
-      "bytes": 5045
+      "sha256": "54804274da5f0011cceb384a616fcd124afd76248b1850097d707b7dbb750656",
+      "bytes": 2431
     },
     {
       "path": "tools/rmt-language/classic-compiler.d.ts",

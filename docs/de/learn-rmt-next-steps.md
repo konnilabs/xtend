@@ -1,6 +1,6 @@
 # RMT Nächste Schritte
 
-Du kennst jetzt den Kernfluss von RMT-RMT Classic: Templates definieren Grenzen, Surfaces definieren renderbare Einheiten, State und Selectors definieren Daten, Actions behandeln Nutzerabsicht, Ressourcen beschreiben Lifecycle-Besitz und Lanes drücken Scheduling-Priorität aus.
+Du kennst jetzt den Kernfluss von RMT Classic: Templates definieren Grenzen, Surfaces definieren renderbare Einheiten, State und Selectors definieren Daten, Actions behandeln Nutzerabsicht, Ressourcen beschreiben Lifecycle-Besitz und Lanes drücken Scheduling-Priorität aus.
 
 ## Wohin Danach
 

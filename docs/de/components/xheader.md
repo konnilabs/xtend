@@ -205,3 +205,25 @@ Der Menü-Trigger ist ein Icon Control mit `part="trigger-icon control icon"`. O
   --xtend-nav-disabled-opacity: 0.44;
 }
 ```
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-header` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `src`, `logo-size`, `title`, `brand-collapse`, `menu-mode`, `menu-placement`, `menu-breakpoint`, `menu-width`, `menu-max-height`, `menu-align`, `sticky`, `shadow`, `menu-modal`, `menu-open` |
+| Properties | `title` |
+| Events | `header-ready`, `header-layout-changed`, `header-brand-visibility-changed`, `menu-before-open`, `menu-before-close`, `menu-opened`, `menu-closed`, `menu-mode-changed`, `menu-placement-changed`, `logo-loaded` |
+| Commands | `toggleMenu`, `snapshot`, `isMenuOpen` |
+| Slots | `actions`, `logo`, `nav`, `search`, `title`, `utility` |
+| Hostfähigkeiten | `component.snapshot`, `overlay.acquire`, `resource.image`, `focus.request` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-header" ref="view" properties={{ title: 'Catalog' }} />
+```
+
+Kontrollierte Felder: `menu-open`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

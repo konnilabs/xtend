@@ -117,3 +117,25 @@ Kehrt der Fokus nicht zurück, entferne das Trigger-Element nicht, solange die K
 - [Komponenten-Entwicklung](../components.md)
 - [A11y Keyboard Smokes](../a11y-keyboard-smokes.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-keymap` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `title`, `locale`, `platform`, `open` |
+| Properties | `entries` |
+| Events | `xkeymap-close`, `keydown`, `click`, `xkeymap-open` |
+| Commands | `open`, `close`, `isOpen` |
+| Slots | — |
+| Hostfähigkeiten | `component.snapshot`, `keyboard.scoped`, `overlay.acquire`, `focus.request` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-keymap" ref="view" attributes={{ title: 'Shortcuts' }} properties={{ entries: [{ id: 'save', label: 'Save', sequence: ['Control', 's'] }] }} />
+```
+
+Kontrollierte Felder: `open`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

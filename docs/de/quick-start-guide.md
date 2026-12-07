@@ -80,3 +80,10 @@ node xtend-builder/bin/xt serve --root .xtend-build/maraca/fastpass
 ```
 
 [FastPass](./maraca-fastpass-abort-boundary.md) priorisiert Shell-Aktionen. Für serverseitige Seiten, Formulare und persistente Layouts nutze die [Node-/Laravel-Seitenlaufzeit](./ssr-pages.md). Beim Upgrade zuerst die [0.8-Migration](./rmt-kernel-0-8-migration.md) prüfen und vorhandene Bundles neu bauen.
+
+
+## RMTX in XTend 0.9.1
+
+Neue deklarative Anwendungen können direkt mit dem RMTX-Scaffold und Sourceprofil 8 beginnen. Die HTML-/ESM-Beispiele dieser Seite bleiben eigenständige Wege.
+
+[RMTX Quick Start](./rmtx-quick-start.md) · [RMT Playground](./learn-rmt-playground.md)

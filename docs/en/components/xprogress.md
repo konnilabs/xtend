@@ -118,3 +118,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-progress` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `value`, `max`, `label`, `status`, `indeterminate`, `busy` |
+| Properties | `value` |
+| Events | `progress-changed`, `progress-complete` |
+| Commands | `snapshot`, `setProgress`, `complete`, `reset` |
+| Slots | `default`, `label` |
+| Host capabilities | `component.command`, `component.snapshot` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-progress" ref="view" attributes={{ max: '100', label: 'Upload' }} properties={{ value: 25 }} />
+```
+
+Controlled fields: `value`. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

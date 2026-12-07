@@ -177,3 +177,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
   --xtend-nav-disabled-opacity: 0.44;
 }
 ```
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-link` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `href`, `target`, `rel`, `navigation`, `download`, `active`, `disabled` |
+| Properties | `state` |
+| Events | `before-navigate`, `after-navigate` |
+| Commands | `focus` |
+| Slots | `default` |
+| Hostfähigkeiten | `file.download`, `focus.request`, `navigation.request` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-link" ref="view" attributes={{ href: '/catalog', navigation: 'router' }} />
+```
+
+Kontrollierte Felder: `active`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

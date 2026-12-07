@@ -128,3 +128,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-modal` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `title`, `content`, `open`, `overlay` |
+| Properties | `actions` |
+| Events | `modal-opened`, `modal-closed`, `modal-action`, `modal-link-requested` |
+| Commands | `open`, `close`, `snapshot` |
+| Slots | `default`, `actions` |
+| Host capabilities | `component.snapshot`, `overlay.acquire`, `resource.image` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-modal" ref="view" attributes={{ title: 'Confirm', open: false }} properties={{ actions: [{ label: 'Cancel', action: 'cancel', close: true }] }} />
+```
+
+Controlled fields: `open`. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

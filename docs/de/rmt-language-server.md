@@ -119,3 +119,10 @@ sind zunächst Beobachtungen und keine neuen Zeitlimits für Gates.
 - [RMT Authoring Guide](./rmt-vnext-authoring.md)
 - [RMT Reference](./rmt-reference.md)
 - [RMT Linter](./rmt-linter.md)
+
+
+## RMTX in XTend 0.9.1
+
+Der Language Server erkennt `.rmtx` und berücksichtigt ungespeicherte Imports. Typfehler, Rename und Navigation werden auf echte Quelldateien zurückgeführt, nicht auf virtuelle TSX-Helfer.
+
+[RMTX und gemischte Projekte](./rmtx-projects.md) · [XTend MCP 0.2.1](./xtend-mcp.md)

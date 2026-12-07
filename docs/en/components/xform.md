@@ -146,3 +146,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-form` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `density`, `busy`, `invalid`, `disabled` |
+| Properties | — |
+| Events | `submit`, `invalid`, `reset` |
+| Commands | `submit`, `reset`, `validate`, `getFormData` |
+| Slots | `default` |
+| Host capabilities | `component.snapshot`, `component.validity`, `form.reset`, `form.submit`, `file.read` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-form" ref="view" attributes={{ density: 'compact', busy: false }} />
+```
+
+Controlled fields: —. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

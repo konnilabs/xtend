@@ -226,3 +226,25 @@ Der Router fokussiert nach dem Rendern das Outlet und emittiert `route-announced
   --xtend-nav-disabled-opacity: 0.44;
 }
 ```
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-router` hat im verwalteten Katalog die Rolle **platform**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | — |
+| Properties | `routes` |
+| Events | `route-changed` |
+| Commands | `navigate`, `canNavigate` |
+| Slots | `default`, `prerendered-route` |
+| Hostfähigkeiten | `router.bind`, `router.navigate`, `router.read` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-router" ref="view" properties={{ routes: [{ path: '/catalog', id: 'catalog', title: 'Catalog' }] }} />
+```
+
+Kontrollierte Felder: `routes`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).
