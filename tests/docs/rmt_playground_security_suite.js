@@ -255,6 +255,25 @@ function runRmtPlaygroundSecuritySuite(options = {}) {
   context.assert(invalidPayload.ok === false, 'Invalid RMT source returns diagnostics');
   context.assert(!/workpackage|WP-/iu.test(invalidResult.stdout || ''), 'Compiler diagnostics are stripped of internal fields');
 
+  const nativeSource = readText('docs/examples/rmtx/action.rmtx', rootDir);
+  const nativeRequest = { source: nativeSource, sourceSyntax: 'rmtx', rmtxSyntaxVersion: '8.0.0' };
+  const nativePayload = parseEndpointJson(runPlaygroundEndpoint(rootDir, 'POST', JSON.stringify(nativeRequest)));
+  context.assert(nativePayload.ok === true && nativePayload.schema === 'xtend.docs.rmt-playground.compile-response.v2', 'PHP accepts explicit RMTX through response v2');
+  context.assert(nativePayload.nativePreview?.ok === true && nativePayload.nativePreview.plan?.schema === 'xtend.maraca.build-plan.v12', 'PHP returns an executable native plan rather than a Classic descriptor preview');
+  const nativeButtonMetadata = nativePayload.nativePreview?.plan?.orchestration?.artifact?.render?.nativeView?.components?.find(component => component.tag === 'x-button');
+  context.assert(nativeButtonMetadata?.commands?.focus?.args?.fields && !Array.isArray(nativeButtonMetadata.commands.focus.args.fields), 'PHP preserves empty object types in native component metadata');
+  const nativeJit = parseEndpointJson(runPlaygroundEndpoint(rootDir, 'POST', JSON.stringify(nativeRequest), null, 'compile', { XTEND_RMT_JIT_MODE: 'hydrangea' }));
+  context.assert(nativeJit.ok === true && nativeJit.coreJson === nativePayload.coreJson && nativeJit.nativePreview?.ok === true, 'PHP Hydrangea preserves native RMTX compilation and preview parity');
+  const unsupported = parseEndpointJson(runPlaygroundEndpoint(rootDir, 'POST', JSON.stringify({ ...nativeRequest, rmtxSyntaxVersion: '7.0.0' })));
+  context.assert(unsupported.status === 'unsupported_profile', 'PHP refuses unsupported playground profiles explicitly');
+  const blockedNative = parseEndpointJson(runPlaygroundEndpoint(rootDir, 'POST', JSON.stringify({ ...nativeRequest, source: nativeSource.replace('x-button', 'x-player') })));
+  context.assert(blockedNative.status === 'blocked' && blockedNative.coreJson === null, 'Native host capabilities cannot fall back to an unrestricted component');
+  const nativeBroken = parseEndpointJson(runPlaygroundEndpoint(rootDir, 'POST', JSON.stringify({ ...nativeRequest, source: '// 😀\r\n' + nativeSource.replace('model.message', 'model.missing') }), null, 'diagnostics'));
+  context.assert(nativeBroken.diagnostics.some(item => item.range && item.filePath === 'docs/rmt-playground-source.rmtx' && item.uri === 'xtend-playground:///docs/rmt-playground-source.rmtx'), 'Native semantic errors preserve original source ranges and a portable URI');
+  context.assert(!JSON.stringify(nativeBroken).includes(rootDir), 'Native diagnostics do not disclose the physical server root');
+  const unicodePolicy = parseEndpointJson(runPlaygroundEndpoint(rootDir, 'POST', JSON.stringify({ source: '// 😀 <script>' })));
+  context.assert(unicodePolicy.diagnostics?.[0]?.range?.start?.character === 6, 'PHP policy ranges use UTF-16 columns without requiring mbstring');
+
   context.assert(packageManifest.scripts['test:rmt-playground-security'] === 'node scripts/run_xtend_tests.js rmt-playground-security', 'package exposes rmt-playground-security script');
   context.assert(packageManifest.xtend && packageManifest.xtend.rmtPlaygroundSecurity && packageManifest.xtend.rmtPlaygroundSecurity.schema === RMT_PLAYGROUND_SECURITY_SCHEMA, 'package metadata records RMT playground security schema');
   context.assert(runner.hasSuite("rmt-playground-security"), 'test runner exposes rmt-playground-security suite');

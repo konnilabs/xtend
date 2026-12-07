@@ -3,7 +3,9 @@
   const LANGUAGE_ALIASES = Object.freeze({
     rmt: 'rmt',
     'rmt-vnext': 'rmt',
-    xtendrmt: 'rmt'
+    xtendrmt: 'rmt',
+    rmtx: 'rmtx',
+    'rmtx-fragment': 'rmtx'
   });
 
   function escapeHtml(value) {
@@ -87,7 +89,35 @@
     prism.languages.rmt = grammar;
     prism.languages['rmt-vnext'] = grammar;
     prism.languages.xtendrmt = grammar;
+    if (prism.languages.tsx) prism.languages.rmtx = prism.languages.rmtx || createRmtxGrammar(prism);
     return true;
+  }
+
+  function createRmtxGrammar(prism) {
+    // Keep TSX's string/comment/expression boundaries. Only tag names acquire
+    // RMTX scopes; text that happens to contain RMT.Foo is never an operator.
+    const grammar = prism.languages.extend('tsx', {});
+    const tag = grammar.tag;
+    if (tag && tag.inside && tag.inside.tag) {
+      // TSX's leading context consumes a character from the previous token,
+      // which misses adjacent qualified tags (<RMT.A><RMT.B/>). RMTX has no
+      // TypeScript generics to disambiguate here.
+      const prefix = '(^|[^\\w$]|(?=<\\/))';
+      if (tag.pattern.source.startsWith(prefix)) {
+        tag.pattern = new RegExp(tag.pattern.source.slice(prefix.length), tag.pattern.flags);
+        tag.lookbehind = false;
+      }
+      tag.inside.tag = {
+        ...tag.inside.tag,
+        inside: {
+          punctuation: /^<\/?/,
+          'rmtx-namespace': { pattern: /\bRMT(?=\.)/, alias: 'namespace' },
+          'rmtx-operator': { pattern: /(\.)[A-Za-z_$][\w$]*/, lookbehind: true, alias: 'class-name' },
+          ...tag.inside.tag.inside
+        }
+      };
+    }
+    return grammar;
   }
 
   function createHighlighter(prism) {
@@ -121,6 +151,7 @@
     aliases: Object.keys(LANGUAGE_ALIASES),
     normalizeLanguage,
     createRmtGrammar,
+    createRmtxGrammar,
     register,
     createHighlighter
   };

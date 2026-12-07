@@ -1,8 +1,17 @@
-# Changelog – XTend 0.9.0 in preparation
+# Changelog – XTend 0.9.1
 
-RMTX and XTensions 2.0 are required for 0.9.0. The [release plan](./release-0-9.md) records the outstanding acceptance work. The shared [RMT Classic compiler contract](./rmt-classic-contract.md) and Classic rebranding are implemented foundations. The two features remain in implementation preparation.
+This page describes the implemented 0.9.1 source. Publication and release qualification bound to the final candidate are verified separately.
 
-This page describes the 0.8.0 codebase and its migrations. A package version alone does not establish publication; manifests, exports and build artifacts identify the delivered revision.
+## Changes in 0.9.1 and 0.9
+
+| Area | Behavior and migration |
+| --- | --- |
+| RMTX | Declarative TSX grammar in `.rmtx`, closed source profiles 1–8, native views and managed components. New projects explicitly select profile 8; the raw compiler retains profile 1 as its default. [Introduction](./learn-rmtx.md) |
+| XTensions 2.0 | RMT Model owns controlled state; providers receive props and send validated intents to Actions. Stable typed keys, URL/history, Kernel/Fabric and cleanup are part of the contract. [Authoring](./xtensions-authoring-guide.md) |
+| SSR and resume | Native content and React/Vue support synchronous Node SSR with restore before adoption and intent replay. Portable PHP pages remain a separate path. [SSR and resume](./rmtx-ssr-resume.md) |
+| Security in 0.9.1 | Validation of DOM descriptors and styles, canonical file paths, provider and toolchain sources; bounded remote, shard, model and repeat data. MCP 0.2.1 no longer logs configured tokens. [Security boundaries](./xtensions-security-checklist.md) |
+| Motion policy | The optional shared policy connects AnimationEngine, Maraca and Page Client. `full`, `auto` and `reduced` respect the system preference. [Motion policy](./rmt-animation-engine.md) |
+| RMT Classic | `.rmt`, existing URLs and technical `vnext-*` exports remain compatible. Classic Compiler API 4.9.0 and compatible vNext API 1.10.0 share the validated backend contract. [Compiler contract](./rmt-classic-contract.md) |
 
 ## XTend 0.9.0 – renderer and resume contracts
 
@@ -24,7 +33,7 @@ Renderer v2 treats strings in `attributes`/`attrs` as literals, even when model 
 | Docs shell | After a language switch, search and navigation use the same updated locale service. The shared FastPass validator remains compatible with the older Docs bridge host. [DEV Surface](./xtend-dev-surface.md) |
 | Tooling and Nightly | A shared test catalog, verified runner capabilities and run-bound artifacts keep local and CI evidence traceable. [Release Verification](./release-verification.md) |
 
-## Migration and defaults
+## Migration and defaults introduced in 0.8.0 (historical)
 
 0.8.0 is a breaking release under the pre-1.0 policy. New kernel jobs use `user-blocking`, `visible`, `transition`, `idle`, `background` or `diagnostics`. `inline` and `runInline` no longer bypass the queue. Product Surface and prewarm are explicit opt-ins; ESM imports do not boot a runtime. Fabric supplies work intents and backpressure without owning a second scheduler queue.
 

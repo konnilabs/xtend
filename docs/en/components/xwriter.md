@@ -114,3 +114,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-writer` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | — |
+| Properties | `value` |
+| Events | `writer:change`, `writer:save`, `writer:error`, `writer:autosave`, `writer:export`, `writer:link-requested` |
+| Commands | `focus`, `reset`, `save`, `exportHTML`, `exportMarkdown`, `getHTML`, `getText`, `getMarkdown` |
+| Slots | — |
+| Host capabilities | `component.command`, `component.snapshot`, `focus.request`, `html.sanitize`, `writer.export`, `writer.markdown`, `writer.save`, `writer.storage`, `resource.image` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-writer" ref="view" properties={{ value: 'Draft text' }} />
+```
+
+Controlled fields: `value`. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

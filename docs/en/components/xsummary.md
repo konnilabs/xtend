@@ -111,3 +111,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-summary` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `type`, `open` |
+| Properties | — |
+| Events | `open`, `close` |
+| Commands | `snapshot`, `open`, `close`, `toggle` |
+| Slots | `default`, `title` |
+| Host capabilities | `component.command`, `component.snapshot` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-summary" ref="view" attributes={{ open: false }} />
+```
+
+Controlled fields: `open`. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

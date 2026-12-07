@@ -111,3 +111,10 @@ Use this page together with [XTend Maraca](./xtend-maraca.md), [RMT Authoring Gu
 `subscribeEvents()` delivers immutable lifecycle events directly. `subscribe()` remains a full-snapshot subscription; `snapshot()` synchronously returns the current complete state. Without full-snapshot subscribers, no automatic full snapshots are generated. The existence of the DEV API alone does not activate this cost. `window.XTendMaraca.orchestration` remains an alias of the same browser facade.
 
 Managed surfaces receive an Abort Boundary automatically. Worker, hydration and chart adapters must check their token after asynchronous responses and immediately before committing. Business imports retain their own owner. See [Maraca FastPass and Abort Boundary](./maraca-fastpass-abort-boundary.md) for contracts, integration examples and limitations.
+
+
+## RMTX in XTend 0.9.1
+
+RMTX declares native lifecycle operations in lanes. Resource ownership remains explicit: Kernel and Fabric execute the same bound jobs and cancellation paths.
+
+[RMTX Authoring Guide](./rmtx-authoring.md) · [RMTX SSR and resume](./rmtx-ssr-resume.md)

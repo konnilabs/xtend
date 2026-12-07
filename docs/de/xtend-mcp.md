@@ -1,4 +1,4 @@
-# XTend MCP 0.1
+# XTend MCP 0.2.1
 
 XTend MCP macht die kanonische XTend-Dokumentation, das kuratierte RMT AI Developer Kit und die deterministischen RMT-Werkzeuge über das Model Context Protocol verfügbar. Der Server ist eine Zugriffsschicht, keine neue Wahrheitsquelle.
 
@@ -13,7 +13,7 @@ Der deterministische Knowledge-Build übernimmt vollständige Markdown-Dateien e
 
 Bei geänderten Eingaben wird vor dem MCP-Knowledge-Build zuerst das kanonische RMT AI Developer Kit neu exportiert. Der Builder prüft seine Artefakte und alle deklarierten Quellhashes. Veraltete Provenienz wird abgewiesen; ein fehlgeschlagener Build erhält das bisherige Bundle. `check:knowledge` verändert keine Quellen.
 
-Für RMT-Authoring-Konventionen und die zugrunde liegende Sprachgrenze folgt der [RMT-RMT Classic-Authoring-Guide](rmt-vnext-authoring.md).
+Für RMT-Authoring-Konventionen und die zugrunde liegende Sprachgrenze folgt der [RMT Classic-Authoring-Guide](rmt-vnext-authoring.md).
 
 ## Installation und stdio
 
@@ -86,3 +86,8 @@ Jeder Tool-Aufruf hat ein festes Gesamtbudget von **256 Objektschlüsseln und Ar
 HTTP-POST-Bodies sind auf **4 MiB (4.194.304 UTF-8-Bytes)** begrenzt, einschließlich des gesamten JSON-RPC-Umschlags, Leerraums und JSON-Escapings. Größere Bodies erhalten HTTP 413, mit Content-Length ebenso wie beim Streaming. Host-, Origin- und Bearer-Token-Prüfungen erfolgen vor dem Lesen des Bodys durch das SDK. Die Byte-Grenze ist unabhängig von der Inline-Quelltextgrenze von 2.000.000 JavaScript-String-Codeeinheiten: Mehrbytezeichen oder escapte Zeichen können das Quelltextschema erfüllen und dennoch die HTTP-Grenze überschreiten. Für große Quellen kann ein Workspace-relativer `path` unter den bestehenden Workspace- und Dateischutzregeln verwendet werden. Für stdio gilt das Gesamtbudget der Tool-Argumente, aber nicht diese HTTP-Body-Grenze.
 
 Das Upgrade auf Server-SDK 2.3.0 allein aktiviert dessen optionale Eingabeschutzfunktion nicht. XTend setzt ausdrücklich `maxToolInputElements: 256` und `maxRequestBodySize: 4194304` gegen das in [GHSA-46jr-4wx8-v453](https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-46jr-4wx8-v453) beschriebene Speicherallokationsrisiko bei der Validierung. Diese Grenzen garantieren keinen Schutz gegen jede Form der Speichererschöpfung und ändern weder Authentifizierung noch Workspace-Schreibrechte oder Netzwerkfreigaben.
+
+
+## RMTX und Projekttooling in 0.9.1
+
+Die Projekttools unterstützen `.rmt` und `.rmtx` mit Sourceprofil 8, gemischten Importgraphen und semantischen Diagnosen. Nutze die v2-Ergebnisse für Projektquellen; Dateibereiche zeigen auf die ursprünglichen Quellen. RMTX wird nicht durch Classic-Reparaturen verändert. Konfigurierte Zugangstokens werden nicht protokolliert. [RMTX-Projekte](./rmtx-projects.md) beschreibt dieselben CLI- und Compilergrenzen.

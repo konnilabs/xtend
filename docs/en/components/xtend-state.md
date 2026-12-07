@@ -79,3 +79,21 @@ If `xtendState` is unavailable, verify the package subpath or the `xtend-state` 
 - [0.7 state migration](../migration-0-7-state.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`xtend-state` has the **service** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | — |
+| Properties | — |
+| Events | — |
+| Commands | — |
+| Slots | — |
+| Host capabilities | `state.read`, `state.write`, `state.subscribe` |
+
+Inject this service role through `createManagedNativeServices({ root, owner, ports, signal })` from `components/native-services.js`. It grants no DOM permissions. Use the bound service port and release it with its owner.
+
+Controlled fields: —. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

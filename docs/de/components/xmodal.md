@@ -128,3 +128,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-modal` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `title`, `content`, `open`, `overlay` |
+| Properties | `actions` |
+| Events | `modal-opened`, `modal-closed`, `modal-action`, `modal-link-requested` |
+| Commands | `open`, `close`, `snapshot` |
+| Slots | `default`, `actions` |
+| Hostfähigkeiten | `component.snapshot`, `overlay.acquire`, `resource.image` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-modal" ref="view" attributes={{ title: 'Confirm', open: false }} properties={{ actions: [{ label: 'Cancel', action: 'cancel', close: true }] }} />
+```
+
+Kontrollierte Felder: `open`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

@@ -1,6 +1,6 @@
 # RMT Syntax-Grundlagen
 
-Diese Seite zeigt die Grundform einer gültigen RMT-RMT Classic-Quelldatei. Vorwissen zu HTML und JavaScript reicht für den Einstieg aus.
+Diese Seite zeigt die Grundform einer gültigen RMT Classic-Quelldatei. Vorwissen zu HTML und JavaScript reicht für den Einstieg aus.
 
 ## Dokumentform
 

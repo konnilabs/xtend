@@ -68,3 +68,20 @@ Bei fehlendem Cleanup ergänzt du Ownership im Adapter. Die Shell kann keine Lis
 - [XTensions Migration und Coexistence](./xtensions-migration-coexistence-guide.md)
 - [Manifest Import Policy](./manifest-import-policy.md)
 - [Supply Chain Checks](./supply-chain-gates.md)
+
+
+## XTensions 2.0: kontrollierter State und Provider
+
+In XTend 0.9.1 besitzt RMT Model den kontrollierten fachlichen Zustand. Ein Provider erhält DTO-Props und sendet validierte Intents an deklarierte Actions zurück. Privater Frameworkzustand darf ausschließlich lokale UI-Aufgaben behalten. Die Zahl `1` und der String `"1"` sind unterschiedliche Instanzkeys; Repeat-, Owner- und Generationgrenzen bleiben auch bei verzögerten Antworten erhalten.
+
+`RMT.XTension` benennt den Provider, seine owning Surface, Lane, Props und Intentzuordnung. `rmtx.providers.json` verwendet `xtend.maraca.rmtx-providers.v1`; der Build prüft Modul, Export, Interface, transitive Quellen und gemeinsame exakte Peers. Normales Provider-TSX ist ausführbarer Providercode und kein deklaratives RMTX-Modul. Die [Projektanleitung](./rmtx-projects.md) zeigt den regulären CLI-Pfad.
+
+## URL, Scheduling und Cleanup
+
+URL-/History-Restore darf nur ausdrücklich freigegebene Modelpfade verändern. Validierte Intents laufen als Business-Actions über den Modelbesitzer. Kernel und Fabric planen die tatsächlich zugelassenen Operationen; ein Adapter verspricht keine allgemeine Präemption des privaten Framework-Schedulers. Suspend, Cancellation und Unmount widerrufen Besitzerrechte und räumen Fetches, Listener, Timer und Renderloops auf.
+
+## Migration, SSR und Grenzen
+
+Überführe gemeinsam benötigten Zustand zuerst in deklarierte Model-Slices. Ersetze danach direkte Frameworkkommunikation durch Props und typisierte Intents und prüfe fehlende Peers, falsche Keys, veraltete Antworten und Cleanup. React/Vue und native Inhalte unterstützen den getrennten synchronen Node-SSR-Pfad mit Restore vor Adoption und Replay. [SSR und Resume](./rmtx-ssr-resume.md) beschreibt Signatur, Fallback und Identität. Daraus folgt keine entsprechende SSR-Freigabe für Angular, OpenUI5 oder Three.js.
+
+Verwende [RMTX Authoring](./rmtx-authoring.md) für vollständige native Beispiele. Die bestehenden HostController-Verträge bleiben für ihre dokumentierten Integrationen gültig; sie ersetzen nicht den kontrollierten State-/Providervertrag von XTensions 2.0.

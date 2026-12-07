@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/utils/rmtx-playground.php";
 // XTend Docs SPA – index.php
 // Loads all .md files, parses them with Parsedown, and provides SPA routing with slugs.
 // This project uses parsedown for markdown parsing. See license at https://github.com/erusev/parsedown/blob/master/LICENSE.txt
@@ -1659,7 +1660,7 @@ function docsBuildDocsRootShellDescriptor($allPagesMeta, $localizedAllPagesMeta,
                 'font-color-dark' => 'var(--docs-hero-text-dark)',
                 'overlay-light' => 'rgba(255, 255, 255, 0.16)',
                 'overlay-dark' => 'rgba(0, 0, 0, 0.28)',
-                'align' => 'block',
+                'align' => 'start',
                 'overlay' => true,
                 'animate' => true,
                 'vertical-align' => 'top',
@@ -1944,7 +1945,8 @@ function docsRmtPlaygroundRangeForOffset($source, $offset) {
     $prefix = substr((string) $source, 0, $offset);
     $lines = preg_split('/\\R/', $prefix);
     $line = max(0, count($lines) - 1);
-    $character = strlen((string) end($lines));
+    $lastLine = (string) end($lines);
+    $character = preg_match_all('/./us', $lastLine) + preg_match_all('/[\x{10000}-\x{10FFFF}]/u', $lastLine);
     return [
         'start' => ['line' => $line, 'character' => $character],
         'end' => ['line' => $line, 'character' => $character + 1]
@@ -1978,6 +1980,9 @@ function docsRmtPlaygroundNormalizeDiagnostics($diagnostics) {
         ];
         if (isset($diagnostic['range']) && is_array($diagnostic['range'])) {
             $entry['range'] = $diagnostic['range'];
+        }
+        foreach (['filePath', 'uri'] as $field) {
+            if (isset($diagnostic[$field])) $entry[$field] = $diagnostic[$field];
         }
         $normalized[] = $entry;
     }
@@ -2236,6 +2241,7 @@ function docsRmtPlaygroundHandleDiagnostics($repoRoot, $bridgePath) {
             'diagnostics' => [docsRmtPlaygroundDiagnostic('docs.rmt.playground.source_too_large', 'The playground source is larger than 64 KB.', $source)]
         ], 413);
     }
+    docsRmtxPlaygroundHandle($decoded, $repoRoot, 'language-diagnostics');
     $slot = docsRmtPlaygroundAcquireConcurrencySlot('diagnostics', $schema);
     $bridge = docsCreateRmtLspBridge($bridgePath, $repoRoot);
     $result = $bridge($source, [
@@ -2273,7 +2279,11 @@ function docsRmtPlaygroundHandlePreset($repoRoot) {
         ], 405);
     }
     $presets = [
-        'customer-service-kernel' => 'tools/rmt-language/fixtures/kernel-orchestration-contract.rmt'
+        'customer-service-kernel' => 'tools/rmt-language/fixtures/kernel-orchestration-contract.rmt',
+        'rmtx-text' => 'docs/examples/rmtx/text.rmtx',
+        'rmtx-action' => 'docs/examples/rmtx/action.rmtx',
+        'rmtx-conditional' => 'docs/examples/rmtx/conditional.rmtx',
+        'rmtx-keyed' => 'docs/examples/rmtx/keyed.rmtx'
     ];
     $name = strtolower(trim((string) ($_GET['name'] ?? '')));
     if (!isset($presets[$name])) {
@@ -2465,6 +2475,7 @@ function docsRmtPlaygroundHandleCompile($repoRoot, $bridgePath, $maracaBridgePat
             'diagnostics' => [docsRmtPlaygroundDiagnostic('docs.rmt.playground.source_too_large', 'The playground source is larger than 64 KB.', $source)]
         ], 413);
     }
+    docsRmtxPlaygroundHandle($decoded, $repoRoot, 'compile');
     $policyDiagnostics = docsRmtPlaygroundPolicyDiagnostics($source);
     if (!empty($policyDiagnostics)) {
         $response = [
@@ -3598,6 +3609,7 @@ header('Vary: Accept');
           --text-color: #1f2937;
           --muted-text-color: #5f6f82;
           --primary-color: #0e4e81;
+          --docs-action-text: #ffffff;
           --focus-color: #0e7cc1;
           --border-color: rgba(15, 23, 42, 0.14);
           --xtend-surface: #ffffff;
@@ -3669,6 +3681,7 @@ header('Vary: Accept');
           --text-color: #f4f4f5;
           --muted-text-color: #a1a1aa;
           --primary-color: #8fd3ff;
+          --docs-action-text: #052235;
           --focus-color: #c7ecff;
           --border-color: rgba(255, 255, 255, 0.13);
           --xtend-surface: #0b0b0d;

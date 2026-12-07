@@ -120,3 +120,21 @@ Komponentenbindung kann automatisch über `applyLabels(root)` oder gezielt über
 - [Public Component Types](../public-component-types.md)
 - [XTend State](./xtend-state.md)
 - [x-router](./xrouter.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`xtend-i18n` hat im verwalteten Katalog die Rolle **service**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | — |
+| Properties | — |
+| Events | — |
+| Commands | — |
+| Slots | — |
+| Hostfähigkeiten | `i18n.read`, `i18n.locale`, `i18n.labels` |
+
+Die Dienstrolle wird durch `createManagedNativeServices({ root, owner, ports, signal })` aus `components/native-services.js` injiziert. Sie erteilt keine DOM-Rechte. Verwende den gebundenen Serviceport und gib ihn mit dem Owner frei.
+
+Kontrollierte Felder: —. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

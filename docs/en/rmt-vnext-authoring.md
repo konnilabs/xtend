@@ -107,7 +107,7 @@ Continue with the [AnimationEngine guide](./rmt-animation-engine.md) for a focus
 
 The AST entrypoint preserves its Core-only success result. On rejection it throws a `RmtAstCompilationError` with `code: rmt.vnext.ast.compilation_failed`, `phase` and `diagnostics`, instead of returning an invalid Core as a successful result. Pass the successful parser result's source model as `options.sourceModel` to preserve file, URI and diagnostic context. Without a source model, `filePath` and `uri` may be supplied; AST ranges remain part of the input contract.
 
-The shared boundary checks the AST version, document root, top-level declarations and data-only tree representation. It does not replace frontend syntax validation or the complete schema still to be defined for other frontends. This change does not define an RMTX frontend or its syntax-neutral representation.
+The shared boundary checks the AST version, document root, top-level declarations and data-only tree representation. It does not replace frontend syntax validation or the complete schema still to be defined for other frontends. RMTX now uses this validated backend through its own closed source profiles; see [RMTX reference](./rmtx-reference.md).
 
 ### Unique Core identities
 
@@ -116,3 +116,10 @@ Source names remain case-sensitive; the existing Core ID normalization includes 
 ### Complete compiler diagnostics
 
 Read the compiler result's `diagnostics` for parser, applicable semantic, compiler and all orchestration-plan messages. `compilerDiagnostics` includes lowering, AppService and all plan diagnostics; nested plan channels remain available. Plan messages carry `stage: orchestration`, their `plan` and source-map context where available. Identical messages are deduplicated; different fields or locations remain distinct. Warnings preserve a successful compile, while errors set `ok: false` and reject the AST entrypoint with the same diagnostic set.
+
+
+## RMTX in XTend 0.9.1
+
+This guide remains the Classic path for `.rmt`. RMTX has its own declarative TSX grammar and uses the shared semantic backend contract.
+
+[Learn RMTX](./learn-rmtx.md) · [RMT Classic compiler contract](./rmt-classic-contract.md)

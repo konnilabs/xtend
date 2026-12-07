@@ -39,3 +39,10 @@ Lint source before compiling. Resolve syntax errors first, then unknown referenc
 - [RMT Authoring Guide](./rmt-vnext-authoring.md)
 - [RMT Reference](./rmt-reference.md)
 - [RMT Language Server](./rmt-language-server.md)
+
+
+## RMTX in XTend 0.9.1
+
+Use semantic project checking for RMTX. Classic repairs must not send RMTX through the Classic parser or its code actions.
+
+[RMTX and mixed projects](./rmtx-projects.md) · [RMTX language reference](./rmtx-reference.md)

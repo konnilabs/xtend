@@ -1,0 +1,26 @@
+import { RMT, model, input } from '@ccslabs/xtend/rmt-language/rmtx';
+export default <RMT.Program id="docs.xtensions">
+  <RMT.State id="product" type="object" initial={{ id: 'p1', images: ['front', 'back'], selectedImageId: 'front', sort: 'recent' }} />
+  <RMT.Action id="image.select">
+    <RMT.Input name="imageId" type="string" />
+    <RMT.Reduce state="product" path="selectedImageId" value={input.imageId} />
+  </RMT.Action>
+  <RMT.Action id="sort.change">
+    <RMT.Input name="sort" type="string" />
+    <RMT.Reduce state="product" path="sort" value={input.sort} />
+  </RMT.Action>
+  <RMT.Surface id="product" component="article">
+    <RMT.Lane name="visible"><RMT.Mount target="product" /></RMT.Lane>
+    <RMT.View><RMT.Element tag="h2"><RMT.Text value={model.product.id} /></RMT.Element></RMT.View>
+    <RMT.Surface id="gallery" component="div">
+      <RMT.XTension id="gallery" provider="react-product-gallery" owner="product" lane="visible"
+        props={{ images: model.product.images, selectedImageId: model.product.selectedImageId }}
+        intents={{ selectImage: { action: 'image.select', payload: { imageId: 'imageId' } } }} />
+    </RMT.Surface>
+    <RMT.Surface id="reviews" component="div">
+      <RMT.XTension id="reviews" provider="vue-product-reviews" owner="product" lane="idle"
+        props={{ productId: model.product.id, sort: model.product.sort }}
+        intents={{ changeSort: { action: 'sort.change', payload: { sort: 'order' } } }} />
+    </RMT.Surface>
+  </RMT.Surface>
+</RMT.Program>;

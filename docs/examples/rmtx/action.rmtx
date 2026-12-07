@@ -1,0 +1,18 @@
+import { RMT, model, input } from '@ccslabs/xtend/rmt-language/rmtx';
+
+export default <RMT.Program id="docs.rmtx.action">
+  <RMT.State id="message" type="string" initial="Click the button" />
+  <RMT.Action id="change">
+    <RMT.Input name="text" type="string" />
+    <RMT.Reduce state="message" value={input.text} />
+  </RMT.Action>
+  <RMT.Surface id="main" component="section">
+    <RMT.Lane name="visible"><RMT.Mount target="main" /></RMT.Lane>
+    <RMT.View>
+      <RMT.Component tag="x-button" ref="change" attributes={{ label: 'Change' }}>
+        <RMT.On event="button-interaction" action="change" payload={{ text: 'detail.type' }} />
+      </RMT.Component>
+      <RMT.Element tag="output"><RMT.Text value={model.message} /></RMT.Element>
+    </RMT.View>
+  </RMT.Surface>
+</RMT.Program>;

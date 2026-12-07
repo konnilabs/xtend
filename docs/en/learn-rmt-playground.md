@@ -1,6 +1,6 @@
 # RMT Playground
 
-The RMT Playground compiles RMT-RMT Classic source inside the Developer Center. It uses `x-surface-manager` for the workspace, `x-textarea` for the first editor version, diagnostics and JSON output panels, and a safe preview target that never renders raw compiler HTML.
+The RMT Playground starts with RMTX profile 8 and a native CSR preview. The language selector also offers RMT Classic; both drafts survive language switches during the session. Editor, diagnostics, Core JSON and preview use the shared XTend tooling pipeline.
 
 ## Try It
 
@@ -56,3 +56,12 @@ Finish the guided path with [Next Steps](./learn-rmt-next-steps.md).
 The Playground keeps at most one compile/diagnostics request active and retains only the latest pending source per operation. Automatic compile waits 300 ms and diagnostics 160 ms; Run flushes the latest source without further debounce. Stale responses, preset loads and preview boots cannot replace newer state. Leaving releases fetch, scheduler and preview-runtime resources. A new preview still performs a full boot; there is no live DOM patch.
 
 The default backend is `legacy`. Hosts may explicitly enable [Hydrangea JIT](./rmt-jit-hydrangea.md) to combine compile, safe preview and Maraca preparation in one Node process and reuse verified framework artifacts. Request coordination and generation guards apply independently of that backend switch.
+
+
+## Native RMTX preview
+
+The four presets cover text, state/action/event, a conditional view and components with typed repeat keys. Clicking a button delivers a validated event to an Action; the Model commit updates native presentation. The editor never produces executable JavaScript.
+
+The bounded browser host admits native containers and `x-button`, `x-header`, `x-status`, `x-alert`, `x-progress` and `x-spinner`. Additional host services, other components, framework providers, filesystem imports and effects belong in a [local RMTX project](./rmtx-projects.md). Source remains limited to 64 KiB; conservative repeat preflight bounds the native preview to 1000 nodes.
+
+Compile and diagnostics requests include language and profile. Native RMTX requests use response contract v2 and tooling-bridge v2; older requests without a language remain Classic v1. Hydrangea uses the same RMTX project pipeline. Language, preset and route changes discard old responses and release native owners, Controller and Fabric resources. [RMTX authoring](./rmtx-authoring.md) explains the syntax.

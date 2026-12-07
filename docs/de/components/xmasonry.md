@@ -112,3 +112,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-masonry` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `columns`, `gap`, `save-positions` |
+| Properties | `items`, `order`, `collapsed` |
+| Events | `masonry-layout`, `masonry-change-requested`, `masonry-persist-requested` |
+| Commands | `snapshot` |
+| Slots | `default` |
+| Hostfähigkeiten | `component.snapshot`, `layout.measure`, `layout.bind` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-masonry" ref="view" attributes={{ columns: '2', gap: '1rem' }} properties={{ items: [] }} />
+```
+
+Kontrollierte Felder: `items`, `order`, `collapsed`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

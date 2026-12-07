@@ -135,3 +135,25 @@ Die Tab-Reihenfolge umfasst Controls in zugewiesenen Slots und offenen Shadow Ro
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-drawer` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `placement`, `label`, `open`, `modal`, `route-aware` |
+| Properties | `open` |
+| Events | `drawer-opened`, `drawer-closed`, `drawer-route-selected` |
+| Commands | `openDrawer`, `closeDrawer`, `toggle`, `snapshot` |
+| Slots | `default`, `trigger`, `header`, `footer` |
+| Hostfähigkeiten | `component.snapshot`, `overlay.acquire` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-drawer" ref="view" attributes={{ placement: 'right', label: 'Settings' }} properties={{ open: false }} />
+```
+
+Kontrollierte Felder: `open`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

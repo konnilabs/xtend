@@ -115,3 +115,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-alert` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `type`, `duration`, `aria-label`, `closable`, `overlay` |
+| Properties | — |
+| Events | `alert-shown`, `alert-dismissed` |
+| Commands | `dismiss`, `snapshot` |
+| Slots | `default` |
+| Host capabilities | `component.snapshot`, `overlay.acquire` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-alert" ref="view" attributes={{ type: 'info', closable: true }} />
+```
+
+Controlled fields: —. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

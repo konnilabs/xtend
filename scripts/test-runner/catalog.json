@@ -7614,6 +7614,26 @@
         "repository"
       ],
       "timeoutMs": 30000
+    },
+    {
+      "id": "docs-current",
+      "label": "Docs 0.9.1 and RMTX contracts",
+      "description": "Checks current release facts, native member documentation, RMTX examples, real highlighting, runtime plans, request identity and generated search/runtime parity.",
+      "defaultIncluded": true,
+      "handler": "docs-current",
+      "implementations": [
+        {
+          "path": "tests/docs/docs_current_suite.js",
+          "function": "runDocsCurrentSuite",
+          "arguments": [
+            "{ rootDir }"
+          ]
+        }
+      ],
+      "resources": [
+        "repository"
+      ],
+      "timeoutMs": 300000
     }
   ],
   "profiles": {
@@ -9900,7 +9920,8 @@
         "project-index",
         "ssr-pages",
         "ssr-pages-browser",
-        "product-migration-contracts"
+        "product-migration-contracts",
+        "docs-current"
       ],
       "reports": [
         ".xtend-test-results/xtend-pr-gate-report.json"
@@ -10071,7 +10092,8 @@
         "project-index",
         "ssr-pages",
         "ssr-pages-browser",
-        "product-migration-contracts"
+        "product-migration-contracts",
+        "docs-current"
       ],
       "reports": [
         ".xtend-test-results/xtend-release-gate-report.json"
@@ -10251,7 +10273,8 @@
         "test-runner",
         "browser-hypervisor",
         "ssr-pages",
-        "ssr-pages-browser"
+        "ssr-pages-browser",
+        "docs-current"
       ],
       "reports": [
         ".xtend-test-results/xtend-release-report.json"
@@ -10374,7 +10397,8 @@
     },
     "docs-quality-gates": {
       "suites": [
-        "docs-quality-gates"
+        "docs-quality-gates",
+        "docs-current"
       ],
       "reports": [],
       "includes": []
@@ -10387,7 +10411,8 @@
         "docs-content-depth",
         "docs-quality-gates",
         "docs-related-recommendations",
-        "docs-framework-ownership"
+        "docs-framework-ownership",
+        "docs-current"
       ],
       "reports": [
         ".xtend-test-results/xtend-docs-quality-report.json"
@@ -11076,6 +11101,13 @@
     "rmt-adaptive-motion": {
       "suites": [
         "rmt-adaptive-motion"
+      ],
+      "reports": [],
+      "includes": []
+    },
+    "docs-current": {
+      "suites": [
+        "docs-current"
       ],
       "reports": [],
       "includes": []

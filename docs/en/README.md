@@ -2,18 +2,17 @@
 
 Welcome to the XTend Developer Center. These docs explain XTend for developers who want to use Web Components, RMT app shells, local modules and SSR in their own products.
 
-## Release target: 0.9.0 in preparation
+## XTend 0.9.1
 
-**RMTX and XTensions 2.0 are required parts of 0.9.** The [0.9 release plan](./release-0-9.md) distinguishes implemented foundations from outstanding feature acceptance. The former RMT vNext language is now [RMT Classic](./rmt-classic-contract.md). Package manifests already use 0.9.0; release readiness requires acceptance of both new features.
+These docs describe the **XTend 0.9.1 source version**. **RMTX and XTensions 2.0 are implemented**: native RMTX views, controlled state, React/Vue integration and synchronous Node SSR with restore and adoption. A package version identifies source; publication and qualification of the final release candidate are separate steps. [Changes and migration](./changelog.md) · [Feature scope](./release-0-9.md).
 
-### Previous feature baseline: 0.8.0
-
-The [0.8.0 changelog](./changelog.md) brings together migrations and new features: one shared scheduler authority, [Maraca FastPass and Abort Boundaries](./maraca-fastpass-abort-boundary.md), demand-driven diagnostics, [Hydrangea JIT](./rmt-jit-hydrangea.md) and the [Node and Laravel page runtime](./ssr-pages.md). Packages require Node >=24.
+Start new declarative applications with [RMTX](./learn-rmtx.md). [RMT Classic](./learn-rmt.md) and its `.rmt` sources remain supported. Try either language in the [Playground](./learn-rmt-playground.md).
 
 ## Learning paths
 
 | Goal | Start |
 | --- | --- |
+| A new declarative RMTX app | [Learn RMTX](./learn-rmtx.md), [Quick Start](./rmtx-quick-start.md), [Language reference](./rmtx-reference.md) |
 | Build an ESM JavaScript or SSR app | [ESM Registry](./esm-registry.md), [Quick Start Guide](./quick-start-guide.md) |
 | Build directly with HTML and JavaScript | [XTend Classic](./xtend-classic.md), [Quick Start Guide](./quick-start-guide.md) |
 | Understand RMT | [XTendRMT Overview](./xtendrmt-overview.md) |

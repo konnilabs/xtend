@@ -227,3 +227,15 @@ record represents one projected key, not an entire batch. A zero limit also skip
 value/metadata copies made solely for journaling; atomic host projection is
 preserved. Direct adapter composition uses `writeHistoryLimit` and
 `readHistoryLimit`. The State Selector Runtime factory forwards the same limits.
+
+
+## RMTX in XTend 0.9.1
+
+The regular project build recognizes `.rmtx` and connects native components through generated Maraca composition. Browser boot uses runtime ports matched to the source profile.
+
+[RMTX and mixed projects](./rmtx-projects.md) · [RMTX SSR and resume](./rmtx-ssr-resume.md)
+
+
+## Size comparison with shared definitions
+
+The legacy comparison includes `xtend-loader.js` and transitively loaded local ESM definitions for selected components and stack modules. Shared files count only once. Small bootstrap files alone do not describe the bytes delivered for a component. Strict comparison still requires a framework bundle smaller than that actual legacy delivery.

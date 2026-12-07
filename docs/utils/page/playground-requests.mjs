@@ -1,6 +1,6 @@
 /** Latest-source coordination; all timing belongs to the existing RMT scheduler. */
-export function createPlaygroundRequestCoordinator({ scheduler, route, getSource, execute, onError, onInvalidate = () => {}, compileDelay = 300, diagnosticsDelay = 160 }) {
-  let source = getSource(), generation = 0, disposed = false, active = null;
+export function createPlaygroundRequestCoordinator({ scheduler, route, getSource, getIdentity = getSource, execute, onError, onInvalidate = () => {}, compileDelay = 300, diagnosticsDelay = 160 }) {
+  let source = getSource(), identity = getIdentity(), generation = 0, disposed = false, active = null;
   const pending = { compile: null, diagnostics: null };
   const jobs = { compile: null, diagnostics: null };
   const cancelPending = () => {
@@ -13,10 +13,11 @@ export function createPlaygroundRequestCoordinator({ scheduler, route, getSource
   const invalidate = () => {
     generation++;
     source = getSource();
+    identity = getIdentity();
     cancelPending();
     onInvalidate(generation);
   };
-  const observeSource = () => { if (getSource() !== source) invalidate(); };
+  const observeSource = () => { if (getSource() !== source || getIdentity() !== identity) invalidate(); };
   const pump = () => {
     if (disposed || active) return;
     observeSource();
@@ -25,7 +26,7 @@ export function createPlaygroundRequestCoordinator({ scheduler, route, getSource
     const entry = pending[kind];
     pending[kind] = null;
     const controller = new AbortController();
-    const isCurrent = () => !disposed && generation === entry.generation && getSource() === entry.source;
+    const isCurrent = () => !disposed && generation === entry.generation && getSource() === entry.source && getIdentity() === entry.identity;
     active = { controller, entry };
     Promise.resolve().then(() => execute(kind, { source: entry.source, generation: entry.generation, signal: controller.signal, isCurrent }))
       .catch(error => { if (isCurrent() && error?.name !== 'AbortError') onError(kind, error); })
@@ -35,7 +36,7 @@ export function createPlaygroundRequestCoordinator({ scheduler, route, getSource
     if (disposed) return;
     observeSource();
     if (jobs[kind]) jobs[kind].cancel('docs-playground-superseded');
-    const entry = { source, generation, ready: false };
+    const entry = { source, identity, generation, ready: false };
     pending[kind] = entry;
     jobs[kind] = scheduler.scheduleEndpoint(`docs.playground.${kind}`, route, () => {
       jobs[kind] = null;

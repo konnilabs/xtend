@@ -120,3 +120,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-surface-region` hat im verwalteten Katalog die Rolle **platform**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `surface-id`, `role` |
+| Properties | — |
+| Events | — |
+| Commands | `open`, `close`, `focus`, `restore`, `update` |
+| Slots | `default` |
+| Hostfähigkeiten | `surface.bind`, `surface.command` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-surface-region" ref="view" attributes={{ 'surface-id': 'main' }} />
+```
+
+Kontrollierte Felder: —. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

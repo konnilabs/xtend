@@ -1,3 +1,4 @@
+import { RMTX_DEFAULT_SOURCE, RMTX_PRESETS, RMTX_SOURCE_PROFILE } from './rmtx-presets.mjs';
 import { getDocsAppServices } from '../docs-app-services.mjs';
 
 // The route host and its scoped styles must exist before the RMT shell adopts the
@@ -61,6 +62,16 @@ const DOCS_ANIMATION_ENGINE_DEMO_MODULE = '/docs/utils/animation-engine-demo.mjs
 const DOCS_ANIMATION_ENGINE_DEMO_ARTIFACT = '/docs/generated/rmt-animation-engine-demo.plan.json';
 const DOCS_ANIMATION_ENGINE_DEMO_SCHEDULE = 'docs.animation-engine-demo.hydrate';
 const DOCS_RMT_PLAYGROUND_SCHEMA = 'xtend.docs.rmt-playground.v1';
+const docsPlaygroundDrafts = new Map();
+let docsPlaygroundLanguage = 'rmtx';
+let docsNativePreviewSequence = 0;
+function playgroundLanguagePayload(root) {
+  return root.dataset.sourceSyntax === 'rmtx' ? { sourceSyntax: 'rmtx', rmtxSyntaxVersion: RMTX_SOURCE_PROFILE } : { sourceSyntax: 'rmt-vnext' };
+}
+function playgroundIdentity(root, editor) {
+  return JSON.stringify([root.dataset.sourceSyntax, root.dataset.sourceProfile || '', root.dataset.preset || '', getDocsRmtPlaygroundEditorValue(editor)]);
+}
+
 const DOCS_RMT_PLAYGROUND_DEBOUNCE_MS = 300;
 const DOCS_RMT_PLAYGROUND_DIAGNOSTIC_DEBOUNCE_MS = 160;
 const DOCS_RMT_PLAYGROUND_MAX_SOURCE_BYTES = 64 * 1024;
@@ -874,7 +885,7 @@ const DOCS_SHELL_SCOPED_CSS = `
   }
   .docs-rmt-playground-template-bar {
     display: grid;
-    grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: end;
     gap: 0.75rem;
     min-width: 0;
@@ -896,6 +907,15 @@ const DOCS_SHELL_SCOPED_CSS = `
     color: var(--muted-text-color);
     text-transform: uppercase;
     letter-spacing: 0;
+  }
+  .docs-rmt-playground-template-bar x-select::part(control) {
+    min-width: 0;
+    max-width: 100%;
+    text-overflow: ellipsis;
+  }
+  .docs-rmt-playground x-button {
+    --xtend-button-primary-surface: var(--primary-color);
+    --xtend-button-primary-text: var(--docs-action-text, #ffffff);
   }
   .docs-rmt-playground-editor x-textarea {
     display: block;
@@ -3267,6 +3287,7 @@ function normalizeDocsCodeLanguage(value) {
     txt: 'text',
     plaintext: 'text',
     'rmt-vnext': 'rmt',
+    'rmtx-fragment': 'rmtx',
     xtendrmt: 'rmt'
   };
   return aliases[raw] || raw || 'text';
@@ -4726,6 +4747,9 @@ function renderDocsRmtPlaygroundMaracaToolbar(maraca = {}, copy = getDocsRmtPlay
 function selectDocsRmtPlaygroundRuntimeModuleApi(moduleApi, exportName, fallback = null) {
   if (moduleApi && (typeof moduleApi === 'object' || typeof moduleApi === 'function')) {
     if (moduleApi[exportName]) return moduleApi[exportName];
+    // The ESM kernel default is the small product facade. Its complete named
+    // factory exports also include the scheduler/diagnostics bridge.
+    if (Object.keys(moduleApi).some(key => key !== 'default')) return moduleApi;
     if (moduleApi.default) return moduleApi.default;
     if (Object.keys(moduleApi).length) return moduleApi;
   }
@@ -4823,6 +4847,36 @@ async function bootDocsRmtPlaygroundMaracaPreview(target, payload = {}, copy = g
   return runtime;
 }
 
+async function bootDocsRmtxPlaygroundPreview(target, payload, isCurrent) {
+  const native = payload.nativePreview;
+  if (!native?.ok || !native.plan) throw new Error(native?.diagnostics?.[0]?.message || 'Native RMTX preview is unavailable.');
+  const [{ createRmtxPlaygroundPreview }, ...modules] = await Promise.all([
+    import(docsVersionedModuleUrl('/docs/utils/page/rmtx-preview.mjs')),
+    ...DOCS_RMT_PLAYGROUND_MARACA_RUNTIME_MODULES.map(async path => ({ url: new URL(path, window.location.origin).href, moduleApi: await import(path) }))
+  ]);
+  if (!isCurrent()) return;
+  const appRoot = createDocsRmtPlaygroundElement('div', { id: `docs-rmtx-preview-${++docsNativePreviewSequence}`, 'data-rmtx-preview-root': '', style: 'contain:layout paint;isolation:isolate;min-height:2rem' });
+  target.replaceChildren(appRoot);
+  const runtime = await createRmtxPlaygroundPreview({
+    root: appRoot, plan: native.plan, scheduler: docsKernelScheduler,
+    moduleApis: createDocsRmtPlaygroundRuntimeApis(modules),
+    ensureTags: async tags => {
+      if (!window.XTendLoader?.ensureComponent) throw new Error('Native component loader unavailable.');
+      await Promise.all(tags.map(tag => window.XTendLoader.ensureComponent(tag)));
+      for (const tag of tags) if (!customElements.get(tag)) throw new Error(`Missing native component ${tag}.`);
+    },
+    documentTarget: document, windowTarget: window,
+    onPending: runtime => { target.__xtendDocsMaracaBootRuntime = runtime; }
+  });
+  if (!isCurrent()) { await runtime.dispose(); return; }
+  target.__xtendDocsMaracaBootRuntime = null;
+  target.__xtendDocsMaracaPlanRuntime = runtime;
+  const root = target.closest('[data-rmt-playground-root]');
+  if (root) root.__xtendDocsMaracaPlanRuntime = runtime;
+  window.xtendDocsRmtPlaygroundLastMaraca = runtime.snapshot();
+  appRoot.setAttribute('data-native-preview-state', 'ready');
+}
+
 function renderDocsRmtPlaygroundPreview(target, payload = {}, copy = getDocsRmtPlaygroundCopy()) {
   if (!target) return;
   const playgroundRoot = target.closest('[data-rmt-playground-root]');
@@ -4840,6 +4894,13 @@ function renderDocsRmtPlaygroundPreview(target, payload = {}, copy = getDocsRmtP
   target.__xtendDocsMaracaPlanRuntime = null;
   if (!payload || payload.ok !== true) {
     target.replaceChildren(createDocsRmtPlaygroundElement('p', {}, copy.blocked));
+    return;
+  }
+  if (payload.sourceProfile?.syntax === 'rmtx') {
+    target.replaceChildren(createDocsRmtPlaygroundElement('p', {}, copy.maracaLoading));
+    bootDocsRmtxPlaygroundPreview(target, payload, isCurrent).catch(error => {
+      if (isCurrent()) target.replaceChildren(createDocsRmtPlaygroundElement('p', { 'data-rmtx-preview-error': '' }, error.message));
+    });
     return;
   }
   if (payload.maraca && payload.maraca.ok === true && payload.maraca.plan) {
@@ -5119,6 +5180,7 @@ async function runDocsRmtPlaygroundLanguageDiagnostics(root, locale = getCurrent
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
+      ...playgroundLanguagePayload(root),
       source,
       locale: normalizeDocsLocale(locale),
       version: requestId
@@ -5185,6 +5247,7 @@ async function compileDocsRmtPlayground(root, locale = getCurrentDocsLocale(), r
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
+      ...playgroundLanguagePayload(root),
       source,
       locale: normalizeDocsLocale(locale),
       playgroundMode: DOCS_RMT_PLAYGROUND_MARACA_MODE,
@@ -5225,6 +5288,7 @@ async function compileDocsRmtPlayground(root, locale = getCurrentDocsLocale(), r
   setDocsRmtPlaygroundStatus(status, payload.ok ? copy.compiled : copy.failed, payload.ok ? 'ready' : 'error');
   window.xtendDocsRmtPlaygroundLastCompile = {
     schema: DOCS_RMT_PLAYGROUND_SCHEMA,
+    sourceProfile: payload.sourceProfile || { syntax: 'rmt-vnext', version: null },
     locale: normalizeDocsLocale(locale),
     ok: payload.ok === true,
     status: payload.status || '',
@@ -5287,12 +5351,14 @@ function getDocsRmtPlaygroundPresetLabel(id, locale = getCurrentDocsLocale()) {
       'customer-service-kernel': 'Customer Service Kernel'
     }
   };
+  const native = RMTX_PRESETS.find(preset => preset.id === id);
+  if (native) return native.labels[normalizeDocsLocale(locale)] || native.labels.en;
   const copy = labels[normalizeDocsLocale(locale)] || labels.en;
   return copy[id] || id;
 }
 
 async function loadDocsRmtPlaygroundPreset(id, signal) {
-  const preset = DOCS_RMT_PLAYGROUND_PRESETS.find((entry) => entry.id === id) || DOCS_RMT_PLAYGROUND_PRESETS[0];
+  const preset = [...RMTX_PRESETS, ...DOCS_RMT_PLAYGROUND_PRESETS].find((entry) => entry.id === id) || DOCS_RMT_PLAYGROUND_PRESETS[0];
   if (preset.source) return preset;
   const response = await fetch(getDocsRmtPlaygroundPresetEndpoint(preset.endpoint || preset.id), {
     signal,
@@ -5363,11 +5429,15 @@ function renderDocsRmtPlayground(container, locale = getCurrentDocsLocale(), rel
     density: 'compact',
     'syntax-highlight': true,
     'line-numbering': 'true',
-    lang: 'rmt',
+    lang: docsPlaygroundLanguage === 'rmtx' ? 'rmtx' : 'rmt',
     maxlength: DOCS_RMT_PLAYGROUND_MAX_SOURCE_BYTES,
     'data-rmt-playground-editor': ''
   });
-  setDocsRmtPlaygroundEditorValue(editor, DOCS_RMT_PLAYGROUND_DEFAULT_SOURCE);
+  const draft = docsPlaygroundDrafts.get(docsPlaygroundLanguage);
+  root.dataset.sourceSyntax = docsPlaygroundLanguage;
+  root.dataset.sourceProfile = docsPlaygroundLanguage === 'rmtx' ? RMTX_SOURCE_PROFILE : '';
+  root.dataset.preset = draft?.preset || (docsPlaygroundLanguage === 'rmtx' ? 'rmtx-text' : 'minimal');
+  setDocsRmtPlaygroundEditorValue(editor, draft?.source ?? (docsPlaygroundLanguage === 'rmtx' ? RMTX_DEFAULT_SOURCE : DOCS_RMT_PLAYGROUND_DEFAULT_SOURCE));
   const templateBar = createDocsRmtPlaygroundElement('div', {
     class: 'docs-rmt-playground-template-bar',
     'data-rmt-playground-template-bar': ''
@@ -5378,12 +5448,20 @@ function renderDocsRmtPlayground(container, locale = getCurrentDocsLocale(), rel
     density: 'compact',
     'data-rmt-playground-preset': ''
   });
-  DOCS_RMT_PLAYGROUND_PRESETS.forEach((preset) => {
-    presetSelect.appendChild(createDocsRmtPlaygroundElement('option', {
-      value: preset.id,
-      selected: preset.id === 'minimal'
-    }, getDocsRmtPlaygroundPresetLabel(preset.id, locale)));
+  const languageSelect = createDocsRmtPlaygroundElement('x-select', {
+    label: normalizeDocsLocale(locale) === 'de' ? 'Sprache' : 'Language',
+    value: docsPlaygroundLanguage, density: 'compact', 'data-rmt-playground-language': ''
   });
+  for (const [value, label] of [['rmtx', 'RMTX (8.0.0)'], ['rmt-vnext', 'RMT Classic']]) {
+    languageSelect.appendChild(createDocsRmtPlaygroundElement('option', { value, selected: value === docsPlaygroundLanguage }, label));
+  }
+  function updatePresetOptions() {
+    const presets = root.dataset.sourceSyntax === 'rmtx' ? RMTX_PRESETS : DOCS_RMT_PLAYGROUND_PRESETS;
+    presetSelect.replaceChildren(...presets.map(preset => createDocsRmtPlaygroundElement('option', { value: preset.id, selected: preset.id === root.dataset.preset }, getDocsRmtPlaygroundPresetLabel(preset.id, locale))));
+    presetSelect.setAttribute('value', root.dataset.preset);
+    presetSelect.value = root.dataset.preset;
+  }
+  updatePresetOptions();
   const actions = createDocsRmtPlaygroundElement('div', { class: 'docs-rmt-playground-actions' });
   const runButton = createDocsRmtPlaygroundButton(copy.run, 'play', {
     type: 'button',
@@ -5399,6 +5477,7 @@ function renderDocsRmtPlayground(container, locale = getCurrentDocsLocale(), rel
     class: 'docs-rmt-playground-status',
     'data-rmt-playground-status': ''
   }, copy.ready);
+  templateBar.appendChild(languageSelect);
   templateBar.appendChild(presetSelect);
   actions.appendChild(runButton);
   actions.appendChild(resetButton);
@@ -5513,6 +5592,7 @@ function renderDocsRmtPlayground(container, locale = getCurrentDocsLocale(), rel
     scheduler: docsBrowserScheduler,
     route: window.location.pathname,
     getSource: () => getDocsRmtPlaygroundEditorValue(editor),
+    getIdentity: () => playgroundIdentity(root, editor),
     compileDelay: DOCS_RMT_PLAYGROUND_DEBOUNCE_MS,
     diagnosticsDelay: DOCS_RMT_PLAYGROUND_DIAGNOSTIC_DEBOUNCE_MS,
     onInvalidate() {
@@ -5530,6 +5610,7 @@ function renderDocsRmtPlayground(container, locale = getCurrentDocsLocale(), rel
       }
     }
   });
+  const rememberDraft = () => docsPlaygroundDrafts.set(root.dataset.sourceSyntax, { source: getDocsRmtPlaygroundEditorValue(editor), preset: root.dataset.preset });
   const cancelPresetSelection = () => {
     presetGeneration++;
     selectedPreset = null;
@@ -5578,16 +5659,19 @@ function renderDocsRmtPlayground(container, locale = getCurrentDocsLocale(), rel
     const selection = presetId || presetSelect.value;
     if (selectedPreset === selection) return;
     selectedPreset = selection;
+    root.dataset.preset = selection;
     const generation = ++presetGeneration;
     if (presetController) presetController.abort();
     presetController = new AbortController();
     cancelScheduledWork();
+    renderDocsRmtPlaygroundPreview(root.querySelector('[data-rmt-playground-preview]'), { ok: false }, copy);
     setDocsRmtPlaygroundStatus(status, copy.compiling, 'loading');
     loadDocsRmtPlaygroundPreset(selection, presetController.signal)
       .then((preset) => {
         if (generation !== presetGeneration || root.__xtendDocsDisposed) return;
         if (preset && preset.id) presetSelect.value = preset.id;
-        setDocsRmtPlaygroundEditorValue(editor, preset.source || DOCS_RMT_PLAYGROUND_DEFAULT_SOURCE);
+        setDocsRmtPlaygroundEditorValue(editor, preset.source || (root.dataset.sourceSyntax === 'rmtx' ? RMTX_DEFAULT_SOURCE : DOCS_RMT_PLAYGROUND_DEFAULT_SOURCE));
+        rememberDraft();
         dispatchDocsRmtPlaygroundSourceChanged(root, getDocsRmtPlaygroundEditorValue(editor), `preset:${preset.id}`);
         setDocsRmtPlaygroundOutputPending(root, getDocsRmtPlaygroundEditorValue(editor), copy);
         runLatest();
@@ -5609,6 +5693,25 @@ function renderDocsRmtPlayground(container, locale = getCurrentDocsLocale(), rel
         setDocsRmtPlaygroundStatus(status, copy.failed, 'error');
       });
   };
+  const selectLanguage = value => {
+    if (!['rmtx', 'rmt-vnext'].includes(value) || root.dataset.sourceSyntax === value) return;
+    rememberDraft();
+    cancelPresetSelection();
+    root.dataset.sourceSyntax = value;
+    root.dataset.sourceProfile = value === 'rmtx' ? RMTX_SOURCE_PROFILE : '';
+    docsPlaygroundLanguage = value;
+    const saved = docsPlaygroundDrafts.get(value);
+    root.dataset.preset = saved?.preset || (value === 'rmtx' ? 'rmtx-text' : 'minimal');
+    editor.setAttribute('lang', value === 'rmtx' ? 'rmtx' : 'rmt');
+    setDocsRmtPlaygroundEditorValue(editor, saved?.source ?? (value === 'rmtx' ? RMTX_DEFAULT_SOURCE : DOCS_RMT_PLAYGROUND_DEFAULT_SOURCE));
+    updatePresetOptions();
+    cancelScheduledWork();
+    renderDocsRmtPlaygroundPreview(root.querySelector('[data-rmt-playground-preview]'), { ok: false }, copy);
+    setDocsRmtPlaygroundOutputPending(root, getDocsRmtPlaygroundEditorValue(editor), copy);
+    runLatest();
+  };
+  lifecycleDisposers.push(bindDocsLifecycle(languageSelect, 'select-changed', event => selectLanguage(event.detail?.value || languageSelect.value)));
+  lifecycleDisposers.push(bindDocsLifecycle(languageSelect, 'change', () => selectLanguage(languageSelect.value)));
   lifecycleDisposers.push(bindDocsLifecycle(presetSelect, 'select-changed', (event) => {
     applyPresetSelection(event && event.detail && event.detail.value ? event.detail.value : presetSelect.value);
   }));
@@ -5619,6 +5722,7 @@ function renderDocsRmtPlayground(container, locale = getCurrentDocsLocale(), rel
     resetDocsRmtPlaygroundLayout(root);
   }));
   root.__xtendDocsDispose = () => {
+    rememberDraft();
     root.__xtendDocsDisposed = true;
     presetGeneration++;
     if (presetController) presetController.abort();

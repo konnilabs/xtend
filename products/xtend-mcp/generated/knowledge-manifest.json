@@ -13,15 +13,15 @@
   },
   "docs": {
     "schema": "xtend.mcp.docs-resource.v1",
-    "count": 356,
+    "count": 370,
     "counts": {
-      "de": 178,
-      "en": 178
+      "de": 185,
+      "en": 185
     },
-    "menuEntries": 178,
-    "menuSha256": "ae78a16612a0ae11dc25e6bfd9e19c906e665234164fffe37c40b6aab8b6a433",
+    "menuEntries": 185,
+    "menuSha256": "8bfaf712f9f9ff3e4685ab04439df665636b2867f3a31cb4a602eae74262d3e6",
     "artifact": "docs.jsonl",
-    "artifactSha256": "431eb8705c111b5e290136ad8a6d8138e2b5addd8a9030887ede852c8e19c89d",
+    "artifactSha256": "5dae04f38577f81f010e5cdafd47d4fdcae8769d7bed0723951c2350dd1ecb7e",
     "missingMenuDocs": []
   },
   "rmtKit": {
@@ -30,7 +30,7 @@
     "recordCounts": {
       "reference": 32,
       "recipes": 6,
-      "sources": 43
+      "sources": 44
     },
     "artifacts": {
       "rmt-ai-kit.compact.md": {
@@ -42,8 +42,8 @@
         "bytes": 1187
       },
       "rmt-ai-kit.manifest.json": {
-        "sha256": "58ceee013b177a3cb30c7c553f726dd396185a9a13b4a3e874040674234495fd",
-        "bytes": 9766
+        "sha256": "6a860f9e83716c5ef966fc3968bb3447d53b8b62c454dd852a75e4b504094cce",
+        "bytes": 9922
       },
       "rmt-ai-kit.prompts.md": {
         "sha256": "14f60458d667022de268c6129fd9fde2bd9f22c488ef754644d7828fbf7d7c9c",

@@ -118,7 +118,7 @@ function classifyStart(slug) {
 }
 
 function classifyLearnRmt(slug) {
-  if (slug === 'learn-rmt') return ['learn-rmt', 'orientation'];
+  if (slug === 'learn-rmt' || slug === 'learn-rmtx') return ['learn-rmt', 'orientation'];
   if (slug.includes('syntax') || slug.includes('templates')) return ['learn-rmt', 'syntax'];
   if (slug.includes('state') || slug.includes('data') || slug.includes('actions')) return ['learn-rmt', 'state-data'];
   if (slug.includes('scheduling') || slug.includes('security') || slug.includes('release-gates')) return ['learn-rmt', 'runtime'];

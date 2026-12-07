@@ -117,3 +117,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-calendar` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `value`, `min`, `max`, `name`, `locale`, `disabled`, `required` |
+| Properties | `value`, `viewDate` |
+| Events | `date-select`, `calendar-view-changed` |
+| Commands | `focus`, `checkValidity`, `reportValidity`, `reset` |
+| Slots | — |
+| Hostfähigkeiten | `component.command`, `component.validity`, `focus.request` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-calendar" ref="view" attributes={{ locale: 'de', min: '2026-01-01' }} properties={{ value: '2026-12-07' }} />
+```
+
+Kontrollierte Felder: `value`, `viewDate`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

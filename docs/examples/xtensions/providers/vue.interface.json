@@ -1,0 +1,38 @@
+{
+  "schema": "xtend.xtensions.component-interface.v1",
+  "providerId": "vue-product-reviews",
+  "version": "1.0.0",
+  "componentVersion": "2.0.0",
+  "framework": "vue",
+  "entry": {
+    "module": "./providers/vue-reviews.mjs",
+    "exportName": "createComponent",
+    "sha256": "f1819ee6c3bef5a820b85fb46467818f7d635db3841409646595ad4f52dc9cbf"
+  },
+  "peers": {
+    "vue": "3.5.43"
+  },
+  "props": {
+    "productId": {
+      "type": "string"
+    },
+    "sort": {
+      "type": "string"
+    }
+  },
+  "intents": {
+    "changeSort": {
+      "payloadSchema": "xtend.schemas.xtension.intent.v1",
+      "fields": {
+        "order": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "ownership": {
+    "attributes": "declared-props-only",
+    "children": "provider-owned",
+    "slots": "provider-owned"
+  }
+}

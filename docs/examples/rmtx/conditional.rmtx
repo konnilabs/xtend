@@ -1,0 +1,17 @@
+import { RMT, model } from '@ccslabs/xtend/rmt-language/rmtx';
+
+export default <RMT.Program id="docs.rmtx.conditional">
+  <RMT.State id="visible" type="boolean" initial={true} />
+  <RMT.Action id="hide"><RMT.Reduce state="visible" value={false} /></RMT.Action>
+  <RMT.Surface id="main" component="section">
+    <RMT.Lane name="visible"><RMT.Mount target="main" /></RMT.Lane>
+    <RMT.View>
+      <RMT.Component tag="x-button" ref="hide" attributes={{ label: 'Hide message' }}>
+        <RMT.On event="button-interaction" action="hide" payload={{}} />
+      </RMT.Component>
+      <RMT.When test={model.visible}>
+        <RMT.Element tag="p"><RMT.Text value="This view is conditional" /></RMT.Element>
+      </RMT.When>
+    </RMT.View>
+  </RMT.Surface>
+</RMT.Program>;

@@ -1,0 +1,15 @@
+import { RMT, model, item } from '@ccslabs/xtend/rmt-language/rmtx';
+
+export default <RMT.Program id="docs.rmtx.keyed">
+  <RMT.State id="products" type="array" initial={[
+    { id: 1, title: 'Numeric key' }, { id: '1', title: 'String key' }
+  ]} />
+  <RMT.Repeat from={model.products} keyBy={item.id}>
+    <RMT.Surface id="product" component="article">
+      <RMT.Lane name="visible"><RMT.Mount target="product" /></RMT.Lane>
+      <RMT.View>
+        <RMT.Component tag="x-button" ref="product" attributes={{ label: item.title }} />
+      </RMT.View>
+    </RMT.Surface>
+  </RMT.Repeat>
+</RMT.Program>;

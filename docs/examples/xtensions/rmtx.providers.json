@@ -1,0 +1,13 @@
+{
+  "schema": "xtend.maraca.rmtx-providers.v1",
+  "interfaces": [
+    {
+      "file": "./providers/react.interface.json",
+      "sha256": "87b36a597812e25bbd733970d3773465493cf9434f5b17e77d745cf7dda36305"
+    },
+    {
+      "file": "./providers/vue.interface.json",
+      "sha256": "4c2cf7804558f13839b12d68eb633b8b28366ee59dd638e691b4ee0bf26ee901"
+    }
+  ]
+}

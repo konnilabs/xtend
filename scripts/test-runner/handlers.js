@@ -60,6 +60,8 @@ function printDocsStubInventoryGateReport(result) {
 }
 
 module.exports = {
+"docs-current": () => toRunnerResult("docs-current", "Docs 0.9.1 and RMTX contracts", load("../tests/docs/docs_current_suite").runDocsCurrentSuite({ rootDir })),
+
 "rmtx-qualified-evidence": async () => toRunnerResult("rmtx-qualified-evidence", "Authenticated complete two-lane RMTX qualification", await load("../tests/release/rmtx_release_suite.cjs").runRmtxQualifiedEvidenceSuite({ rootDir })),
 "rmtx-project-tooling": async () => toRunnerResult("rmtx-project-tooling", "RMTX mixed project and semantic tooling", await load("../tests/release/rmtx_release_suite.cjs").runRmtxProjectToolingSuite({ rootDir })),
 "rmtx-editor-host": async () => toRunnerResult("rmtx-editor-host", "RMTX actual packaged VS Code semantic host", await load("../tests/release/rmtx_release_suite.cjs").runRmtxEditorHostSuite({ rootDir })),

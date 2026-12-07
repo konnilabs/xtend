@@ -132,3 +132,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-link` has the **ui** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | `href`, `target`, `rel`, `navigation`, `download`, `active`, `disabled` |
+| Properties | `state` |
+| Events | `before-navigate`, `after-navigate` |
+| Commands | `focus` |
+| Slots | `default` |
+| Host capabilities | `file.download`, `focus.request`, `navigation.request` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-link" ref="view" attributes={{ href: '/catalog', navigation: 'router' }} />
+```
+
+Controlled fields: `active`. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

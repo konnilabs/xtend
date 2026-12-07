@@ -1,6 +1,6 @@
 # Learn RMT
 
-Learn RMT is the guided path for writing RMT-RMT Classic documents. It starts with the language model, then builds toward state, actions, resources, scheduling and the integrated playground. For shipped applications, Maraca is the orchestration path that follows.
+Learn RMT is the guided path for writing RMT Classic documents. It starts with the language model, then builds toward state, actions, resources, scheduling and the integrated playground. For shipped applications, Maraca is the orchestration path that follows.
 
 ## What RMT Is
 

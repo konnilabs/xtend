@@ -152,3 +152,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-select` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `name`, `value`, `placeholder`, `label`, `disabled`, `required`, `multiple`, `density`, `busy`, `invalid` |
+| Properties | `value`, `values`, `multiple` |
+| Events | `select-changed`, `select-invalid` |
+| Commands | `focus`, `validate`, `reset`, `checkValidity`, `reportValidity` |
+| Slots | `default`, `label`, `hint`, `error` |
+| Hostfähigkeiten | `component.command`, `component.validity`, `focus.request` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-select" ref="view" attributes={{ name: 'sort', label: 'Sort' }} properties={{ value: 'recent' }} />
+```
+
+Kontrollierte Felder: `value`, `values`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

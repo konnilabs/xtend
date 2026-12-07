@@ -118,3 +118,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-progress` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `value`, `max`, `label`, `status`, `indeterminate`, `busy` |
+| Properties | `value` |
+| Events | `progress-changed`, `progress-complete` |
+| Commands | `snapshot`, `setProgress`, `complete`, `reset` |
+| Slots | `default`, `label` |
+| Hostfähigkeiten | `component.command`, `component.snapshot` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-progress" ref="view" attributes={{ max: '100', label: 'Upload' }} properties={{ value: 25 }} />
+```
+
+Kontrollierte Felder: `value`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

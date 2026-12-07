@@ -153,3 +153,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-input` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `type`, `name`, `value`, `placeholder`, `accept`, `required`, `disabled`, `multiple`, `density`, `busy`, `invalid` |
+| Properties | `value` |
+| Events | `input-changed`, `validation-failed` |
+| Commands | `focus`, `validate`, `reset`, `checkValidity`, `reportValidity` |
+| Slots | `label`, `hint`, `error` |
+| Hostfähigkeiten | `component.command`, `component.validity`, `file.read`, `focus.request` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-input" ref="view" attributes={{ type: 'email', name: 'email' }} properties={{ value: '' }} />
+```
+
+Kontrollierte Felder: `value`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

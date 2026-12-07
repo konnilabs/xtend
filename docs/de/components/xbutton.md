@@ -137,3 +137,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 Für lokale Icons sind `icon-name` und `icon-pack` vorgesehen. Ältere SVG-Eingaben über `icon` verwenden dieselbe Geometrie-Allowlist wie XIcon; beliebiges HTML, Event-Handler und externe SVG-Ressourcen werden nicht übernommen. Root-Präsentationsattribute wie `fill` und `stroke` bleiben unterstützt. Bild-URLs werden an einem nativen Bildelement gesetzt und nicht in HTML interpoliert. Ausführbare Schemes und Data-URLs ohne Bildformat werden abgewiesen.
 
 Die Button-Hülle entsteht nativ im DOM. Die Icon-Auswahl ist synchron; Änderungen an Label, Variante oder Busy-State erhalten Icon, natives Steuerelement und Default-Slot. Kein verzögerter Import überschreibt eine neuere Auswahl. Labels bleiben Text. Öffentliche Parts, Slots, Events und RMT-Commands bleiben unverändert.
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-button` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `label`, `data-label`, `text`, `variant`, `size`, `icon`, `icon-name`, `icon-pack`, `aria-label`, `aria-busy`, `disabled`, `loading`, `overlay` |
+| Properties | `title` |
+| Events | `loading-start`, `loading-end`, `click`, `focus`, `blur`, `button-interaction` |
+| Commands | `focus`, `setLoading` |
+| Slots | `default` |
+| Hostfähigkeiten | `component.command`, `focus.request`, `resource.icon` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-button" ref="view" attributes={{ label: 'Save', variant: 'primary' }} />
+```
+
+Kontrollierte Felder: `disabled`, `loading`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

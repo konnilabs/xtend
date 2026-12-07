@@ -11,6 +11,7 @@ const DOCS_DIR = path.join(ROOT, 'docs');
 const GENERATED_DIR = path.join(DOCS_DIR, 'generated/search');
 const COMPACT_SCHEMA = 'xtend.docs.search-index.v1';
 const FULLTEXT_SCHEMA = 'xtend.docs.search-fulltext-index.v1';
+const FULLTEXT_MANIFEST_SCHEMA = 'xtend.docs.search-fulltext-manifest.v2';
 const COMPACT_BUDGET = 25 * 1024;
 const FULLTEXT_BUDGET = 150 * 1024;
 const LOCALES = Object.freeze(['de', 'en']);
@@ -61,7 +62,7 @@ function parseArticle(markdown, fallbackTitle) {
     title: stripMarkdown(titleMatch ? titleMatch[1] : fallbackTitle),
     headings,
     // Keep the eager summary small; headings and the lazy full-text index retain discovery.
-    summary: (paragraphs[0] || '').slice(0, 160)
+    summary: (paragraphs[0] || '').slice(0, 128)
   };
 }
 
@@ -119,7 +120,7 @@ function extractRelatedSlugs(markdown, locale, canonicalSlugs, currentSlug) {
 function buildLocale(locale, menu, normalizeSearchText) {
   const compactEntries = [];
   const fulltextEntries = [];
-  const sourceParts = [];
+  const sourceParts = [JSON.stringify(menu)];
   const canonicalSlugs = new Map();
   menu.forEach((entry) => {
     canonicalSlugs.set(entry.slug, entry.slug);
@@ -202,10 +203,31 @@ async function main() {
   LOCALES.forEach((locale) => {
     const indexes = buildLocale(locale, menu, normalizeSearchText);
     artifacts.push(artifactRecord(locale, 'compact', indexes.compact, COMPACT_BUDGET));
-    artifacts.push(artifactRecord(locale, 'fulltext', indexes.fulltext, FULLTEXT_BUDGET));
+    const trunks = [...new Set(menu.map(entry => entry.trunk))].sort();
+    const shards = trunks.map(trunk => {
+      const entries = indexes.fulltext.entries.filter(entry => entry.trunk === trunk);
+      const value = { ...indexes.fulltext, trunk, entryCount: entries.length, entries };
+      const kind = `fulltext.${trunk}.${sha256(serialize(value)).slice(0, 16)}`;
+      const artifact = artifactRecord(locale, kind, value, FULLTEXT_BUDGET);
+      artifacts.push(artifact);
+      return { trunk, file: path.basename(artifact.path), entryCount: entries.length };
+    });
+    artifacts.push(artifactRecord(locale, 'fulltext', {
+      schema: FULLTEXT_MANIFEST_SCHEMA, locale,
+      sourceFingerprint: indexes.fulltext.sourceFingerprint,
+      entryCount: indexes.fulltext.entryCount, shards
+    }, COMPACT_BUDGET));
   });
 
   if (write) fs.mkdirSync(GENERATED_DIR, { recursive: true });
+  if (write) {
+    const expected = new Set(artifacts.map(artifact => path.basename(artifact.path)));
+    for (const file of fs.readdirSync(GENERATED_DIR)) {
+      if (/^(de|en)\.fulltext\.[a-z-]+\.[a-f0-9]{16}\.json$/u.test(file) && !expected.has(file)) {
+        fs.unlinkSync(path.join(GENERATED_DIR, file));
+      }
+    }
+  }
   let drift = false;
   artifacts.forEach((artifact) => {
     if (write) {

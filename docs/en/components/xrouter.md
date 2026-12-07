@@ -182,3 +182,25 @@ Theming should flow through XTend design tokens first. CSS parts are intended fo
 - [Component development](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX integration (profile 8)
+
+`x-router` has the **platform** role in the managed catalog. Values and events remain bound to the actual Surface owner and its generation.
+
+| Area | Admitted members |
+| --- | --- |
+| Attributes | — |
+| Properties | `routes` |
+| Events | `route-changed` |
+| Commands | `navigate`, `canNavigate` |
+| Slots | `default`, `prerendered-route` |
+| Host capabilities | `router.bind`, `router.navigate`, `router.read` |
+
+Fragment inside an `RMT.View` with an actual managed host:
+
+```rmtx-fragment
+<RMT.Component tag="x-router" ref="view" properties={{ routes: [{ path: '/catalog', id: 'catalog', title: 'Catalog' }] }} />
+```
+
+Controlled fields: `routes`. See [native RMTX components](../rmtx-native-components.md) for host requirements and a complete example.

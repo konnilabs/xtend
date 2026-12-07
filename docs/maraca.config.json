@@ -60,10 +60,10 @@
     "cssProviderFallback": "none"
   },
   "toolchain": {
-    "rollup": "4.62.2",
-    "terser": "5.48.0",
+    "rollup": "4.60.4",
+    "terser": "5.51.3",
     "mode": "rollup-terser"
   },
-  "candidateMatrixFingerprint": "8d03ec8a32746b23a3616f7bf6b4025c5aa6d7365c25a0843dd9ca31c17fa068",
-  "configFingerprint": "efb010a59d5966ca5cd9e8f01eb2be138b42deabe120719dc8bf80c5e0989fcd"
+  "candidateMatrixFingerprint": "cdb0caf1167f2a88a06c0a231592f5047ecf815f46c2b28308890df73e5552b5",
+  "configFingerprint": "e75a7e125739ac00f36476b12fc812b74d6b385dd1f011e7238f80e82e73cbaa"
 }

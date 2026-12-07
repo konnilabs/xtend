@@ -60,3 +60,10 @@ node scripts/run_xtend_tests.js rmt-app-platform-tooling --json
 ```
 
 See [Trusted DOM and Sanitizing](./trusted-dom-sanitizing.md) for Maraca build integration and the syntax-audit limits.
+
+
+## RMTX in XTend 0.9.1
+
+Project checking and Compilation Session support mixed Classic/RMTX graphs. Path, language, source profile and transitive dependencies determine cache identity.
+
+[RMTX and mixed projects](./rmtx-projects.md) · [RMT Language Server](./rmt-language-server.md)

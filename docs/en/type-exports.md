@@ -72,3 +72,10 @@ Import entries from `package.json#exports` only and let TypeScript resolve the s
 - [XTend Builder Types](./xtend-builder-types.md)
 - [XTend Catalog Types](./xtend-catalog-types.md)
 - [XTend Vendor Types](./xtend-vendor-types.md)
+
+
+## RMTX in XTend 0.9.1
+
+RMTX authoring types describe the closed operator profiles. The compiler also checks expression and ownership boundaries; a TypeScript type does not replace these runtime contracts.
+
+[RMTX language reference](./rmtx-reference.md) · [Native RMTX components](./rmtx-native-components.md)

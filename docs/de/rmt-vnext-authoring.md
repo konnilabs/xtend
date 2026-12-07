@@ -133,3 +133,10 @@ Source-Namen bleiben case-sensitiv; die bestehende Core-ID-Normalisierung verwen
 ### Vollständige Compilerdiagnosen
 
 Das Compilerresultat enthält unter `diagnostics` Parser-, zuständige semantische, Compiler- und sämtliche Orchestrierungsplan-Meldungen. `compilerDiagnostics` umfasst Lowering, AppService und alle Plandiagnosen; verschachtelte Plankanäle bleiben verfügbar. Planmeldungen tragen `stage: orchestration`, ihren `plan` und nach Möglichkeit den Source-Map-Bezug. Identische Meldungen werden dedupliziert; unterschiedliche Felder oder Fundstellen bleiben erhalten. Warnungen lassen den Compile erfolgreich; Fehler setzen `ok: false` und führen beim AST-Einstieg zur Ablehnung mit demselben Diagnosebestand.
+
+
+## RMTX in XTend 0.9.1
+
+Diese Anleitung bleibt der Classic-Pfad für `.rmt`. RMTX besitzt eine eigene deklarative TSX-Grammatik und verwendet den gemeinsamen semantischen Backendvertrag.
+
+[RMTX lernen](./learn-rmtx.md) · [RMT Classic Compilervertrag](./rmt-classic-contract.md)

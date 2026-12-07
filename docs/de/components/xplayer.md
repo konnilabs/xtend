@@ -139,3 +139,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-player` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `src`, `poster`, `type`, `title`, `height`, `width`, `media-chooser`, `downloadable`, `autoplay` |
+| Properties | `playing`, `currentTime`, `volume`, `muted` |
+| Events | `xplayer-remote-play`, `xplayer-play`, `xplayer-pause`, `xplayer-state`, `xplayer-fullscreen`, `xplayer-pip`, `xplayer-caption`, `xplayer-mute`, `player-state-changed`, `player-error`, `player-source-requested` |
+| Commands | `play`, `pause`, `seek`, `fullscreen`, `snapshot`, `playMedia`, `pauseMedia`, `setMediaState` |
+| Slots | — |
+| Hostfähigkeiten | `component.snapshot`, `file.download`, `file.read`, `media.request`, `resource.media` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-player" ref="view" attributes={{ src: '/media/demo.mp4', type: 'video' }} properties={{ playing: false, volume: 0.5 }} />
+```
+
+Kontrollierte Felder: `playing`, `currentTime`, `volume`, `muted`. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

@@ -131,3 +131,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-hero` hat im verwalteten Katalog die Rolle **ui**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `background`, `background-light`, `background-dark`, `background-image`, `align`, `vertical-align`, `overlay-light`, `overlay-dark`, `font-color`, `font-color-light`, `font-color-dark`, `text-box`, `fullheight`, `overlay`, `animate`, `scroll-button` |
+| Properties | — |
+| Events | `hero-rendered`, `hero-animated` |
+| Commands | `scrollPast`, `snapshot` |
+| Slots | `default`, `hero-title` |
+| Hostfähigkeiten | `component.snapshot`, `focus.request`, `resource.image` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-hero" ref="view" attributes={{ align: 'start' }} />
+```
+
+Kontrollierte Felder: —. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

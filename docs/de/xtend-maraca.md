@@ -228,3 +228,15 @@ Ein Journal-Limit von `0` überspringt auch die ausschließlich dafür angelegte
 Wert-/Metadatenkopien; die atomare Host-Projektion bleibt erhalten. Bei direkter
 Adapter-Komposition heißen die Optionen `writeHistoryLimit` und `readHistoryLimit`.
 Die gleichen Limits stehen am State Selector Runtime Factory zur Verfügung.
+
+
+## RMTX in XTend 0.9.1
+
+Der reguläre Projektbuild erkennt `.rmtx` und verbindet native Komponenten mit der erzeugten Maraca-Komposition. Der Browserboot verwendet die zum Quellprofil passenden Runtimeports.
+
+[RMTX und gemischte Projekte](./rmtx-projects.md) · [RMTX SSR und Resume](./rmtx-ssr-resume.md)
+
+
+## Größenvergleich mit Shared Definitions
+
+Der Legacy-Vergleich erfasst neben `xtend-loader.js` auch die transitiv geladenen lokalen ESM-Definitionen der ausgewählten Komponenten und Stackmodule. Gemeinsam genutzte Dateien werden nur einmal gezählt. Kleine Bootstrap-Dateien allein beschreiben nicht die ausgelieferten Bytes einer Komponente. Der strikte Vergleich verlangt weiterhin ein kleineres Frameworkbundle als diese tatsächliche Legacy-Ausgabe.

@@ -7,16 +7,16 @@
   "baseline": {
     "mode": "legacy-loader-plus-selected-component-modules-plus-stack-modules",
     "loaderBytes": 70038,
-    "selectedComponentBytes": 283556,
-    "stackModuleBytes": 594698,
-    "contractPayloadBytes": 202110,
-    "bytes": 1150402
+    "selectedComponentBytes": 494633,
+    "stackModuleBytes": 755876,
+    "contractPayloadBytes": 202275,
+    "bytes": 1522822
   },
-  "baselineBytes": 1150402,
-  "bundleBytes": 982449,
+  "baselineBytes": 1522822,
+  "bundleBytes": 1143452,
   "framework": {
-    "bytes": 982449,
-    "baselineBytes": 1150402,
+    "bytes": 1143452,
+    "baselineBytes": 1522822,
     "withinBudget": true
   },
   "microkernel": {
@@ -50,11 +50,11 @@
       }
     ]
   },
-  "ratio": 0.8540049478356262,
+  "ratio": 0.7508769902194741,
   "budgets": {
     "modernEsmEntryMustBeSmallerThanBaseline": true,
     "enforcement": "strict",
-    "frameworkBytes": 1150402,
+    "frameworkBytes": 1522822,
     "clientAppServiceBytes": null,
     "serverAppServiceBytes": null
   }

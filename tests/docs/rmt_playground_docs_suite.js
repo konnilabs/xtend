@@ -101,7 +101,7 @@ function runRmtPlaygroundDocsSuite(options = {}) {
     if (expectedIndex === 0) {
       context.assert(entry && !entry.parent, 'Learn RMT root is a top-level menu entry');
     } else {
-      context.assert(entry && entry.parent === 'learn-rmt', `${slug} hangs below Learn RMT root`);
+      context.assert(entry && entry.parent === (slug === 'learn-rmt-playground' ? 'learn-rmtx' : 'learn-rmt'), `${slug} hangs below its language learning root`);
     }
   });
 
@@ -133,7 +133,7 @@ function runRmtPlaygroundDocsSuite(options = {}) {
   context.assert(pageLoader.includes("'surface-skeleton': 'false'"), 'Playground disables redundant SurfaceManager skeletons for its synchronously materialized surfaces');
   context.assert(pageLoader.includes('x-textarea'), 'Playground client uses x-textarea as the first editor');
   context.assert(pageLoader.includes('x-select') && pageLoader.includes('docs-rmt-playground-template-bar') && pageLoader.includes('select-changed'), 'Playground uses x-select in a dedicated template bar above the editor');
-  context.assert(pageLoader.includes("'syntax-highlight': true") && pageLoader.includes("'line-numbering': 'true'") && pageLoader.includes("lang: 'rmt'"), 'Playground editor enables Prism RMT syntax highlighting with line numbering');
+  context.assert(pageLoader.includes("'syntax-highlight': true") && pageLoader.includes("'line-numbering': 'true'") && pageLoader.includes("? 'rmtx' : 'rmt'"), 'Playground editor enables Prism RMT syntax highlighting with line numbering');
   context.assert(pageLoader.includes('DOCS_RMT_PLAYGROUND_RENDERER_MODULE') && pageLoader.includes('rmt-dom-descriptor-renderer'), 'Playground preview uses the RMT DOM descriptor renderer');
   context.assert(pageLoader.includes('DOCS_RMT_PLAYGROUND_MARACA_MODE') && pageLoader.includes('DOCS_RMT_PLAYGROUND_MARACA_RUNTIME_MODULES'), 'Playground exposes Maraca runtime preview mode and module whitelist');
   [

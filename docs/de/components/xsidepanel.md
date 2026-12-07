@@ -162,3 +162,25 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-side-panel` hat im verwalteten Katalog die Rolle **platform**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | `surface-id`, `resizable`, `collapsible`, `collapsable`, `closable`, `pinnable` |
+| Properties | — |
+| Events | — |
+| Commands | `open`, `close`, `focus`, `restore`, `update`, `minimize`, `resize`, `pin`, `unpin`, `collapse`, `expand`, `dock` |
+| Slots | `default` |
+| Hostfähigkeiten | `surface.bind`, `surface.command` |
+
+Ausschnitt innerhalb einer `RMT.View` mit einem tatsächlichen verwalteten Host:
+
+```rmtx-fragment
+<RMT.Component tag="x-side-panel" ref="view" attributes={{ 'surface-id': 'main', resizable: true }} />
+```
+
+Kontrollierte Felder: —. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).

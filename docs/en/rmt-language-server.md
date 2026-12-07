@@ -115,3 +115,10 @@ packages contain no repository snapshot. For measurements and verification run
 - [RMT Authoring Guide](./rmt-vnext-authoring.md)
 - [RMT Reference](./rmt-reference.md)
 - [RMT Linter](./rmt-linter.md)
+
+
+## RMTX in XTend 0.9.1
+
+The language server recognizes `.rmtx` and includes unsaved imports. Type errors, rename and navigation map to actual source files, not virtual TSX helpers.
+
+[RMTX and mixed projects](./rmtx-projects.md) · [XTend MCP 0.2.1](./xtend-mcp.md)

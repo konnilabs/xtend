@@ -68,3 +68,20 @@ For missing cleanup, add ownership to the adapter. The shell cannot remove liste
 - [XTensions Migration and Coexistence](./xtensions-migration-coexistence-guide.md)
 - [Manifest Import Policy](./manifest-import-policy.md)
 - [Supply Chain Checks](./supply-chain-gates.md)
+
+
+## XTensions 2.0: controlled state and providers
+
+In XTend 0.9.1 RMT Model owns controlled business state. A provider receives DTO props and sends validated intents back to declared Actions. Private framework state may retain strictly local UI responsibilities. Numeric `1` and string `"1"` are distinct instance keys; repeat, owner and generation boundaries remain valid for delayed responses.
+
+`RMT.XTension` names the provider, owning Surface, lane, props and intent mapping. `rmtx.providers.json` uses `xtend.maraca.rmtx-providers.v1`; the build checks module, export, interface, transitive sources and shared exact peers. Ordinary provider TSX is executable provider code, not a declarative RMTX module. The [project guide](./rmtx-projects.md) shows the regular CLI path.
+
+## URL, scheduling and cleanup
+
+URL/history restore may change only explicitly admitted Model paths. Validated intents run as business Actions through the Model owner. Kernel and Fabric schedule actual admitted operations; an adapter does not promise universal preemption of a private framework scheduler. Suspend, cancellation and unmount revoke ownership rights and release fetches, listeners, timers and render loops.
+
+## Migration, SSR and limits
+
+Move shared state into declared Model slices first. Then replace direct framework communication with props and typed intents, and check missing peers, wrong keys, stale replies and cleanup. React/Vue and native content support the separate synchronous Node SSR path with restore before adoption and replay. [SSR and resume](./rmtx-ssr-resume.md) explains signature, fallback and identity. This does not grant corresponding SSR support to Angular, OpenUI5 or Three.js.
+
+Use [RMTX authoring](./rmtx-authoring.md) for complete native examples. Existing HostController contracts remain valid for their documented integrations; they do not replace the controlled state/provider contract of XTensions 2.0.

@@ -90,7 +90,19 @@ try {
     : [];
   const generation = prehydration && prehydration.resume && prehydration.resume.generation;
   const intentQueue = capturedIntents.map((intent) => ({ ...intent, generation }));
-  window.xtendDocsMaracaBootResult = await maraca.bootXtendMaraca({
+  // The Docs host also loads Classic article islands. Give its composition the
+  // same component importers so bundled transitive controls cannot race the
+  // shared source definitions (notably x-icon inside x-hero/x-button).
+  const componentImporters = Object.fromEntries(maraca.MARACA_COMPONENTS.filter(entry => !entry.native).map(entry => [entry.tag, async () => {
+    await classicLoaderBoot;
+    if (!window.XTendLoader?.ensureComponent) throw new Error('Docs component loader unavailable.');
+    await window.XTendLoader.ensureComponent(entry.tag);
+    return {};
+  }]));
+  const composition = maraca.createXtendMaraca({ componentImporters });
+  window.XTendMaraca = composition.facade;
+  window.addEventListener('pagehide', () => composition.dispose('Docs page hidden.'), { once: true });
+  window.xtendDocsMaracaBootResult = await composition.boot({
     root,
     adoptExisting: true,
     intentQueue,

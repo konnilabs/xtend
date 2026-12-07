@@ -1,0 +1,14 @@
+{
+  "name": "xtend-docs-xtensions-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node ../../../xtend-builder/bin/xt rmt check app.rmtx --project --source-syntax rmtx --rmtx-syntax-version 8.0.0 --json",
+    "build": "node ../../../xtend-builder/bin/xt maraca build app.rmtx --project --source-syntax rmtx --rmtx-syntax-version 8.0.0 --orchestration strict --kernel strict --hydration off --validation off --transitions off --out dist --json && node build.mjs"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vue": "3.5.43"
+  }
+}

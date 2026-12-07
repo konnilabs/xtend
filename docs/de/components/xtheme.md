@@ -109,3 +109,21 @@ Theming sollte zuerst über XTend Design Tokens laufen. CSS Parts sind für gezi
 - [Komponenten-Entwicklung](../components.md)
 - [Public Component Types](../public-component-types.md)
 - [RMT Component Primitives](../rmt-vnext-component-primitives.md)
+
+
+## Native RMTX-Integration (Profil 8)
+
+`x-theme` hat im verwalteten Katalog die Rolle **service**. Werte und Events bleiben an den tatsächlichen Surfacebesitzer und dessen Generation gebunden.
+
+| Bereich | Zugelassene Member |
+| --- | --- |
+| Attribute | — |
+| Properties | — |
+| Events | — |
+| Commands | — |
+| Slots | — |
+| Hostfähigkeiten | `theme.read`, `theme.write` |
+
+Die Dienstrolle wird durch `createManagedNativeServices({ root, owner, ports, signal })` aus `components/native-services.js` injiziert. Sie erteilt keine DOM-Rechte. Verwende den gebundenen Serviceport und gib ihn mit dem Owner frei.
+
+Kontrollierte Felder: —. Weitere Anforderungen und ein vollständiges Beispiel stehen unter [native RMTX-Komponenten](../rmtx-native-components.md).
