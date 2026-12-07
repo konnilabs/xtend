@@ -123,8 +123,8 @@
   "domCommitSource": {
     "renderer": {
       "path": "xtendrmt/rmt-dom-descriptor-renderer.js",
-      "sha256": "fbcfa148486b5ac4cca5668c34cc8ca79851fb3ea9eb54a9f6dfbd354103c23b",
-      "byteCount": 228712
+      "sha256": "b69a76033c47307b6709050ab6c663cac7b466fdf6662b36b5150fcd185a81f0",
+      "byteCount": 229235
     },
     "types": {
       "path": "xtendrmt/rmt-dom-descriptor-renderer.d.ts",
@@ -174,21 +174,21 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-browser-runtime",
             "functionName": "isTemplateRequestLike",
-            "line": 31101,
+            "line": 31184,
             "byteCount": 597
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-worker-prerender-runtime",
             "functionName": "isTemplateRequestLike",
-            "line": 32155,
+            "line": 32238,
             "byteCount": 597
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-server-prerender-runtime",
             "functionName": "isTemplateRequestLike",
-            "line": 32422,
+            "line": 32505,
             "byteCount": 597
           }
         ]
@@ -225,49 +225,49 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-input-routing-controller",
             "functionName": "toPlainObject",
-            "line": 14743,
+            "line": 14756,
             "byteCount": 150
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-xtend-component-adapter",
             "functionName": "toPlainObject",
-            "line": 15196,
+            "line": 15209,
             "byteCount": 150
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-surface-adapter",
             "functionName": "toPlainObject",
-            "line": 16366,
+            "line": 16380,
             "byteCount": 150
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-state-telemetry-adapter",
             "functionName": "toPlainObject",
-            "line": 17896,
+            "line": 17910,
             "byteCount": 150
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-binding-model",
             "functionName": "toPlainObject",
-            "line": 19127,
+            "line": 19141,
             "byteCount": 126
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-execution-model",
             "functionName": "toPlainObject",
-            "line": 26864,
+            "line": 26947,
             "byteCount": 126
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-interaction-adapter",
             "functionName": "toPlainObject",
-            "line": 27188,
+            "line": 27271,
             "byteCount": 126
           }
         ]
@@ -282,28 +282,28 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-input-routing-controller",
             "functionName": "normalizeScheduleReference",
-            "line": 14755,
+            "line": 14768,
             "byteCount": 269
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-xtend-component-adapter",
             "functionName": "normalizeScheduleReference",
-            "line": 15208,
+            "line": 15221,
             "byteCount": 269
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-surface-adapter",
             "functionName": "normalizeScheduleReference",
-            "line": 16378,
+            "line": 16392,
             "byteCount": 269
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-state-telemetry-adapter",
             "functionName": "normalizeScheduleReference",
-            "line": 17908,
+            "line": 17922,
             "byteCount": 269
           }
         ]
@@ -318,21 +318,21 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-browser-runtime",
             "functionName": "resolveDocumentTarget",
-            "line": 31013,
+            "line": 31096,
             "byteCount": 264
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-worker-prerender-runtime",
             "functionName": "resolveDocumentTarget",
-            "line": 32123,
+            "line": 32206,
             "byteCount": 264
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-server-prerender-runtime",
             "functionName": "resolveDocumentTarget",
-            "line": 32390,
+            "line": 32473,
             "byteCount": 264
           }
         ]
@@ -347,28 +347,28 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-input-routing-controller",
             "functionName": "uniqueValues",
-            "line": 14749,
+            "line": 14762,
             "byteCount": 167
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-xtend-component-adapter",
             "functionName": "uniqueValues",
-            "line": 15202,
+            "line": 15215,
             "byteCount": 167
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-surface-adapter",
             "functionName": "uniqueValues",
-            "line": 16372,
+            "line": 16386,
             "byteCount": 167
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-state-telemetry-adapter",
             "functionName": "uniqueValues",
-            "line": 17902,
+            "line": 17916,
             "byteCount": 167
           }
         ]
@@ -383,21 +383,21 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-dom-compat-view-adapter",
             "functionName": "normalizeOwnershipMode",
-            "line": 29564,
+            "line": 29647,
             "byteCount": 222
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-public-island-controller",
             "functionName": "normalizeOwnershipMode",
-            "line": 29754,
+            "line": 29837,
             "byteCount": 222
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-public-api",
             "functionName": "normalizeOwnershipMode",
-            "line": 30033,
+            "line": 30116,
             "byteCount": 222
           }
         ]
@@ -441,14 +441,14 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-compiler",
             "functionName": "stableStringify",
-            "line": 19388,
+            "line": 19402,
             "byteCount": 399
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-artifacts",
             "functionName": "stableStringify",
-            "line": 19790,
+            "line": 19804,
             "byteCount": 399
           }
         ]
@@ -492,28 +492,28 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-compiler",
             "functionName": "isObjectLike",
-            "line": 19378,
+            "line": 19392,
             "byteCount": 89
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-browser-runtime",
             "functionName": "isObjectLike",
-            "line": 31005,
+            "line": 31088,
             "byteCount": 89
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-worker-prerender-runtime",
             "functionName": "isObjectLike",
-            "line": 32115,
+            "line": 32198,
             "byteCount": 89
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-server-prerender-runtime",
             "functionName": "isObjectLike",
-            "line": 32382,
+            "line": 32465,
             "byteCount": 89
           }
         ]
@@ -528,14 +528,14 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-compiler",
             "functionName": "hashString",
-            "line": 19398,
+            "line": 19412,
             "byteCount": 346
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-artifacts",
             "functionName": "hashString",
-            "line": 19800,
+            "line": 19814,
             "byteCount": 346
           }
         ]
@@ -550,21 +550,21 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-format",
             "functionName": "toPlainObject",
-            "line": 13637,
+            "line": 13650,
             "byteCount": 143
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-registry",
             "functionName": "toPlainObject",
-            "line": 18733,
+            "line": 18747,
             "byteCount": 143
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-runtime-renderer",
             "functionName": "toPlainObject",
-            "line": 23111,
+            "line": 23194,
             "byteCount": 143
           }
         ]
@@ -601,14 +601,14 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-execution-path",
             "functionName": "resolveFactory",
-            "line": 27938,
+            "line": 28021,
             "byteCount": 231
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-dom-compat-view-adapter",
             "functionName": "resolveFactory",
-            "line": 29571,
+            "line": 29654,
             "byteCount": 231
           }
         ]
@@ -623,14 +623,14 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-binding-model",
             "functionName": "normalizeBindingKind",
-            "line": 19131,
+            "line": 19145,
             "byteCount": 227
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-runtime-renderer",
             "functionName": "normalizeBindingKind",
-            "line": 23118,
+            "line": 23201,
             "byteCount": 227
           }
         ]
@@ -645,14 +645,14 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-binding-model",
             "functionName": "normalizeSlotKind",
-            "line": 19136,
+            "line": 19150,
             "byteCount": 225
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-runtime-renderer",
             "functionName": "normalizeSlotKind",
-            "line": 23123,
+            "line": 23206,
             "byteCount": 225
           }
         ]
@@ -689,14 +689,14 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-binding-model",
             "functionName": "normalizeBindings",
-            "line": 19217,
+            "line": 19231,
             "byteCount": 213
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-runtime-renderer",
             "functionName": "normalizeBindings",
-            "line": 24311,
+            "line": 24394,
             "byteCount": 229
           }
         ]
@@ -711,14 +711,14 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-format",
             "functionName": "normalizeOwnershipMode",
-            "line": 13668,
+            "line": 13681,
             "byteCount": 207
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-surface-adapter",
             "functionName": "normalizeOwnershipMode",
-            "line": 16386,
+            "line": 16400,
             "byteCount": 207
           }
         ]
@@ -733,21 +733,21 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-browser-runtime",
             "functionName": "buildTemplateInvocation",
-            "line": 31114,
+            "line": 31197,
             "byteCount": 99
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-worker-prerender-runtime",
             "functionName": "buildTemplateInvocation",
-            "line": 32168,
+            "line": 32251,
             "byteCount": 99
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-server-prerender-runtime",
             "functionName": "buildTemplateInvocation",
-            "line": 32435,
+            "line": 32518,
             "byteCount": 99
           }
         ]
@@ -762,14 +762,14 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-binding-model",
             "functionName": "normalizeSlots",
-            "line": 19265,
+            "line": 19279,
             "byteCount": 192
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-runtime-renderer",
             "functionName": "normalizeSlots",
-            "line": 24369,
+            "line": 24452,
             "byteCount": 208
           }
         ]
@@ -784,21 +784,21 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-browser-runtime",
             "functionName": "buildPrerenderInvocation",
-            "line": 31135,
+            "line": 31218,
             "byteCount": 89
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-worker-prerender-runtime",
             "functionName": "buildPrerenderInvocation",
-            "line": 32189,
+            "line": 32272,
             "byteCount": 89
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-server-prerender-runtime",
             "functionName": "buildPrerenderInvocation",
-            "line": 32456,
+            "line": 32539,
             "byteCount": 89
           }
         ]
@@ -857,28 +857,28 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-input-routing-controller",
             "functionName": "emitDiagnostic",
-            "line": 15079,
+            "line": 15092,
             "byteCount": 34
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-xtend-component-adapter",
             "functionName": "emitDiagnostic",
-            "line": 16248,
+            "line": 16262,
             "byteCount": 34
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-surface-adapter",
             "functionName": "emitDiagnostic",
-            "line": 17802,
+            "line": 17816,
             "byteCount": 34
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-state-telemetry-adapter",
             "functionName": "emitDiagnostic",
-            "line": 18215,
+            "line": 18229,
             "byteCount": 34
           }
         ]
@@ -893,21 +893,21 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-browser-runtime",
             "functionName": "mergeRequestDefaults",
-            "line": 31040,
+            "line": 31123,
             "byteCount": 47
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-worker-prerender-runtime",
             "functionName": "mergeRequestDefaults",
-            "line": 32138,
+            "line": 32221,
             "byteCount": 47
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-server-prerender-runtime",
             "functionName": "mergeRequestDefaults",
-            "line": 32405,
+            "line": 32488,
             "byteCount": 47
           }
         ]
@@ -922,21 +922,21 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-browser-runtime",
             "functionName": "normalizeDefaults",
-            "line": 31020,
+            "line": 31103,
             "byteCount": 45
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-worker-prerender-runtime",
             "functionName": "normalizeDefaults",
-            "line": 32130,
+            "line": 32213,
             "byteCount": 45
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-server-prerender-runtime",
             "functionName": "normalizeDefaults",
-            "line": 32397,
+            "line": 32480,
             "byteCount": 45
           }
         ]
@@ -951,21 +951,21 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-template-transport-adapters",
             "functionName": "hydrateResponse",
-            "line": 28586,
+            "line": 28669,
             "byteCount": 43
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-worker-prerender-runtime",
             "functionName": "hydrateResponse",
-            "line": 32280,
+            "line": 32363,
             "byteCount": 43
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-server-prerender-runtime",
             "functionName": "hydrateResponse",
-            "line": 32547,
+            "line": 32630,
             "byteCount": 43
           }
         ]
@@ -980,21 +980,21 @@
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-browser-runtime",
             "functionName": "withDefaults",
-            "line": 31611,
+            "line": 31694,
             "byteCount": 39
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-worker-prerender-runtime",
             "functionName": "withDefaults",
-            "line": 32314,
+            "line": 32397,
             "byteCount": 39
           },
           {
             "artifactPath": "xtendrmt/rmt-core.esm.js",
             "moduleId": "rmt-server-prerender-runtime",
             "functionName": "withDefaults",
-            "line": 32567,
+            "line": 32650,
             "byteCount": 39
           }
         ]
@@ -1142,9 +1142,9 @@
       "path": "xtendrmt/rmt-core.esm.js",
       "kind": "esm",
       "exists": true,
-      "byteCount": 1572624,
-      "lineCount": 33027,
-      "sha256": "afdbba817dbcc024eb8e5eb8abb80ce51f9f4bee38556e70430341348bb8d7bb",
+      "byteCount": 1574637,
+      "lineCount": 33110,
+      "sha256": "8b095d3b2be462d8704c8d758f3cfbabc903680d50a3afe030791f1a80b5a724",
       "moduleCount": 41,
       "publicExports": [
         "createRmtBrowserHostAdapter",
@@ -1196,9 +1196,9 @@
       "path": "xtendrmt/rmt-runtime.esm.js",
       "kind": "esm",
       "exists": true,
-      "byteCount": 1572627,
-      "lineCount": 33027,
-      "sha256": "447c1d72e3d2e33c1e4a99a15f2afb39903d7757f87d787433c02c0dc2adcb5f",
+      "byteCount": 1574640,
+      "lineCount": 33110,
+      "sha256": "55f35d2755f3353c6f438d90d4d8713594a415c942804d68d3109cb8768e1f43",
       "moduleCount": 41,
       "publicExports": [
         "createRmtBrowserHostAdapter",
@@ -1250,9 +1250,9 @@
       "path": "xtendrmt/rmt-runtime.browser.js",
       "kind": "browser",
       "exists": true,
-      "byteCount": 1568775,
-      "lineCount": 32988,
-      "sha256": "8e2c9d0588770b09d1be7373a618e118360270a96ce8bbb8ba045f792f7a485c",
+      "byteCount": 1570788,
+      "lineCount": 33071,
+      "sha256": "018f9f6a56bce6a7be4545634cdacd377c5edf928c712487cf69b740004a33d4",
       "moduleCount": 41,
       "publicExports": [],
       "legacyAliases": [],
@@ -1850,8 +1850,8 @@
       "registerName": "registerRmtDomDescriptorRendererModule",
       "artifactPath": "xtendrmt/rmt-core.esm.js",
       "classification": "keep",
-      "byteCount": 246503,
-      "lineCount": 4843,
+      "byteCount": 247070,
+      "lineCount": 4856,
       "factories": [
         "RMT_DOM_COMMIT_RESULT_SCHEMA",
         "RMT_DOM_DESCRIPTOR_RENDERER_DIAGNOSTIC_SCHEMA",
@@ -1872,7 +1872,7 @@
       "droppedSymbols": [],
       "sourcePath": "xtendrmt/rmt-dom-descriptor-renderer.js",
       "sourceMode": "canonical",
-      "sourceSha256": "fbcfa148486b5ac4cca5668c34cc8ca79851fb3ea9eb54a9f6dfbd354103c23b",
+      "sourceSha256": "b69a76033c47307b6709050ab6c663cac7b466fdf6662b36b5150fcd185a81f0",
       "mvcRole": "view",
       "adapterDirection": null,
       "provides": [
@@ -2015,8 +2015,8 @@
       "registerName": "registerRmtXtendComponentAdapter",
       "artifactPath": "xtendrmt/rmt-core.esm.js",
       "classification": "keep",
-      "byteCount": 62488,
-      "lineCount": 1176,
+      "byteCount": 62526,
+      "lineCount": 1177,
       "factories": [
         "createRmtXtendComponentAdapter"
       ],
@@ -2027,7 +2027,7 @@
       "droppedSymbols": [],
       "sourcePath": "xtendrmt/kernel/modules/rmt-xtend-component-adapter.js",
       "sourceMode": "canonical",
-      "sourceSha256": "d517a554b856507182fb02a557d03121c04182aaa115c8c07df51e7225ed1dca",
+      "sourceSha256": "454792209fcadafd721b14727f94621c548fdaeba4f48b2b80f8c426df01306c",
       "mvcRole": "adapter",
       "adapterDirection": "output",
       "provides": [
@@ -2372,7 +2372,7 @@
       "registerName": "registerRmtTemplateArtifactsModule",
       "artifactPath": "xtendrmt/rmt-core.esm.js",
       "classification": "keep",
-      "byteCount": 12393,
+      "byteCount": 12392,
       "lineCount": 245,
       "factories": [
         "createRmtTemplateArtifacts"
@@ -2426,8 +2426,8 @@
       "registerName": "registerRmtHtmlSanitizerModule",
       "artifactPath": "xtendrmt/rmt-core.esm.js",
       "classification": "keep",
-      "byteCount": 88888,
-      "lineCount": 2591,
+      "byteCount": 90297,
+      "lineCount": 2660,
       "factories": [
         "createHtmlSanitizer"
       ],
@@ -2438,7 +2438,7 @@
       "droppedSymbols": [],
       "sourcePath": "xtendrmt/kernel/modules/rmt-html-sanitizer.js",
       "sourceMode": "canonical",
-      "sourceSha256": "ef8c7503835e83974cce93d93b22934b12c6d96e947bafe7c71c5cecf368e865",
+      "sourceSha256": "e5ca4626545ae9f52a03351c046c08a95c3a09d59effe7689a887dd86be19e17",
       "mvcRole": "adapter",
       "adapterDirection": "output",
       "provides": [
@@ -2461,8 +2461,7 @@
         "dom.read",
         "dom.trustedHtml",
         "dom.write",
-        "global.read",
-        "global.write"
+        "global.read"
       ],
       "compatibility": null,
       "ownershipDomains": [
@@ -3447,7 +3446,7 @@
       "id": "rmt-dom-descriptor-renderer",
       "sourcePath": "xtendrmt/rmt-dom-descriptor-renderer.js",
       "sourceMode": "canonical",
-      "sourceSha256": "fbcfa148486b5ac4cca5668c34cc8ca79851fb3ea9eb54a9f6dfbd354103c23b",
+      "sourceSha256": "b69a76033c47307b6709050ab6c663cac7b466fdf6662b36b5150fcd185a81f0",
       "mvcRole": "view",
       "adapterDirection": null,
       "provides": [
@@ -5052,7 +5051,7 @@
       "id": "rmt-xtend-component-adapter",
       "sourcePath": "xtendrmt/kernel/modules/rmt-xtend-component-adapter.js",
       "sourceMode": "canonical",
-      "sourceSha256": "d517a554b856507182fb02a557d03121c04182aaa115c8c07df51e7225ed1dca",
+      "sourceSha256": "454792209fcadafd721b14727f94621c548fdaeba4f48b2b80f8c426df01306c",
       "mvcRole": "adapter",
       "adapterDirection": "output",
       "provides": [
@@ -5382,7 +5381,7 @@
       "id": "rmt-html-sanitizer",
       "sourcePath": "xtendrmt/kernel/modules/rmt-html-sanitizer.js",
       "sourceMode": "canonical",
-      "sourceSha256": "ef8c7503835e83974cce93d93b22934b12c6d96e947bafe7c71c5cecf368e865",
+      "sourceSha256": "e5ca4626545ae9f52a03351c046c08a95c3a09d59effe7689a887dd86be19e17",
       "mvcRole": "adapter",
       "adapterDirection": "output",
       "provides": [
@@ -5405,8 +5404,7 @@
         "dom.read",
         "dom.trustedHtml",
         "dom.write",
-        "global.read",
-        "global.write"
+        "global.read"
       ],
       "compatibility": null,
       "ownershipDomains": [

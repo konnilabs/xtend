@@ -632,8 +632,9 @@
                 } else if (slotRecord.template || slotRecord.templateRef) {
                     content = {
                         type: 'element',
-                        tag: 'template',
+                        tag: 'span',
                         attributes: {
+                            hidden: true,
                             'data-rmt-template': clampString(slotRecord.template || slotRecord.templateRef, '')
                         }
                     };

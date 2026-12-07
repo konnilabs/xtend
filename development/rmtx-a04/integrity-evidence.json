@@ -47,29 +47,29 @@
   ],
   "sizes": {
     "react": {
-      "totalBytes": 1731923,
+      "totalBytes": 1732275,
       "applicationBytes": 87,
       "envelopeBytes": 7262,
-      "frameworkBytes": 1715639,
-      "frameworkBaselineBytes": 2781641,
+      "frameworkBytes": 1715991,
+      "frameworkBaselineBytes": 2784177,
       "xtensionRuntimeBytes": 183306,
       "withinBudget": true
     },
     "vue": {
-      "totalBytes": 1730445,
+      "totalBytes": 1730797,
       "applicationBytes": 87,
       "envelopeBytes": 7254,
-      "frameworkBytes": 1714161,
-      "frameworkBaselineBytes": 2779568,
+      "frameworkBytes": 1714513,
+      "frameworkBaselineBytes": 2782104,
       "xtensionRuntimeBytes": 182062,
       "withinBudget": true
     },
     "mixed": {
-      "totalBytes": 1771260,
+      "totalBytes": 1771612,
       "applicationBytes": 87,
       "envelopeBytes": 8244,
-      "frameworkBytes": 1754976,
-      "frameworkBaselineBytes": 2813831,
+      "frameworkBytes": 1755328,
+      "frameworkBaselineBytes": 2816367,
       "xtensionRuntimeBytes": 202777,
       "withinBudget": true
     }

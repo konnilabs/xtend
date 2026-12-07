@@ -56,24 +56,24 @@
     "react": {
       "profile": "production",
       "mode": "strict",
-      "baselineBytes": 2777578,
-      "frameworkBytes": 1698117,
+      "baselineBytes": 2780114,
+      "frameworkBytes": 1698469,
       "xtensionRuntimeBytes": 177670,
       "xtensionBaselineBytes": 318414
     },
     "vue": {
       "profile": "max",
       "mode": "strict",
-      "baselineBytes": 2775562,
-      "frameworkBytes": 1696765,
+      "baselineBytes": 2778098,
+      "frameworkBytes": 1697117,
       "xtensionRuntimeBytes": 176487,
       "xtensionBaselineBytes": 316398
     },
     "mixed": {
       "profile": "production",
       "mode": "strict",
-      "baselineBytes": 2806637,
-      "frameworkBytes": 1729390,
+      "baselineBytes": 2809173,
+      "frameworkBytes": 1729742,
       "xtensionRuntimeBytes": 193296,
       "xtensionBaselineBytes": 339073
     }

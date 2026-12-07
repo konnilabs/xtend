@@ -58,15 +58,15 @@
   ],
   "sizes": {
     "react": {
-      "frameworkBytes": 1704176,
+      "frameworkBytes": 1704528,
       "xtensionRuntimeBytes": 180670
     },
     "vue": {
-      "frameworkBytes": 1702780,
+      "frameworkBytes": 1703132,
       "xtensionRuntimeBytes": 179465
     },
     "mixed": {
-      "frameworkBytes": 1740241,
+      "frameworkBytes": 1740593,
       "xtensionRuntimeBytes": 198743
     }
   },
