@@ -4,7 +4,7 @@
  "repository": "konnilabs/xtend",
  "status": "reviewed-core-owned-projection",
  "inventoryFile": "tests/schemas/core-release-inventory.json",
- "inventorySha256": "42025412f1ab84beecc33a672c0d6bd9f64a22ecc55c6f64801abd2794410b7b",
+ "inventorySha256": "4c890260dde136519055c34a0dd003107fd763a6e82cca5b2340fc1f8518ead7",
  "sourceMembershipSha256": "68bd344e8ac4d878d7d4cae5dc49cb3e5ddd41bc7dd25a4a32d3976596dff9dc",
  "reviewProposal": "development/core-projection-review.json.gz",
  "profileRegistry": {
@@ -611,7 +611,7 @@
     },
     {
      "path": "development/rmtx-a01/inventory.json",
-     "sha256": "822dd44c76b2f8d314b8e16ce38ad4d8db6de39500e37d27a8580db21bdb2a73"
+     "sha256": "88031899d96dd68c13eb137242c4d61e187ef3f62f5e2a4824962cdc970a900e"
     },
     {
      "path": "development/rmtx-a06/lifecycle-profile/retained-static-before-a0642/development/rmtx-a01/inventory.json",
@@ -619,15 +619,15 @@
     },
     {
      "path": "docs/de/rmt-vnext-authoring.md",
-     "sha256": "5cd16fd84398b68db17d26d93d422cc75de8ce231bbd2ecee78d1f91cd50ce1b"
+     "sha256": "388baaa362776b12d5e5a9cbe0182ee6ed8a46f9b602b057f1bab5e62f9a15e4"
     },
     {
      "path": "docs/en/rmt-vnext-authoring.md",
-     "sha256": "4204cec5c64b9c429532b1ab5d92583efa2d040717a38a813ceb4b7b5937adf1"
+     "sha256": "1cce81f3fde2d08e96ff6845becc4105892ac0148d4c1faecc0222c15be19b91"
     },
     {
      "path": "package.json",
-     "sha256": "f7c173d0fbf1ee9a050874bd865b4f438525c7e1be39fdf7eb137c826d2a2cd3"
+     "sha256": "fa6e520a5575af2c99cf7db45d9e7dcea535dcafe12075e4e7bcfb24c1e4f65d"
     },
     {
      "path": "scripts/generate_rmt_classic_contract.js",

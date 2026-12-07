@@ -36,16 +36,16 @@
   ],
   "sizes": {
     "react": {
-      "frameworkBytes": 1706074,
-      "xtensionRuntimeBytes": 182878
+      "frameworkBytes": 1708362,
+      "xtensionRuntimeBytes": 183306
     },
     "vue": {
-      "frameworkBytes": 1704604,
-      "xtensionRuntimeBytes": 181634
+      "frameworkBytes": 1706892,
+      "xtensionRuntimeBytes": 182062
     },
     "mixed": {
-      "frameworkBytes": 1744429,
-      "xtensionRuntimeBytes": 202349
+      "frameworkBytes": 1746717,
+      "xtensionRuntimeBytes": 202777
     }
   },
   "sources": {
@@ -56,10 +56,10 @@
     "xtend-maraca/xtension-composition.d.ts": "96e17c6feba12a9f1a725e11df78bb5d6bde2c0ec6035df54b5981d83fc3fd2a",
     "xtend-maraca/xtension-composition-runtime.d.ts": "2e4b5d450ceb2fbc0a62d04b8c7f9f060e9c9875db2aa0719c60dea51ad036f6",
     "xtend-maraca/xtension-size-budget.js": "61f22885757a9015fc9c74e5de6a4dc4b7763770b9d29a454604b35ed1992767",
-    "xtend-maraca/browser-composition-runtime.mjs": "64be74d76654c82a6a2b8dece7c70223e060d30f2244686cbeed88fbc20a00a1",
+    "xtend-maraca/browser-composition-runtime.mjs": "ba77037d2808286704e7630ccb846560c2efe9fecf385ddb02202bd0dd3cb86f",
     "xtend-maraca/browser-composition-runtime.d.ts": "6cf7d2dcf19cdbff7ec48692cf15c7411b2c08134d03a4e4a09eb8ef1032281a",
-    "xtend-maraca/plan-runtime.mjs": "a04f7d8b0ea295c3e6b25b0433e2cd658712168e30fb52a5f8cca7db671e0118",
-    "xtend-maraca/plan-runtime.d.ts": "07737eef3bb457ce776162e53211499bc1ef3df967c216e4dfb363e505809690",
+    "xtend-maraca/plan-runtime.mjs": "24d30881804372f94a205e3deffacf1a0bbe647d995a5f9e6d35a67269d2b08e",
+    "xtend-maraca/plan-runtime.d.ts": "f55096e4f4fe1d7e5473bc4e48f8794cecda532159ced4f7bdba9beb68660191",
     "development/rmtx-a04/integration-reference.cjs": "4afca056014d8db37cbfda75541d8c80c69f124873111989680acbec7c0b3863",
     "development/rmtx-a04/delivery-inspect.cjs": "1b31e737f0522573bb226d71c5a8c48c2fe53ce58f39e9f18223a529a77e9049",
     "scripts/test_xtensions_delivery.cjs": "aed5dec01d8d70885155d480bd27844f03faff81a154e60aee34873f104e10e4",
