@@ -76,7 +76,15 @@ try {
   const form = createPageForm({client,errorBag:'edit',defaults:{name:'x'},validate:validator});
   await form.validate('/orders/1',['name']);
   assert(Boolean(form.state.errors.name),'live validation returns field errors through the host provider');
-  const element = document.querySelector('form'); form.bind(element,{action:'/orders/1'});
+  // Forms belong to the trusted page host; portable descriptors deliberately
+  // reject active form tags. Keep the host form outside descriptor reconciliation.
+  const element = document.createElement('form');
+  element.method = 'post'; element.action = '/orders/1';
+  const control = Object.assign(document.createElement('input'),{name:'name',value:'x'});
+  const submit = Object.assign(document.createElement('button'),{type:'submit',textContent:'Save'});
+  element.append(control,submit); document.getElementById('xtend-page').after(element);
+  client.registerResource(()=>element.remove());
+  form.bind(element,{action:'/orders/1'});
   await form.submit('/orders/1');
   assert(!form.state.success && Boolean(form.state.errors.name) && form.state.values.name === 'x', 'validation error stays with its form and preserves input');
   assert(document.activeElement?.name === 'name', 'server validation focuses the invalid native control');

@@ -5,7 +5,7 @@
  "status": "reviewed-core-owned-projection",
  "inventoryFile": "tests/schemas/core-release-inventory.json",
  "inventorySha256": "42025412f1ab84beecc33a672c0d6bd9f64a22ecc55c6f64801abd2794410b7b",
- "sourceMembershipSha256": "6672ff662b9402e9ca3e171441523d9856533c10e06d16663805f3699a6ab16c",
+ "sourceMembershipSha256": "68bd344e8ac4d878d7d4cae5dc49cb3e5ddd41bc7dd25a4a32d3976596dff9dc",
  "reviewProposal": "development/core-projection-review.json.gz",
  "profileRegistry": {
   "format": 1,

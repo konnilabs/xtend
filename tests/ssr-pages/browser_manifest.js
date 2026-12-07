@@ -26,7 +26,7 @@ async function createBrowserManifest() {
     pages:{
       Login:{artifact:artifact(element('section',{},[title]))},
       Orders:{layout:'Application',artifact:artifact(element('section',{},[title,{type:'repeat',source:'$model.orders',key:'id',template:{type:'element',tag:'a',attributes:{href:{op:'concat',values:[literal('/orders/'),'$item.id']},'data-order':'$item.id'},children:[text('$item.name')]}}]))},
-      Detail:{layout:'Application',head:[{tag:'title',text:'Order detail'},{tag:'meta',attributes:{name:'description',content:'Detail'}}],artifact:artifact(element('section',{},[title,element('form',{method:'post',action:'/orders/1'},[element('input',{name:'name',value:'x'}),element('button',{type:'submit'},[text('Save')])])]))}
+      Detail:{layout:'Application',head:[{tag:'title',text:'Order detail'},{tag:'meta',attributes:{name:'description',content:'Detail'}}],artifact:artifact(element('section',{},[title]))}
     }
   };
 }
