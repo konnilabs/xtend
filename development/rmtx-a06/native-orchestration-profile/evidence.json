@@ -31,9 +31,9 @@
     ]
   },
   "sources": {
-    ".github/workflows/xtend-default-gates.yml": "d620e11e18acca2247b517ba043fbc1292b145f2f7d219d8d87bcfc2e6bc399b",
+    ".github/workflows/xtend-default-gates.yml": "eea04b9631e1ea09fcf9c7ec273459a01193f9caf461f167a1917973c593b600",
     ".github/workflows/xtend-migration-completion.yml": "01ab431cd6c2658a4e346a59bda0cd6117aab169addf580b026bd33d1265d659",
-    ".github/workflows/xtend-nightly-build.yml": "9dc43bfb94b470b1f65be89332b367ce3d363569a7fb79bff6e7dc2d9230fe21",
+    ".github/workflows/xtend-nightly-build.yml": "7886b160dd97c2b89fc5d4aa5e1d4ca2be7019019ecab2de993e5659c1ef7606",
     "components/xheader.js": "e3b641a542ffa413d47b29482f580daeecb0da824ff81c6cb4a295f4b831a712",
     "components/xrouter-url-state.d.ts": "bef2540943207c9d074ce45c1480e06bef32cbf8dd226194334b5bef9b7838c2",
     "components/xrouter-url-state.js": "60baa9404481e9117e0914f445bbaf0be66e31d52a4a202d9786c4e5a09f7c08",

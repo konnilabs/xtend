@@ -42,9 +42,9 @@
   "completeA063Implemented": false,
   "acceptedForRelease": false,
   "sources": {
-    ".github/workflows/xtend-default-gates.yml": "d620e11e18acca2247b517ba043fbc1292b145f2f7d219d8d87bcfc2e6bc399b",
+    ".github/workflows/xtend-default-gates.yml": "eea04b9631e1ea09fcf9c7ec273459a01193f9caf461f167a1917973c593b600",
     ".github/workflows/xtend-migration-completion.yml": "01ab431cd6c2658a4e346a59bda0cd6117aab169addf580b026bd33d1265d659",
-    ".github/workflows/xtend-nightly-build.yml": "9dc43bfb94b470b1f65be89332b367ce3d363569a7fb79bff6e7dc2d9230fe21",
+    ".github/workflows/xtend-nightly-build.yml": "7886b160dd97c2b89fc5d4aa5e1d4ca2be7019019ecab2de993e5659c1ef7606",
     "development/rmtx-a06/automatic-reference.cjs": "5d12d3ba201ce94ce8330058fc08e854f5018cec84536eacc73e5c4e040e302a",
     "development/rmtx-a06/keyed-profile/inspect.cjs": "92388f541edc3facf8699a20ca4f7eefb7c33eb4080fcbd72d92abc7804d58c4",
     "development/rmtx-a06/keyed-profile/reference.cjs": "7b3eeb6553917557749cdf914ee7dd9aa52bb2a2bd9a27e21483461ba95c5001",

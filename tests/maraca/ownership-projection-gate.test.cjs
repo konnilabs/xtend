@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 // Reviewed December 2026 CI baseline: retain the existing platform/security lanes,
 // remove expired temporary-peer exports and allow the measured PR preparation budget.
 // Remove only the exact mandatory ownership step below.
-const WORKFLOW_BEFORE_OWNERSHIP_GATE_SHA256='0d4ab9c237b1d3cfe3f5f7964e020a7fd332d8d5f4cc5ac4d714ced5d9578808';
+const WORKFLOW_BEFORE_OWNERSHIP_GATE_SHA256='4e2fea69815c43637ac717717bad446d89846f5f9eb714f171619947bddc8626';
 const filename=path.resolve(__dirname,'../../.github/workflows/xtend-default-gates.yml');const workflow=fs.readFileSync(filename,'utf8');
 const command='test -f tests/maraca/ownership-command-projection.test.mjs && test -f tests/maraca/ownership-projection-gate.test.cjs && node --test --test-reporter=tap tests/maraca/ownership-command-projection.test.mjs tests/maraca/ownership-projection-gate.test.cjs';
 const step="      - name: Required command-binding metadata ownership regression\n        if: ${{ !cancelled() && steps.install_1.outcome == 'success' }}\n        env:\n          NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs\n        run: "+command+'\n\n';

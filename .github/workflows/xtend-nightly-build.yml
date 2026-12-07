@@ -143,6 +143,8 @@ jobs:
           NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
         run: npm ci --ignore-scripts --no-audit --fund=false
       - name: Capture authenticated committed Core source
+        env:
+          NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
         run: |
           python3 scripts/build-core-source-artifact.py --core . --core-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/nightly-core-source" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
           printf 'XTEND_CORE_REQUIRED=true\nXTEND_CORE_ARCHIVE=%s/nightly-core-source/sources.tar.gz\nXTEND_CORE_EXPECTED=%s/nightly-core-source/producer-receipt.json\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
@@ -239,6 +241,7 @@ jobs:
 
       - name: Bind authenticated Core source before Nightly identity capture
         env:
+          NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
           CORE_SHA: ${{ github.sha }}
         run: |
           python3 scripts/build-core-source-artifact.py --core . --core-sha "$CORE_SHA" --output "$RUNNER_TEMP/nightly-core-source" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
@@ -251,6 +254,8 @@ jobs:
           path: .xtend-test-results/nightly-core-candidates
 
       - name: Discover verified npm CLI for installed consumers
+        env:
+          NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
         run: node scripts/release/toolchain.cjs --execute
 
       - name: Initialize bounded Nightly execution

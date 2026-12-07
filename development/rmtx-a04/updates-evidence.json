@@ -104,8 +104,8 @@
     "scripts/check_release_preparation.cjs": "1eb7f652f9cdbed339d31ce0e21c07a90fa831b46b2fbc542ec319e00d38a10a",
     "tests/release/preparation-gates.test.cjs": "8d338556bf0e0324e2df6a1c3288a4ed059eafa6e2bed036a6c0d46812c28544",
     "scripts/test-runner/catalog.json": "ea34f4ceeeb826a5d412c8bf040c61624cb6010948fa454da12233a559b9d4d3",
-    ".github/workflows/xtend-default-gates.yml": "d620e11e18acca2247b517ba043fbc1292b145f2f7d219d8d87bcfc2e6bc399b",
+    ".github/workflows/xtend-default-gates.yml": "eea04b9631e1ea09fcf9c7ec273459a01193f9caf461f167a1917973c593b600",
     ".github/workflows/xtend-migration-completion.yml": "01ab431cd6c2658a4e346a59bda0cd6117aab169addf580b026bd33d1265d659",
-    ".github/workflows/xtend-nightly-build.yml": "9dc43bfb94b470b1f65be89332b367ce3d363569a7fb79bff6e7dc2d9230fe21"
+    ".github/workflows/xtend-nightly-build.yml": "7886b160dd97c2b89fc5d4aa5e1d4ca2be7019019ecab2de993e5659c1ef7606"
   }
 }
