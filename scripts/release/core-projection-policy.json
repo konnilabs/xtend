@@ -1,7 +1,7 @@
 {
  "status": "reviewed-core-owned-projection",
  "inventoryFile": "tests/schemas/core-release-inventory.json",
- "inventorySha256": "38faaea5d05e14567d42684605e54b2c5da6af6a7d4330b78aa5369c19e14dd8",
+ "inventorySha256": "7722f6c541f1094741ab32081c24a934721f5f7f2f95b0a9b912c5cafb41da0b",
  "productivePaths": [
   ".codex",
   ".comments/XScaler ATC.png.xml",
@@ -5415,7 +5415,7 @@
   "xtendrmt/rmt-surface-transition-runtime.js",
   "xtendrmt/rmt.schema.json"
  ],
- "authorityDecisionSha256": "7cfd468d59641808f68e2d0440d133f1caf595539bc080aec23f891f413bda9d",
+ "authorityDecisionSha256": "6889c207bf95d70ef82877632d55d1484a027ca03e0692ba59e85a4a41f01b1a",
  "note": "Draft Core source projection for explicit Source8 managed native catalog2. Source1–7, historical authority/release sets and publication guards are retained; new partial contracts receive no invented authority or lock. Root review and final post-capture validation remain required. Security update candidate 0.9.1 adds bounded input/expansion and private test installations; final source-bound two-lane and browser qualification remains required.",
  "coreCandidateAuthoritySha256": "718a479863b185fc3c5c702f1b31e2ca2ceb4a23281b3ce669f1d47446fe82d3"
 }
