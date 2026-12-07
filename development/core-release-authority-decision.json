@@ -4,7 +4,7 @@
  "repository": "konnilabs/xtend",
  "status": "reviewed-core-owned-projection",
  "inventoryFile": "tests/schemas/core-release-inventory.json",
- "inventorySha256": "a6d3ac2a9da2873f4fe5f5c7b2f7deed1d4808e58381022f087abc3ec8dcae98",
+ "inventorySha256": "38faaea5d05e14567d42684605e54b2c5da6af6a7d4330b78aa5369c19e14dd8",
  "sourceMembershipSha256": "68bd344e8ac4d878d7d4cae5dc49cb3e5ddd41bc7dd25a4a32d3976596dff9dc",
  "reviewProposal": "development/core-projection-review.json.gz",
  "profileRegistry": {
@@ -99,7 +99,7 @@
      },
      {
       "path": "development/XTend-Core-Only-Release.md",
-      "sha256": "2e1c64dd0fa2ecfa67fc684691d6c37a78157c0d5dfbbcde106c6b36cb0e544c"
+      "sha256": "4e68717a69756a3e0a441821a46d5857583403ece969ca684ffdbea80e29cb16"
      },
      {
       "path": "development/core-release-contracts.md",
@@ -168,7 +168,7 @@
      },
      {
       "path": "development/XTend-Core-Only-Release.md",
-      "sha256": "2e1c64dd0fa2ecfa67fc684691d6c37a78157c0d5dfbbcde106c6b36cb0e544c"
+      "sha256": "4e68717a69756a3e0a441821a46d5857583403ece969ca684ffdbea80e29cb16"
      },
      {
       "path": "development/XTend-Scoped-Npm-Release-Runbook.md",
@@ -197,6 +197,10 @@
      {
       "path": "scripts/release/profile.cjs",
       "sha256": "f7bc4ebd0b807349acccc1bf2b894464b1485020bb7670835d1152fd51e14ecb"
+     },
+     {
+      "path": "scripts/test-runner/catalog.json",
+      "sha256": "ea34f4ceeeb826a5d412c8bf040c61624cb6010948fa454da12233a559b9d4d3"
      },
      {
       "path": "tests/release/fixtures.cjs",
@@ -237,7 +241,7 @@
      },
      {
       "path": "development/XTend-Core-Only-Release.md",
-      "sha256": "2e1c64dd0fa2ecfa67fc684691d6c37a78157c0d5dfbbcde106c6b36cb0e544c"
+      "sha256": "4e68717a69756a3e0a441821a46d5857583403ece969ca684ffdbea80e29cb16"
      },
      {
       "path": "development/core-release-contracts.md",
@@ -627,7 +631,7 @@
     },
     {
      "path": "package.json",
-     "sha256": "fa6e520a5575af2c99cf7db45d9e7dcea535dcafe12075e4e7bcfb24c1e4f65d"
+     "sha256": "20eb60b7fb075858d3f2bc5a7e003bf9444a2d3ccc886b58a367e36a47a5eba7"
     },
     {
      "path": "scripts/generate_rmt_classic_contract.js",
