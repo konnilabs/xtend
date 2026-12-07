@@ -61,7 +61,7 @@
     },
     {
      "path": "tests/release/rmtx-release-bindings.test.cjs",
-     "sha256": "892214d91e60d201b34ae7cf0cc24b755b0b7487f2ab95ae259306df58a31fa3"
+     "sha256": "bcd84ad4466a755ea4e1e766c4f8eec02dc1e585ef8a51272d30dee454503ac2"
     },
     {
      "path": "tests/schemas/rmtx-release-registration.test.cjs",

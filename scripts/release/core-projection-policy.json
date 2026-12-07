@@ -5415,7 +5415,7 @@
   "xtendrmt/rmt-surface-transition-runtime.js",
   "xtendrmt/rmt.schema.json"
  ],
- "authorityDecisionSha256": "6889c207bf95d70ef82877632d55d1484a027ca03e0692ba59e85a4a41f01b1a",
+ "authorityDecisionSha256": "5dbbd61cd2dc50f8b38af0d5efdc596372109808d57103a9d2ae6912bef37324",
  "note": "Draft Core source projection for explicit Source8 managed native catalog2. Source1–7, historical authority/release sets and publication guards are retained; new partial contracts receive no invented authority or lock. Root review and final post-capture validation remain required. Security update candidate 0.9.1 adds bounded input/expansion and private test installations; final source-bound two-lane and browser qualification remains required.",
  "coreCandidateAuthoritySha256": "718a479863b185fc3c5c702f1b31e2ca2ceb4a23281b3ce669f1d47446fe82d3"
 }
