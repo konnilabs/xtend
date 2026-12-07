@@ -54,7 +54,7 @@
     "xtend-maraca/xtension-composition-runtime.mjs": "adcaa75c87fcb20bec7f8bfbdbbb0c2da11351baaf9afd301cf004006d7e5add",
     "xtend-maraca/xtension-composition.d.ts": "96e17c6feba12a9f1a725e11df78bb5d6bde2c0ec6035df54b5981d83fc3fd2a",
     "xtend-maraca/xtension-composition-runtime.d.ts": "2e4b5d450ceb2fbc0a62d04b8c7f9f060e9c9875db2aa0719c60dea51ad036f6",
-    "xtend-maraca/package.json": "a125f7e7a462212c5032e85dfa6ec9153965c823a92663556fec3adf98e794be",
+    "xtend-maraca/package.json": "2e882d5f154e65429057c375f0b92e82b571aac317ba19d7445458a2956dbe9b",
     "development/rmtx-a04/reference.cjs": "82f369fc789e991dc3f2dfe72b2b27ac651780a922e5e4c27a19fd4bd72085e0",
     "development/rmtx-a04/providers/react-panel.mjs": "2fdf0c08bc913cf4d93a9586ee5c4dbcb50a191b1f5432704bd53e3e2e7dea86",
     "development/rmtx-a04/providers/vue-panel.mjs": "5a971750223744c69381f36200352e94efdce782a81cef208c560c8a9d2fd171",

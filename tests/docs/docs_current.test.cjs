@@ -77,6 +77,8 @@ test('the real Prism grammar handles adjacent, nested and incomplete RMTX', () =
   const context = vm.createContext({});
   for (const file of ['components/prism.js', 'components/prism-rmt.js']) vm.runInContext(read(file), context);
   const highlighter = context.XTendRmtPrism.createHighlighter(context.Prism);
+  assert.equal(context.XTendRmtPrism.schema, 'xtend.rmt.prism-middleware.v2');
+  assert.equal(highlighter.schema, 'xtend.rmt.prism-middleware.v1');
   const source = `<RMT.Program><RMT.State initial={{ value: true }}/><div>text</div>{/* <RMT.Comment/> */}</RMT.Program>`;
   const result = highlighter.highlight({ code: source, language: 'rmtx' });
   assert.equal(result.highlighted, true);

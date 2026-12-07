@@ -1,5 +1,6 @@
 (function registerXtendRmtPrism(globalTarget) {
   const RMT_PRISM_SCHEMA = 'xtend.rmt.prism-middleware.v1';
+  const RMT_PRISM_API_SCHEMA = 'xtend.rmt.prism-middleware.v2';
   const LANGUAGE_ALIASES = Object.freeze({
     rmt: 'rmt',
     'rmt-vnext': 'rmt',
@@ -147,7 +148,7 @@
   }
 
   const api = {
-    schema: RMT_PRISM_SCHEMA,
+    schema: RMT_PRISM_API_SCHEMA,
     aliases: Object.keys(LANGUAGE_ALIASES),
     normalizeLanguage,
     createRmtGrammar,

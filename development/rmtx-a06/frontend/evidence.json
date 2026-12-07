@@ -29,21 +29,21 @@
   "fullRmtxLanguageImplemented": false,
   "acceptedForRelease": false,
   "sources": {
-    "catalog/epic13-package-export-lock.js": "f5ef2e357bd27f8565e6e9f4f3d8804040fac9196c9034f7f7f57e1f0f66b40a",
-    "catalog/type-exports-rmt.js": "79abef3e35379c6a245365706fab797089b210b80884c4d2166d52e57c2c2e3b",
+    "catalog/epic13-package-export-lock.js": "d81ebf482d9da7e8d18596cda9c7f52dcb5030b1683e20f5a6ad29744914e9f4",
+    "catalog/type-exports-rmt.js": "3ec10fe9ba0f26dae1bea0490964aa5ec7578260f9ce777604637e68e4bdb832",
     "development/rmtx-a06/frontend/inspect.cjs": "d8121aa2c2106701917d46ad9204e704e6d27d03ab6cc2fa6014515520b82ac8",
     "development/rmtx-a06/frontend/runtime-test.cjs": "9868b02fc9a14ff9765a3bbadaae882a2c1efcae2fbd964b2c23d35026971913",
     "development/rmtx-a06/frontend/two-host.rmt": "3fcf6cd15a5d53712380313a1a06977436b6fe10012b36325a0ce6f73fd96c96",
     "development/rmtx-a06/frontend/two-host.rmtx": "c3fc93e6982969a03a7d4b839f3733348be9b390b8ae267d2708e896fdb1cca5",
-    "package-lock.json": "5b88b0e9d680a57942833499e69a2e513dc2066b3b67d64a567642c2f3fe7931",
-    "package.json": "f7c173d0fbf1ee9a050874bd865b4f438525c7e1be39fdf7eb137c826d2a2cd3",
+    "package-lock.json": "7f905d48e96bfc8530e6f0ad4c96977719042992fcf561263d937c531be803be",
+    "package.json": "fa6e520a5575af2c99cf7db45d9e7dcea535dcafe12075e4e7bcfb24c1e4f65d",
     "scripts/check_release_preparation.cjs": "1eb7f652f9cdbed339d31ce0e21c07a90fa831b46b2fbc542ec319e00d38a10a",
     "tests/release/preparation-gates.test.cjs": "8d338556bf0e0324e2df6a1c3288a4ed059eafa6e2bed036a6c0d46812c28544",
     "tests/rmt-language/backend-ast-result.test.cjs": "42a0f3a7b56c698dbc7492eab5010d48a6a769ffb190eea174a2d32054017b17",
     "tests/rmt-language/rmtx-frontend.test.cjs": "ee3912e8a2ac05dc87d7dc1013e22b7a8a1a8a9939fdb3fcd19a8fb14466e0dc",
     "tests/rmt-language/rmtx-maraca-integration.test.cjs": "82533f2746390733e89fb45bcb06e2eb2642d59292f33eb699a40b5862d10346",
     "tests/xtensions/xtensions_runtime_gate_suite.js": "314787f8eff29d10e0b5abff1461326fe35c98ede61443eace7488ed18dd7bbd",
-    "tools/package.json": "05b600248508118d8d29b43f0c71aa1b07649277d30aa2d2016f660bfe31e101",
+    "tools/package.json": "660a7cf614ea23c8ff34619099a9d6368df2defcdcbc1455def466e047f49e97",
     "tools/rmt-language/classic-ast-contract.js": "3e17596b6615c7ca5528bb5a72551143e1d3403d8a8c606cf83569d71a3c79d4",
     "tools/rmt-language/classic-ast-rules.js": "269c0ad5d14ba86a149e33877e7db28b3a4004d0217b8c6b829b26931a327b0d",
     "tools/rmt-language/classic-compiler.d.ts": "964abe83eea301b40ebb1e1c4e8458535e687c2edd5ab366bb4a7942ee45b435",
@@ -61,6 +61,6 @@
     "tools/rmt-language/vnext-compiler.js": "ebf054eb7abaf839be7a609cce2e4c570e30a64effe69c1a96c98e96f8dc2071",
     "tools/xtensions/state-binding-artifact.js": "fd4435ffb4b1034adb76cda66a2dea7cfb439cd76ad947a128fa698d6735f907",
     "xtend-maraca/index.d.ts": "863de20e80704dc901be60d794ad11bb6e2e93dde394cad090c70a40825c26c3",
-    "xtend-maraca/index.js": "efd82c2cbbc0009d96549060f4db0694042877864dd9058783c0936127949a7d"
+    "xtend-maraca/index.js": "97f6fded058495d7a51f21365b95f4c9e8b3a3ac3e038b4c77e4e1bc92f2b98c"
   }
 }

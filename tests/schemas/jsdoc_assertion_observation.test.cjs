@@ -3,6 +3,23 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const root=path.resolve(__dirname,'../..'),ts=require('typescript');
 const scanner=require('../../tools/schema-inventory/index.cjs').createScanner({typescript:ts});
 const discriminator=['xtend','jsdoc-unit','envelope','v1'].join('.');
+for (const extension of ['js', 'ts']) test('unrelated shared '+extension+' graphs cannot exhaust schema extraction', () => {
+ const directory=fs.mkdtempSync(path.join(os.tmpdir(),'schema-shared-graph-'));
+ try {
+  const declarations=extension==='js' ? ['const base={value:true};'] : ['type Base={value:true};'];
+  for(let index=0;index<24;index++) {
+   const previous=index ? 'Level'+(index-1) : extension==='js' ? 'base' : 'Base';
+   declarations.push(extension==='js' ? `const Level${index}={left:${previous},right:${previous}};`
+    : `type Level${index}={left:${previous};right:${previous}};`);
+  }
+  declarations.push(`function nested(){return {schema:${JSON.stringify(discriminator)},value:true};}`);
+  fs.writeFileSync(path.join(directory,'source.'+extension),declarations.join('\n'));
+  const script=`const scanner=require(${JSON.stringify(path.join(root,'scripts/scan_schema_inventory.js'))});const scan=scanner.scanSchemaInventory({rootDir:${JSON.stringify(directory)}});console.log(JSON.stringify(scan.entries.map(entry=>({schemaId:entry.schemaId,shapes:entry.shapeFingerprints.length}))));`;
+  const result=require('node:child_process').spawnSync(process.execPath,['--max-old-space-size=256','-e',script],{encoding:'utf8',timeout:10000,maxBuffer:16384});
+  assert.ifError(result.error);assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout),[{schemaId:discriminator,shapes:1}]);
+ } finally {fs.rmSync(directory,{recursive:true,force:true});}
+});
 function observe(expression,{extension='js',prelude='',raw='raw-value'}={}) {
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'jsdoc-observation-'));
  try {

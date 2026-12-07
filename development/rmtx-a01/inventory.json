@@ -170,7 +170,7 @@
     },
     {
       "file": "xtend-maraca/plan-runtime.mjs",
-      "sha256": "a04f7d8b0ea295c3e6b25b0433e2cd658712168e30fb52a5f8cca7db671e0118"
+      "sha256": "24d30881804372f94a205e3deffacf1a0bbe647d995a5f9e6d35a67269d2b08e"
     },
     {
       "file": "xtendrmt/contracts/portable-render.v2.json",
@@ -190,11 +190,11 @@
     },
     {
       "file": "xtendrmt/rmt-animation-engine-runtime.d.ts",
-      "sha256": "3daefd59ccf5f3133e55cad2ae23c7f8eedf8a68ec7c7a8be7ad3c05e879fd0b"
+      "sha256": "9faacd63c7250897e16448000bdeb957ddd19f544d2f7bd28c398c5b2d8c7e40"
     },
     {
       "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-      "sha256": "16d20952ebc15141588d42e6ac35462aba8bcc1f7914aecd5936e9790852f879"
+      "sha256": "fbcfa148486b5ac4cca5668c34cc8ca79851fb3ea9eb54a9f6dfbd354103c23b"
     },
     {
       "file": "xtendrmt/rmt-event-routing-runtime.d.ts",
@@ -254,7 +254,7 @@
     },
     {
       "file": "xtendrmt/rmt-surface-transition-runtime.d.ts",
-      "sha256": "c67c182be0e52b0b25a1201f48182b1ba2992621aed0e523226b79cc1fa579a5"
+      "sha256": "bb652254329216de31011fc58e860d85e0a9ca52118589141080cc81ec476a18"
     },
     {
       "file": "xtendrmt/rmt.schema.json",
@@ -7587,17 +7587,27 @@
             "applet",
             "base",
             "embed",
+            "form",
             "frame",
             "frameset",
             "iframe",
             "link",
+            "math",
             "meta",
+            "noembed",
+            "noframes",
+            "noscript",
             "object",
             "param",
-            "script"
+            "plaintext",
+            "script",
+            "style",
+            "svg",
+            "template",
+            "xmp"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 16,
+          "line": 19,
           "symbol": "attachRmtDomDescriptorRenderer"
         },
         {
@@ -7611,7 +7621,7 @@
             "xlink:href"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 17,
+          "line": 23,
           "symbol": "attachRmtDomDescriptorRenderer"
         },
         {
@@ -7624,7 +7634,7 @@
             "src"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 18,
+          "line": 24,
           "symbol": "attachRmtDomDescriptorRenderer"
         },
         {
@@ -7635,7 +7645,7 @@
             "prototype"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 19,
+          "line": 25,
           "symbol": "attachRmtDomDescriptorRenderer"
         },
         {
@@ -7650,7 +7660,7 @@
             "srcdoc"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 20,
+          "line": 26,
           "symbol": "attachRmtDomDescriptorRenderer"
         },
         {
@@ -7665,7 +7675,7 @@
             "srcdoc"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 29,
+          "line": 35,
           "symbol": "attachRmtDomDescriptorRenderer"
         },
         {
@@ -7724,7 +7734,7 @@
             "width"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 38,
+          "line": 44,
           "symbol": "attachRmtDomDescriptorRenderer"
         },
         {
@@ -7748,7 +7758,7 @@
             "spellcheck"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 91,
+          "line": 97,
           "symbol": "attachRmtDomDescriptorRenderer"
         },
         {
@@ -7766,7 +7776,7 @@
             "visibility"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 124,
+          "line": 130,
           "symbol": "attachRmtDomDescriptorRenderer"
         },
         {
@@ -7778,7 +7788,7 @@
             "pinnable"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 136,
+          "line": 142,
           "symbol": "attachRmtDomDescriptorRenderer"
         },
         {
@@ -7791,7 +7801,7 @@
             "replace-children"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4201,
+          "line": 4207,
           "symbol": "validateCommitRequest"
         }
       ],
@@ -7835,7 +7845,7 @@
             "uppercase"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1408,
+          "line": 1414,
           "symbol": "evaluateExpression"
         },
         {
@@ -7858,7 +7868,7 @@
             "when"
           ],
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 2761,
+          "line": 2767,
           "symbol": "renderNode"
         }
       ],
@@ -7869,7 +7879,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 476,
+          "line": 482,
           "symbol": "operationDomains"
         },
         {
@@ -7878,7 +7888,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 476,
+          "line": 482,
           "symbol": "operationDomains"
         },
         {
@@ -7887,7 +7897,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 479,
+          "line": 485,
           "symbol": "operationDomains"
         },
         {
@@ -7896,7 +7906,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1300,
+          "line": 1306,
           "symbol": "compareValues"
         },
         {
@@ -7905,7 +7915,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1300,
+          "line": 1306,
           "symbol": "compareValues"
         },
         {
@@ -7914,7 +7924,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1301,
+          "line": 1307,
           "symbol": "compareValues"
         },
         {
@@ -7923,7 +7933,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1301,
+          "line": 1307,
           "symbol": "compareValues"
         },
         {
@@ -7932,7 +7942,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1302,
+          "line": 1308,
           "symbol": "compareValues"
         },
         {
@@ -7941,7 +7951,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1303,
+          "line": 1309,
           "symbol": "compareValues"
         },
         {
@@ -7950,7 +7960,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1304,
+          "line": 1310,
           "symbol": "compareValues"
         },
         {
@@ -7959,7 +7969,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1305,
+          "line": 1311,
           "symbol": "compareValues"
         },
         {
@@ -7968,7 +7978,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1306,
+          "line": 1312,
           "symbol": "compareValues"
         },
         {
@@ -7977,7 +7987,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1307,
+          "line": 1313,
           "symbol": "compareValues"
         },
         {
@@ -7986,7 +7996,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1308,
+          "line": 1314,
           "symbol": "compareValues"
         },
         {
@@ -7995,7 +8005,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1309,
+          "line": 1315,
           "symbol": "compareValues"
         },
         {
@@ -8004,7 +8014,7 @@
           ],
           "dispatch": "normalizedOp",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1309,
+          "line": 1315,
           "symbol": "compareValues"
         },
         {
@@ -8015,7 +8025,7 @@
           ],
           "dispatch": "op",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 1397,
+          "line": 1403,
           "symbol": "evaluateExpression"
         },
         {
@@ -8024,7 +8034,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4217,
+          "line": 4223,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8033,7 +8043,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4217,
+          "line": 4223,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8042,7 +8052,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4224,
+          "line": 4230,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8051,7 +8061,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4224,
+          "line": 4230,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8060,7 +8070,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4236,
+          "line": 4242,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8069,7 +8079,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4277,
+          "line": 4283,
           "symbol": "createBindingCommitState"
         },
         {
@@ -8078,7 +8088,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4316,
+          "line": 4322,
           "symbol": "prepareDescriptor"
         },
         {
@@ -8087,7 +8097,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4316,
+          "line": 4322,
           "symbol": "prepareDescriptor"
         },
         {
@@ -8096,7 +8106,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4324,
+          "line": 4330,
           "symbol": "prepareDescriptor"
         },
         {
@@ -8105,7 +8115,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4333,
+          "line": 4339,
           "symbol": "prepareDescriptor"
         },
         {
@@ -8114,7 +8124,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4345,
+          "line": 4351,
           "symbol": "prepareDescriptor"
         },
         {
@@ -8123,43 +8133,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4362,
-          "symbol": "<anonymous>"
-        },
-        {
-          "values": [
-            "create-node"
-          ],
-          "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4371,
-          "symbol": "<anonymous>"
-        },
-        {
-          "values": [
-            "replace-children"
-          ],
-          "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4372,
-          "symbol": "<anonymous>"
-        },
-        {
-          "values": [
-            "reconcile-children"
-          ],
-          "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4373,
-          "symbol": "<anonymous>"
-        },
-        {
-          "values": [
-            "create-node"
-          ],
-          "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4376,
+          "line": 4368,
           "symbol": "<anonymous>"
         },
         {
@@ -8177,7 +8151,7 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4386,
+          "line": 4378,
           "symbol": "<anonymous>"
         },
         {
@@ -8186,7 +8160,43 @@
           ],
           "dispatch": "operation",
           "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4394,
+          "line": 4379,
+          "symbol": "<anonymous>"
+        },
+        {
+          "values": [
+            "create-node"
+          ],
+          "dispatch": "operation",
+          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "line": 4382,
+          "symbol": "<anonymous>"
+        },
+        {
+          "values": [
+            "create-node"
+          ],
+          "dispatch": "operation",
+          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "line": 4383,
+          "symbol": "<anonymous>"
+        },
+        {
+          "values": [
+            "replace-children"
+          ],
+          "dispatch": "operation",
+          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "line": 4392,
+          "symbol": "<anonymous>"
+        },
+        {
+          "values": [
+            "reconcile-children"
+          ],
+          "dispatch": "operation",
+          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "line": 4400,
           "symbol": "<anonymous>"
         }
       ],
@@ -13986,7 +13996,7 @@
             }
           ],
           "file": "xtendrmt/rmt-animation-engine-runtime.d.ts",
-          "line": 24,
+          "line": 25,
           "symbol": "<anonymous>"
         },
         {
@@ -14102,7 +14112,7 @@
             }
           ],
           "file": "xtendrmt/rmt-animation-engine-runtime.d.ts",
-          "line": 37,
+          "line": 38,
           "symbol": "<anonymous>"
         },
         {
@@ -14140,7 +14150,7 @@
             }
           ],
           "file": "xtendrmt/rmt-animation-engine-runtime.d.ts",
-          "line": 62,
+          "line": 63,
           "symbol": "<anonymous>"
         },
         {
@@ -14169,6 +14179,12 @@
               "optional": true,
               "type": "unknown",
               "declaration": "xUtils?: unknown;"
+            },
+            {
+              "name": "motionPolicy",
+              "optional": true,
+              "type": "RmtMotionPolicyReadPort",
+              "declaration": "motionPolicy?: RmtMotionPolicyReadPort;"
             },
             {
               "name": "domRenderer",
@@ -14226,7 +14242,7 @@
             }
           ],
           "file": "xtendrmt/rmt-animation-engine-runtime.d.ts",
-          "line": 70,
+          "line": 71,
           "symbol": "<anonymous>"
         },
         {
@@ -14294,7 +14310,7 @@
             }
           ],
           "file": "xtendrmt/rmt-animation-engine-runtime.d.ts",
-          "line": 95,
+          "line": 98,
           "symbol": "<anonymous>"
         },
         {
@@ -14337,6 +14353,12 @@
               "declaration": "cancelReplay(): number;"
             },
             {
+              "name": "cancelTarget",
+              "optional": false,
+              "type": "boolean",
+              "declaration": "cancelTarget(target: Element): boolean;"
+            },
+            {
               "name": "findTransition",
               "optional": false,
               "type": "RmtAnimationTransitionRecord | null",
@@ -14368,7 +14390,7 @@
             }
           ],
           "file": "xtendrmt/rmt-animation-engine-runtime.d.ts",
-          "line": 108,
+          "line": 111,
           "symbol": "<anonymous>"
         }
       ],
@@ -14495,7 +14517,7 @@
             }
           ],
           "file": "xtendrmt/rmt-surface-transition-runtime.d.ts",
-          "line": 24,
+          "line": 25,
           "symbol": "<anonymous>"
         },
         {
@@ -14527,7 +14549,7 @@
             }
           ],
           "file": "xtendrmt/rmt-surface-transition-runtime.d.ts",
-          "line": 52,
+          "line": 53,
           "symbol": "<anonymous>"
         },
         {
@@ -14606,6 +14628,12 @@
               "declaration": "xUtils?: unknown;"
             },
             {
+              "name": "motionPolicy",
+              "optional": true,
+              "type": "RmtMotionPolicyReadPort",
+              "declaration": "motionPolicy?: RmtMotionPolicyReadPort;"
+            },
+            {
               "name": "windowTarget",
               "optional": true,
               "type": "Window | typeof globalThis",
@@ -14637,7 +14665,7 @@
             }
           ],
           "file": "xtendrmt/rmt-surface-transition-runtime.d.ts",
-          "line": 59,
+          "line": 60,
           "symbol": "<anonymous>"
         },
         {
@@ -14693,7 +14721,7 @@
             }
           ],
           "file": "xtendrmt/rmt-surface-transition-runtime.d.ts",
-          "line": 91,
+          "line": 94,
           "symbol": "<anonymous>"
         },
         {
@@ -14761,7 +14789,7 @@
             }
           ],
           "file": "xtendrmt/rmt-surface-transition-runtime.d.ts",
-          "line": 102,
+          "line": 105,
           "symbol": "<anonymous>"
         },
         {
@@ -14829,7 +14857,7 @@
             }
           ],
           "file": "xtendrmt/rmt-surface-transition-runtime.d.ts",
-          "line": 115,
+          "line": 118,
           "symbol": "<anonymous>"
         }
       ],
