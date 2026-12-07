@@ -672,7 +672,7 @@
     },
     {
      "path": "docs/generated/rmtx-playground/runtime.mjs",
-     "sha256": "4dd29952cf8dd83882043b5149a7f5354682a48209294ffbf75fe79b8f1d0c47"
+     "sha256": "217979c62750c16d1a0d399be3de917b531207be65fad35b658d15671972414c"
     },
     {
      "path": "docs/generated/shell/runtime/xtend-maraca-browser-composition-runtime.mjs",
@@ -1155,7 +1155,7 @@
     },
     {
      "path": "docs/generated/rmtx-playground/runtime.mjs",
-     "sha256": "4dd29952cf8dd83882043b5149a7f5354682a48209294ffbf75fe79b8f1d0c47"
+     "sha256": "217979c62750c16d1a0d399be3de917b531207be65fad35b658d15671972414c"
     },
     {
      "path": "docs/generated/shell/runtime/xtend-maraca-plan-runtime.mjs",
