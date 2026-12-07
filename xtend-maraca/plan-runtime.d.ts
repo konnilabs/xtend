@@ -1,4 +1,4 @@
-import type { RmtMotionPolicyReadPort } from '../xtendrmt/rmt-motion-policy-runtime.js';
+import type { RmtMotionPolicyReadPort } from '@ccslabs/xtend/rmt/motion-policy-runtime' with { 'resolution-mode': 'import' };
 import type { RmtJobHandle } from '@ccslabs/xtend/rmt/kernel-scheduler' with { 'resolution-mode': 'import' };
 import type { MaracaAbortBoundary, MaracaPresentationToken } from './abort-boundary';
 import type * as URLState from '@ccslabs/xtend/xtensions/url-state';
