@@ -12464,7 +12464,8 @@
           "project-index",
           "ssr-pages",
           "ssr-pages-browser",
-          "product-migration-contracts"
+          "product-migration-contracts",
+          "docs-current"
         ]
       },
       "fullReleaseGate": {
@@ -12653,6 +12654,7 @@
           "ssr-pages",
           "ssr-pages-browser",
           "product-migration-contracts",
+          "docs-current",
           "epic13-package-export-lock",
           "xtensions-runtime",
           "xtensions-runtime-browser",
@@ -12714,7 +12716,7 @@
           "npm run test:xscaler-php-preflight-parity:report",
           "npm run test:rmt-xscaler-ssr-hydration-parity:report",
           "npm run test:xscaler-source-to-sea:report",
-          "node scripts/product-candidate-canary.cjs"
+          "node scripts/test-runner/nightly.js core-consumers"
         ],
         "workspaceDryRunCommands": [
           "npm pack --workspace xtendrmt --dry-run --json --silent",

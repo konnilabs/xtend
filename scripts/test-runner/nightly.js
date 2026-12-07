@@ -18,7 +18,7 @@ function begin(options = {}) {
   const root = options.rootDir || rootDir;
   if (!process.env.GITHUB_RUN_ID && !process.env.XTEND_TEST_RUN_ID) process.env.XTEND_TEST_RUN_ID = `nightly:${randomUUID()}`;
   const session = { schema: 'xtend.ci.nightly-session.v1', identity: currentIdentity(null, options.provenance),
-    startedAt: new Date().toISOString(), deadlineAt: new Date(Date.now() + (options.budgetMs || 32 * 60000)).toISOString(), phases: {} };
+    startedAt: new Date().toISOString(), deadlineAt: new Date(Date.now() + (options.budgetMs || 60 * 60000)).toISOString(), phases: {} };
   writeJsonReport(session, SESSION_PATH, root);
   return session;
 }
@@ -124,13 +124,28 @@ async function runPhase(id, options = {}) {
   return phase;
 }
 
+async function runCoreConsumers(options = {}) {
+  const env = options.env || process.env, root = options.rootDir || rootDir;
+  const manifestIntegrity = env.XTEND_NIGHTLY_MANIFEST_INTEGRITY;
+  const candidateSha256 = env.XTEND_NIGHTLY_CANDIDATE_SHA256;
+  if (!/^sha512-[A-Za-z0-9+/]{86}==$/.test(manifestIntegrity || '') || !/^[a-f0-9]{64}$/.test(candidateSha256 || '')) {
+    throw new Error('Exact upstream Nightly Core candidate digests are required');
+  }
+  await (options.consume || require('../release/pipeline.cjs').consumers)({
+    directory: path.join(root, '.xtend-test-results/nightly-core-candidates'),
+    outputDirectory: path.join(root, '.xtend-test-results/nightly/core-consumer'),
+    manifestIntegrity, candidateSha256
+  });
+}
+
 async function main(args = process.argv.slice(2)) {
-  if (args.length === 1 && args[0] === 'begin') { begin(); console.log('Nightly session initialized (32 minute execution budget).'); return; }
-  if (args.length !== 2 || args[0] !== 'phase') throw new Error('Usage: node scripts/test-runner/nightly.js begin | phase <id>');
+  if (args.length === 1 && args[0] === 'begin') { begin(); console.log('Nightly session initialized (60 minute execution budget).'); return; }
+  if (args.length === 1 && args[0] === 'core-consumers') return runCoreConsumers();
+  if (args.length !== 2 || args[0] !== 'phase') throw new Error('Usage: node scripts/test-runner/nightly.js begin | core-consumers | phase <id>');
   const result = await runPhase(args[1]);
   console.log(`${args[1]}: ${result.status} (${result.durationMs} ms)`);
   for (const error of result.errors) console.error(error);
   if (result.status !== 'passed') process.exitCode = 1;
 }
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
-module.exports = { begin, runPhase, runCommand, currentIdentity };
+module.exports = { begin, runPhase, runCommand, currentIdentity, runCoreConsumers };

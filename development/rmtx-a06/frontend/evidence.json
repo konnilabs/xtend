@@ -36,7 +36,7 @@
     "development/rmtx-a06/frontend/two-host.rmt": "3fcf6cd15a5d53712380313a1a06977436b6fe10012b36325a0ce6f73fd96c96",
     "development/rmtx-a06/frontend/two-host.rmtx": "c3fc93e6982969a03a7d4b839f3733348be9b390b8ae267d2708e896fdb1cca5",
     "package-lock.json": "7f905d48e96bfc8530e6f0ad4c96977719042992fcf561263d937c531be803be",
-    "package.json": "fa6e520a5575af2c99cf7db45d9e7dcea535dcafe12075e4e7bcfb24c1e4f65d",
+    "package.json": "20eb60b7fb075858d3f2bc5a7e003bf9444a2d3ccc886b58a367e36a47a5eba7",
     "scripts/check_release_preparation.cjs": "1eb7f652f9cdbed339d31ce0e21c07a90fa831b46b2fbc542ec319e00d38a10a",
     "tests/release/preparation-gates.test.cjs": "8d338556bf0e0324e2df6a1c3288a4ed059eafa6e2bed036a6c0d46812c28544",
     "tests/rmt-language/backend-ast-result.test.cjs": "42a0f3a7b56c698dbc7492eab5010d48a6a769ffb190eea174a2d32054017b17",

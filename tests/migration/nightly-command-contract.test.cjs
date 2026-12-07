@@ -12,7 +12,7 @@ test('commented commands and heredoc bodies are not executions',()=>{const c='no
 test('env and multiline name text cannot provide execution evidence',()=>{const c='node scripts/product-candidate-canary.cjs';for(const metadata of ['env:\n  NOTE: |\n    '+c,'jobs:\n  required:\n    steps:\n      - name: |\n          '+c+'\n        run: echo other','jobs:\n  required:\n    steps:\n      - env:\n          NOTE: |\n            '+c+'\n        run: echo other'])assert.equal(helper.workflowHasCommand(metadata,c),false);assert.equal(helper.workflowHasCommand('jobs:\n  required:\n    steps:\n      - run: '+c,c),true);});
 
 const os = require('node:os');
-const { begin, runPhase, currentIdentity } = require('../../scripts/test-runner/nightly');
+const { begin, runPhase, currentIdentity, runCoreConsumers } = require('../../scripts/test-runner/nightly');
 const { SESSION_PATH } = require('../../scripts/test-runner/nightly-evidence');
 const capabilities = require('../../scripts/test-runner/capabilities');
 const { workflowHasCommand } = require('../utils/test-catalog');
@@ -40,6 +40,28 @@ test('Nightly provisions its runtime in a required step before capturing identit
   for (const id of Object.keys(require('../../scripts/test-runner/catalog').catalog.ci['ci-nightly'].phases)) {
     assert(commandStep(`node scripts/test-runner/nightly.js phase ${id}`).index > initialize.index, id);
   }
+});
+
+test('Nightly consumes the upstream immutable Core candidates and propagates failed acceptance', async () => {
+  const env = { XTEND_NIGHTLY_MANIFEST_INTEGRITY: 'sha512-' + 'A'.repeat(86) + '==', XTEND_NIGHTLY_CANDIDATE_SHA256: 'a'.repeat(64) };
+  let calls = 0;
+  const consume = async options => {
+    calls++;
+    assert.equal(options.manifestIntegrity, env.XTEND_NIGHTLY_MANIFEST_INTEGRITY);
+    assert.equal(options.candidateSha256, env.XTEND_NIGHTLY_CANDIDATE_SHA256);
+    assert.equal(options.directory, path.join(root, '.xtend-test-results/nightly-core-candidates'));
+    assert.equal(options.outputDirectory, path.join(root, '.xtend-test-results/nightly/core-consumer'));
+    throw Error('strict source or installed consumer failed');
+  };
+  for (const broken of [{}, { ...env, XTEND_NIGHTLY_CANDIDATE_SHA256: 'foreign' }, { ...env, XTEND_NIGHTLY_MANIFEST_INTEGRITY: 'foreign' }]) {
+    await assert.rejects(runCoreConsumers({ env: broken, consume }), /Exact upstream/);
+  }
+  assert.equal(calls, 0);
+  await assert.rejects(runCoreConsumers({ env, consume }), /strict source or installed consumer failed/);
+  assert.equal(calls, 1);
+  assert(job.includes('needs: [core-candidates]'));
+  const source = commandStep('python3 scripts/build-core-source-artifact.py --core . --core-sha "$CORE_SHA" --output "$RUNNER_TEMP/nightly-core-source" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"');
+  assert(source.index < commandStep('node scripts/test-runner/nightly.js begin').index);
 });
 
 function fixture(t) {

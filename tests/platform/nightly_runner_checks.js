@@ -246,7 +246,7 @@ async function runNightlyRunnerChecks({ check, temp, identity, rootDir }) {
     assert.equal((workflow.match(/nightly.js phase full_release/g)||[]).length,1);
     assert(workflow.includes('runs-on: ubuntu-24.04'));
     const jobs=workflow.slice(workflow.indexOf('\njobs:\n')).split(/\n  [\w-]+:\n/).slice(1);
-    assert.equal(jobs.length,4);
+    assert.equal(jobs.length,5);
     for(const job of jobs){
       const setup=job.indexOf('uses: actions/setup-node@');
       const configure=job.indexOf('name: Configure npm download cache');
