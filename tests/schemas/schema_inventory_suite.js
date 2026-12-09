@@ -1722,8 +1722,35 @@ function validateFormalJsonSchema(entries) {
   if (!Array.isArray(entry.kinds) || !entry.kinds.includes('json-schema')) {
     issues.push(`${FORMAL_JSON_SCHEMA_ID} must have kind json-schema`);
   }
-  if (!entry.canonicalDefinition || entry.canonicalDefinition.path !== 'xtendrmt/runtime/templates/rmt.schema.json') {
-    issues.push(`${FORMAL_JSON_SCHEMA_ID} must be canonical at xtendrmt/runtime/templates/rmt.schema.json`);
+  const publicPath = 'xtendrmt/rmt.schema.json';
+  const templatePath = 'xtendrmt/runtime/templates/rmt.schema.json';
+  const core = sourceProvider && sourceProvider.provenance().profile === 'xtend.npm.core-only.v1';
+  const exactRecord = (value, expected) => value && typeof value === 'object' && !Array.isArray(value)
+    && Object.keys(value).length === Object.keys(expected).length
+    && Object.keys(expected).every((key) => value[key] === expected[key]);
+  const exactArray = (value, expected) => Array.isArray(value) && value.length === expected.length
+    && value.every((item, index) => item === expected[index]);
+  const expectedPath = core ? publicPath : templatePath;
+  const canonical = core ? exactRecord(entry.canonicalDefinition, {
+    path: publicPath, symbol: null, definitionType: 'json-schema', role: 'definition', visibility: 'public'
+  }) : entry.canonicalDefinition && entry.canonicalDefinition.path === templatePath;
+  if (!canonical) issues.push(`${FORMAL_JSON_SCHEMA_ID} must be canonical at ${expectedPath}`);
+  if (core) {
+    const witnesses = [publicPath, templatePath];
+    const authority = (Array.isArray(entry.shapeFingerprints) ? entry.shapeFingerprints : [])
+      .filter((shape) => shape && shape.authoritative === true);
+    const shape = authority[0];
+    if (authority.length !== 1 || shape.completeness !== 'complete'
+      || !exactArray(shape.sourcePaths, witnesses) || !exactArray(shape.symbols, [])
+      || !exactArray(shape.evidenceTypes, ['formal-schema']) || !Array.isArray(shape.evidence)
+      || shape.evidence.length !== witnesses.length || !witnesses.every((witness, index) => exactRecord(shape.evidence[index], {
+        type: 'formal-schema', completeness: 'complete', authoritative: true, path: witness, symbol: null
+      }))) {
+      issues.push(`${FORMAL_JSON_SCHEMA_ID} needs one complete authoritative shape witnessed exactly by public schema and runtime template`);
+    }
+    if (!sourceProvider.readCurrent(publicPath).equals(sourceProvider.readCurrent(templatePath))) {
+      issues.push(`${FORMAL_JSON_SCHEMA_ID} public schema bytes must equal runtime template bytes`);
+    }
   }
   return issues;
 }
