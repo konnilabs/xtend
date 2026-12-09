@@ -203,6 +203,247 @@ test('reentrant admission and host disposal cannot leave an unregistered job pen
   }
 });
 
+test('queued observers cannot register a timeout or dispatch after cancellation or disposal', async () => {
+  for (const action of ['cancel', 'dispose']) {
+    const host = createDeterministicHost();
+    const timers = new Set();
+    const setTimeout = host.setTimeout;
+    const clearTimeout = host.clearTimeout;
+    host.setTimeout = (callback, delay) => {
+      const timer = setTimeout(() => { timers.delete(timer); callback(); }, delay);
+      timers.add(timer);
+      return timer;
+    };
+    host.clearTimeout = (timer) => { timers.delete(timer); clearTimeout(timer); };
+    let scheduler;
+    let workCalls = 0;
+    scheduler = createRmtKernelScheduler({ hostPort: host, maxMicrotaskTurns: 1, observer(event) {
+      if (event.phase === 'queued') {
+        if (action === 'dispose') scheduler.dispose('queued_observer_disposed');
+        else scheduler.getJob(event.jobId).cancel('queued_observer_cancelled');
+      }
+    } });
+    const handle = scheduler.schedule({ timeoutMs: 3600000 }, () => ++workCalls);
+    await assert.rejects(handle.result, { name: 'AbortError' });
+    assert.equal(handle.status, 'cancelled');
+    assert.equal([...timers].filter((timer) => timer.at > host.now()).length, 0,
+      `${action}: terminal queued work retains no delayed timeout`);
+    await host.advance(0);
+    await host.flushMicrotasks();
+    assert.equal(workCalls, 0);
+    assert.deepEqual(scheduler.snapshot().pendingJobIds, []);
+    scheduler.dispose();
+    assert.equal(timers.size, 0);
+  }
+});
+
+test('reentrant timeout registration clears its returned timer after a terminal job transition', async () => {
+  for (const action of ['cancel', 'dispose', 'timeout']) {
+    const host = createDeterministicHost();
+    const timers = new Set();
+    const setTimeout = host.setTimeout;
+    const clearTimeout = host.clearTimeout;
+    let scheduler;
+    let workCalls = 0;
+    host.setTimeout = (callback, delay) => {
+      const timer = setTimeout(callback, delay);
+      timers.add(timer);
+      if (action === 'dispose') scheduler.dispose('registering_timeout_disposed');
+      else if (action === 'cancel') scheduler.getJob('reentrant-timeout').cancel('registering_timeout_cancelled');
+      else callback();
+      return timer;
+    };
+    host.clearTimeout = (timer) => { timers.delete(timer); clearTimeout(timer); };
+    scheduler = createRmtKernelScheduler({ hostPort: host });
+    const handle = scheduler.schedule({ id: 'reentrant-timeout', timeoutMs: 3600000 }, () => ++workCalls);
+    await assert.rejects(handle.result, { name: 'AbortError' });
+    assert.equal(handle.status, action === 'timeout' ? 'aborted' : 'cancelled');
+    assert.equal(timers.size, 0, `${action}: the handle returned after reentrant settlement is cleared`);
+    await host.flushMicrotasks();
+    assert.equal(workCalls, 0);
+    scheduler.dispose();
+    assert.equal(timers.size, 0);
+  }
+});
+
+for (const action of ['cancel', 'dispose']) {
+  test(`a ${action} observer at native yield resumption cannot resume terminal work`, async () => {
+    const host = { now: () => performance.now(), queueMicrotask, setTimeout, clearTimeout,
+      createAbortController: () => new AbortController() };
+    let scheduler;
+    let resumed = 0;
+    scheduler = createRmtKernelScheduler({ hostPort: host, observer(event) {
+      if (event.phase === 'running' && event.reason === 'yield_resume') {
+        if (action === 'dispose') scheduler.dispose('resume_observer_disposed');
+        else scheduler.getJob(event.jobId).cancel('resume_observer_cancelled');
+      }
+    } });
+    const handle = scheduler.schedule({}, async (context) => {
+      await context.yield();
+      resumed++;
+      return 42;
+    });
+    await assert.rejects(handle.result, { name: 'AbortError' });
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(handle.status, 'aborted');
+    assert.equal(resumed, 0);
+    assert.deepEqual(scheduler.snapshot().pendingJobIds, []);
+    scheduler.dispose();
+  });
+}
+
+test('coalescing keeps the newest reentrant replacement as the single index owner', async () => {
+  const host = createDeterministicHost();
+  const seen = [];
+  let scheduler;
+  let nested;
+  scheduler = createRmtKernelScheduler({ hostPort: host, observer(event) {
+    if (event.jobId === 'coalesce-a' && event.phase === 'cancelled' && event.reason === 'coalesced_replaced') {
+      nested = scheduler.schedule({ id: 'coalesce-c', coalesceKey: 'shared' }, () => seen.push('c'));
+    }
+  } });
+  const first = scheduler.schedule({ id: 'coalesce-a', coalesceKey: 'shared' }, () => seen.push('a'));
+  const outer = scheduler.schedule({ id: 'coalesce-b', coalesceKey: 'shared' }, () => seen.push('b'));
+  const latest = scheduler.schedule({ id: 'coalesce-d', coalesceKey: 'shared' }, () => seen.push('d'));
+  assert.equal(nested.status, 'cancelled');
+  for (const handle of [first, outer, nested]) await assert.rejects(handle.result, { name: 'AbortError' });
+  await host.flushMicrotasks();
+  await latest.result;
+  assert.deepEqual(seen, ['d']);
+  assert.equal(scheduler.snapshot().telemetry.coalesced, 3);
+  scheduler.dispose();
+});
+
+test('coalescing treats arbitrary scope and key strings as an unambiguous tuple', async () => {
+  const host = createDeterministicHost();
+  const scheduler = createRmtKernelScheduler({ hostPort: host });
+  const seen = [];
+  const first = scheduler.schedule({ scope: 'app:one', coalesceKey: 'view' }, () => seen.push('first'));
+  const distinct = scheduler.schedule({ scope: 'app', coalesceKey: 'one:view' }, () => seen.push('distinct'));
+  const replaced = scheduler.schedule({ scope: 'same:scope', coalesceKey: 'same:key' }, () => seen.push('replaced'));
+  const replacement = scheduler.schedule({ scope: 'same:scope', coalesceKey: 'same:key' }, () => seen.push('replacement'));
+  assert.equal(first.status, 'queued');
+  assert.equal(distinct.status, 'queued');
+  await assert.rejects(replaced.result, { name: 'AbortError' });
+  await host.flushMicrotasks();
+  await Promise.all([first.result, distinct.result, replacement.result]);
+  assert.deepEqual(seen, ['first', 'distinct', 'replacement']);
+  assert.equal(scheduler.snapshot().telemetry.coalesced, 1);
+  scheduler.dispose();
+});
+
+test('cancelling the last delayed job clears its wake timer and preserves later delayed work', async () => {
+  const host = createDeterministicHost();
+  const timers = new Set();
+  const setTimeout = host.setTimeout;
+  const clearTimeout = host.clearTimeout;
+  host.setTimeout = (callback, delay) => {
+    const timer = setTimeout(() => { timers.delete(timer); callback(); }, delay);
+    timers.add(timer);
+    return timer;
+  };
+  host.clearTimeout = (timer) => { timers.delete(timer); clearTimeout(timer); };
+  const scheduler = createRmtKernelScheduler({ hostPort: host });
+  const seen = [];
+  const abandoned = scheduler.schedule({ delayMs: 3600000 }, () => seen.push('abandoned'));
+  await host.flushMicrotasks();
+  assert.equal(timers.size, 1);
+  abandoned.cancel('last_delayed_cancelled');
+  await assert.rejects(abandoned.result, { name: 'AbortError' });
+  await host.flushMicrotasks();
+  assert.equal(timers.size, 0);
+  const later = scheduler.schedule({ delayMs: 20 }, () => seen.push('later'));
+  const earlier = scheduler.schedule({ delayMs: 10 }, () => seen.push('earlier'));
+  await host.flushMicrotasks();
+  await host.advance(10);
+  await earlier.result;
+  assert.deepEqual(seen, ['earlier']);
+  assert.equal(timers.size, 1);
+  await host.advance(10);
+  await later.result;
+  assert.deepEqual(seen, ['earlier', 'later']);
+  assert.equal(timers.size, 0);
+  scheduler.dispose();
+});
+
+test('async observer failures remain isolated and bounded after disposal', async () => {
+  const unhandled = [];
+  const onUnhandled = (error) => unhandled.push(error);
+  process.on('unhandledRejection', onUnhandled);
+  try {
+    for (const shape of ['function', 'object']) {
+      for (const limit of [0, 2, undefined]) {
+        const rejections = [];
+        const observe = () => new Promise((_resolve, reject) => rejections.push(reject));
+        const host = createDeterministicHost();
+        const scheduler = createRmtKernelScheduler({ hostPort: host,
+          ...(limit === undefined ? {} : { maxDiagnostics: limit }),
+          observer: shape === 'function' ? observe : { onJobEvent: observe } });
+        const handle = scheduler.schedule({}, () => 42);
+        await host.flushMicrotasks();
+        assert.equal(await handle.result, 42);
+        scheduler.dispose();
+        for (const reject of rejections) reject(new Error('private observer failure'));
+        await new Promise((resolve) => setImmediate(resolve));
+        const snapshot = scheduler.snapshot();
+        assert.equal(snapshot.telemetry.observerErrors, 3);
+        assert.equal(snapshot.diagnosticCount, limit === 0 ? 0 : limit === 2 ? 2 : 3);
+        assert.equal(snapshot.telemetry.diagnosticsDropped, limit === 0 ? 3 : limit === 2 ? 1 : 0);
+        assert.doesNotMatch(JSON.stringify(scheduler.listDiagnostics()), /private observer failure/u);
+        assert.equal(snapshot.counts.completed, 1);
+      }
+    }
+    for (const shape of ['function', 'object']) {
+      let getterCalls = 0;
+      const observe = () => ({ get then() { getterCalls++; throw new Error('private then accessor'); } });
+      const host = createDeterministicHost();
+      const scheduler = createRmtKernelScheduler({ hostPort: host,
+        observer: shape === 'function' ? observe : { onJobEvent: observe } });
+      const handle = scheduler.schedule({}, () => 17);
+      await host.flushMicrotasks();
+      assert.equal(await handle.result, 17);
+      assert.equal(getterCalls, 3);
+      assert.equal(scheduler.snapshot().telemetry.observerErrors, 3);
+      scheduler.dispose();
+    }
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(unhandled, []);
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+  }
+});
+
+test('non-coercible synchronous and asynchronous work errors settle and release following work', async () => {
+  const unhandled = [];
+  const onUnhandled = (error) => unhandled.push(error);
+  process.on('unhandledRejection', onUnhandled);
+  try {
+    for (const mode of ['throw', 'reject']) {
+      for (const reason of [Object.create(null), { [Symbol.toPrimitive]() { throw new Error('cannot convert'); } }]) {
+        const host = createDeterministicHost();
+        const scheduler = createRmtKernelScheduler({ hostPort: host });
+        const failed = scheduler.schedule({}, () => {
+          if (mode === 'throw') throw reason;
+          return Promise.reject(reason);
+        });
+        const following = scheduler.schedule({}, () => 'following');
+        await host.flushMicrotasks();
+        await assert.rejects(failed.result, { message: 'RMT scheduler work failed.' });
+        assert.equal(failed.status, 'failed');
+        assert.equal(await following.result, 'following');
+        assert.equal(scheduler.snapshot().activeJobId, null);
+        assert.deepEqual(scheduler.snapshot().pendingJobIds, []);
+        scheduler.dispose();
+      }
+    }
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(unhandled, []);
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+  }
+});
+
 test('canonical scheduler retains ordering, async release, cancellation and admission', async () => {
   const host = createDeterministicHost();
   const scheduler = createRmtKernelScheduler({ hostPort: host });

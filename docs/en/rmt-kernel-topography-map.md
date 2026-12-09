@@ -127,13 +127,13 @@ The [RMT Kernel Feature Adoption Evaluation](./rmt-kernel-feature-adoption-evalu
 
 ## Source inventory (generated)
 
-Version: `0.9.1` · Input graph SHA-256: `7a99a52dee7df8d52d94f184755416deef378c7b436ebee864b7dd4de4ba4918`
+Version: `0.9.1` · Input graph SHA-256: `f04f69e1c651b7495a662cd9189ec66fc553b9aa9e30f92431fd142410b4a835`
 
 [Full hashes and graph data](../generated/rmt-topography.json)
 
 | Kernel input | Path | Raw bytes | Gzip bytes |
 | --- | --- | ---: | ---: |
-| source | `rmt-kernel/src/scheduler.js` | 27831 | 6619 |
+| source | `rmt-kernel/src/scheduler.js` | 29177 | 6892 |
 | types | `rmt-kernel/src/scheduler.d.ts` | 7022 | 1781 |
 
 | Module | Layer | MVC role | Source | Targets | Declared dependencies | AST imports | Raw bytes | Gzip bytes |

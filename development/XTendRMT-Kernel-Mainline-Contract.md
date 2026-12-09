@@ -36,7 +36,7 @@ Dies ist die neue Mainline-Welle. Die Statuswerte beschreiben den lokalen Implem
 | WP04 | Consumer-Cutover für Root, RMT, Registry, Fabric, Maraca und Hostpfade | Implementiert; echte isolierte Kernel-Consumer beider Node-Pins, generierte native Importclosure und borrowed-Ownership geprüft |
 | WP05 | Job-, Host-, Trust-/Panic-/Recovery-, Capability- und Ownership-Vertragslücken schließen | Implementiert; strikte neue Requests, permissive Altadapter, begrenzte Diagnosen, Timeout-Alias und Scheduling-Authority geprüft |
 | WP06 | Hilfsbibliotheken auslagern, Performance-Laufzeit/Reporting und Rich Text/DOM trennen | Implementiert; produktive Service-Importclosure, Reporting-Parität und sichere Rich-Text-Projektion geprüft |
-| WP07 | Gemeinsame Qualifikation | Ausstehend: finaler Commit, identische Kandidatenbytes, gepinnte Node-Lanes und erforderliche Core-/Browser-/SSR-Gates |
+| WP07 | Gemeinsame Qualifikation | Implementiert: gemeinsame Lifecycle-, Host-, Paket-, Consumer- und Messläufe. Lokale Abschlussberichte müssen an den geprüften Commit und dieselben Kandidatenbytes gebunden sein; eine Releasefreigabe bleibt davon getrennt. |
 | WP08 | Topographie, Migration, Paket-/Releaseintegration und Statushistorie | Implementiert; deterministischer Quellgraph-Generator und DE/EN-Inventarparität, Paket-/Typ-/Export-/Releaseintegration; Knowledge- und Quellnachweise werden am Abschlussstand erzeugt |
 
 ## Kompatibilitätsmatrix

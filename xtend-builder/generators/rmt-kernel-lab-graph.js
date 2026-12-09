@@ -21,7 +21,28 @@ function parseSource(source, sourcePath) {
     'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'queueMicrotask',
     'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback',
     'AbortController', 'Worker', 'SharedWorker', 'navigator', 'localStorage', 'sessionStorage',
-    'indexedDB', 'fetch', 'XMLHttpRequest']);
+    'indexedDB', 'fetch', 'XMLHttpRequest', 'process', 'global', 'module', 'require',
+    'Function', 'eval', 'console', 'Buffer', 'setImmediate', 'clearImmediate']);
+  const handledLoaders = new Set();
+  const unwrap = (node) => {
+    while (node && ts.isParenthesizedExpression(node)) node = node.expression;
+    return node;
+  };
+  const loaderMember = (node) => {
+    node = unwrap(node);
+    if (!node || (!ts.isPropertyAccessExpression(node) && !ts.isElementAccessExpression(node))) return false;
+    const receiver = unwrap(node.expression);
+    const name = ts.isPropertyAccessExpression(node) ? node.name.text
+      : node.argumentExpression && ts.isStringLiteralLike(node.argumentExpression) ? node.argumentExpression.text : null;
+    return name === 'require' && ts.isIdentifier(receiver)
+      && ['module', 'global', 'globalThis', 'window', 'self'].includes(receiver.text);
+  };
+  const propertyName = (node) => {
+    const parent = node.parent;
+    return (ts.isPropertyAccessExpression(parent) && parent.name === node)
+      || ((ts.isPropertyAssignment(parent) || ts.isMethodDeclaration(parent)
+        || ts.isPropertySignature(parent) || ts.isMethodSignature(parent)) && parent.name === node);
+  };
   const addImport = (node, argument, kind) => imports.push({
     specifier: argument && (ts.isStringLiteralLike(argument)) ? argument.text : null,
     start: argument ? argument.getStart(tree) : node.getStart(tree),
@@ -35,17 +56,32 @@ function parseSource(source, sourcePath) {
     if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) {
       addImport(node, node.moduleReference.expression, 'require');
     }
-    if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword
-      || (ts.isIdentifier(node.expression) && node.expression.text === 'require'))) {
-      addImport(node, node.arguments[0], node.expression.kind === ts.SyntaxKind.ImportKeyword ? 'dynamic-import' : 'require');
+    if (ts.isCallExpression(node)) {
+      const loader = unwrap(node.expression);
+      const receiver = ts.isPropertyAccessExpression(loader) || ts.isElementAccessExpression(loader) ? unwrap(loader.expression) : null;
+      const member = ts.isPropertyAccessExpression(loader) ? loader.name.text
+        : ts.isElementAccessExpression(loader) && loader.argumentExpression && ts.isStringLiteralLike(loader.argumentExpression) ? loader.argumentExpression.text : null;
+      if (member === 'resolve' && receiver && ts.isIdentifier(receiver) && receiver.text === 'require') {
+        handledLoaders.add(receiver);
+        addImport(node, node.arguments[0], 'require-resolve');
+      }
+      if (loader.kind === ts.SyntaxKind.ImportKeyword
+        || (ts.isIdentifier(loader) && loader.text === 'require') || loaderMember(loader)) {
+        handledLoaders.add(loader);
+        addImport(node, node.arguments[0], loader.kind === ts.SyntaxKind.ImportKeyword ? 'dynamic-import' : 'require');
+      }
+    }
+    // An escaped loader (alias, bind, destructuring, etc.) cannot be resolved safely.
+    // Keep an explicit computed edge rather than treating it as an import-free source.
+    if (!handledLoaders.has(node) && (loaderMember(node)
+      || (ts.isIdentifier(node) && node.text === 'require' && !propertyName(node)
+        && !(ts.isVariableDeclaration(node.parent) && node.parent.name === node)
+        && !(ts.isBindingElement(node.parent) && node.parent.name === node)))) {
+      addImport(node, null, 'unresolved-loader');
     }
     if (ts.isIdentifier(node) && hostNames.has(node.text)) {
-      const parent = node.parent;
       // Members of an injected host port and object keys are not ambient host reads.
-      const propertyName = (ts.isPropertyAccessExpression(parent) && parent.name === node)
-        || ((ts.isPropertyAssignment(parent) || ts.isMethodDeclaration(parent)
-          || ts.isPropertySignature(parent) || ts.isMethodSignature(parent)) && parent.name === node);
-      if (!propertyName) directHostReferences.push({ name: node.text,
+      if (!propertyName(node)) directHostReferences.push({ name: node.text,
         line: tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1 });
     }
     ts.forEachChild(node, visit);
@@ -191,6 +227,95 @@ const LAYER_EDGES = Object.freeze({
   compatibility: ['kernel', 'host', 'service', 'tooling', 'compatibility']
 });
 
+function relativeImportCandidates(sourcePath, specifier) {
+  if (!specifier || !specifier.startsWith('.')) return [];
+  const base = path.posix.normalize(path.posix.join(path.posix.dirname(sourcePath), specifier));
+  if (path.posix.extname(base)) return [base];
+  return [base, ...['.js', '.mjs', '.cjs', '.ts', '.d.ts'].map((extension) => base + extension),
+    ...['index.js', 'index.mjs', 'index.cjs', 'index.ts', 'index.d.ts'].map((name) => `${base}/${name}`)];
+}
+
+function capturedRelativeImport(sources, sourcePath, specifier) {
+  return relativeImportCandidates(sourcePath, specifier)
+    .find((candidate) => Object.hasOwn(sources, candidate) && typeof sources[candidate] === 'string') || null;
+}
+
+function executableSourcePath(sourcePath) {
+  return /\.(?:[cm]?js|[cm]?ts)$/u.test(sourcePath) && !/\.d\.[cm]?ts$/u.test(sourcePath);
+}
+
+/** Capture imports once. Validation and assembly subsequently use these bytes only. */
+function captureRelativeSourceClosure(rootDir, sources, entryPaths = Object.keys(sources)) {
+  const root = path.resolve(rootDir);
+  const realRoot = fs.realpathSync(root);
+  const visited = new Set();
+  const visit = (sourcePath) => {
+    if (visited.has(sourcePath)) return;
+    visited.add(sourcePath);
+    if (!executableSourcePath(sourcePath)) return;
+    for (const edge of parseSource(sources[sourcePath], sourcePath).imports) {
+      if (!edge.specifier || !edge.specifier.startsWith('.')) continue;
+      let target = capturedRelativeImport(sources, sourcePath, edge.specifier);
+      if (!target) {
+        for (const candidate of relativeImportCandidates(sourcePath, edge.specifier)) {
+          const absolute = path.resolve(root, candidate);
+          if (!absolute.startsWith(root + path.sep)) {
+            const error = new Error(`KernelLab relative import escapes its root: ${candidate}`);
+            error.code = 'xtend.rmt.kernel_lab.source_escape';
+            throw error;
+          }
+          if (!fs.existsSync(absolute)) continue;
+          const real = fs.realpathSync(absolute);
+          if (!real.startsWith(realRoot + path.sep)) {
+            const error = new Error(`KernelLab relative import symlink escapes its root: ${candidate}`);
+            error.code = 'xtend.rmt.kernel_lab.source_escape';
+            throw error;
+          }
+          if (!fs.statSync(absolute).isFile()) continue;
+          sources[candidate] = fs.readFileSync(absolute, 'utf8');
+          target = candidate;
+          break;
+        }
+      }
+      if (!target) {
+        const error = new Error(`KernelLab relative import is missing: ${edge.specifier} from ${sourcePath}`);
+        error.code = 'xtend.rmt.kernel_lab.source_missing';
+        throw error;
+      }
+      visit(target);
+    }
+  };
+  entryPaths.forEach(visit);
+  return sources;
+}
+
+function assertCapturedRelativeSourceClosure(sources, entryPaths = Object.getOwnPropertyNames(sources)) {
+  for (const sourcePath of Object.getOwnPropertyNames(sources)) {
+    const descriptor = Object.getOwnPropertyDescriptor(sources, sourcePath);
+    if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'string') {
+      const error = new Error(`KernelLab source snapshot has no captured bytes for: ${sourcePath}`);
+      error.code = 'xtend.rmt.kernel_lab.source_snapshot_incomplete';
+      throw error;
+    }
+  }
+  const visited = new Set();
+  const visit = (sourcePath) => {
+    if (visited.has(sourcePath) || !executableSourcePath(sourcePath)) return;
+    visited.add(sourcePath);
+    for (const edge of parseSource(sources[sourcePath], sourcePath).imports) {
+      if (!edge.specifier || !edge.specifier.startsWith('.')) continue;
+      const target = capturedRelativeImport(sources, sourcePath, edge.specifier);
+      if (!target) {
+        const error = new Error(`KernelLab source snapshot has no captured import ${edge.specifier} from ${sourcePath}`);
+        error.code = 'xtend.rmt.kernel_lab.source_snapshot_incomplete';
+        throw error;
+      }
+      visit(target);
+    }
+  };
+  entryPaths.forEach(visit);
+}
+
 function analyzeSourceLayers(manifest, sources) {
   const entries = manifest.modules || [];
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
@@ -198,27 +323,50 @@ function analyzeSourceLayers(manifest, sources) {
   const edges = [];
   const violations = [];
   const add = (code, message, details) => violations.push({ severity: 'error', code, message, ...details });
+  const seenEdges = new Set();
   entries.forEach((entry) => {
     if (!LAYER_EDGES[entry.layer]) {
       add('xtend.rmt.kernel_lab.layer_missing', `Module ${entry.id} needs an explicit architectural layer.`, { moduleId: entry.id });
       return;
     }
     const dependencies = new Set(entry.dependsOn || []);
-    let graph;
-    try { graph = parseSource(sources[entry.sourcePath] || '', entry.sourcePath); }
-    catch (error) { add('xtend.rmt.kernel_lab.graph_unavailable', error.message, { sourcePath: entry.sourcePath }); return; }
-    graph.syntaxErrors.forEach((error) => add('xtend.rmt.kernel_lab.source_syntax', error.message, { sourcePath: entry.sourcePath, line: error.line }));
-    graph.imports.forEach((edge) => {
-      const resolved = edge.specifier && edge.specifier.startsWith('.')
-        ? path.posix.normalize(path.posix.join(path.posix.dirname(entry.sourcePath), edge.specifier)) : null;
-      const dependency = byPath.get(resolved);
-      if (dependency) dependencies.add(dependency.id);
-      edges.push({ from: entry.id, to: dependency ? dependency.id : edge.specifier,
-        sourcePath: entry.sourcePath, ...edge });
-      if (entry.layer === 'kernel' && (!dependency || dependency.layer !== 'kernel')) {
-        add('xtend.rmt.kernel_lab.kernel_dependency', `Kernel module ${entry.id} cannot depend on ${edge.specifier || 'a computed module'}.`, { moduleId: entry.id, ...edge });
+    const visited = new Set();
+    const walk = (sourcePath, layer) => {
+      if (visited.has(sourcePath)) return;
+      visited.add(sourcePath);
+      if (!Object.hasOwn(sources, sourcePath) || typeof sources[sourcePath] !== 'string') {
+        add('xtend.rmt.kernel_lab.layer_source_missing', `No captured source bytes for ${sourcePath}.`, { moduleId: entry.id, sourcePath }); return;
       }
-    });
+      let graph;
+      try { graph = parseSource(sources[sourcePath], sourcePath); }
+      catch (error) { add('xtend.rmt.kernel_lab.graph_unavailable', error.message, { sourcePath }); return; }
+      graph.syntaxErrors.forEach((error) => add('xtend.rmt.kernel_lab.source_syntax', error.message, { sourcePath, line: error.line }));
+      graph.imports.forEach((edge) => {
+        const relative = edge.specifier && edge.specifier.startsWith('.');
+        const resolved = relative ? capturedRelativeImport(sources, sourcePath, edge.specifier) : null;
+        const dependency = byPath.get(resolved);
+        const dependencyLayer = dependency ? dependency.layer : resolved && /^(?:tools|scripts|tests)\//u.test(resolved) ? 'tooling' : layer;
+        const edgeKey = `${sourcePath}:${edge.start}:${edge.kind}`;
+        if (!seenEdges.has(edgeKey)) {
+          seenEdges.add(edgeKey);
+          edges.push({ from: (byPath.get(sourcePath) || {}).id || sourcePath,
+            to: dependency ? dependency.id : resolved || edge.specifier,
+            sourcePath, ...edge });
+        }
+        if (!edge.specifier || (relative && !resolved)) {
+          add('xtend.rmt.kernel_lab.layer_unresolved_import', `Cannot resolve captured import ${edge.specifier || '<computed>'} from ${sourcePath}.`, { moduleId: entry.id, sourcePath, ...edge });
+        }
+        if (layer === 'kernel' && (!dependency || dependency.layer !== 'kernel')) {
+          add('xtend.rmt.kernel_lab.kernel_dependency', `Kernel module ${entry.id} cannot depend on ${edge.specifier || 'a computed module'}.`, { moduleId: entry.id, sourcePath, ...edge });
+        }
+        if (resolved && !LAYER_EDGES[layer].includes(dependencyLayer)) {
+          add('xtend.rmt.kernel_lab.layer_edge', `Architectural edge ${layer} -> ${dependencyLayer} is forbidden.`, { moduleId: entry.id, dependencyId: dependency ? dependency.id : resolved, sourcePath });
+        }
+        // Registered sources are checked under their explicit layer in their own turn.
+        if (resolved && !dependency && executableSourcePath(resolved)) walk(resolved, dependencyLayer);
+      });
+    };
+    walk(entry.sourcePath, entry.layer);
     dependencies.forEach((id) => {
       const dependency = byId.get(id);
       if (dependency && !LAYER_EDGES[entry.layer].includes(dependency.layer)) {
@@ -238,6 +386,11 @@ function createRmtKernelSourceClosure(input = {}) {
   const sources = Object.create(null);
   const edges = [];
   const diagnostics = [];
+  const resolveRelative = (sourcePath, specifier) => {
+    const candidates = relativeImportCandidates(sourcePath, specifier).map((candidate) => path.resolve(rootDir, candidate));
+    return candidates.find((candidate) => !allowedRoots.some((allowedRoot) => candidate.startsWith(allowedRoot + path.sep))
+      || (fs.existsSync(candidate) && fs.statSync(candidate).isFile())) || candidates[0];
+  };
   const visit = (sourcePath) => {
     const absolute = path.resolve(rootDir, sourcePath);
     const relative = path.relative(rootDir, absolute).split(path.sep).join('/');
@@ -245,7 +398,7 @@ function createRmtKernelSourceClosure(input = {}) {
     if (!allowedRoots.some((allowedRoot) => absolute.startsWith(allowedRoot + path.sep))) {
       diagnostics.push({ severity: 'error', code: 'xtend.rmt.kernel_lab.closure_escape', message: `Source escapes workspace: ${sourcePath}` }); return;
     }
-    if (!fs.existsSync(absolute)) {
+    if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
       diagnostics.push({ severity: 'error', code: 'xtend.rmt.kernel_lab.closure_missing', message: `Source is missing: ${relative}`, path: relative }); return;
     }
     const realPath = fs.realpathSync(absolute);
@@ -253,13 +406,14 @@ function createRmtKernelSourceClosure(input = {}) {
       diagnostics.push({ severity: 'error', code: 'xtend.rmt.kernel_lab.closure_escape', message: `Source symlink escapes allowed roots: ${relative}`, path: relative }); return;
     }
     sources[relative] = fs.readFileSync(absolute, 'utf8');
+    if (!executableSourcePath(relative)) return;
     let graph;
     try { graph = parseSource(sources[relative], relative); }
     catch (error) { diagnostics.push({ severity: 'error', code: 'xtend.rmt.kernel_lab.graph_unavailable', message: error.message }); return; }
     graph.syntaxErrors.forEach((error) => diagnostics.push({ severity: 'error', code: 'xtend.rmt.kernel_lab.source_syntax', path: relative, ...error }));
     graph.imports.forEach((edge) => {
       let target = null;
-      if (edge.specifier && edge.specifier.startsWith('.')) target = path.resolve(path.dirname(absolute), edge.specifier);
+      if (edge.specifier && edge.specifier.startsWith('.')) target = resolveRelative(relative, edge.specifier);
       else if (edge.specifier && input.packageMappings && input.packageMappings[edge.specifier]) target = path.resolve(rootDir, input.packageMappings[edge.specifier]);
       else if (edge.specifier === '@ccslabs/xtend-rmt-kernel') target = path.resolve(rootDir, 'rmt-kernel/dist/scheduler.js');
       const to = target ? path.relative(rootDir, target).split(path.sep).join('/') : null;
@@ -274,4 +428,5 @@ function createRmtKernelSourceClosure(input = {}) {
     paths: Object.keys(sources), sources, edges, diagnostics };
 }
 
-module.exports = { parseSource, stripEsmSurface, assembleRegistryModule, shareCanonicalHelpers, analyzeSourceLayers, createRmtKernelSourceClosure };
+module.exports = { parseSource, stripEsmSurface, assembleRegistryModule, shareCanonicalHelpers, analyzeSourceLayers,
+  captureRelativeSourceClosure, assertCapturedRelativeSourceClosure, createRmtKernelSourceClosure };

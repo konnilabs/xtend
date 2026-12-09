@@ -74,6 +74,14 @@ function createRmtKernelSchedulerModule() {
     return error;
   }
 
+  function normalizeWorkError(value) {
+    try {
+      return value instanceof Error ? value : new Error(String(value));
+    } catch (_) {
+      return new Error('RMT scheduler work failed.');
+    }
+  }
+
   function sanitizeMetadata(value) {
     if (Array.isArray(value)) return value.map(sanitizeMetadata);
     if (!value || typeof value !== 'object') return value;
@@ -158,7 +166,23 @@ function createRmtKernelSchedulerModule() {
     }
 
     function coalesceToken(request) {
-      return request.coalesceKey ? `${request.scope}:${request.coalesceKey}` : '';
+      return request.coalesceKey ? JSON.stringify([request.scope, request.coalesceKey]) : '';
+    }
+
+    function recordObserverFailure(job) {
+      telemetry.observerErrors += 1;
+      if (maxDiagnostics > 0) {
+        diagnostics.push(Object.freeze({
+          code: 'rmt.scheduler.observer_failed',
+          severity: 'warning',
+          jobId: job.id,
+          message: 'Scheduler observer failed.'
+        }));
+        if (diagnostics.length > maxDiagnostics) {
+          diagnostics.shift();
+          telemetry.diagnosticsDropped += 1;
+        }
+      } else telemetry.diagnosticsDropped += 1;
     }
 
     function emit(job, phase, detail = {}) {
@@ -181,22 +205,17 @@ function createRmtKernelSchedulerModule() {
         metadata: sanitizeMetadata(job.request.metadata)
       });
       try {
-        if (typeof observer === 'function') observer(event);
-        else if (observer && typeof observer.onJobEvent === 'function') observer.onJobEvent(event);
+        const result = typeof observer === 'function' ? observer(event)
+          : observer && typeof observer.onJobEvent === 'function' ? observer.onJobEvent(event) : undefined;
+        const then = result && result.then;
+        if (typeof then === 'function') {
+          // Capture a thenable's accessor once. Promise settlement isolates both
+          // asynchronous rejection and a throwing then implementation.
+          new Promise((resolve, reject) => then.call(result, resolve, reject))
+            .catch(() => recordObserverFailure(job));
+        }
       } catch (_) {
-        telemetry.observerErrors += 1;
-        if (maxDiagnostics > 0) {
-          diagnostics.push(Object.freeze({
-            code: 'rmt.scheduler.observer_failed',
-            severity: 'warning',
-            jobId: job.id,
-            message: 'Scheduler observer failed.'
-          }));
-          if (diagnostics.length > maxDiagnostics) {
-            diagnostics.shift();
-            telemetry.diagnosticsDropped += 1;
-          }
-        } else telemetry.diagnosticsDropped += 1;
+        recordObserverFailure(job);
       }
       return event;
     }
@@ -380,7 +399,7 @@ function createRmtKernelSchedulerModule() {
           (result) => settle(job, 'completed', 'resolved', result),
           (error) => {
             if (FINAL_STATUSES.has(job.status)) return;
-            settle(job, 'failed', 'async_rejection', undefined, error instanceof Error ? error : new Error(String(error)));
+            settle(job, 'failed', 'async_rejection', undefined, normalizeWorkError(error));
           }
         );
         queuePump();
@@ -396,10 +415,11 @@ function createRmtKernelSchedulerModule() {
         job.status = 'running';
         job.lastResumedAt = now();
         const resume = job.yieldResolve;
+        emit(job, 'running', { reason: 'yield_resume' });
+        if (disposed || FINAL_STATUSES.has(job.status)) return;
         job.yieldResolve = null;
         job.yieldReject = null;
         job.yieldPromise = null;
-        emit(job, 'running', { reason: 'yield_resume' });
         resume();
         host.queueMicrotask(() => {
           if (activeJob === job && job.status === 'running') {
@@ -418,10 +438,11 @@ function createRmtKernelSchedulerModule() {
       job.lastResumedAt = job.startedAt;
       lastRootKey = job.rootKey;
       emit(job, 'running');
+      if (disposed || FINAL_STATUSES.has(job.status)) return;
       try {
         handleWorkPromise(job, job.work(job.context));
       } catch (error) {
-        settle(job, 'failed', 'callback_error', undefined, error instanceof Error ? error : new Error(String(error)));
+        settle(job, 'failed', 'callback_error', undefined, normalizeWorkError(error));
       }
     }
 
@@ -497,7 +518,13 @@ function createRmtKernelSchedulerModule() {
     }
 
     function scheduleWakeForDelayedJob() {
-      if (pending.length === 0) return;
+      if (pending.length === 0) {
+        const handle = wakeHandle;
+        wakeHandle = null;
+        wakeAt = Infinity;
+        if (handle != null) host.clearTimeout(handle);
+        return;
+      }
       const at = now();
       let nextReadyAt = Infinity;
       for (const job of pending) nextReadyAt = Math.min(nextReadyAt, job.request.readyAt);
@@ -524,6 +551,9 @@ function createRmtKernelSchedulerModule() {
     }
 
     function queuePump() {
+      if (pending.length === 0) {
+        scheduleWakeForDelayedJob();
+      }
       if (disposed || pumpQueued || activeJob) return;
       pumpQueued = true;
       if (++microtaskTurns >= maxMicrotaskTurns) {
@@ -641,18 +671,25 @@ function createRmtKernelSchedulerModule() {
 
       const token = coalesceToken(request);
       const replaced = token ? coalesceIndex.get(token) : null;
+      if (token) coalesceIndex.set(token, job);
       if (replaced && !FINAL_STATUSES.has(replaced.status)) {
         telemetry.coalesced += 1;
         abortJob(replaced, 'coalesced_replaced');
       }
-      if (token) coalesceIndex.set(token, job);
+      if (disposed || FINAL_STATUSES.has(job.status) || (token && coalesceIndex.get(token) !== job)) return handle;
       pending.push(job);
       emit(job, 'queued');
+      if (disposed || FINAL_STATUSES.has(job.status)) return handle;
 
       if (request.timeoutMs > 0) {
-        job.timeoutHandle = host.setTimeout(() => {
+        const timeoutHandle = host.setTimeout(() => {
           abortJob(job, 'timeout_exceeded', 'aborted');
         }, request.timeoutMs);
+        if (disposed || FINAL_STATUSES.has(job.status)) {
+          host.clearTimeout(timeoutHandle);
+          return handle;
+        }
+        job.timeoutHandle = timeoutHandle;
       }
       queuePump();
       return handle;

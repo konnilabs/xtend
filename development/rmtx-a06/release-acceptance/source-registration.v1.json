@@ -64,6 +64,10 @@
           "sha256": "bcd84ad4466a755ea4e1e766c4f8eec02dc1e585ef8a51272d30dee454503ac2"
         },
         {
+          "path": "tests/schemas/core_unreleased_registration.test.cjs",
+          "sha256": "fb06d33a982a3764d3508a5f22a527c472691bd74051a7109bb7f4abe2991f0b"
+        },
+        {
           "path": "tests/schemas/rmtx-release-registration.test.cjs",
           "sha256": "77de002644c0452d967e0a1a558c6651336bd0d5fa53e5031f6a288c1138f8f1"
         },
@@ -135,6 +139,10 @@
         {
           "path": "scripts/release/rmtx-release-contract.cjs",
           "sha256": "5c51868b933498980bbd5853b1ed6dad84776474c15018c77ab47a9fa84f2bbf"
+        },
+        {
+          "path": "tests/schemas/core_unreleased_registration.test.cjs",
+          "sha256": "fb06d33a982a3764d3508a5f22a527c472691bd74051a7109bb7f4abe2991f0b"
         },
         {
           "path": "tools/schema-inventory/engine.cjs",

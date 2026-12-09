@@ -4,8 +4,8 @@
   "repository": "konnilabs/xtend",
   "status": "reviewed-core-owned-projection",
   "inventoryFile": "tests/schemas/core-release-inventory.json",
-  "inventorySha256": "7ad140a5f5d98167112baa98b4ccaa062955119712ccbe937ee1e8efe51ace15",
-  "sourceMembershipSha256": "d1aa833db164e37632cfe594fda4e0dada5083b7758a51b4ed98c4f054fcc181",
+  "inventorySha256": "408a0eda9b0acfab4a0e452c2638651081a42645900a6c61387af37b4d90ddd1",
+  "sourceMembershipSha256": "a2a457e2f541f0c76cb2ae09efcfa30d2e3dd893cf4c9575a762bd635254f7ac",
   "reviewProposal": "development/core-projection-review.json.gz",
   "profileRegistry": {
     "format": 1,
@@ -79373,5 +79373,176 @@
     "releaseFactsChanged": false,
     "freshFinalAuthenticatedCaptureRequired": true,
     "exactCandidateByteApprovalRequiredBeforeOriginalApply": true
-  }
+  },
+  "kernelMainlineTechnicalFollowupReviews": [
+    {
+      "status": "root-reviewed-current-source-only",
+      "scope": "Exact lifecycle/source-graph follow-up and the two separately approved test assertions; current provenance only.",
+      "originalBaseSha": "a9cd756ceccdda579a6b68097c6505c4cf250f56",
+      "authenticatedSource": {
+        "profile": "xtend.npm.core-only.v1",
+        "producerMode": "committed",
+        "sourceSha": "9f22e6d12ffb081858356f3b87535fce36107b44",
+        "context": {
+          "runId": "1",
+          "runAttempt": "1"
+        },
+        "archiveSha256": "c9c2525662710d437f3fffbb843ba26399c442517bf6a306b06fdb2284e174dc",
+        "manifestSha256": "12f0ce181150d147622afb63825677bcfa99ad06a60eacc957035c36c38c6f66"
+      },
+      "observationSha256": "6aa4fdb4f81104f711ca2f0d6e37a7c64aa72f9485675586dfc4467b7743433b",
+      "reviewItemsSha256": "551ec8fa2e74769dd42a2f93ac17341526a89dfb6783068a7e2433591f1d312b",
+      "rawObservationBindingVerified": true,
+      "separateDerivedInMemoryDigest": "0e40fcb839bcc5fff6fdda564a50483fabb87cfb4d11a40f0182b18308c1dd44",
+      "rootTechnicalReview": {
+        "status": "root-reviewed-current-source-only",
+        "reviewer": "/root (Codex technical implementation review)",
+        "scope": "exact-12-incremental-source-provenance-items-only",
+        "snapshotSha": "9f22e6d12ffb081858356f3b87535fce36107b44",
+        "observationSha256": "6aa4fdb4f81104f711ca2f0d6e37a7c64aa72f9485675586dfc4467b7743433b",
+        "reviewItemsSha256": "551ec8fa2e74769dd42a2f93ac17341526a89dfb6783068a7e2433591f1d312b",
+        "retainExistingShapePolicies": true,
+        "reviewedSchemaIds": [
+          "xtend.docs.search-fulltext-index.v1",
+          "xtend.epic18.rmt-app-platform-fixture.v1",
+          "xtend.release.core-evidence.v2",
+          "xtend.release.rmtx-qualification-evidence.v1",
+          "xtend.surface.controller.v2",
+          "xtend.surface.overlay-stack-bridge.v1",
+          "xtend.surface.quality-gates.v1",
+          "xtend.surface.side-panel-runtime.v1",
+          "xtend.surface.stack-policy.v1",
+          "xtend.surface.window-runtime.v1",
+          "xtend.surface.workbench-fixture.v1"
+        ],
+        "acceptedCurrentChanges": {
+          "generatedSearchShardPathRotations": 9,
+          "additionalExplicitSupplementUsageRecords": 2,
+          "supplementSourcePinAdditions": {
+            "path": "tests/schemas/core_unreleased_registration.test.cjs",
+            "sha256": "fb06d33a982a3764d3508a5f22a527c472691bd74051a7109bb7f4abe2991f0b",
+            "schemaIds": [
+              "xtend.release.core-evidence.v2",
+              "xtend.release.rmtx-qualification-evidence.v1"
+            ]
+          }
+        },
+        "newOrRemovedIds": false,
+        "fingerprintSetsOrNormalizedShapesChanged": false,
+        "canonicalDefinitionsKindsStatusOrAuthorityChanged": false,
+        "allExistingShapePoliciesRetained": true,
+        "historicalReviewsSentinelAndReleaseFactsRetained": true,
+        "rawAndDerivedObservationDigestsDistinguished": true,
+        "priorIncorrectBindingAttemptPreserved": true,
+        "publicationAuthorized": false,
+        "publicationGuardRetired": false,
+        "exactCandidateByteApprovalStillRequired": true
+      },
+      "sourceUsageChanges": [
+        {
+          "schemaId": "xtend.docs.search-fulltext-index.v1",
+          "changedObservationFields": [
+            "usages",
+            "shapeFingerprints"
+          ],
+          "normalizedFingerprintSetsAndShapesEqual": true,
+          "existingShapePolicyPreserved": true
+        },
+        {
+          "schemaId": "xtend.epic18.rmt-app-platform-fixture.v1",
+          "changedObservationFields": [
+            "usages"
+          ],
+          "normalizedFingerprintSetsAndShapesEqual": true,
+          "existingShapePolicyPreserved": true
+        },
+        {
+          "schemaId": "xtend.release.core-evidence.v2",
+          "changedObservationFields": [
+            "usages"
+          ],
+          "normalizedFingerprintSetsAndShapesEqual": true,
+          "existingShapePolicyPreserved": true
+        },
+        {
+          "schemaId": "xtend.release.rmtx-qualification-evidence.v1",
+          "changedObservationFields": [
+            "usages"
+          ],
+          "normalizedFingerprintSetsAndShapesEqual": true,
+          "existingShapePolicyPreserved": true
+        },
+        {
+          "schemaId": "xtend.surface.controller.v2",
+          "changedObservationFields": [
+            "usages"
+          ],
+          "normalizedFingerprintSetsAndShapesEqual": true,
+          "existingShapePolicyPreserved": true
+        },
+        {
+          "schemaId": "xtend.surface.overlay-stack-bridge.v1",
+          "changedObservationFields": [
+            "usages"
+          ],
+          "normalizedFingerprintSetsAndShapesEqual": true,
+          "existingShapePolicyPreserved": true
+        },
+        {
+          "schemaId": "xtend.surface.quality-gates.v1",
+          "changedObservationFields": [
+            "usages"
+          ],
+          "normalizedFingerprintSetsAndShapesEqual": true,
+          "existingShapePolicyPreserved": true
+        },
+        {
+          "schemaId": "xtend.surface.side-panel-runtime.v1",
+          "changedObservationFields": [
+            "usages"
+          ],
+          "normalizedFingerprintSetsAndShapesEqual": true,
+          "existingShapePolicyPreserved": true
+        },
+        {
+          "schemaId": "xtend.surface.stack-policy.v1",
+          "changedObservationFields": [
+            "usages"
+          ],
+          "normalizedFingerprintSetsAndShapesEqual": true,
+          "existingShapePolicyPreserved": true
+        },
+        {
+          "schemaId": "xtend.surface.window-runtime.v1",
+          "changedObservationFields": [
+            "usages"
+          ],
+          "normalizedFingerprintSetsAndShapesEqual": true,
+          "existingShapePolicyPreserved": true
+        },
+        {
+          "schemaId": "xtend.surface.workbench-fixture.v1",
+          "changedObservationFields": [
+            "usages"
+          ],
+          "normalizedFingerprintSetsAndShapesEqual": true,
+          "existingShapePolicyPreserved": true
+        }
+      ],
+      "supplementAdditionalSourcePin": {
+        "path": "tests/schemas/core_unreleased_registration.test.cjs",
+        "sha256": "fb06d33a982a3764d3508a5f22a527c472691bd74051a7109bb7f4abe2991f0b",
+        "schemaIds": [
+          "xtend.release.core-evidence.v2",
+          "xtend.release.rmtx-qualification-evidence.v1"
+        ]
+      },
+      "allExistingShapePoliciesAndAuthoritiesPreserved": true,
+      "publicationAuthorized": false,
+      "publicationGuardRetired": false,
+      "releaseFactsChanged": false,
+      "freshFinalAuthenticatedCaptureRequired": true,
+      "exactCandidateByteApprovalRequiredBeforeOriginalApply": true
+    }
+  ]
 }

@@ -6,7 +6,8 @@ const path = require('path');
 const zlib = require('zlib');
 const v8 = require('node:v8');
 const { createPositiveResultCache } = require('./rmt-kernel-lab-cache');
-const { parseSource, stripEsmSurface, assembleRegistryModule, shareCanonicalHelpers, analyzeSourceLayers, createRmtKernelSourceClosure } = require('./rmt-kernel-lab-graph');
+const { parseSource, stripEsmSurface, assembleRegistryModule, shareCanonicalHelpers, analyzeSourceLayers,
+  captureRelativeSourceClosure, assertCapturedRelativeSourceClosure, createRmtKernelSourceClosure } = require('./rmt-kernel-lab-graph');
 function generateEntrypoint(...args) {
   return require('node:module').createRequire(path.resolve(__dirname, '../../package.json'))('@ccslabs/xtend/product-support').generateEntrypoint(...args);
 }
@@ -67,8 +68,70 @@ const KERNEL_ANALYSIS_TARGETS = Object.freeze([
   { id: 'rmt-manifest', path: 'xtendrmt/rmt-manifest.json', kind: 'manifest' }
 ]);
 
+// Derived from the executable relative closure; the focused regression checks this
+// inventory against a real capture. Keep catalog access free of an extra AST scan.
+const KERNEL_IMPORTED_SOURCE_PATHS = Object.freeze([
+  'components/surface-bounds-limits.js',
+  'tools/rmt-language/action-execution-lowering.js',
+  'tools/rmt-language/action-input-contract.js',
+  'tools/rmt-language/classic-ast-contract.js',
+  'tools/rmt-language/classic-semantic-rules.js',
+  'tools/rmt-language/contracts/classic-ast.v1.schema.json',
+  'tools/rmt-language/format-adapter.js',
+  'tools/rmt-language/parser.js',
+  'tools/rmt-language/progressive-controls.json',
+  'tools/rmt-language/rmtx-native-component-bindings.js',
+  'tools/rmt-language/rmtx-native-components-v2.js',
+  'tools/rmt-language/rmtx-native-components-v2.json',
+  'tools/rmt-language/rmtx-native-components.js',
+  'tools/rmt-language/rmtx-native-components.v1.json',
+  'tools/rmt-language/rmtx-native-lifecycle.js',
+  'tools/rmt-language/rmtx-native-view.js',
+  'tools/rmt-language/scheduler-lanes.js',
+  'tools/rmt-language/semantic-graph.js',
+  'tools/rmt-language/source-model.js',
+  'tools/rmt-language/vendor/fastpass-contract.js',
+  'tools/rmt-language/vnext-compiler.js',
+  'tools/rmt-language/vnext-events.js',
+  'tools/rmt-language/vnext-parser.js',
+  'tools/rmt-language/vnext-scheduler.js',
+  'tools/rmt-language/vnext-security.js',
+  'tools/rmt-language/vnext-streaming.js',
+  'tools/xtensions/native-component-bindings.js',
+  'tools/xtensions/native-component-catalog-v2.js',
+  'tools/xtensions/native-component-catalog.js',
+  'tools/xtensions/native-component-contract-v2.js',
+  'tools/xtensions/native-component-contract.js',
+  'tools/xtensions/native-component-managed.js',
+  'tools/xtensions/native-component-source.js',
+  'tools/xtensions/native-data.js',
+  'tools/xtensions/native-lifecycle.js',
+  'tools/xtensions/native-managed-component-registry.js',
+  'tools/xtensions/native-managed-orchestration-lifecycle.js',
+  'tools/xtensions/native-managed-surface-scopes.js',
+  'tools/xtensions/native-managed-view-projection.js',
+  'tools/xtensions/native-orchestration-lifecycle-core.js',
+  'tools/xtensions/native-orchestration-lifecycle.js',
+  'tools/xtensions/native-sink-contract.js',
+  'tools/xtensions/native-surface-projection-core.js',
+  'tools/xtensions/native-surface-projection.js',
+  'tools/xtensions/native-surface-scopes-core.js',
+  'tools/xtensions/native-surface-scopes.js',
+  'tools/xtensions/native-surface-validation-core.js',
+  'tools/xtensions/native-view-projection.js',
+  'tools/xtensions/repeat-scopes.js',
+  'tools/xtensions/state-binding-contract.js',
+  'tools/xtensions/state-binding-projection.js',
+  'xtend-maraca/abort-boundary.mjs',
+  'xtend-maraca/fastpass-contract.js',
+  'xtend-maraca/fastpass.mjs',
+  'xtend-maraca/native-owned-io-runtime.mjs',
+  'xtendrmt/html-sanitizer.mjs'
+]);
+
 function createKernelSourceInputCatalog() {
   const repositoryRoot = path.dirname(require('node:module').createRequire(path.resolve(__dirname, '../../package.json')).resolve('@ccslabs/xtend/package.json'));
+  canonicalSourceIdentity(repositoryRoot, [SOURCE_MANIFEST_PATH]);
   const manifest = JSON.parse(fs.readFileSync(path.join(repositoryRoot, SOURCE_MANIFEST_PATH), 'utf8'));
   const inputs = new Map();
   const add = (sourcePath, kind, id) => {
@@ -96,6 +159,7 @@ function createKernelSourceInputCatalog() {
   Object.values(manifest.bundle || {}).forEach((value) => {
     if (typeof value === 'string') add(value, 'template-source');
   });
+  KERNEL_IMPORTED_SOURCE_PATHS.forEach((file) => add(file, 'imported-source'));
   return Object.freeze(Array.from(inputs.values()));
 }
 
@@ -275,18 +339,32 @@ function kernelSourceSnapshotPaths(manifest) {
   return Array.from(paths);
 }
 
+function kernelExecutableClosureRoots(manifest) {
+  // Kernel imports are unconditionally forbidden and diagnosed by the kernel
+  // gate; do not follow a forbidden kernel edge before producing that report.
+  return (manifest.modules || []).filter((entry) => entry.layer !== 'kernel'
+    && entry.sourcePath !== MICROKERNEL_PATH).map((entry) => entry.sourcePath);
+}
+
 function sourceSnapshotCacheKey(snapshot) {
   const requiredPaths = kernelSourceSnapshotPaths(snapshot.manifest);
-  const identity = canonicalSourceIdentity(snapshot.rootDir, Array.from(new Set([...Object.keys(snapshot.sources), ...requiredPaths])));
-  const missing = requiredPaths.filter((file) => !Object.hasOwn(snapshot.sources, file) || typeof snapshot.sources[file] !== 'string');
+  const sourcePaths = Object.getOwnPropertyNames(snapshot.sources);
+  const identity = canonicalSourceIdentity(snapshot.rootDir, Array.from(new Set([...sourcePaths, ...requiredPaths])));
+  const missing = Array.from(new Set([...sourcePaths, ...requiredPaths])).filter((file) => {
+    const descriptor = Object.getOwnPropertyDescriptor(snapshot.sources, file);
+    return !descriptor || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'string';
+  });
   if (missing.length) {
     const error = new Error(`KernelLab source snapshot has no captured bytes for: ${missing.join(', ')}`);
     error.code = 'xtend.rmt.kernel_lab.source_snapshot_incomplete';
     error.paths = missing;
     throw error;
   }
+  assertCapturedRelativeSourceClosure(snapshot.sources,
+    kernelExecutableClosureRoots(snapshot.manifest));
+  const capturedSources = Object.fromEntries(sourcePaths.map((file) => [file, snapshot.sources[file]]));
   return crypto.createHash('sha256').update(v8.serialize({ identity, manifest: snapshot.manifest,
-    sources: snapshot.sources, architectureVersion: snapshot.architectureVersion,
+    sources: capturedSources, architectureVersion: snapshot.architectureVersion,
     versionInfo: snapshot.versionInfo, requestedVersion: snapshot.requestedVersion })).digest('hex');
 }
 
@@ -2488,6 +2566,8 @@ function createRmtKernelSourceSnapshot(input = {}) {
       throw error;
     }
   });
+  captureRelativeSourceClosure(rootDir, sources,
+    kernelExecutableClosureRoots(manifest));
   const versionInfo = resolveMicrokernelVersion({ rootDir, sources }, input.version);
   return { rootDir, manifest, sources, architectureVersion: versionInfo.version, versionInfo,
     requestedVersion: input.version || null };

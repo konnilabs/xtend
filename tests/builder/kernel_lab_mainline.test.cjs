@@ -7,7 +7,8 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 const lab = require('../../xtend-builder/generators/rmt-kernel-lab');
-const { parseSource, shareCanonicalHelpers } = require('../../xtend-builder/generators/rmt-kernel-lab-graph');
+const { parseSource, shareCanonicalHelpers, analyzeSourceLayers,
+  captureRelativeSourceClosure } = require('../../xtend-builder/generators/rmt-kernel-lab-graph');
 const { createPositiveResultCache } = require('../../xtend-builder/generators/rmt-kernel-lab-cache');
 const rootDir = path.resolve(__dirname, '../..');
 
@@ -89,6 +90,114 @@ test('ambient clocks and scheduling APIs are forbidden but port members and quot
   assert.equal(report.ok, true);
 });
 
+test('escaped CommonJS loaders cannot claim an import-free kernel or source closure', (t) => {
+  const source = fs.readFileSync(path.join(rootDir, lab.MICROKERNEL_PATH), 'utf8');
+  const directory = fixture(t, []);
+  for (const statement of [
+    "const load = require; load('./motion');",
+    "(require)('./motion');",
+    "module.require('./motion');",
+    "module['require']('./motion');",
+    "const load = module.require; load('./motion');",
+    "require.call(null, './motion');",
+    "const { require: load } = module; load('./motion');"
+  ]) {
+    const report = lab.createMicrokernelReport(rootDir, { sources: { [lab.MICROKERNEL_PATH]: `${source}\n${statement}` } });
+    assert.equal(report.ok, false, statement);
+    assert(report.violations.some((entry) => entry.code === 'xtend.rmt.kernel_lab.microkernel_service_import'), statement);
+    fs.writeFileSync(path.join(directory, 'entry.cjs'), statement);
+    const closure = lab.createRmtKernelSourceClosure({ rootDir: directory, entryPaths: ['entry.cjs'] });
+    assert.equal(closure.ok, false, statement);
+    assert(closure.diagnostics.some((entry) => /closure_(?:computed_import|missing)$/u.test(entry.code)), statement);
+  }
+  const resolved = parseSource("require.resolve('node:fs');", 'entry.cjs');
+  assert.deepEqual(resolved.imports.map((edge) => [edge.kind, edge.specifier]), [['require-resolve', 'node:fs']]);
+});
+
+test('Node ambient hosts and dynamic evaluation are blocked while injected members remain legal', () => {
+  const source = fs.readFileSync(path.join(rootDir, lab.MICROKERNEL_PATH), 'utf8');
+  for (const statement of [
+    'process.hrtime.bigint();', 'global.process.hrtime();', 'module.exports;',
+    "Function('return Date')();", "eval('Date.now()');", 'setImmediate(() => {});',
+    "Buffer.from('host');", 'console.log(1);'
+  ]) {
+    const report = lab.createMicrokernelReport(rootDir, { sources: { [lab.MICROKERNEL_PATH]: `${source}\n${statement}` } });
+    assert(report.violations.some((entry) => entry.code === 'xtend.rmt.kernel_lab.microkernel_direct_host'), statement);
+  }
+  const safe = `${source}\nfunction readPort(port) { return [port.Date.now(), port.process.hrtime(), port.Function(), port.eval(), port.global, port.module, port.require()]; }\nconst example = 'process Function eval global module require'; // process.hrtime()\n`;
+  assert.equal(lab.createMicrokernelReport(rootDir, { sources: { [lab.MICROKERNEL_PATH]: safe } }).ok, true);
+});
+
+test('relative layer edges resolve extensionless and index modules through captured helpers', () => {
+  const manifest = { modules: [
+    { id: 'motion', sourcePath: 'service/motion.js', layer: 'service' },
+    { id: 'reporting', sourcePath: 'tools/reporting.js', layer: 'tooling' }
+  ] };
+  for (const statement of [
+    "import { report as scheduleMotion } from '../tools/reporting';",
+    "export * from '../tools/reporting';", "import('../tools/reporting');",
+    "require('../tools/reporting');"
+  ]) {
+    const report = analyzeSourceLayers(manifest, { 'service/motion.js': statement, 'tools/reporting.js': 'export const report = 1;' });
+    assert.equal(report.ok, false, statement);
+    assert(report.violations.some((entry) => entry.code === 'xtend.rmt.kernel_lab.layer_edge'), statement);
+  }
+  for (const suffix of ['.js', '.mjs', '.cjs', '.ts', '.d.ts', '/index.js', '/index.mjs', '/index.cjs', '/index.ts', '/index.d.ts']) {
+    const sources = { 'service/motion.js': "import './helper';", [`service/helper${suffix}`]: `export * from '${suffix.startsWith('/') ? '../../' : '../'}tools/reporting';`, 'tools/reporting.js': '' };
+    const report = analyzeSourceLayers(manifest, sources);
+    // Declaration helpers still resolve as explicit architectural dependencies.
+    if (suffix.endsWith('.d.ts')) {
+      const registered = { modules: [...manifest.modules, { id: 'declarations', sourcePath: `service/helper${suffix}`, layer: 'tooling' }] };
+      assert(analyzeSourceLayers(registered, sources).violations.some((entry) => entry.code === 'xtend.rmt.kernel_lab.layer_edge'), suffix);
+    } else {
+      assert(report.violations.some((entry) => entry.code === 'xtend.rmt.kernel_lab.layer_edge'), suffix);
+    }
+  }
+  for (const statement of ["import './absent';", 'const load = require; load(anything);']) {
+    assert(analyzeSourceLayers(manifest, { 'service/motion.js': statement, 'tools/reporting.js': '' }).violations
+      .some((entry) => entry.code === 'xtend.rmt.kernel_lab.layer_unresolved_import'), statement);
+  }
+});
+
+test('relative capture validates cycles and rejects missing files and escaping symlinks before reads', (t) => {
+  const directory = fixture(t, []);
+  fs.writeFileSync(path.join(directory, 'entry.js'), "import './helper';");
+  fs.writeFileSync(path.join(directory, 'helper.js'), "export * from './entry.js';");
+  const sources = captureRelativeSourceClosure(directory, { 'entry.js': fs.readFileSync(path.join(directory, 'entry.js'), 'utf8') });
+  assert.deepEqual(Object.keys(sources), ['entry.js', 'helper.js']);
+  assert.throws(() => captureRelativeSourceClosure(directory, { 'entry.js': "import './missing';" }), { code: 'xtend.rmt.kernel_lab.source_missing' });
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'xtend-kernel-escape-'));
+  t.after(() => fs.rmSync(outside, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(outside, 'outside.js'), 'throw new Error("must not read");');
+  fs.symlinkSync(path.join(outside, 'outside.js'), path.join(directory, 'escape.js'));
+  assert.throws(() => captureRelativeSourceClosure(directory, { 'entry.js': "import './escape';" }), { code: 'xtend.rmt.kernel_lab.source_escape' });
+});
+
+test('captured transitive bytes and static fixture catalog stay complete without live fallbacks or cache bypasses', () => {
+  const snapshot = lab.createRmtKernelSourceSnapshot({ rootDir });
+  const imported = lab.KERNEL_SOURCE_INPUTS.filter((entry) => entry.kind === 'imported-source').map((entry) => entry.path).sort();
+  const canonical = new Set(lab.KERNEL_SOURCE_INPUTS.filter((entry) => entry.kind !== 'imported-source').map((entry) => entry.path));
+  assert.deepEqual(Object.keys(snapshot.sources).filter((file) => !canonical.has(file)).sort(), imported);
+  assert(imported.includes('components/surface-bounds-limits.js'));
+  assert(imported.includes('tools/rmt-language/vnext-compiler.js'));
+  assert.equal(lab.validateKernelSourceSnapshot(snapshot).ok, true);
+  const file = 'components/surface-bounds-limits.js';
+  const original = snapshot.sources[file];
+  delete snapshot.sources[file];
+  assert.equal(fs.existsSync(path.join(rootDir, file)), true);
+  assert.throws(() => lab.validateKernelSourceSnapshot(snapshot), { code: 'xtend.rmt.kernel_lab.source_snapshot_incomplete' });
+  assert.throws(() => lab.createRmtKernelSourceArtifacts({ rootDir, snapshot,
+    artifactPaths: ['xtendrmt/rmt-manifest.json'] }), { code: 'xtend.rmt.kernel_lab.source_snapshot_incomplete' });
+  Object.defineProperty(snapshot.sources, file, { configurable: true, writable: true, enumerable: false, value: original });
+  assert.equal(lab.validateKernelSourceSnapshot(snapshot).ok, true);
+  snapshot.sources[file] += "\nimport '../tools/performance-reporting/rmt-performance-reporting';";
+  const changed = lab.validateKernelSourceSnapshot(snapshot);
+  assert.equal(changed.ok, false);
+  assert(changed.layerReport.violations.some((entry) => entry.code === 'xtend.rmt.kernel_lab.layer_edge'));
+  Object.defineProperty(snapshot.sources, file, { configurable: true, get: () => original });
+  assert.throws(() => lab.validateKernelSourceSnapshot(snapshot), { code: 'xtend.rmt.kernel_lab.source_snapshot_incomplete' });
+});
+
 test('source closures retain precise literal ranges for imports, reexports, dynamic imports and require', (t) => {
   const directory = fixture(t, []);
   const source = "import './b.js';\nexport { b } from './b.js';\nconst load = () => import('./b.js');\nconst common = () => require('./b.js');\n";
@@ -100,6 +209,28 @@ test('source closures retain precise literal ranges for imports, reexports, dyna
   assert.deepEqual(closure.edges.map((edge) => edge.kind), ['import', 'reexport', 'dynamic-import', 'require']);
   closure.edges.forEach((edge) => assert.equal(source.slice(edge.start, edge.end), "'./b.js'"));
   assert.equal(parseSource("const load = () => import(name);", 'computed.js').imports[0].specifier, null);
+});
+
+test('actual CommonJS closures resolve extensionless and index files, retain JSON and expose transitive tooling', (t) => {
+  const directory = fixture(t, []);
+  fs.mkdirSync(path.join(directory, 'service/helper'), { recursive: true });
+  fs.mkdirSync(path.join(directory, 'tools'), { recursive: true });
+  fs.writeFileSync(path.join(directory, 'service/entry.cjs'), "const helper = require('./helper'); module.exports = helper;");
+  fs.writeFileSync(path.join(directory, 'service/helper/index.cjs'), "module.exports = require('../../tools/reporting');");
+  fs.writeFileSync(path.join(directory, 'tools/reporting.js'), "module.exports = require('./metadata.json');");
+  fs.writeFileSync(path.join(directory, 'tools/metadata.json'), '{"value":"import(ignored)"}');
+  const closure = lab.createRmtKernelSourceClosure({ rootDir: directory, entryPaths: ['service/entry.cjs'] });
+  assert.equal(closure.ok, true);
+  assert.deepEqual(closure.paths.sort(), ['service/entry.cjs', 'service/helper/index.cjs', 'tools/metadata.json', 'tools/reporting.js']);
+  assert(closure.edges.some((edge) => edge.to === 'service/helper/index.cjs'));
+  assert(closure.edges.some((edge) => edge.to === 'tools/reporting.js'));
+  const layerReport = analyzeSourceLayers({ modules: [{ id: 'entry', sourcePath: 'service/entry.cjs', layer: 'service' }] }, closure.sources);
+  assert.equal(layerReport.ok, false);
+  assert(layerReport.violations.some((entry) => entry.code === 'xtend.rmt.kernel_lab.layer_edge'));
+  fs.unlinkSync(path.join(directory, 'tools/reporting.js'));
+  const missing = lab.createRmtKernelSourceClosure({ rootDir: directory, entryPaths: ['service/entry.cjs'] });
+  assert.equal(missing.ok, false);
+  assert(missing.diagnostics.some((entry) => entry.code === 'xtend.rmt.kernel_lab.closure_missing'));
 });
 
 test('package closure mappings require explicitly allowed external roots', (t) => {

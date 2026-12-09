@@ -1722,8 +1722,8 @@ function validateFormalJsonSchema(entries) {
   if (!Array.isArray(entry.kinds) || !entry.kinds.includes('json-schema')) {
     issues.push(`${FORMAL_JSON_SCHEMA_ID} must have kind json-schema`);
   }
-  if (!entry.canonicalDefinition || entry.canonicalDefinition.path !== 'xtendrmt/kernel/templates/rmt.schema.json') {
-    issues.push(`${FORMAL_JSON_SCHEMA_ID} must be canonical at xtendrmt/kernel/templates/rmt.schema.json`);
+  if (!entry.canonicalDefinition || entry.canonicalDefinition.path !== 'xtendrmt/runtime/templates/rmt.schema.json') {
+    issues.push(`${FORMAL_JSON_SCHEMA_ID} must be canonical at xtendrmt/runtime/templates/rmt.schema.json`);
   }
   return issues;
 }

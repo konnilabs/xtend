@@ -23,7 +23,7 @@
     "package": "@ccslabs/xtend-rmt-kernel",
     "version": "0.9.1",
     "sourcePath": "rmt-kernel/src/scheduler.js",
-    "sourceSha256": "c9f0bac491e277eab0d93007d7d70f68d5058488d7b66ec72df6ead3518add6b",
+    "sourceSha256": "cdb29146d8c158543d5bd6b800cb8374370263758339090653a893fc964d96cb",
     "typesSha256": "88885d6ab3c54b4195253d89dbf33b40e5e0d4ef6356efd628228da2ea12463a",
     "outputManifestPath": "rmt-kernel/dist/output-manifest.json"
   },
@@ -143,9 +143,69 @@
     "xtendrmt/runtime/templates/rmt-browser-suffix.js",
     "xtendrmt/runtime/templates/rmt-core.d.ts",
     "xtendrmt/runtime/templates/rmt.schema.json",
-    "xtendrmt/runtime/templates/rmt-manifest.json"
+    "xtendrmt/runtime/templates/rmt-manifest.json",
+    "components/surface-bounds-limits.js",
+    "tools/rmt-language/action-execution-lowering.js",
+    "tools/rmt-language/action-input-contract.js",
+    "tools/rmt-language/classic-ast-contract.js",
+    "tools/rmt-language/classic-semantic-rules.js",
+    "tools/rmt-language/contracts/classic-ast.v1.schema.json",
+    "tools/rmt-language/format-adapter.js",
+    "tools/rmt-language/parser.js",
+    "tools/rmt-language/progressive-controls.json",
+    "tools/rmt-language/rmtx-native-component-bindings.js",
+    "tools/rmt-language/rmtx-native-components-v2.js",
+    "tools/rmt-language/rmtx-native-components-v2.json",
+    "tools/rmt-language/rmtx-native-components.js",
+    "tools/rmt-language/rmtx-native-components.v1.json",
+    "tools/rmt-language/rmtx-native-lifecycle.js",
+    "tools/rmt-language/rmtx-native-view.js",
+    "tools/rmt-language/scheduler-lanes.js",
+    "tools/rmt-language/semantic-graph.js",
+    "tools/rmt-language/source-model.js",
+    "tools/rmt-language/vendor/fastpass-contract.js",
+    "tools/rmt-language/vnext-compiler.js",
+    "tools/rmt-language/vnext-events.js",
+    "tools/rmt-language/vnext-parser.js",
+    "tools/rmt-language/vnext-scheduler.js",
+    "tools/rmt-language/vnext-security.js",
+    "tools/rmt-language/vnext-streaming.js",
+    "tools/xtensions/native-component-bindings.js",
+    "tools/xtensions/native-component-catalog-v2.js",
+    "tools/xtensions/native-component-catalog.js",
+    "tools/xtensions/native-component-contract-v2.js",
+    "tools/xtensions/native-component-contract.js",
+    "tools/xtensions/native-component-managed.js",
+    "tools/xtensions/native-component-source.js",
+    "tools/xtensions/native-data.js",
+    "tools/xtensions/native-lifecycle.js",
+    "tools/xtensions/native-managed-component-registry.js",
+    "tools/xtensions/native-managed-orchestration-lifecycle.js",
+    "tools/xtensions/native-managed-surface-scopes.js",
+    "tools/xtensions/native-managed-view-projection.js",
+    "tools/xtensions/native-orchestration-lifecycle-core.js",
+    "tools/xtensions/native-orchestration-lifecycle.js",
+    "tools/xtensions/native-sink-contract.js",
+    "tools/xtensions/native-surface-projection-core.js",
+    "tools/xtensions/native-surface-projection.js",
+    "tools/xtensions/native-surface-scopes-core.js",
+    "tools/xtensions/native-surface-scopes.js",
+    "tools/xtensions/native-surface-validation-core.js",
+    "tools/xtensions/native-view-projection.js",
+    "tools/xtensions/repeat-scopes.js",
+    "tools/xtensions/state-binding-contract.js",
+    "tools/xtensions/state-binding-projection.js",
+    "xtend-maraca/abort-boundary.mjs",
+    "xtend-maraca/fastpass-contract.js",
+    "xtend-maraca/fastpass.mjs",
+    "xtend-maraca/native-owned-io-runtime.mjs",
+    "xtendrmt/html-sanitizer.mjs"
   ],
   "canonicalInputs": [
+    {
+      "path": "components/surface-bounds-limits.js",
+      "sha256": "b4245e2755a276e9bfd18b90527ebcffd801209726817b3c543419fb4bc9733d"
+    },
     {
       "path": "components/xsurfacemanager-controller.js",
       "sha256": "57efe37c95b28e9b7db0ffe0e597410f7650c3dfdf34479c8de3614bbf66a094"
@@ -168,7 +228,7 @@
     },
     {
       "path": "rmt-kernel/src/scheduler.js",
-      "sha256": "c9f0bac491e277eab0d93007d7d70f68d5058488d7b66ec72df6ead3518add6b"
+      "sha256": "cdb29146d8c158543d5bd6b800cb8374370263758339090653a893fc964d96cb"
     },
     {
       "path": "tools/performance-reporting/rmt-performance-compatibility.js",
@@ -179,6 +239,210 @@
       "sha256": "a65b11a282b6dd671bd09ba1e85fc74806184837ae9840d4a0b6acd0d1b294ef"
     },
     {
+      "path": "tools/rmt-language/action-execution-lowering.js",
+      "sha256": "661647a20aaadf2c1f2bdcfacbfbb2a5de992cc6069b56002e187f2b0e91948e"
+    },
+    {
+      "path": "tools/rmt-language/action-input-contract.js",
+      "sha256": "a2587bf7f380b3759747d7752a407e8cbdcd4f40ff7a854f8a23ab9bc3b408f5"
+    },
+    {
+      "path": "tools/rmt-language/classic-ast-contract.js",
+      "sha256": "3e17596b6615c7ca5528bb5a72551143e1d3403d8a8c606cf83569d71a3c79d4"
+    },
+    {
+      "path": "tools/rmt-language/classic-semantic-rules.js",
+      "sha256": "09e7a8706201958104fbebee8eea749d3f7b78de4b491eed0d0d79c2f4451549"
+    },
+    {
+      "path": "tools/rmt-language/contracts/classic-ast.v1.schema.json",
+      "sha256": "2f0b45c8c05dbc38adb7355fcc3ae36bbf8eb2f3b26c4ec024b71ed04fb2b457"
+    },
+    {
+      "path": "tools/rmt-language/format-adapter.js",
+      "sha256": "3bcbba373882142df1cef4ee1b3607e8838e65e9e63e8e18460fc50642663e1a"
+    },
+    {
+      "path": "tools/rmt-language/parser.js",
+      "sha256": "a4e0dc973cf4043b93901bb73cdad84fcdb94ef7aeda8778b223bb7d8db4347c"
+    },
+    {
+      "path": "tools/rmt-language/progressive-controls.json",
+      "sha256": "2f1a0d5027220f423b158d6664898fca050d460fe4d734a70cd61f8b115eb507"
+    },
+    {
+      "path": "tools/rmt-language/rmtx-native-component-bindings.js",
+      "sha256": "ac4b6015f3105c483fae0c684f6d513aa85cc3354eb9baaa2556869054af5384"
+    },
+    {
+      "path": "tools/rmt-language/rmtx-native-components-v2.js",
+      "sha256": "1eee9f704cf87b3e9737c18fabff8058490bbcbe5c20a8cbfec7356b5aa92c5d"
+    },
+    {
+      "path": "tools/rmt-language/rmtx-native-components-v2.json",
+      "sha256": "094310186fb6464d884bb7c1684edcd01ca04fca346c633fd756c7e3385a5680"
+    },
+    {
+      "path": "tools/rmt-language/rmtx-native-components.js",
+      "sha256": "fcaf5a54f193fc5baaa78d508bcffed9e647c212e28361814c638d264722787e"
+    },
+    {
+      "path": "tools/rmt-language/rmtx-native-components.v1.json",
+      "sha256": "490b3968128ca85afea04aad030322492986856c58064b2bd42afda66e21af80"
+    },
+    {
+      "path": "tools/rmt-language/rmtx-native-lifecycle.js",
+      "sha256": "3af7912b5bd2747a280567a13556a904e0ce3f2c87badec242d9c7ac1f7fd76c"
+    },
+    {
+      "path": "tools/rmt-language/rmtx-native-view.js",
+      "sha256": "2c70a425f78795c5ac6abf7a492dbee772e367d089b3aa2462fb33ee8976cac6"
+    },
+    {
+      "path": "tools/rmt-language/scheduler-lanes.js",
+      "sha256": "a0d76615b3cfbe2639a96af01179f987407554040acce54aa9b4dd99516f9b76"
+    },
+    {
+      "path": "tools/rmt-language/semantic-graph.js",
+      "sha256": "9553f23ebb2283afb3a3f57c4f73a125a70d43f3c332619fd58e6bb9b532c4a6"
+    },
+    {
+      "path": "tools/rmt-language/source-model.js",
+      "sha256": "73aa135d823f7452283da29eb29b5c9e5a45a20e7649c9f99c38a08d04d243b6"
+    },
+    {
+      "path": "tools/rmt-language/vendor/fastpass-contract.js",
+      "sha256": "af8e26104243deea58ccf3a334d67ecb3286617146257074a29eeb7866a3b1a3"
+    },
+    {
+      "path": "tools/rmt-language/vnext-compiler.js",
+      "sha256": "ebf054eb7abaf839be7a609cce2e4c570e30a64effe69c1a96c98e96f8dc2071"
+    },
+    {
+      "path": "tools/rmt-language/vnext-events.js",
+      "sha256": "679e1a7da335cb9adf992ff272163670d1ab406d3cb9f7c9381f008d1c5defc2"
+    },
+    {
+      "path": "tools/rmt-language/vnext-parser.js",
+      "sha256": "80668bc8c738f5fda9ed3149b367c3e3388eac9f1ae4f90650d65910a5359579"
+    },
+    {
+      "path": "tools/rmt-language/vnext-scheduler.js",
+      "sha256": "9d6895fbb88fa58a1b1821f7dae139a27beb170ab1abd49d68ce09db68a2a5c1"
+    },
+    {
+      "path": "tools/rmt-language/vnext-security.js",
+      "sha256": "370f5c798d2612cd4d42ffef496b7dd2098162200e21b0234d2be52cfda8a336"
+    },
+    {
+      "path": "tools/rmt-language/vnext-streaming.js",
+      "sha256": "e8a5bfb65f985edf221b6aff61313f7a4ed223ef0156eb981bdc8f2c6b3a2265"
+    },
+    {
+      "path": "tools/xtensions/native-component-bindings.js",
+      "sha256": "cfc47bf0af1079f58c54763e8cba1b6d8d47d07a1226d0171377c634e2b54ec7"
+    },
+    {
+      "path": "tools/xtensions/native-component-catalog-v2.js",
+      "sha256": "3d47a95343e4491d07eb9abd9e94359e2f920146d7fb2f09382527f672c509f9"
+    },
+    {
+      "path": "tools/xtensions/native-component-catalog.js",
+      "sha256": "64d8181c89ca321d3db47bc173b193ea4149063110ceed914e82ee6461d2eacd"
+    },
+    {
+      "path": "tools/xtensions/native-component-contract-v2.js",
+      "sha256": "41564661296d9131cdf37beb3f8a0b3340aa0eca7e075672c3f9688d3930cb1a"
+    },
+    {
+      "path": "tools/xtensions/native-component-contract.js",
+      "sha256": "757d4ff5cbe02ee63bd2ba32bb2bdf5bab24c0dc377d949465baca0a23af835b"
+    },
+    {
+      "path": "tools/xtensions/native-component-managed.js",
+      "sha256": "df49ec77dc28f6a036a82af9b4f1784fd6a173d7397a1346a107b626cea5dc01"
+    },
+    {
+      "path": "tools/xtensions/native-component-source.js",
+      "sha256": "81e8a6dc635a55066dfd47e4b309952a7d85b3b7b128960a2913e4fafb07e5b5"
+    },
+    {
+      "path": "tools/xtensions/native-data.js",
+      "sha256": "e952a7e7f028287d97de2dba42c7a3ad4532a371fd85d091030a2085a031446e"
+    },
+    {
+      "path": "tools/xtensions/native-lifecycle.js",
+      "sha256": "b1d3419d077ab63b8add830a735f16b6c70b53ca92afe46a7c50ab9f0c6e7562"
+    },
+    {
+      "path": "tools/xtensions/native-managed-component-registry.js",
+      "sha256": "36af5330c2de594483a4324637684ad2dd88f140218a050fd887654ab9fe38a6"
+    },
+    {
+      "path": "tools/xtensions/native-managed-orchestration-lifecycle.js",
+      "sha256": "a2cefd6726bf652478f9a4001ae286817d44e0d9c0ef603ec8fa27384bb5a41f"
+    },
+    {
+      "path": "tools/xtensions/native-managed-surface-scopes.js",
+      "sha256": "f5a1e1e5bf7881a8914f1024f22ca00918396213fde8a5666987700438cbde1c"
+    },
+    {
+      "path": "tools/xtensions/native-managed-view-projection.js",
+      "sha256": "041abd5f69076a1182e1d37507abbfc40f524953abbb1b1c38fcaa5bb9a63e6a"
+    },
+    {
+      "path": "tools/xtensions/native-orchestration-lifecycle-core.js",
+      "sha256": "7e141e9efd03c786145a12d65181270a86f2971481a5f7adbaec06e857cf4827"
+    },
+    {
+      "path": "tools/xtensions/native-orchestration-lifecycle.js",
+      "sha256": "99378013ad40a3f48b1cc51a0aeceac4279f5d5cf2cd363f61605491178c72d7"
+    },
+    {
+      "path": "tools/xtensions/native-sink-contract.js",
+      "sha256": "59089b6fce9afb48785ecb98c243a66086fed31bf5a7e09083714b3c993ea3cd"
+    },
+    {
+      "path": "tools/xtensions/native-surface-projection-core.js",
+      "sha256": "7b481cf0c98d328e22369dbf3c1e0ca3811aa7c294822b2d8ebc6616e8e1c9a1"
+    },
+    {
+      "path": "tools/xtensions/native-surface-projection.js",
+      "sha256": "24d81d71027d3c30919a08b8d3ce35a19eb73660b2e0048ac3cb4f17dd3c1945"
+    },
+    {
+      "path": "tools/xtensions/native-surface-scopes-core.js",
+      "sha256": "a0fbb0d5aac3e7d2e1c583cdbf32bfdf48d0c3ee956d25194bf17e27c980a97c"
+    },
+    {
+      "path": "tools/xtensions/native-surface-scopes.js",
+      "sha256": "83fcfc57293036530d7ae3f4d911d0769655bfed433221171815eaa9cb3cf3d2"
+    },
+    {
+      "path": "tools/xtensions/native-surface-validation-core.js",
+      "sha256": "0f663176a1c592060becec416e2aed210bb6ecab2d725d17dc9c015f302885bd"
+    },
+    {
+      "path": "tools/xtensions/native-view-projection.js",
+      "sha256": "52bd970911ea59faacc53c67ea1bad623c3a73fa4d72f2ca2d14b1a4d0322cb4"
+    },
+    {
+      "path": "tools/xtensions/repeat-scopes.js",
+      "sha256": "2c61bae0188140c62e17de21ceb1e150cf9e23c2b36508114b75ed550fda65ff"
+    },
+    {
+      "path": "tools/xtensions/state-binding-contract.js",
+      "sha256": "857867ed26115ea9aa966b7c3e74099675c890f5bb3bbc4c890dfa5d581af2b6"
+    },
+    {
+      "path": "tools/xtensions/state-binding-projection.js",
+      "sha256": "62d116bb6a8fcdeccdd0426d5c6a21537d3e01c952393b4cc82f1f88b0aea739"
+    },
+    {
+      "path": "xtend-maraca/abort-boundary.mjs",
+      "sha256": "bbedb71080e7e1aff6787171773ef457810f7396bdc3f96b63ceac50d7a86ae7"
+    },
+    {
       "path": "xtend-maraca/browser-composition-runtime.mjs",
       "sha256": "ba77037d2808286704e7630ccb846560c2efe9fecf385ddb02202bd0dd3cb86f"
     },
@@ -187,12 +451,28 @@
       "sha256": "8b41c3f0d86a6b820c925df95d113be622d101dc4d143a7602bfc83cb65bca07"
     },
     {
+      "path": "xtend-maraca/fastpass-contract.js",
+      "sha256": "af8e26104243deea58ccf3a334d67ecb3286617146257074a29eeb7866a3b1a3"
+    },
+    {
+      "path": "xtend-maraca/fastpass.mjs",
+      "sha256": "e641e82b8671f0c4057a7c4de300ccded5eb955009576121ab1c3ddccca3a6ad"
+    },
+    {
+      "path": "xtend-maraca/native-owned-io-runtime.mjs",
+      "sha256": "1312e60951b4c939ce1cc67bfd3b134c6274bdc57935ca85461722a14212b49c"
+    },
+    {
       "path": "xtend-maraca/native-platform-host.mjs",
       "sha256": "e1223d2f6a828019c256b1e557b0a9737895ab796e227eee79c06efb07adad7d"
     },
     {
       "path": "xtend-maraca/plan-runtime.mjs",
       "sha256": "01901af95f96f3a2cf729f98a9a4a0f7845ccf92a7f2d2d132f4b4e33ddd434d"
+    },
+    {
+      "path": "xtendrmt/html-sanitizer.mjs",
+      "sha256": "e079963d83be55ab9cab0e5b4ee882a6a1dab378a8ed7ab12c6ec7a95eb34dab"
     },
     {
       "path": "xtendrmt/kernel/rmt-kernel-sources.json",

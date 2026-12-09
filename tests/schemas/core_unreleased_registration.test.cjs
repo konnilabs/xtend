@@ -20,12 +20,13 @@ test('real captured approved source validates exact registration while FirstRele
   for (const id of [...ids, ...candidateIds]) assert.equal(entry(f.inventory,id).releasedFingerprintSetHash,null);
   assert.throws(() => f.engine.assertCandidateInitialAuthorityRetiredForRelease(), /source-level/);
 });
-test('reviewed fixture permits exactly three null-release contracts through the provider-bound Core context', t => {
+test('reviewed fixture permits exactly three Core contracts plus two registered supplements through the provider-bound Core context', t => {
   const f = fixture.create(t);
   const core = require('../../scripts/release/core-source.cjs');
   const context = core.createCoreSchemaContext({provider: f.provider, inventory: f.inventory, rootDir: f.root, typescript: require('typescript')});
   const result = context.scanner.assertCoreUnreleasedContracts(context.inventory, context.scan, context.provider);
-  assert.deepEqual(result.schemaIds, ids);
+  assert.deepEqual(result.schemaIds, [...ids,
+    'xtend.release.core-evidence.v2', 'xtend.release.rmtx-qualification-evidence.v1']);
   assert.equal(result.released, false);
   assert.equal(result.publicationGuardRetired, false);
   const validation = context.scanner.validateInventoryDocument(context.inventory, context.scan, {sourceProvider: context.provider});
