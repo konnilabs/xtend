@@ -53,7 +53,7 @@
     },
     {
      "path": "scripts/release/rmtx-qualification.cjs",
-     "sha256": "aa22f34da751338f7c409fbe0e82c739993aeb7fc48ae3c91242052f34dfc51c"
+     "sha256": "2b9373bef7e8ef987189e28ecb29b6cb861309df2b9fd615e465f2214f534ae8"
     },
     {
      "path": "scripts/release/rmtx-release-contract.cjs",
@@ -61,7 +61,7 @@
     },
     {
      "path": "tests/release/rmtx-release-bindings.test.cjs",
-     "sha256": "892214d91e60d201b34ae7cf0cc24b755b0b7487f2ab95ae259306df58a31fa3"
+     "sha256": "bcd84ad4466a755ea4e1e766c4f8eec02dc1e585ef8a51272d30dee454503ac2"
     },
     {
      "path": "tests/schemas/rmtx-release-registration.test.cjs",
@@ -69,7 +69,7 @@
     },
     {
      "path": "tools/schema-inventory/engine.cjs",
-     "sha256": "1ed3b4b4804e5a9dace2fd7267c981395fcd221f6fdb63c66ceec9fc1a496837"
+     "sha256": "812aa3444b071659ad9db60ca73ac0bc28299d230fb85c3d61ae4d27ef89b2a7"
     },
     {
      "path": "tools/schema-inventory/rmtx-release-registration.cjs",
@@ -130,7 +130,7 @@
     },
     {
      "path": "scripts/release/rmtx-qualification.cjs",
-     "sha256": "aa22f34da751338f7c409fbe0e82c739993aeb7fc48ae3c91242052f34dfc51c"
+     "sha256": "2b9373bef7e8ef987189e28ecb29b6cb861309df2b9fd615e465f2214f534ae8"
     },
     {
      "path": "scripts/release/rmtx-release-contract.cjs",
@@ -138,7 +138,7 @@
     },
     {
      "path": "tools/schema-inventory/engine.cjs",
-     "sha256": "1ed3b4b4804e5a9dace2fd7267c981395fcd221f6fdb63c66ceec9fc1a496837"
+     "sha256": "812aa3444b071659ad9db60ca73ac0bc28299d230fb85c3d61ae4d27ef89b2a7"
     },
     {
      "path": "tools/schema-inventory/rmtx-release-registration.cjs",
@@ -325,12 +325,13 @@
       "visibility": "public"
      },
      "observedFingerprints": [
-      "sha256:0ba519dad9875a5d8ba22e4edb6602d6562a8dd8b7b5f8c08bf81b8d7f9638a7",
       "sha256:25f578fcefecc651561f9dfc69dce9ae646cca728fefdb8c8688abb2d07672c2",
+      "sha256:7c6d255b6c174668d4179125b0096986d94afab50e15182a79fd55399289d9d9",
       "sha256:a7f9189e79e6959b29525eb3335191f56f718be266129bedb2a6ef9298e13b51",
       "sha256:b339ff2b997194015596464dd133c2c9594186260c25233a6be7c2bdd53f9da9",
       "sha256:bd2f975b4241e52d9a02ea23e6a883b5466955ea8d6858c8e9d921f895d01721",
-      "sha256:e9da385c1ffb64df2a69cdbf3459c5c5fd27f5b8dc3836a0c06a24877affedc4"
+      "sha256:e9da385c1ffb64df2a69cdbf3459c5c5fd27f5b8dc3836a0c06a24877affedc4",
+      "sha256:eba8572003e5f22b076a711b1a162a0dd5f4de47baf62043525acb598c3a71f6"
      ],
      "authoritativeFingerprints": [
       "sha256:25f578fcefecc651561f9dfc69dce9ae646cca728fefdb8c8688abb2d07672c2"
@@ -401,11 +402,8 @@
       "visibility": "public"
      },
      "observedFingerprints": [
-      "sha256:0ec55b7fa0d3f9c5654be4cf385903ed961f9d6c26e1bb4f45b0250c7c9bd76b",
       "sha256:763ef4c95e484080a6b226575934237954cb3bd87d18dca9d023037d935b137a",
-      "sha256:e9da385c1ffb64df2a69cdbf3459c5c5fd27f5b8dc3836a0c06a24877affedc4",
-      "sha256:fc628ccda9265fe64c6d6ae4db274dc326930aaf04c16216d41e6a8c2b63fcd5",
-      "sha256:fed5f8b1e0b04ce55ab592145ecc53a1639986f44dbf5da522f3c779be98545a"
+      "sha256:e9da385c1ffb64df2a69cdbf3459c5c5fd27f5b8dc3836a0c06a24877affedc4"
      ],
      "authoritativeFingerprints": [
       "sha256:763ef4c95e484080a6b226575934237954cb3bd87d18dca9d023037d935b137a"
@@ -590,7 +588,7 @@
     },
     {
      "path": "development/rmtx-a01/inventory.json",
-     "sha256": "822dd44c76b2f8d314b8e16ce38ad4d8db6de39500e37d27a8580db21bdb2a73"
+     "sha256": "3a399ed3738c9eca3aef3ce6aefb6b176350c9199e1e9bc3112514ace86c2c4a"
     },
     {
      "path": "development/rmtx-a02/README.md",
@@ -598,7 +596,7 @@
     },
     {
      "path": "development/rmtx-a02/url-history/integration-evidence.json",
-     "sha256": "6cd3459ce76495aaef3e4bb356e81fdbd7c1f85d85a193dbffd59ebaa844173a"
+     "sha256": "ffb3ed0e29314179c4d475a424f6a99f1682330d70514f93a9e7c54277039827"
     },
     {
      "path": "development/rmtx-a02/url-history/integration-inspect.cjs",
@@ -650,7 +648,7 @@
     },
     {
      "path": "docs/de/changelog.md",
-     "sha256": "90b324e9eba79043674264aeaf9ebd4a229a825690b0a8271943dad7922d106c"
+     "sha256": "2ff78d76e49d0e59f8e5252cee3ee5ba03d8bf3d9fbb6091659393225f08ce6a"
     },
     {
      "path": "docs/de/maraca-fastpass-abort-boundary.md",
@@ -662,7 +660,7 @@
     },
     {
      "path": "docs/en/changelog.md",
-     "sha256": "73d19a8769c209d002af0906109e7324641ac1b90f41247dffb533965115325e"
+     "sha256": "edbb322b4a63b360f9e4a54cc5bccb7c5e8c3288847ad7ab2b42da9d042ebcf7"
     },
     {
      "path": "docs/en/maraca-fastpass-abort-boundary.md",
@@ -673,12 +671,16 @@
      "sha256": "76b177bb9c8ea5c5852a00a3a3378a4ca4e04575e068dc856e0c7b780ef2ba18"
     },
     {
+     "path": "docs/generated/rmtx-playground/runtime.mjs",
+     "sha256": "217979c62750c16d1a0d399be3de917b531207be65fad35b658d15671972414c"
+    },
+    {
      "path": "docs/generated/shell/runtime/xtend-maraca-browser-composition-runtime.mjs",
-     "sha256": "084707033c3b167b8f5c225f19622852729a91da09f4786027477d102820db40"
+     "sha256": "5258047f72006f03bb5c076d6d4795153abf6e6203e0f489f6b71612282aed98"
     },
     {
      "path": "docs/generated/shell/runtime/xtend-maraca-plan-runtime.mjs",
-     "sha256": "9f5267f2b0884be99382de6676a6567b4acee8d5f8801eee0075e1af659fd30b"
+     "sha256": "e06967154b44568233427d48f4d66e354c20a1214ea60eed61117068f8a8b8d1"
     },
     {
      "path": "scripts/release/core-auth.cjs",
@@ -706,7 +708,7 @@
     },
     {
      "path": "scripts/release/rmtx-qualification.cjs",
-     "sha256": "aa22f34da751338f7c409fbe0e82c739993aeb7fc48ae3c91242052f34dfc51c"
+     "sha256": "2b9373bef7e8ef987189e28ecb29b6cb861309df2b9fd615e465f2214f534ae8"
     },
     {
      "path": "scripts/release/rmtx-release-contract.cjs",
@@ -794,7 +796,7 @@
     },
     {
      "path": "tools/schema-inventory/engine.cjs",
-     "sha256": "1ed3b4b4804e5a9dace2fd7267c981395fcd221f6fdb63c66ceec9fc1a496837"
+     "sha256": "812aa3444b071659ad9db60ca73ac0bc28299d230fb85c3d61ae4d27ef89b2a7"
     },
     {
      "path": "tools/schema-inventory/rmtx-release-registration.cjs",
@@ -806,7 +808,7 @@
     },
     {
      "path": "xtend-maraca/browser-composition-runtime.mjs",
-     "sha256": "64be74d76654c82a6a2b8dece7c70223e060d30f2244686cbeed88fbc20a00a1"
+     "sha256": "ba77037d2808286704e7630ccb846560c2efe9fecf385ddb02202bd0dd3cb86f"
     },
     {
      "path": "xtend-maraca/native-managed-integration.mjs",
@@ -834,11 +836,11 @@
     },
     {
      "path": "xtend-maraca/plan-runtime.d.ts",
-     "sha256": "07737eef3bb457ce776162e53211499bc1ef3df967c216e4dfb363e505809690"
+     "sha256": "f55096e4f4fe1d7e5473bc4e48f8794cecda532159ced4f7bdba9beb68660191"
     },
     {
      "path": "xtend-maraca/plan-runtime.mjs",
-     "sha256": "a04f7d8b0ea295c3e6b25b0433e2cd658712168e30fb52a5f8cca7db671e0118"
+     "sha256": "24d30881804372f94a205e3deffacf1a0bbe647d995a5f9e6d35a67269d2b08e"
     },
     {
      "path": "xtend-maraca/plan-runtime.v3.d.ts",
@@ -1152,6 +1154,14 @@
      "sha256": "c40e9d72d73b539e3627110fc4c8d1854d465a07a8a6afc82b69a21400babd45"
     },
     {
+     "path": "docs/generated/rmtx-playground/runtime.mjs",
+     "sha256": "217979c62750c16d1a0d399be3de917b531207be65fad35b658d15671972414c"
+    },
+    {
+     "path": "docs/generated/shell/runtime/xtend-maraca-plan-runtime.mjs",
+     "sha256": "e06967154b44568233427d48f4d66e354c20a1214ea60eed61117068f8a8b8d1"
+    },
+    {
      "path": "scripts/release/core-auth.cjs",
      "sha256": "11910dc8ed3474f0fb34f2a444aece9bcbad936279a0bea6a4f0e5c88b1a699e"
     },
@@ -1177,7 +1187,7 @@
     },
     {
      "path": "scripts/release/rmtx-qualification.cjs",
-     "sha256": "aa22f34da751338f7c409fbe0e82c739993aeb7fc48ae3c91242052f34dfc51c"
+     "sha256": "2b9373bef7e8ef987189e28ecb29b6cb861309df2b9fd615e465f2214f534ae8"
     },
     {
      "path": "scripts/release/rmtx-release-contract.cjs",
@@ -1201,7 +1211,7 @@
     },
     {
      "path": "tools/schema-inventory/engine.cjs",
-     "sha256": "1ed3b4b4804e5a9dace2fd7267c981395fcd221f6fdb63c66ceec9fc1a496837"
+     "sha256": "812aa3444b071659ad9db60ca73ac0bc28299d230fb85c3d61ae4d27ef89b2a7"
     },
     {
      "path": "tools/schema-inventory/rmtx-release-registration.cjs",
@@ -1213,7 +1223,7 @@
     },
     {
      "path": "xtend-maraca/browser-composition-runtime.mjs",
-     "sha256": "64be74d76654c82a6a2b8dece7c70223e060d30f2244686cbeed88fbc20a00a1"
+     "sha256": "ba77037d2808286704e7630ccb846560c2efe9fecf385ddb02202bd0dd3cb86f"
     },
     {
      "path": "xtend-maraca/native-lifecycle-ssr-runtime.d.ts",
@@ -1249,11 +1259,11 @@
     },
     {
      "path": "xtend-maraca/plan-runtime.d.ts",
-     "sha256": "07737eef3bb457ce776162e53211499bc1ef3df967c216e4dfb363e505809690"
+     "sha256": "f55096e4f4fe1d7e5473bc4e48f8794cecda532159ced4f7bdba9beb68660191"
     },
     {
      "path": "xtend-maraca/plan-runtime.mjs",
-     "sha256": "a04f7d8b0ea295c3e6b25b0433e2cd658712168e30fb52a5f8cca7db671e0118"
+     "sha256": "24d30881804372f94a205e3deffacf1a0bbe647d995a5f9e6d35a67269d2b08e"
     },
     {
      "path": "xtend-maraca/xtension-composition-runtime.d.ts",

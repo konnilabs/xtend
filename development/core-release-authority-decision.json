@@ -4,8 +4,8 @@
  "repository": "konnilabs/xtend",
  "status": "reviewed-core-owned-projection",
  "inventoryFile": "tests/schemas/core-release-inventory.json",
- "inventorySha256": "42025412f1ab84beecc33a672c0d6bd9f64a22ecc55c6f64801abd2794410b7b",
- "sourceMembershipSha256": "6672ff662b9402e9ca3e171441523d9856533c10e06d16663805f3699a6ab16c",
+ "inventorySha256": "cdc879689bd1407f33bacbb48823c66f818d253c44756ac878e1a53a7d9aae02",
+ "sourceMembershipSha256": "68bd344e8ac4d878d7d4cae5dc49cb3e5ddd41bc7dd25a4a32d3976596dff9dc",
  "reviewProposal": "development/core-projection-review.json.gz",
  "profileRegistry": {
   "format": 1,
@@ -99,7 +99,7 @@
      },
      {
       "path": "development/XTend-Core-Only-Release.md",
-      "sha256": "2e1c64dd0fa2ecfa67fc684691d6c37a78157c0d5dfbbcde106c6b36cb0e544c"
+      "sha256": "4e68717a69756a3e0a441821a46d5857583403ece969ca684ffdbea80e29cb16"
      },
      {
       "path": "development/core-release-contracts.md",
@@ -168,7 +168,7 @@
      },
      {
       "path": "development/XTend-Core-Only-Release.md",
-      "sha256": "2e1c64dd0fa2ecfa67fc684691d6c37a78157c0d5dfbbcde106c6b36cb0e544c"
+      "sha256": "4e68717a69756a3e0a441821a46d5857583403ece969ca684ffdbea80e29cb16"
      },
      {
       "path": "development/XTend-Scoped-Npm-Release-Runbook.md",
@@ -197,6 +197,10 @@
      {
       "path": "scripts/release/profile.cjs",
       "sha256": "f7bc4ebd0b807349acccc1bf2b894464b1485020bb7670835d1152fd51e14ecb"
+     },
+     {
+      "path": "scripts/test-runner/catalog.json",
+      "sha256": "ea34f4ceeeb826a5d412c8bf040c61624cb6010948fa454da12233a559b9d4d3"
      },
      {
       "path": "tests/release/fixtures.cjs",
@@ -237,7 +241,7 @@
      },
      {
       "path": "development/XTend-Core-Only-Release.md",
-      "sha256": "2e1c64dd0fa2ecfa67fc684691d6c37a78157c0d5dfbbcde106c6b36cb0e544c"
+      "sha256": "4e68717a69756a3e0a441821a46d5857583403ece969ca684ffdbea80e29cb16"
      },
      {
       "path": "development/core-release-contracts.md",
@@ -273,7 +277,7 @@
      },
      {
       "path": "tests/release/rmtx-release-bindings.test.cjs",
-      "sha256": "892214d91e60d201b34ae7cf0cc24b755b0b7487f2ab95ae259306df58a31fa3"
+      "sha256": "bcd84ad4466a755ea4e1e766c4f8eec02dc1e585ef8a51272d30dee454503ac2"
      },
      {
       "path": "tests/schemas/rmtx-release-registration.test.cjs",
@@ -611,7 +615,7 @@
     },
     {
      "path": "development/rmtx-a01/inventory.json",
-     "sha256": "822dd44c76b2f8d314b8e16ce38ad4d8db6de39500e37d27a8580db21bdb2a73"
+     "sha256": "3a399ed3738c9eca3aef3ce6aefb6b176350c9199e1e9bc3112514ace86c2c4a"
     },
     {
      "path": "development/rmtx-a06/lifecycle-profile/retained-static-before-a0642/development/rmtx-a01/inventory.json",
@@ -619,15 +623,15 @@
     },
     {
      "path": "docs/de/rmt-vnext-authoring.md",
-     "sha256": "5cd16fd84398b68db17d26d93d422cc75de8ce231bbd2ecee78d1f91cd50ce1b"
+     "sha256": "388baaa362776b12d5e5a9cbe0182ee6ed8a46f9b602b057f1bab5e62f9a15e4"
     },
     {
      "path": "docs/en/rmt-vnext-authoring.md",
-     "sha256": "4204cec5c64b9c429532b1ab5d92583efa2d040717a38a813ceb4b7b5937adf1"
+     "sha256": "1cce81f3fde2d08e96ff6845becc4105892ac0148d4c1faecc0222c15be19b91"
     },
     {
      "path": "package.json",
-     "sha256": "f7c173d0fbf1ee9a050874bd865b4f438525c7e1be39fdf7eb137c826d2a2cd3"
+     "sha256": "20eb60b7fb075858d3f2bc5a7e003bf9444a2d3ccc886b58a367e36a47a5eba7"
     },
     {
      "path": "scripts/generate_rmt_classic_contract.js",

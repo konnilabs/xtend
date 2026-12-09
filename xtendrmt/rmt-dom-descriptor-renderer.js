@@ -1950,9 +1950,29 @@
     return record.rendered;
   }
 
+  // Rich-text code uses an inert, text-only carrier owned by this renderer.
+  // Identity and frozen structure keep this internal lowering distinct from
+  // caller-supplied template descriptors, which remain forbidden.
+  const codeTextTemplates = new WeakSet();
+  function codeTextTemplate(text) {
+    const descriptor = Object.freeze({
+      type: 'element',
+      tag: 'template',
+      attributes: Object.freeze({ 'data-x-code-mode': 'text' }),
+      text
+    });
+    codeTextTemplates.add(descriptor);
+    return descriptor;
+  }
+
+  function isAllowedElementTag(tag, descriptor) {
+    return SAFE_TAG_NAME.test(tag) && (!BLOCKED_TAG_NAMES.has(tag.toLowerCase())
+      || tag === 'template' && codeTextTemplates.has(descriptor));
+  }
+
   function validateElementDescriptor(descriptor, context, depth) {
     const tag = clampString(descriptor.tag, 'div');
-    if (!SAFE_TAG_NAME.test(tag) || BLOCKED_TAG_NAMES.has(tag.toLowerCase())) {
+    if (!isAllowedElementTag(tag, descriptor)) {
       throw createRendererError('rmt.dom.tag.unsafe', `Unsicherer oder ungueltiger Tag ${tag}`, descriptor, context);
     }
     [
@@ -2253,7 +2273,7 @@
 
   function renderElement(descriptor, context) {
     const tag = clampString(descriptor.tag, 'div');
-    if (!SAFE_TAG_NAME.test(tag) || BLOCKED_TAG_NAMES.has(tag.toLowerCase())) {
+    if (!isAllowedElementTag(tag, descriptor)) {
       throw createRendererError('rmt.dom.tag.unsafe', `Unsicherer oder ungueltiger Tag ${tag}`, descriptor, context);
     }
     const namespace = clampString(descriptor.namespace || descriptor.namespaceURI, '');
@@ -2539,14 +2559,7 @@
           'data-rmt-rich-segment': 'code'
         },
         children: [
-          {
-            type: 'element',
-            tag: 'template',
-            attributes: {
-              'data-x-code-mode': 'text'
-            },
-            text: record.text || record.code || ''
-          },
+          codeTextTemplate(record.text || record.code || ''),
           {
             type: 'element',
             tag: 'pre',

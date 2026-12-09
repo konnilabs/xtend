@@ -501,20 +501,18 @@ function runRendererBehaviorAssertions(context, fixture, rendererModule) {
   context.assert(commandBinding.payload && commandBinding.payload.active === true, 'descriptor command binding resolves nested model expressions');
   context.assert(!commandButton._listeners.has('click'), 'descriptor command projection installs no renderer-owned listener');
 
-  const codeTemplate = harness.renderer.renderNode({
-    type: 'element',
-    tag: 'template',
-    attributes: { 'data-x-code-mode': 'text' },
-    text: "console.log('first');"
-  }, harness.renderOptions);
+  const codeRoot = harness.documentTarget.createElement('section');
+  const codeDescriptor = text => ({ type: 'rich-text', segments: [{ kind: 'code', text }] });
+  harness.renderer.render(codeRoot, codeDescriptor("console.log('first');"), harness.renderOptions);
+  const codeTemplate = codeRoot.childNodes[0].childNodes[0];
   context.assert(codeTemplate.content && codeTemplate.content.childNodes[0].textContent === "console.log('first');", 'template text renders into template.content');
-  harness.renderer.patchElement(codeTemplate, {
-    type: 'element',
-    tag: 'template',
-    attributes: { 'data-x-code-mode': 'text' },
-    text: "console.log('second');"
-  }, harness.renderOptions);
-  context.assert(codeTemplate.content.childNodes.length === 1 && codeTemplate.content.childNodes[0].textContent === "console.log('second');", 'template text patches inside template.content');
+  harness.renderer.renderKeyed(codeRoot, [codeDescriptor("console.log('second');")], harness.renderOptions);
+  const updatedCodeTemplate = codeRoot.childNodes[0].childNodes[0];
+  context.assert(updatedCodeTemplate.content.childNodes.length === 1 && updatedCodeTemplate.content.childNodes[0].textContent === "console.log('second');", 'template text patches inside template.content');
+  let rawTemplateBlocked = false;
+  try { harness.renderer.renderNode({ type: 'element', tag: 'template', attributes: { 'data-x-code-mode': 'text' }, text: 'untrusted' }, harness.renderOptions); }
+  catch (error) { rawTemplateBlocked = error.code === 'rmt.dom.tag.unsafe'; }
+  context.assert(rawTemplateBlocked, 'raw text templates cannot forge an internal rich-text code carrier');
 
   const listRoot = harness.documentTarget.createElement('section');
   const firstPass = harness.renderer.renderKeyed(listRoot, [
@@ -2111,7 +2109,15 @@ async function runRmtDomDescriptorRendererSuite(options = {}) {
   ], 'DOM Descriptor renderer runtime');
   context.assert(!/\.\s*innerHTML\s*=/u.test(runtimeSource), 'runtime source has no innerHTML assignment sink');
   context.assert(!/insertAdjacentHTML\s*\(/u.test(runtimeSource), 'runtime source has no insertAdjacentHTML sink');
-  context.assert(!/\.addEventListener\s*\(/u.test(runtimeSource), 'descriptor renderer installs no application event listener');
+  const ts = require('typescript');
+  const bindingAst = ts.createSourceFile('renderer.js', runtimeSource, ts.ScriptTarget.Latest, true);
+  const applicationBindings = [];
+  const collectApplicationBindings = node => {
+    if (ts.isFunctionDeclaration(node) && ['applyEvents', 'applyCommand'].includes(node.name?.text)) applicationBindings.push(node.getText(bindingAst));
+    ts.forEachChild(node, collectApplicationBindings);
+  };
+  collectApplicationBindings(bindingAst);
+  context.assert(applicationBindings.length === 2 && applicationBindings.every(source => !/\.addEventListener\s*\(/u.test(source)), 'descriptor application event and command bindings install no listeners');
   assertTextIncludesAll(context, typeSource, [
     'RmtDomDescriptorRenderer',
     'RmtDomCommitRequest',

@@ -21,6 +21,15 @@ export interface XtendRmtPrismApi {
   aliases: string[];
   normalizeLanguage(language?: string): string;
   createRmtGrammar(prism?: unknown): Record<string, unknown>;
+  register(prism: unknown): boolean;
+  createHighlighter(prism: unknown): XtendRmtPrismHighlighter;
+}
+
+export interface XtendRmtPrismApiV2 {
+  schema: 'xtend.rmt.prism-middleware.v2';
+  aliases: string[];
+  normalizeLanguage(language?: string): string;
+  createRmtGrammar(prism?: unknown): Record<string, unknown>;
   createRmtxGrammar(prism: unknown): Record<string, unknown>;
   register(prism: unknown): boolean;
   createHighlighter(prism: unknown): XtendRmtPrismHighlighter;
@@ -28,7 +37,7 @@ export interface XtendRmtPrismApi {
 
 declare global {
   interface Window {
-    XTendRmtPrism?: XtendRmtPrismApi;
+    XTendRmtPrism?: XtendRmtPrismApiV2;
   }
 }
 

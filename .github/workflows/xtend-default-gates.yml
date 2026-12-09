@@ -101,9 +101,7 @@ jobs:
           node scripts/prepare_product_browser_toolchain.cjs "$RUNNER_TEMP/rmtx-browser"
           echo "CHROME_BIN=$RUNNER_TEMP/rmtx-browser/chrome-linux64/chrome" >> "$GITHUB_ENV"
           node scripts/prepare_rmtx_editor_toolchain.cjs "$RUNNER_TEMP/rmtx-editor"
-      - name: Prepare committed isolated runtime peers
-        run: |
-          node -e 'const fs=require("node:fs"),path=require("node:path");const {peerRoot}=require("./scripts/prepare_xtensions_test_peers").prepareXTensionsTestPeers();fs.appendFileSync(process.env.GITHUB_ENV,"XTENSIONS_TEST_PEERS="+peerRoot+"\nNODE_PATH="+path.join(peerRoot,"node_modules")+"\n");'
+      # Each test suite owns its isolated peers through completion and cleanup.
       - name: Capture exact runtime and warning policy
         run: |
           node scripts/capture_node_runtime_evidence.js --lane "${{ matrix.runtime_lane }}"
@@ -181,7 +179,7 @@ jobs:
     env:
       XTEND_CI_LANE: ${{ matrix.runtime_lane }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

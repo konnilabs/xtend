@@ -283,7 +283,8 @@ const EXPECTED_EXPORT_KEYS = Object.freeze([
   "./components/native-services",
   "./rmt-language/rmt-project",
   "./rmt-language/rmtx-language-service",
-  "./rmt-language/project-watch"
+  "./rmt-language/project-watch",
+  "./rmt/motion-policy-runtime"
 ]);
 
 const REQUIRED_PACK_ROOTS = Object.freeze([

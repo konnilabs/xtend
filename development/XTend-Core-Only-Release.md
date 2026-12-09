@@ -17,6 +17,15 @@ Core keeps its published packages, XTend MCP, deterministic framework fixtures
 and runnable documentation examples. Core's own runtime, browser security,
 PHP/Laravel, package, type and API checks remain mandatory.
 
+The current Core Nightly captures authenticated committed Core source and prepares
+one immutable candidate set on Node 24. Both pinned Node lanes run the existing
+strict source/schema and isolated installed-consumer checks against those same
+candidate bytes, then execute the complete Core Nightly suite plan. It does not
+substitute the frozen 0.9.0 Demo checkout for a 0.9.1 Core consumer. The independent
+paired migration audit and `scripts/product-candidate-canary.cjs` retain their
+exact Demo pins and all product, ownership and integrity assertions; they remain
+separate from current Core Nightly acceptance.
+
 ## Immutable contracts
 
 | Concern | Contract |

@@ -868,23 +868,33 @@ function extractCodeShapes(file, records) {
   function visit(node) {
     if (ts.isObjectLiteralExpression(node)) {
       const schemaId = schemaIdFromObject(node, constants, sourceFile);
-      recordShape(schemaId, normalizeTsObject(node, sourceFile, context), node, false);
-      const declaration = ts.isVariableDeclaration(node.parent) ? node.parent : null;
-      let declaredType = declaration && declaration.type;
-      if (!declaredType && declaration) declaredType = jsDocDeclaredType(declaration);
-      if (schemaId && declaredType) {
-        recordShape(schemaId, normalizeTsType(declaredType, sourceFile, context), node, true, nearestAstSymbol(declaration, sourceFile));
+      // Shared ordinary object/type graphs can expand exponentially. Only
+      // normalize declarations admitted by the same discriminator as recordShape.
+      if (schemaId && VERSIONED_IDENTIFIER_EXACT_PATTERN.test(schemaId)) {
+        recordShape(schemaId, normalizeTsObject(node, sourceFile, context), node, false);
+        const declaration = ts.isVariableDeclaration(node.parent) ? node.parent : null;
+        let declaredType = declaration && declaration.type;
+        if (!declaredType && declaration) declaredType = jsDocDeclaredType(declaration);
+        if (declaredType) {
+          recordShape(schemaId, normalizeTsType(declaredType, sourceFile, context), node, true, nearestAstSymbol(declaration, sourceFile));
+        }
       }
     } else if (ts.isInterfaceDeclaration(node)) {
-      const own = normalizeTsMembers(node.members, sourceFile, context, new Set([node.name.text]));
-      const inherited = Array.from(node.heritageClauses || []).flatMap((clause) => Array.from(clause.types || []))
-        .map((heritage) => normalizeTsType(heritage, sourceFile, context, new Set([node.name.text])));
-      recordShape(schemaIdFromMembers(node.members, constants, sourceFile), mergeNormalizedObjectShapes([...inherited, own]), node, true);
+      const schemaId = schemaIdFromMembers(node.members, constants, sourceFile);
+      if (schemaId && VERSIONED_IDENTIFIER_EXACT_PATTERN.test(schemaId)) {
+        const own = normalizeTsMembers(node.members, sourceFile, context, new Set([node.name.text]));
+        const inherited = Array.from(node.heritageClauses || []).flatMap((clause) => Array.from(clause.types || []))
+          .map((heritage) => normalizeTsType(heritage, sourceFile, context, new Set([node.name.text])));
+        recordShape(schemaId, mergeNormalizedObjectShapes([...inherited, own]), node, true);
+      }
     } else if (ts.isTypeAliasDeclaration(node)) {
       const parts = typeLiteralParts(node.type);
       if (parts.length > 0) {
         const members = parts.flatMap((part) => Array.from(part.members));
-        recordShape(schemaIdFromMembers(members, constants, sourceFile), normalizeTsType(node.type, sourceFile, context, new Set([node.name.text])), node, true);
+        const schemaId = schemaIdFromMembers(members, constants, sourceFile);
+        if (schemaId && VERSIONED_IDENTIFIER_EXACT_PATTERN.test(schemaId)) {
+          recordShape(schemaId, normalizeTsType(node.type, sourceFile, context, new Set([node.name.text])), node, true);
+        }
       }
     }
     ts.forEachChild(node, visit);

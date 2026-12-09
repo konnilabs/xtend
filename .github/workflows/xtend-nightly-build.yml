@@ -76,9 +76,7 @@ jobs:
           node scripts/prepare_product_browser_toolchain.cjs "$RUNNER_TEMP/rmtx-browser"
           echo "CHROME_BIN=$RUNNER_TEMP/rmtx-browser/chrome-linux64/chrome" >> "$GITHUB_ENV"
           node scripts/prepare_rmtx_editor_toolchain.cjs "$RUNNER_TEMP/rmtx-editor"
-      - name: Prepare committed isolated runtime peers
-        run: |
-          node -e 'const fs=require("node:fs"),path=require("node:path");const {peerRoot}=require("./scripts/prepare_xtensions_test_peers").prepareXTensionsTestPeers();fs.appendFileSync(process.env.GITHUB_ENV,"XTENSIONS_TEST_PEERS="+peerRoot+"\nNODE_PATH="+path.join(peerRoot,"node_modules")+"\n");'
+      # Each test suite owns its isolated peers through completion and cleanup.
       - name: Capture exact runtime and warning policy
         run: |
           node scripts/capture_node_runtime_evidence.js --lane "${{ matrix.runtime_lane }}"
@@ -108,10 +106,70 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
 
+  core-candidates:
+    name: Prepare immutable Core candidates for both Nightly lanes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      manifest-integrity: ${{ steps.prepare.outputs.manifestIntegrity }}
+      candidate-sha256: ${{ steps.prepare.outputs.candidateSha256 }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          ref: ${{ github.sha }}
+      - name: Configure npm download cache
+        run: node scripts/configure_npm_cache.js
+      - name: Restore npm downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/xtend-npm-cache
+          key: xtend-npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24.18.0'
+          package-manager-cache: false
+      - name: Pin npm 11.17.0
+        working-directory: ${{ runner.temp }}
+        run: npm install --global npm@11.17.0 --no-audit --fund=false
+      - name: Discover verified npm CLI
+        run: node scripts/release/toolchain.cjs --execute
+      - name: Capture runtime evidence
+        run: node scripts/capture_node_runtime_evidence.js --lane node-24-lts
+      - name: Enable Node warning and deprecation policy
+        run: node scripts/enable_node_warning_policy.js --lane nightly-core-producer
+      - name: Install exact source verifier dependencies
+        env:
+          NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
+        run: npm ci --ignore-scripts --no-audit --fund=false
+      - name: Capture authenticated committed Core source
+        env:
+          NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
+        run: |
+          python3 scripts/build-core-source-artifact.py --core . --core-sha "$GITHUB_SHA" --output "$RUNNER_TEMP/nightly-core-source" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+          printf 'XTEND_CORE_REQUIRED=true\nXTEND_CORE_ARCHIVE=%s/nightly-core-source/sources.tar.gz\nXTEND_CORE_EXPECTED=%s/nightly-core-source/producer-receipt.json\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Prepare exact Core candidates without sealing or publishing
+        id: prepare
+        env:
+          NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
+        run: node scripts/release/pipeline.cjs prepare --execute --artifact .xtend-test-results/nightly-core-candidates
+      - name: Preserve immutable candidates for both consumer lanes
+        id: upload
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: xtend-nightly-core-candidates
+          path: .xtend-test-results/nightly-core-candidates/
+          include-hidden-files: true
+          if-no-files-found: error
+
   nightly-build:
+    needs: [core-candidates]
     name: Nightly build artifact bundle (Node ${{ matrix.node_version }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 70
+    env:
+      XTEND_NIGHTLY_MANIFEST_INTEGRITY: ${{ needs.core-candidates.outputs.manifest-integrity }}
+      XTEND_NIGHTLY_CANDIDATE_SHA256: ${{ needs.core-candidates.outputs.candidate-sha256 }}
     strategy:
       fail-fast: false
       matrix:
@@ -181,6 +239,25 @@ jobs:
           node scripts/provision_product_fpm.cjs 8.4
           node scripts/prepare_product_browser_toolchain.cjs "${{ runner.temp }}/xtend-browser"
 
+      - name: Bind authenticated Core source before Nightly identity capture
+        env:
+          NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
+          CORE_SHA: ${{ github.sha }}
+        run: |
+          python3 scripts/build-core-source-artifact.py --core . --core-sha "$CORE_SHA" --output "$RUNNER_TEMP/nightly-core-source" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+          printf 'XTEND_CORE_REQUIRED=true\nXTEND_CORE_ARCHIVE=%s/nightly-core-source/sources.tar.gz\nXTEND_CORE_EXPECTED=%s/nightly-core-source/producer-receipt.json\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      - name: Receive the same immutable Core candidates in both lanes
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          artifact-ids: ${{ needs.core-candidates.outputs.artifact-id }}
+          path: .xtend-test-results/nightly-core-candidates
+
+      - name: Discover verified npm CLI for installed consumers
+        env:
+          NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
+        run: node scripts/release/toolchain.cjs --execute
+
       - name: Initialize bounded Nightly execution
         id: nightly_begin
         env:
@@ -211,13 +288,13 @@ jobs:
           NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
         run: node scripts/test-runner/nightly.js phase release_preparation
 
-      - name: Run pinned independent product candidate acceptance
-        id: product_candidate
+      - name: Run isolated installed Core candidate acceptance
+        id: core_consumers
         continue-on-error: true
         if: ${{ !cancelled() && steps.nightly_begin.outcome == 'success' }}
         env:
           NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
-        run: node scripts/test-runner/nightly.js phase product_candidate
+        run: node scripts/test-runner/nightly.js phase core_consumers
 
       - name: Probe required runner capabilities
         id: capabilities
@@ -364,14 +441,14 @@ jobs:
         if: always()
         run: test "${{ steps.nightly_finalize.outputs.maraca_app_services_cross_runtime }}" = "success"
 
-      - name: Require finalized independent product Candidate acceptance
-        id: product_candidate_acceptance
+      - name: Require finalized installed Core Candidate acceptance
+        id: core_consumers_acceptance
         continue-on-error: true
         env:
           NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs
         if: always()
         run: |
-          test "${{ steps.nightly_finalize.outputs.product_candidate }}" = "success"
+          test "${{ steps.nightly_finalize.outputs.core_consumers }}" = "success"
           test "${{ steps.nightly_finalize.outputs.accepted }}" = "success"
 
       - name: Run XTensions framework adapter report
@@ -498,8 +575,8 @@ jobs:
             .xtend-test-results/xtend-pack-dry-run.json
             .xtend-test-results/xtend-package-export-surface-lock.json
             .xtend-test-results/xtend-package-export-lock-report.json
-            .xtend-test-results/product-candidate.json
-            .xtend-test-results/product-candidates/
+            .xtend-test-results/nightly/core-consumer/
+            .xtend-test-results/nightly-core-candidates/
             .xtend-test-results/xtend-pack-dry-run-xtendrmt.json
             .xtend-test-results/xtend-pack-dry-run-fabric.json
             .xtend-test-results/xtend-pack-dry-run-tools.json
@@ -509,7 +586,6 @@ jobs:
             .xtend-test-results/xtend-pack-dry-run-xsurface-shard.json
             .xtend-test-results/xtend-maraca-gate-report.json
             .xtend-test-results/xtend-maraca-app-services-cross-runtime-report.json
-            .xtend-test-results/product-candidates/reports/maraca-app-services-test-bench.json
             .xtend-test-results/xtend-xtensions-framework-adapters-report.json
             .xtend-test-results/xtend-xtensions-runtime-report.json
             .xtend-test-results/xtend-xtensions-runtime-browser-report.json
@@ -571,7 +647,7 @@ jobs:
           if [ "${{ steps.lock_guard.outcome }}" != "success" ]; then echo "lock_guard failed"; failed=1; fi
           if [ "${{ steps.install_1.outcome }}" != "success" ]; then echo "install_1 failed"; failed=1; fi
           if [ "${{ steps.release_preparation.outcome }}" != "success" ]; then echo "release_preparation failed"; failed=1; fi
-          if [ "${{ steps.product_candidate.outcome }}" != "success" ]; then echo "product_candidate failed"; failed=1; fi
+          if [ "${{ steps.core_consumers.outcome }}" != "success" ]; then echo "core_consumers failed"; failed=1; fi
           if [ "${{ steps.capabilities.outcome }}" != "success" ]; then echo "capabilities failed"; failed=1; fi
           if [ "${{ steps.nightly_finalize.outcome }}" != "success" ]; then echo "nightly_finalize failed"; failed=1; fi
           if [ "${{ steps.native_first_evidence_prepare.outcome }}" != "success" ]; then echo "Native-First evidence preparation failed"; failed=1; fi
@@ -589,7 +665,7 @@ jobs:
           if [ "${{ steps.pack_workspaces.outcome }}" != "success" ]; then echo "workspace package dry runs failed"; failed=1; fi
           if [ "${{ steps.maraca.outcome }}" != "success" ]; then echo "Maraca gate failed"; failed=1; fi
           if [ "${{ steps.maraca_app_services_cross_runtime.outcome }}" != "success" ]; then echo "Maraca AppServices Node/PHP parity gate failed"; failed=1; fi
-          if [ "${{ steps.product_candidate_acceptance.outcome }}" != "success" ]; then echo "required finalized product Candidate acceptance failed"; failed=1; fi
+          if [ "${{ steps.core_consumers_acceptance.outcome }}" != "success" ]; then echo "required finalized Core Candidate acceptance failed"; failed=1; fi
           if [ "${{ steps.xtensions_framework_adapters.outcome }}" != "success" ]; then echo "XTensions framework adapter gate failed"; failed=1; fi
           if [ "${{ steps.xtend_dev_surface.outcome }}" != "success" ]; then echo "XTend Dev Surface gate failed"; failed=1; fi
           if [ "${{ steps.docs_quality.outcome }}" != "success" ]; then echo "public docs quality gate failed"; failed=1; fi

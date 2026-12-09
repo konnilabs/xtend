@@ -95,3 +95,5 @@ A06.4.3 Source8 appends thirteen typed entrypoints. The exact ordered public sur
 
 
 A06.5 ergänzt drei ausdrücklich typisierte Toolingeinstiege: `rmt-language/rmt-project`, `rmt-language/rmtx-language-service` und `rmt-language/project-watch`. Die bisherige geordnete Oberfläche von 238 Schlüsseln bleibt als Präfix erhalten. Der aktuelle additive Vertrag umfasst **241** Schlüssel mit Fingerprint `594f35eed61ea18a37cbe6807728ab451a4a7e6bea40518940b0888636658238`. Projekt-, Analyse- und Portverträge sind getrennt versioniert; diese Ergänzung erteilt keine 0.9-Featurefreigabe.
+
+Der aktuelle Vertrag ergänzt außerdem den bereits veröffentlichten, typisierten Einstieg `rmt/motion-policy-runtime`. Er umfasst **242** geordnete Schlüssel mit Fingerprint `697a8342b25ed3062db793699c86e5e71fb013f0a8bf3d62e64e73b428ec8106`; die bestehende Klassifizierung und die genaue Zielprüfung bleiben verbindlich.

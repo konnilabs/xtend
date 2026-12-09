@@ -12464,7 +12464,8 @@
           "project-index",
           "ssr-pages",
           "ssr-pages-browser",
-          "product-migration-contracts"
+          "product-migration-contracts",
+          "docs-current"
         ]
       },
       "fullReleaseGate": {
@@ -12653,6 +12654,7 @@
           "ssr-pages",
           "ssr-pages-browser",
           "product-migration-contracts",
+          "docs-current",
           "epic13-package-export-lock",
           "xtensions-runtime",
           "xtensions-runtime-browser",
@@ -12714,7 +12716,7 @@
           "npm run test:xscaler-php-preflight-parity:report",
           "npm run test:rmt-xscaler-ssr-hydration-parity:report",
           "npm run test:xscaler-source-to-sea:report",
-          "node scripts/product-candidate-canary.cjs"
+          "node scripts/test-runner/nightly.js core-consumers"
         ],
         "workspaceDryRunCommands": [
           "npm pack --workspace xtendrmt --dry-run --json --silent",
@@ -15765,7 +15767,7 @@
       "packageDryRunArtifact": ".xtend-test-results/xtend-pack-dry-run.json",
       "packageExportSurfaceArtifact": ".xtend-test-results/xtend-package-export-surface-lock.json",
       "packageExportLockReportArtifact": ".xtend-test-results/xtend-package-export-lock-report.json",
-      "expectedExportCount": 241,
+      "expectedExportCount": 242,
       "localGateRequiresNpmPackExecution": false,
       "artifactRequiredForRc1": true,
       "nextWorkpackage": "WP-E13-13",
@@ -15790,8 +15792,8 @@
       "localGate": "node scripts/run_xtend_tests.js type-exports --json",
       "packageScript": "npm run test:type-exports",
       "reportArtifact": ".xtend-test-results/xtend-type-exports-report.json",
-      "expectedExportCount": 241,
-      "lockedExportFingerprint": "594f35eed61ea18a37cbe6807728ab451a4a7e6bea40518940b0888636658238",
+      "expectedExportCount": 242,
+      "lockedExportFingerprint": "697a8342b25ed3062db793699c86e5e71fb013f0a8bf3d62e64e73b428ec8106",
       "p0Exports": [
         ".",
         "./loader",

@@ -233,6 +233,28 @@ async function runNightlyRunnerChecks({ check, temp, identity, rootDir }) {
     const pack={path:'pack.json',kind:'pack'};save(pack.path,[]);assert(!inspectArtifact(pack,{rootDir:fixture}).valid);
     const png={path:'shot.png',kind:'png'};fs.writeFileSync(path.join(fixture,png.path),Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII=','base64'));assert(!inspectArtifact(png,{rootDir:fixture}).valid,'corrupt CRC must fail');
   });
+  await check('Nightly recognizes boolean acceptance outcomes without bypassing failure, identity or freshness checks', () => {
+    const definitions = catalog.ci['ci-nightly'].artifacts.filter(spec =>
+      spec.expectedSchema === 'xtend.xtensions.component-ssr-acceptance.v1'
+      || spec.expectedSchema === 'xtend.rmtx.frontend-runtime-acceptance.v1');
+    assert(definitions.length >= 3, 'Actual component SSR and both frontend execution modes remain mandatory');
+    const now = new Date().toISOString();
+    for (const definition of definitions) {
+      const spec = { ...definition, path: 'boolean-acceptance.json' };
+      const report = { schema: spec.expectedSchema, mode: spec.expectedMode, passed: true, acceptedForRelease: false };
+      const inspect = value => { save(spec.path, value); return inspectArtifact(spec, { rootDir: fixture, startedAt: now }); };
+      assert(inspect(report).valid, definition.path);
+      for (const invalid of [
+        { passed: false }, { passed: 'true' }, { passed: 1 }, { passed: null },
+        { ok: false }, { status: 'failed' }, { failedCount: 1 }, { failureCount: 1 }, { errors: ['controlled failure'] },
+        { schema: 'foreign.schema' }, ...(spec.expectedMode ? [{ mode: 'foreign-mode' }] : [])
+      ]) assert(!inspect({ ...report, ...invalid }).valid, JSON.stringify(invalid));
+      assert(!inspect({ ...report, ok: true, passed: false }).valid, 'A contradictory success flag cannot hide an explicit failure');
+      assert(inspect(report).valid);
+      fs.utimesSync(path.join(fixture, spec.path), 1, 1);
+      assert(!inspectArtifact(spec, { rootDir: fixture, startedAt: now }).valid, 'Passed reports must still be fresh');
+    }
+  });
   await check('Nightly catalog keeps all additional checks blocking and uses one suite execution', () => {
     assert(catalog.profiles['ci-nightly'].requireNoSkips);
     assert(catalog.ci['ci-nightly'].additionalChecks.every(check=>check.advisory===false));
@@ -246,7 +268,7 @@ async function runNightlyRunnerChecks({ check, temp, identity, rootDir }) {
     assert.equal((workflow.match(/nightly.js phase full_release/g)||[]).length,1);
     assert(workflow.includes('runs-on: ubuntu-24.04'));
     const jobs=workflow.slice(workflow.indexOf('\njobs:\n')).split(/\n  [\w-]+:\n/).slice(1);
-    assert.equal(jobs.length,4);
+    assert.equal(jobs.length,5);
     for(const job of jobs){
       const setup=job.indexOf('uses: actions/setup-node@');
       const configure=job.indexOf('name: Configure npm download cache');

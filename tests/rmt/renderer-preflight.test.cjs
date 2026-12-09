@@ -11,6 +11,32 @@ async function fixture() {
 }
 const literal = value => ({ op: 'literal', value });
 const request = (root, descriptor) => ({ operation: 'reconcile-children', target: root, descriptors: [descriptor] });
+test('rich-text code keeps markup inert while caller-supplied text templates remain blocked', async () => {
+  const f = await fixture();
+  try {
+    const attack = '</template><img src=x onerror="globalThis.executed=true"><script>executed=true</script>';
+    const input = request(f.root, { type: 'rich-text', segments: [{ kind: 'code', text: attack }] });
+    assert.equal(f.renderer.preflight(input), true);
+    f.renderer.commit(input);
+    const carrier = f.root.querySelector('x-code template');
+    assert.equal(carrier.content.textContent, attack);
+    assert.equal(carrier.content.querySelector('img, script'), null);
+    assert.equal(f.root.querySelector('img, script'), null);
+    const updated = '<svg onload="executed=true">literal code</svg>';
+    f.renderer.commit(request(f.root, { type: 'rich-text', segments: [{ kind: 'code', text: updated }] }));
+    assert.equal(f.root.querySelector('x-code template').content.textContent, updated);
+    assert.equal(f.root.querySelector('svg'), null);
+    const before = f.root.innerHTML;
+    for (const descriptor of [
+      { type: 'element', tag: 'template', attributes: { 'data-x-code-mode': 'text' }, text: attack },
+      { type: 'element', tag: 'template', attributes: { 'data-x-code-mode': 'text' }, children: [{ type: 'element', tag: 'img' }] }
+    ]) {
+      assert.throws(() => f.renderer.preflight(request(f.root, descriptor)), error => error.code === 'rmt.dom.tag.unsafe');
+      assert.throws(() => f.renderer.commit(request(f.root, descriptor)), error => error.code === 'rmt.dom.tag.unsafe');
+      assert.equal(f.root.innerHTML, before);
+    }
+  } finally { f.close(); }
+});
 test('shared renderer preflight validates without creating or mutating DOM nodes', async () => {
   const f = await fixture();
   try {

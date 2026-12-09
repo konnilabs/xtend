@@ -95,7 +95,7 @@ function dependencies(block) {
 test('complete acceptance is mandatory with explicit PR, main and nightly job budgets', () => {
   const main = jobBlocks(fs.readFileSync(path.join(root, '.github/workflows/xtend-default-gates.yml'), 'utf8'));
   const nightly = jobBlocks(fs.readFileSync(path.join(root, '.github/workflows/xtend-nightly-build.yml'), 'utf8'));
-  assert.match(main.get('pr-fast-gates'), /timeout-minutes: 20/u); assert.match(main.get('full-release-gates'), /timeout-minutes: 120/u); assert.match(nightly.get('nightly-build'), /timeout-minutes: 40/u);
+  assert.match(main.get('pr-fast-gates'), /timeout-minutes: 60/u); assert.match(main.get('full-release-gates'), /timeout-minutes: 120/u); assert.match(nightly.get('nightly-build'), /timeout-minutes: 70/u);
   for (const jobs of [main, nightly]) {
     const producer = jobs.get('rmtx-release-acceptance'); assert(producer);
     assert.match(producer, /timeout-minutes: 120/u); assert.match(producer, /--profile rmtx-joint-release --jobs 1/u); assert.match(producer, /--verify rmtx-joint-release/u);

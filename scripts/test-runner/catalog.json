@@ -13487,10 +13487,10 @@
           "dependsOn": [
             "native_first_evidence_prepare",
             "laravel_fixture_prepare",
-            "product_candidate",
+            "core_consumers",
             "release_preparation"
           ],
-          "timeoutMs": 1500000,
+          "timeoutMs": 2100000,
           "blocking": true
         },
         "xtend_mcp": {
@@ -13633,22 +13633,6 @@
           "timeoutMs": 600000,
           "blocking": true
         },
-        "product_candidate": {
-          "commands": [
-            {
-              "command": "node",
-              "args": [
-                "scripts/product-candidate-canary.cjs"
-              ],
-              "output": ".xtend-test-results/product-candidate-command.json"
-            }
-          ],
-          "dependsOn": [
-            "install_1"
-          ],
-          "timeoutMs": 1500000,
-          "blocking": true
-        },
         "release_preparation": {
           "commands": [
             {
@@ -13662,7 +13646,23 @@
           "dependsOn": [
             "install_1"
           ],
-          "timeoutMs": 300000,
+          "timeoutMs": 900000,
+          "blocking": true
+        },
+        "core_consumers": {
+          "commands": [
+            {
+              "command": "node",
+              "args": [
+                "scripts/test-runner/nightly.js",
+                "core-consumers"
+              ]
+            }
+          ],
+          "dependsOn": [
+            "install_1"
+          ],
+          "timeoutMs": 1500000,
           "blocking": true
         }
       },
@@ -13700,7 +13700,7 @@
         "npm run test:xscaler-php-preflight-parity:report",
         "npm run test:rmt-xscaler-ssr-hydration-parity:report",
         "npm run test:xscaler-source-to-sea:report",
-        "node scripts/product-candidate-canary.cjs",
+        "node scripts/test-runner/nightly.js core-consumers",
         "npm run check:release-preparation"
       ],
       "artifacts": [
@@ -13985,10 +13985,10 @@
           "profile": "xtensions-runtime-acceptance"
         },
         {
-          "path": ".xtend-test-results/product-candidate.json",
-          "kind": "candidate",
-          "producer": "product_candidate",
-          "expectedSchema": "xtend.product-candidate-evidence.v1"
+          "path": ".xtend-test-results/nightly/core-consumer/consumer.json",
+          "kind": "outcome",
+          "producer": "core_consumers",
+          "expectedSchema": "xtend.release.canary.v2"
         },
         {
           "path": ".xtend-test-results/xtend-rmtx-frontend-runtime-node-report.json",

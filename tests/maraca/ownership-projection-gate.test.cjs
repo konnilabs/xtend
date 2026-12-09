@@ -1,8 +1,9 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),crypto=require('node:crypto'),{spawnSync}=require('node:child_process');
-// Exact baseline: 187e861 AppArmor/release workflow with only the two macOS native lanes
-// and macOS VSIX lane moved to manual optional evidence; remove only the exact ownership step below.
-const WORKFLOW_BEFORE_OWNERSHIP_GATE_SHA256='12d235ed6fb86f39624a332563206f9c7c4fbd07da93c706033daacc2879f92c';
+// Reviewed December 2026 CI baseline: retain the existing platform/security lanes,
+// remove expired temporary-peer exports and allow the measured PR preparation budget.
+// Remove only the exact mandatory ownership step below.
+const WORKFLOW_BEFORE_OWNERSHIP_GATE_SHA256='4e2fea69815c43637ac717717bad446d89846f5f9eb714f171619947bddc8626';
 const filename=path.resolve(__dirname,'../../.github/workflows/xtend-default-gates.yml');const workflow=fs.readFileSync(filename,'utf8');
 const command='test -f tests/maraca/ownership-command-projection.test.mjs && test -f tests/maraca/ownership-projection-gate.test.cjs && node --test --test-reporter=tap tests/maraca/ownership-command-projection.test.mjs tests/maraca/ownership-projection-gate.test.cjs';
 const step="      - name: Required command-binding metadata ownership regression\n        if: ${{ !cancelled() && steps.install_1.outcome == 'success' }}\n        env:\n          NODE_OPTIONS: --trace-warnings --trace-deprecation --require=${{ github.workspace }}/scripts/node_warning_policy.cjs\n        run: "+command+'\n\n';

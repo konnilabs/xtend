@@ -156,6 +156,14 @@ function assertRuntimeArtifact(context, rootDir, artifactPath) {
 
   const mountResult = adapter.mountComponent(fakeRoot, 'pages.dashboard', {}, { mapping });
   const mountedElement = fakeRoot.children[0];
+  const templateMarkers = [];
+  const visitMarkers = node => {
+    if (node.attributes && node.attributes['data-rmt-template']) templateMarkers.push(node);
+    (node.children || []).forEach(visitMarkers);
+  };
+  visitMarkers(mountedElement);
+  context.assert(templateMarkers.length > 0, `${artifactPath}: slot template references retain their markers`);
+  context.assert(templateMarkers.every(node => node.tagName === 'SPAN' && Object.prototype.hasOwnProperty.call(node.attributes, 'hidden')), `${artifactPath}: slot template markers use hidden safe elements`);
   context.assert(mountResult.ok === true, `${artifactPath}: mount succeeds with Fabric context`);
   context.assert(mountResult.metadata.fabric.schema === FABRIC_LANE_INGESTION_SCHEMA, `${artifactPath}: mount result carries Fabric context`);
   context.assert(mountedElement.attributes['data-xtend-fabric-lane'] === 'visible', `${artifactPath}: mounted element carries Fabric lane attribute`);

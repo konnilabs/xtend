@@ -1439,7 +1439,7 @@
         },
         {
           "module": "xtendrmt/html-sanitizer.mjs",
-          "sha256": "89b4e15c6d5d85e1687c117356487d69f529a1e245ad360b33f7fea45a2f458c"
+          "sha256": "e079963d83be55ab9cab0e5b4ee882a6a1dab378a8ed7ab12c6ec7a95eb34dab"
         }
       ],
       "sourceStrategy": "managed-shared-definition",
@@ -3210,7 +3210,7 @@
         },
         {
           "module": "components/xhero.definition.js",
-          "sha256": "9fbf006648a99756f5d289b1f918c52196ec3d308ae3f93f97747eb86f9e73bd"
+          "sha256": "cc19522fff31a52b9e9ccb553f94491dd32f82e0470f89557ba53327f0f60e3c"
         },
         {
           "module": "components/xicon.definition.js",
@@ -5462,7 +5462,7 @@
         },
         {
           "module": "xtendrmt/html-sanitizer.mjs",
-          "sha256": "89b4e15c6d5d85e1687c117356487d69f529a1e245ad360b33f7fea45a2f458c"
+          "sha256": "e079963d83be55ab9cab0e5b4ee882a6a1dab378a8ed7ab12c6ec7a95eb34dab"
         }
       ],
       "sourceStrategy": "managed-shared-definition",
@@ -10077,7 +10077,7 @@
         },
         {
           "module": "xtendrmt/html-sanitizer.mjs",
-          "sha256": "89b4e15c6d5d85e1687c117356487d69f529a1e245ad360b33f7fea45a2f458c"
+          "sha256": "e079963d83be55ab9cab0e5b4ee882a6a1dab378a8ed7ab12c6ec7a95eb34dab"
         }
       ],
       "sourceStrategy": "managed-shared-definition",
@@ -10467,7 +10467,7 @@
         },
         {
           "module": "components/xutils.definition.js",
-          "sha256": "3bb6c47212647e1723d9fb9b0287ee6b7f9b8e86b3af8ef6ab54268d7f9d47f1"
+          "sha256": "6f0d36b708abbe4ffb49b7f4c128e7ba7935e41ed2310c896dd867994678628a"
         },
         {
           "module": "tools/xtensions/native-component-contract-v2.js",
@@ -11504,7 +11504,7 @@
         },
         {
           "module": "components/xutils.definition.js",
-          "sha256": "3bb6c47212647e1723d9fb9b0287ee6b7f9b8e86b3af8ef6ab54268d7f9d47f1"
+          "sha256": "6f0d36b708abbe4ffb49b7f4c128e7ba7935e41ed2310c896dd867994678628a"
         },
         {
           "module": "tools/xtensions/native-component-contract-v2.js",
@@ -11593,7 +11593,7 @@
         },
         {
           "module": "components/xwriter.definition.js",
-          "sha256": "cc14061706d6efaf9614f04a47eda69441d291f01f79e7ff6a3ec05c0f05c0bf"
+          "sha256": "267f07efd8425a4edf4abd7511860f92dc33d65ec88ae9bcf80e8126c7526b13"
         },
         {
           "module": "tools/xtensions/native-component-contract-v2.js",
@@ -11613,7 +11613,7 @@
         },
         {
           "module": "xtendrmt/html-sanitizer.mjs",
-          "sha256": "89b4e15c6d5d85e1687c117356487d69f529a1e245ad360b33f7fea45a2f458c"
+          "sha256": "e079963d83be55ab9cab0e5b4ee882a6a1dab378a8ed7ab12c6ec7a95eb34dab"
         }
       ],
       "sourceStrategy": "managed-shared-definition",
@@ -11936,7 +11936,7 @@
         },
         {
           "module": "components/xutils.definition.js",
-          "sha256": "3bb6c47212647e1723d9fb9b0287ee6b7f9b8e86b3af8ef6ab54268d7f9d47f1"
+          "sha256": "6f0d36b708abbe4ffb49b7f4c128e7ba7935e41ed2310c896dd867994678628a"
         },
         {
           "module": "tools/xtensions/native-component-contract-v2.js",
@@ -12010,7 +12010,7 @@
         },
         {
           "module": "components/xutils.definition.js",
-          "sha256": "3bb6c47212647e1723d9fb9b0287ee6b7f9b8e86b3af8ef6ab54268d7f9d47f1"
+          "sha256": "6f0d36b708abbe4ffb49b7f4c128e7ba7935e41ed2310c896dd867994678628a"
         },
         {
           "module": "tools/xtensions/native-component-contract-v2.js",
