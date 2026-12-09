@@ -1,18 +1,22 @@
 'use strict';
+const releasePackageCount = require('../../scripts/release/inventory.json').packages.length;
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { fixture, write, repo } = require('./fixtures.cjs');
 const { loadInventory, edges, orderPackages } = require('../../scripts/release/inventory.cjs');
 const { selectRelease } = require('../../scripts/release/selection.cjs');
-test('real inventory covers all ten packages and preserves seven/one/two groups and versions', () => {
+test('real inventory covers the complete inventory and preserves Core/MCP/Material groups and versions', () => {
   const result = loadInventory(repo);
-  assert.equal(result.packages.length, 10);
-  for (const [group, count, version] of [['core', 7, '0.9.1'], ['mcp', 1, '0.2.1'], ['material', 2, '0.1.0']]) {
+  assert.equal(result.packages.length, releasePackageCount);
+  for (const [group, count, version] of [['core', 8, '0.9.1'], ['mcp', 1, '0.2.1'], ['material', 2, '0.1.0']]) {
     const entries = result.packages.filter(entry => entry.group === group);
     assert.equal(entries.length, count); assert.ok(entries.every(entry => entry.version === version));
   }
-  assert.equal(result.edges.filter(edge => edge.hard).length, 5);
+  assert.equal(result.edges.filter(edge => edge.hard).length, 7);
+  assert.ok(result.packages.some(entry => entry.name === '@ccslabs/xtend-rmt-kernel' && entry.path === 'rmt-kernel'));
+  assert.ok(result.order.indexOf('@ccslabs/xtend-rmt-kernel') < result.order.indexOf('@ccslabs/xtend-rmt'));
+  assert.ok(result.order.indexOf('@ccslabs/xtend-rmt-kernel') < result.order.indexOf('@ccslabs/xtend'));
 });
 for (const mutation of ['omitted', 'duplicate-name', 'duplicate-path', 'private', 'repository-url', 'repository-directory', 'outside-workspace', 'new-public']) {
   test(`inventory fails closed on ${mutation}`, t => {
@@ -34,7 +38,7 @@ test('private products and VSIX never enter discovery', t => {
     const dir = `private-${index}`; f.mutate('.', p => p.workspaces.push(dir));
     write(path.join(f.rootDir, dir, 'package.json'), { name, private: true, version: '0.1.0' });
   }
-  assert.equal(loadInventory(f.rootDir).packages.length, 10);
+  assert.equal(loadInventory(f.rootDir).packages.length, releasePackageCount);
 });
 test('workspace wildcards, traversal and duplicate declarations are rejected', t => {
   const f = fixture(t);
@@ -44,7 +48,7 @@ test('workspace wildcards, traversal and duplicate declarations are rejected', t
   }
 });
 test('optional Compiler/Maraca peer cycle is ignored, required peer cycle blocks', t => {
-  const f = fixture(t); assert.equal(loadInventory(f.rootDir).order.length, 10);
+  const f = fixture(t); assert.equal(loadInventory(f.rootDir).order.length, releasePackageCount);
   f.mutate('tools', p => { p.peerDependenciesMeta['@ccslabs/xtend-maraca'].optional = false; });
   f.mutate('xtend-maraca', p => { p.peerDependenciesMeta['@ccslabs/xtend-compiler'].optional = false; });
   assert.throws(() => loadInventory(f.rootDir), /Hard dependency cycle/);
@@ -63,15 +67,15 @@ test('group selection retains complete inventory but computes required-only tran
   const inventory = loadInventory(repo);
   const mcp = selectRelease(inventory, { groups: ['mcp'] });
   assert.deepEqual(mcp.order, ['@ccslabs/xtend-mcp']);
-  assert.deepEqual(mcp.registryDependencyNames, ['@ccslabs/xtend-rmt', '@ccslabs/xtend-compiler', '@ccslabs/xtend-maraca']);
+  assert.deepEqual(mcp.registryDependencyNames, ['@ccslabs/xtend-rmt-kernel', '@ccslabs/xtend-rmt', '@ccslabs/xtend-compiler', '@ccslabs/xtend-maraca']);
   const material = selectRelease(inventory, { groups: ['material'] });
   assert.deepEqual(material.order, ['@xtend-material/core', '@xtend-material/maraca-tailwind']);
   assert.deepEqual(material.registryDependencyNames, ['@ccslabs/xtend-maraca']);
-  assert.equal(inventory.packages.length, 10);
+  assert.equal(inventory.packages.length, releasePackageCount);
   const tailwind = selectRelease(inventory, { packages: ['@xtend-material/maraca-tailwind'] });
   assert.deepEqual(tailwind.registryDependencyNames, ['@ccslabs/xtend-maraca', '@xtend-material/core']);
   const combined = selectRelease(inventory, { groups: ['core', 'mcp'] });
-  assert.equal(combined.order.length, 8); assert.deepEqual(combined.registryDependencyNames, []);
+  assert.equal(combined.order.length, inventory.packages.filter(entry => ['core', 'mcp'].includes(entry.group)).length); assert.deepEqual(combined.registryDependencyNames, []);
 });
 test('release selection rejects empty, unknown, duplicate, private and out-of-inventory requests', () => {
   const inventory = loadInventory(repo);

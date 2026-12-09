@@ -41,11 +41,12 @@
       window.__xtendRmtKernelSecurityRegressionSmokeResult.completedAt = new Date().toISOString();
     }
 
-    function assertNoUnsafeCommit(label, html) {
-      const normalized = String(html || '').toLowerCase();
+    function assertNoUnsafeCommit(label, root) {
+      const normalized = String(root.innerHTML || '').toLowerCase();
+      const elements = [root].concat(Array.from(root.querySelectorAll('*')));
       recordCheck(label + ': no script', !normalized.includes('<script'));
       recordCheck(label + ': no iframe', !normalized.includes('<iframe'));
-      recordCheck(label + ': no event attributes', !/onerror|onclick|onload/.test(normalized));
+      recordCheck(label + ': no event attributes', !elements.some((element) => Array.from(element.attributes).some((attribute) => /^on/i.test(attribute.name))));
       recordCheck(label + ': no javascript urls', !normalized.includes('javascript:'));
       recordCheck(label + ': no srcdoc', !normalized.includes('srcdoc'));
     }
@@ -124,9 +125,14 @@
     }
 
     function runSmoke() {
-      const AppModules = window.AppModules || window.XtendRmtProduct && window.XtendRmtProduct.AppModules;
+      const AppModules = window.AppModules || window.XtendRmtProduct && window.XtendRmtProduct.AppModules || window.XTendRMT || window['xtend.rmt'];
       recordCheck('AppModules exposed', Boolean(AppModules));
       if (!AppModules) {
+        complete('failed');
+        return;
+      }
+      recordCheck('HTML sanitizer factory exposed', typeof AppModules.createHtmlSanitizer === 'function');
+      if (typeof AppModules.createHtmlSanitizer !== 'function') {
         complete('failed');
         return;
       }
@@ -140,6 +146,7 @@
       };
       const renderer = AppModules.createRmtTemplateRuntimeRenderer({
         documentTarget: document,
+        sanitizeHtmlOutput: AppModules.createHtmlSanitizer(window),
         diagnosticsHub
       });
 
@@ -167,7 +174,7 @@
       });
 
       const bindingRoot = document.getElementById('binding-root');
-      assertNoUnsafeCommit('slot-html-fragment', bindingRoot.innerHTML);
+      assertNoUnsafeCommit('slot-html-fragment', bindingRoot);
       recordCheck('href attribute blocked', !bindingRoot.querySelector('[data-bind="href"]').hasAttribute('href'));
       recordCheck('onclick attribute blocked', !bindingRoot.querySelector('[data-bind="onclick"]').hasAttribute('onclick'));
       recordCheck('innerHTML property blocked', bindingRoot.querySelector('[data-bind="inner"]').innerHTML === '');
@@ -180,7 +187,7 @@
       });
       const prerenderRoot = document.getElementById('prerender-root');
       executionPath.applyPrerenderChunk(prerenderRoot, createChunk(dangerousHtml));
-      assertNoUnsafeCommit('prerender-chunk', prerenderRoot.innerHTML);
+      assertNoUnsafeCommit('prerender-chunk', prerenderRoot);
 
       const fallbackRoot = document.getElementById('fallback-root');
       const boundaryPath = AppModules.createRmtTemplateExecutionPath({
@@ -201,7 +208,7 @@
         },
         model: {}
       });
-      assertNoUnsafeCommit('error-fallback', fallbackRoot.innerHTML);
+      assertNoUnsafeCommit('error-fallback', fallbackRoot);
 
       const verdicts = renderer.listTrustVerdicts()
         .concat(executionPath.listTrustVerdicts())

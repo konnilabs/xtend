@@ -18,7 +18,7 @@ async function inspectCandidates({ directory, sourceSha, rootDir }) {
   candidates.verifyCandidates(manifest, { directory, coreSha: sourceSha, profile: PROFILE });
   const inventory = loadInventory(rootDir);
   check(manifest.packages.length === inventory.packages.length && inventory.packages.every(entry =>
-    manifest.packages.some(candidate => candidate.name === entry.name && candidate.version === entry.version)), 'Candidate inventory must contain all ten public packages');
+    manifest.packages.some(candidate => candidate.name === entry.name && candidate.version === entry.version)), 'Candidate inventory must contain every registered public package');
   const inspected = [];
   for (const entry of manifest.packages) {
     const expected = inventory.packages.find(item => item.name === entry.name);
@@ -81,7 +81,7 @@ async function verifyCandidateBinding(artifact, { directory, rootDir, requireCor
   return original;
 }
 // Two independent installations use the SAME generic candidate integrity
-// primitives. SDK coverage always consumes all ten archives; publication scope
+// primitives. SDK coverage always consumes the complete inventory; publication scope
 // consumes selected archives plus the separately verified registry identities.
 function consumerScopes(artifact, original) {
   const entries = original.packages.map(entry => {
@@ -91,8 +91,8 @@ function consumerScopes(artifact, original) {
       'Consumer candidate metadata mismatch: ' + entry.name + ':' + key);
     return entry;
   });
-  check(entries.length === 10 && new Set(entries.map(entry => entry.name)).size === entries.length &&
-    entries.length === artifact.inventory.packages.length, 'All ten SDK candidate archives required');
+  check(new Set(entries.map(entry => entry.name)).size === entries.length &&
+    entries.length === artifact.inventory.packages.length, 'Complete inventory SDK candidate archives required');
   const selected = artifact.packages.map(entry => {
     const originalEntry = entries.find(item => item.name === entry.name);
     check(originalEntry && entry.version === originalEntry.version && entry.file === originalEntry.file &&

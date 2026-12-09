@@ -1,4 +1,5 @@
 'use strict';
+const releasePackageCount = require('../../scripts/release/inventory.json').packages.length;
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -72,17 +73,17 @@ test('npm publisher receives only a sealed copy of the checked tarball with expl
 test('default is read-only, with an always-on pending ledger and complete preflight', async t => {
   const { f, r, run } = await setup(t), ledger = await run({});
   assert.equal(ledger.status, 'dry-run'); assert.ok(ledger.packages.every(p => p.state === 'pending'));
-  assert.equal(r.calls.filter(c => c[0] === 'publish').length, 0); assert.equal(JSON.parse(fs.readFileSync(f.ledgerFile)).packages.length, 10);
+  assert.equal(r.calls.filter(c => c[0] === 'publish').length, 0); assert.equal(JSON.parse(fs.readFileSync(f.ledgerFile)).packages.length, releasePackageCount);
 });
 test('all pending tarball publish dry-runs pass before the first upload; verified-existing versions are skipped', async t => {
   const { f, r, run } = await setup(t); r.installed(f.artifact.packages[0], 'latest');
   const dryRuns = [], original = r.publisher.publish;
   r.publisher.dryRun = async (entry, tag) => { assert.equal(r.calls.filter(c => c[0] === 'publish').length, 0); dryRuns.push([entry.name, tag]); };
-  r.publisher.publish = async (...args) => { assert.equal(dryRuns.length, 9); return original(...args); };
+  r.publisher.publish = async (...args) => { assert.equal(dryRuns.length, releasePackageCount - 1); return original(...args); };
   const ledger = await run({ publish: true });
   assert.deepEqual(dryRuns.map(item => item[0]), f.artifact.order.slice(1));
   assert.ok(dryRuns.every(item => item[1] === 'latest'));
-  assert.equal(ledger.packages.filter(item => item.publishDryRun === 'passed').length, 9);
+  assert.equal(ledger.packages.filter(item => item.publishDryRun === 'passed').length, releasePackageCount - 1);
 });
 test('a failed tarball dry-run blocks all uploads and keeps a failed/pending result ledger', async t => {
   const { f, r, run } = await setup(t); let calls = 0;
@@ -108,12 +109,12 @@ test('npm dry-run uses the same sealed bytes and flags with --dry-run; errors st
   await assert.rejects(publisher.dryRun(entry, 'next'), error => /dry-run gate/.test(error.message) && error.retryable === false);
   assert.equal(count, 1); assert.equal(fs.existsSync(sealed), false);
 });
-test('npm 11.17 direct standard path publishes ten exact archives sequentially with explicit latest and no tag command', async t => {
+test('npm 11.17 direct standard path publishes the complete inventory of exact archives sequentially with explicit latest and no tag command', async t => {
   const { f, r, run } = await setup(t), ledger = await run({ publish: true });
   assert.equal(ledger.status, 'complete'); assert.ok(ledger.packages.every(p => p.state === 'published' && p.tagState === 'verified'));
   const uploads = r.calls.filter(c => c[0] === 'publish'); assert.deepEqual(uploads.map(c => c[1]), f.artifact.order);
   assert.ok(uploads.every(c => c[2] === 'latest')); assert.equal(r.calls.filter(c => c[0] === 'tag').length, 0);
-  assert.equal(r.calls.slice(0, r.calls.findIndex(c => c[0] === 'publish')).filter(c => c[0] === 'version').length, 11);
+  assert.equal(r.calls.slice(0, r.calls.findIndex(c => c[0] === 'publish')).filter(c => c[0] === 'version').length, releasePackageCount + 1);
 });
 test('direct prerelease uploads use next with npm 11.17, never latest', async t => {
   const { f, r, run } = await setup(t);
@@ -135,7 +136,7 @@ test('postpublish provenance binds both actual tarball digest and source SHA', a
 test('timeout after successful upload checks registry and skips retry', async t => {
   const { r, run } = await setup(t), original = r.publisher.publish;
   let count = 0; r.publisher.publish = async (...args) => { await original(...args); if (++count === 1) throw Object.assign(Error('timeout'), { retryable: true }); };
-  assert.equal((await run({ publish: true })).status, 'complete'); assert.equal(count, 10);
+  assert.equal((await run({ publish: true })).status, 'complete'); assert.equal(count, releasePackageCount);
 });
 test('timeout with exact 404 remains pending without retrying upload', async t => {
   const { r, run } = await setup(t), original = r.publisher.publish;
@@ -160,7 +161,7 @@ test('partial direct release resumes from same immutable artifact without rebuil
   r.publisher.publish = original; r.calls.length = 0;
   const ledger = await run({ publish: true }); assert.equal(ledger.status, 'complete');
   assert.deepEqual(ledger.packages.slice(0, 2).map(p => p.state), ['verified-existing', 'verified-existing']);
-  assert.equal(r.calls.filter(c => c[0] === 'publish').length, 7);
+  assert.equal(r.calls.filter(c => c[0] === 'publish').length, releasePackageCount - 3);
 });
 test('resume refuses a different artifact even with identical versions', async t => {
   const { f, run } = await setup(t); await run({}); const before = fs.readFileSync(f.ledgerFile); f.artifact.manifestIntegrity = 'other';
@@ -179,7 +180,7 @@ test('stale latest or a higher published stable version blocks before any upload
 });
 test('latest advancing after preflight blocks direct upload; resume preserves newer latest for identical existing bytes', async t => {
   const { f, r, run } = await setup(t), original = r.registry.version; let calls = 0;
-  r.registry.version = async entry => { if (++calls === 11) { r.packages.get(entry.name)['dist-tags'].latest = '1.0.0'; r.packages.get(entry.name).versions.push('1.0.0'); } return original(entry); };
+  r.registry.version = async entry => { if (++calls === releasePackageCount + 1) { r.packages.get(entry.name)['dist-tags'].latest = '1.0.0'; r.packages.get(entry.name).versions.push('1.0.0'); } return original(entry); };
   await assert.rejects(run({ publish: true }), /Stale latest/);
   r.registry.version = original; r.installed(f.artifact.packages[0], 'latest');
   r.packages.get(f.artifact.packages[0].name)['dist-tags'].latest = '1.0.0';
@@ -194,7 +195,7 @@ test('existing version with missing/older tag reports explicit repair; never rep
 });
 test('artifact tamper after preflight stops before upload', async t => {
   const { f, r, run } = await setup(t), original = r.registry.version; let calls = 0;
-  r.registry.version = async entry => { if (++calls === 11) fs.appendFileSync(entry.absoluteFile, 'tamper'); return original(entry); };
+  r.registry.version = async entry => { if (++calls === releasePackageCount + 1) fs.appendFileSync(entry.absoluteFile, 'tamper'); return original(entry); };
   await assert.rejects(run({ publish: true }), /Artifact changed/); assert.equal(r.calls.filter(c => c[0] === 'publish').length, 0);
 });
 test('parallel releases share a lock and cannot cancel or overwrite the active ledger', async t => {
@@ -210,7 +211,7 @@ test('optional staged promotion checks capability before every upload and does n
   await assert.rejects(run({ publish: true, staged: true, promote: true }), /11.21/);
   assert.equal(r.calls.filter(c => c[0] === 'publish').length, 0);
   const ledger = await run({ publish: true, staged: true, promote: true, npmVersion: '11.21.0', distTagsAuthorized: true });
-  assert.equal(ledger.status, 'complete'); assert.equal(r.calls.filter(c => c[0] === 'tag').length, 10);
+  assert.equal(ledger.status, 'complete'); assert.equal(r.calls.filter(c => c[0] === 'tag').length, releasePackageCount);
 });
 test('provenance accepts exact normalized GitHub source identities only', () => {
   for (const uri of ['https://github.com/konnilabs/xtend', 'git+https://github.com/konnilabs/xtend.git',
@@ -287,7 +288,7 @@ for (const group of ['mcp', 'material']) {
     for (const entry of f.artifact.registryDependencies) r.installed(entry, 'latest');
     const coreTags = Object.fromEntries(f.artifact.registryDependencies.map(entry => [entry.name, structuredClone(r.packages.get(entry.name)['dist-tags'])]));
     const ledger = await publishRelease({ visibilityDelayMs: 0, artifact: f.artifact, ...r, ledgerFile: f.ledgerFile, publish: true });
-    assert.equal(ledger.status, 'complete'); assert.equal(f.artifact.inventory.packages.length, 10);
+    assert.equal(ledger.status, 'complete'); assert.equal(f.artifact.inventory.packages.length, releasePackageCount);
     assert.equal(f.artifact.packages.length, group === 'mcp' ? 1 : 2);
     assert.deepEqual(r.calls.filter(call => call[0] === 'publish').map(call => call[1]), f.artifact.order);
     assert.ok(ledger.registryDependencies.every(entry => entry.sourceSha === 'b'.repeat(40) && entry.sourceSha !== f.artifact.sourceSha && entry.state === 'verified-existing'));
@@ -429,7 +430,7 @@ test('transient network errors during verification are polled without uploading 
   r.publisher.publish = async (...args) => { requested = true; await original(...args); };
   r.registry.version = async entry => { if (requested && ++reads <= 2) throw Error('ECONNRESET'); return read(entry); };
   assert.equal((await run({ publish: true, visibilityAttempts: 3 })).status, 'complete');
-  assert.equal(r.calls.filter(call => call[0] === 'publish').length, 10);
+  assert.equal(r.calls.filter(call => call[0] === 'publish').length, releasePackageCount);
 });
 test('uncertain timeout remains read-only across repeated publish and preflight resumes until original request becomes visible', async t => {
   const { f, r, run } = await setup(t), original = r.publisher.publish; let attempts = 0;
@@ -438,7 +439,7 @@ test('uncertain timeout remains read-only across repeated publish and preflight 
   assert.equal(attempts, 1);
   r.installed(f.artifact.packages[0], 'latest'); r.publisher.publish = original;
   assert.equal((await run({ publish: true })).status, 'complete');
-  assert.equal(r.calls.filter(call => call[0] === 'publish').length, 9);
+  assert.equal(r.calls.filter(call => call[0] === 'publish').length, releasePackageCount - 1);
 });
 test('write-ahead marker survives an interruption before invoking publisher; replay does not guess that upload was absent', async t => {
   const { f, r, run } = await setup(t); let interrupted = false;
@@ -569,7 +570,7 @@ test('authenticated prior upload ledger restores on a fresh runner and forbids d
   assert.equal(r.calls.filter(call => call[0] === 'publish').length, 0);
   r.installed(f.f.artifact.packages[0], 'latest');
   assert.equal((await api.publishRelease({ artifact: f.f.artifact, ...r, ledgerFile: f.f.ledgerFile, publish: true, visibilityDelayMs: 0 })).status, 'complete');
-  assert.equal(r.calls.filter(call => call[0] === 'publish').length, 9);
+  assert.equal(r.calls.filter(call => call[0] === 'publish').length, releasePackageCount - 1);
 });
 test('history union cannot erase an earlier upload with a later pending-only ledger', async t => {
   const f = await setup(t, { attempts: 2 });
@@ -654,7 +655,7 @@ test('a transient hosted history failure retains a truthful ledger and a later r
   const ledger = JSON.parse(fs.readFileSync(f.ledgerFile));
   assert.equal(ledger.status, 'failed'); assert.ok(ledger.packages.every(item => !item.uploadAttempted));
   assert.equal((await run({ publish: true, loadPriorLedgers: async () => [ledger] })).status, 'complete');
-  assert.equal(r.calls.filter(call => call[0] === 'publish').length, 10);
+  assert.equal(r.calls.filter(call => call[0] === 'publish').length, releasePackageCount);
 });
 test('history API failure cannot erase a locally persisted uncertain upload marker', async t => {
   const { f, r, run } = await setup(t); let requests = 0;

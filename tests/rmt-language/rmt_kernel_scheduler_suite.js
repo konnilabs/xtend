@@ -82,8 +82,9 @@ async function importBrowserScheduler(rootDir) {
 }
 
 async function checkDelegatedSchedulerContext(context, rootDir, schedulerApi) {
-  const modulePath = 'xtendrmt/kernel/modules/rmt-engine-controller.js';
-  const moduleScope = { __XTENDRMT_GLOBAL__: { AppModules: {} } };
+  const modulePath = 'xtendrmt/runtime/modules/rmt-engine-controller.js';
+  const compat = await import(pathToFileURL(path.join(rootDir, 'xtendrmt/rmt-scheduler-compat.js')).href);
+  const moduleScope = { __XTENDRMT_GLOBAL__: { AppModules: { normalizeRmtSchedulerLane: compat.normalizeRmtSchedulerLane, normalizeRmtSchedulerRequest: compat.normalizeRmtSchedulerRequest } } };
   vm.runInNewContext(fs.readFileSync(path.join(rootDir, modulePath), 'utf8'), moduleScope, { filename: modulePath });
   const factories = [[modulePath, moduleScope.__XTENDRMT_GLOBAL__.AppModules.createRmtEngineController]];
   for (const artifact of ['xtendrmt/rmt-core.esm.js', 'xtendrmt/rmt-runtime.esm.js']) {

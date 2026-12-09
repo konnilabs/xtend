@@ -28,6 +28,7 @@ export interface XtendPackageSupplyChainReport extends XtendPolicyReport {
   runtimeDependencyCount: number;
   runtimeDependencies: Array<{ section: string; name: string; version: string }>;
   allowedSecurityRuntimeDependencies: Array<{ section: string; name: string; version: string }>;
+  allowedInternalRuntimeDependencies: Array<{ section: string; name: string; version: string }>;
   unapprovedRuntimeDependencies: Array<{ section: string; name: string; version: string }>;
   devToolingDependencyCount: number;
   allowedDevToolingDependencies: Array<{ section: string; name: string; version: string }>;

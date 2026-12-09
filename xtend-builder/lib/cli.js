@@ -163,9 +163,11 @@ function buildHelpText() {
     '  xt rmt ai-kit export --profile compact --format md --json',
     '  xt rmt ai-kit export --profile full --format jsonl --out tools/rmt-language/generated/rmt-ai-developer-kit --json',
     '  xt kernel-lab analyze --json',
+    '  xt kernel-lab analyze --profile microkernel --json',
+    '  xt kernel-lab build --profile microkernel --check --json',
     '  xt kernel-lab build --profile clean --check --json',
-    '  xt kernel-lab build --profile clean --version 0.8.0 --write --json',
-    '  xt rmt kernel-lab build --profile clean --version 0.8.0 --write --json',
+    '  xt kernel-lab build --profile clean --version 0.9.1 --write --json',
+    '  xt rmt kernel-lab build --profile clean --version 0.9.1 --write --json',
     '  xt rmt lint tests/fixtures',
     '  xt component-files --tag x-example --profile display --json',
     '  xt workflow --json',
@@ -221,7 +223,7 @@ function buildHelpText() {
     '  rmt build     Build an RMT document; pass --bundle maraca for the one-step Maraca path.',
     '  rmt lint  Lint native .rmt files and fallback .rmt.json files.',
     '  rmt ai-kit export  Export the RMT AI Developer Kit for agent ingest.',
-    '  kernel-lab analyze|build  Analyze and assemble clean RMT kernel artifacts from bundled modules and canonical sources.',
+    '  kernel-lab analyze|build  Validate canonical sources and build scheduler packages or Runtime compositions.',
     '',
     'Boundary:',
     '  WP-E03-11 standardizes extension-point contracts without productive runtime code.',
@@ -276,17 +278,21 @@ function buildKernelLabHelpText() {
     '',
     'Usage:',
     '  xt kernel-lab analyze --json',
+    '  xt kernel-lab analyze --profile microkernel --json',
+    '  xt kernel-lab build --profile microkernel --check --json',
     '  xt kernel-lab build --profile clean --check --json',
-    '  xt kernel-lab build --profile clean --version 0.8.0 --write --json',
+    '  xt kernel-lab build --profile clean --version 0.9.1 --write --json',
     '  xt rmt kernel-lab analyze --json',
-    '  xt rmt kernel-lab build --profile clean --version 0.8.0 --write --json',
+    '  xt rmt kernel-lab build --profile clean --version 0.9.1 --write --json',
     '',
     'Commands:',
-    '  analyze  Inventory all 26 kernel modules and emit the module manifest report.',
-    '  build    Assemble and synchronize seven outputs from bundled modules and canonical sources.',
+    '  analyze  Validate the canonical scheduler and Runtime source graph without writing files.',
+    '  build    Rebuild canonical output sets; --check detects drift and --write synchronizes files.',
     '',
     'Options:',
-    '  --version <semver>  Set the XTendRMT kernel release version for headers, runtime API and manifest.'
+    '  --profile microkernel  Build only the dependency-free scheduler package (no Runtime inputs).',
+    '  --profile clean        Build the scheduler and the compatibility Runtime composition.',
+    '  --version <semver>     Assert the version from rmt-kernel/package.json; mismatches block.'
   ].join('\n');
 }
 
@@ -971,7 +977,7 @@ function runCli(args = process.argv.slice(2), io = {}) {
         '  xt rmt ai-kit export --profile full --format jsonl --out tools/rmt-language/generated/rmt-ai-developer-kit --json',
         '  xt rmt kernel-lab analyze --json',
         '  xt rmt kernel-lab build --profile clean --check --json',
-        '  xt rmt kernel-lab build --profile clean --version 0.8.0 --write --json',
+        '  xt rmt kernel-lab build --profile clean --version 0.9.1 --write --json',
         '  xt rmt lint tests/fixtures --fail-on warning',
         '  xt rmt lint app.rmt --format problem-matcher',
         '',
@@ -979,7 +985,7 @@ function runCli(args = process.argv.slice(2), io = {}) {
         '  build Build an RMT document; pass --bundle maraca for a loaderless ESM app bundle.',
         '  lint  Run the native RMT linter.',
         '  ai-kit export  Export the RMT AI Developer Kit for agent ingest.',
-        '  kernel-lab analyze|build  Analyze and assemble clean RMT kernel artifacts from bundled modules and canonical sources.'
+        '  kernel-lab analyze|build  Validate canonical sources and build scheduler packages or Runtime compositions.'
       ].join('\n'));
       return 0;
     }

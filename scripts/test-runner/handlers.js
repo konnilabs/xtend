@@ -60,6 +60,7 @@ function printDocsStubInventoryGateReport(result) {
 }
 
 module.exports = {
+"rmt-kernel-mainline": () => toRunnerResult('rmt-kernel-mainline', 'RMT mainline kernel and service acceptance', load('../tests/rmt/kernel_mainline_suite.cjs').runRmtKernelMainlineSuite({ rootDir })),
 "docs-current": () => toRunnerResult("docs-current", "Docs 0.9.1 and RMTX contracts", load("../tests/docs/docs_current_suite").runDocsCurrentSuite({ rootDir })),
 
 "rmtx-qualified-evidence": async () => toRunnerResult("rmtx-qualified-evidence", "Authenticated complete two-lane RMTX qualification", await load("../tests/release/rmtx_release_suite.cjs").runRmtxQualifiedEvidenceSuite({ rootDir })),

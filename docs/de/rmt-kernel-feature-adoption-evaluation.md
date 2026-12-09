@@ -1,5 +1,7 @@
 # RMT Kernel Feature Adoption Evaluation
 
+Mainline-Baseline vom 9. Dezember 2026: Die folgenden Tracks sind geschlossene Entscheidungshistorie. Der Scheduler ist jetzt das eigene Paket `@ccslabs/xtend-rmt-kernel`; Rendering, Trust/Recovery, Performance-Reporting, Motion und Prewarm sind externe Services. Neue Paket-/Consumer-/Vertragsarbeit steht im [Mainline-Contract](../../development/XTendRMT-Kernel-Mainline-Contract.md), die Umstellung in der [Mainline-Migration](./rmt-kernel-mainline-migration.md). Die damalige Bezeichnung „Kernel-Payloads“ meint die zuständigen Runtime-Services, nicht das Scheduler-Paket.
+
 XTendRMT 0.8 bewahrt diese Evaluationstracks als Entscheidungshistorie und schließt sie mit einem einzigen Kernel-Scheduler und expliziten optionalen Services ab.
 
 Direkter Microkernel-Boot ist der Default, Product Surface ein expliziter Opt-in-Service, Prewarm standardmäßig deaktiviert und die Panic-/Recovery-Projektion in Fabrics `diagnostics`-Lane redigiert. Das Release-Gate für `retained_warm_reuse` verwendet fünf Warmups, 30 Messungen, p95 und maximal fünf Prozent Regression gegen die eingecheckte Chromium-Baseline. Siehe den [0.8-Migrationsleitfaden](./rmt-kernel-0-8-migration.md).

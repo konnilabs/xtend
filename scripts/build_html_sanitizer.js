@@ -11,7 +11,7 @@ const body = `const createDOMPurify = ${factory};\n${policy}\nconst sanitizerCac
 const outputs = {
   'xtendrmt/html-sanitizer.cjs': header + body + 'module.exports = {createHtmlSanitizer: createCachedSanitizer};\n',
   'xtendrmt/html-sanitizer.mjs': header + body + 'const createSanitizer = createCachedSanitizer;\nexport {createSanitizer as createHtmlSanitizer};\n',
-  'xtendrmt/kernel/modules/rmt-html-sanitizer.js': '/* modules/rmt-html-sanitizer.js */\n' + header + `(function registerRmtHtmlSanitizerModule(global) {\n${body}const appModules = global.AppModules || (global.AppModules = {});\nappModules.createHtmlSanitizer = function createRmtHtmlSanitizerAdapter(windowTarget) { return createCachedSanitizer(windowTarget || (typeof window !== 'undefined' ? window : undefined)); };\n})(__XTENDRMT_GLOBAL__);\n`
+  'xtendrmt/runtime/modules/rmt-html-sanitizer.js': '/* modules/rmt-html-sanitizer.js */\n' + header + `(function registerRmtHtmlSanitizerModule(global) {\n${body}const appModules = global.AppModules || (global.AppModules = {});\nappModules.createHtmlSanitizer = function createRmtHtmlSanitizerAdapter(windowTarget) { return createCachedSanitizer(windowTarget || (typeof window !== 'undefined' ? window : undefined)); };\n})(__XTENDRMT_GLOBAL__);\n`
 };
 for (const [target, value] of Object.entries(outputs)) {
   if (process.argv.includes('--check')) {

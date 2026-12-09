@@ -1,5 +1,6 @@
 import { createRmtBrowserScheduler } from './xtendrmt/rmt-browser-scheduler.js';
-import { createRmtKernelScheduler, RMT_KERNEL_SCHEDULER_SCHEMA } from './xtendrmt/rmt-kernel-scheduler.js';
+import { createRmtKernelScheduler, RMT_KERNEL_SCHEDULER_SCHEMA } from '@ccslabs/xtend-rmt-kernel';
+import { createRmtSchedulerHostPort } from './xtendrmt/rmt-scheduler-host.js';
 import { createRmtDomDescriptorRenderer } from './xtendrmt/rmt-dom-descriptor-renderer.js';
 import { createRmtAppRuntime } from './xtendrmt/rmt-app-runtime.js';
 import { createRmtAppHostAdapter } from './xtendrmt/rmt-app-host-adapter.js';
@@ -55,6 +56,9 @@ let configuration = { ...initialOptions };
 let schedulerInstance = null;
 let kernelSchedulerInstance = null;
 let rendererInstance = null;
+let ownsKernelScheduler = false;
+let ownsScheduler = false;
+let ownsRenderer = false;
 let loaderPromise = null;
 let kernelHost = null;
 let publicHost = null;
@@ -112,12 +116,16 @@ function getKernelScheduler() {
   const supplied = configuration.kernelScheduler
     || configuration.scheduler?.kernelScheduler
     || (configuration.scheduler?.schema === RMT_KERNEL_SCHEDULER_SCHEMA ? configuration.scheduler : null);
-  kernelSchedulerInstance = supplied || createRmtKernelScheduler({ globalTarget: schedulerHost() });
+  ownsKernelScheduler = !supplied;
+  kernelSchedulerInstance = supplied || createRmtKernelScheduler({
+    hostPort: createRmtSchedulerHostPort({ globalTarget: schedulerHost() })
+  });
   return kernelSchedulerInstance;
 }
 
 function getScheduler() {
   if (!schedulerInstance) {
+    ownsScheduler = !(configuration.scheduler && configuration.scheduler.schema !== RMT_KERNEL_SCHEDULER_SCHEMA);
     schedulerInstance = configuration.scheduler && configuration.scheduler.schema !== RMT_KERNEL_SCHEDULER_SCHEMA
       ? configuration.scheduler
       : createRmtBrowserScheduler({ windowTarget: schedulerHost(), scheduler: getKernelScheduler() });
@@ -127,6 +135,7 @@ function getScheduler() {
 
 function getRenderer() {
   if (!rendererInstance) {
+    ownsRenderer = !configuration.renderer;
     if (configuration.renderer) rendererInstance = configuration.renderer;
     else {
       const documentTarget = rendererDocument();
@@ -392,7 +401,12 @@ function disposeXTend() {
   owned.length = 0;
   try { kernelHost?.controller?.dispose?.(); } catch (_) {}
   if (kernelHost?._ownsFabric) { try { kernelHost.fabric?.dispose?.(); } catch (_) {} }
-  new Set([schedulerInstance, kernelSchedulerInstance, rendererInstance]).forEach((instance) => { try { instance?.dispose?.(); } catch (_) {} });
+  new Set([
+    ownsScheduler ? schedulerInstance : null,
+    ownsKernelScheduler ? kernelSchedulerInstance : null,
+    ownsRenderer ? rendererInstance : null
+  ]).forEach((instance) => { try { instance?.dispose?.(); } catch (_) {} });
+  ownsScheduler = false; ownsKernelScheduler = false; ownsRenderer = false;
   schedulerInstance = null; kernelSchedulerInstance = null; rendererInstance = null; loaderPromise = null; kernelHost = null; publicHost = null; bootPromise = null; bootError = null;
   configuration = Object.create(null); lifecycle = 'idle';
 }

@@ -9,6 +9,17 @@ const { readJson, readText, resolveRepoPath, resolveRootDir } = require('../util
 const { componentRegistersCustomElement, readComponentSource, readComponentSourceFiles } = require('../components/helpers/component-source.cjs');
 
 const isComponentSource = (file) => /^components\/[^/]+\.js$/u.test(file);
+// Immutable reviews retain their historical source anchors. Verify their symbols
+// against the moved canonical source without rewriting the historical records.
+const SOURCE_SYMBOL_RELOCATIONS = Object.freeze([
+  { path: 'xtendrmt/rmt-kernel-scheduler.js', symbol: 'requestIdleCallback', canonicalPath: 'xtendrmt/rmt-scheduler-host.js' },
+  { path: 'xtendrmt/rmt-dom-descriptor-renderer.js', symbol: 'function renderTrustedHtml', canonicalPath: 'xtendrmt/rmt-dom-renderer.js' },
+  { path: 'xtendrmt/rmt-dom-descriptor-renderer.js', symbol: 'function createNoManualHtmlGate', canonicalPath: 'xtendrmt/rmt-dom-renderer.js' }
+]);
+function canonicalSourcePath(file, symbol) {
+  if (file === 'xtendrmt/kernel/modules/rmt-xtend-component-adapter.js') return 'xtendrmt/runtime/modules/rmt-xtend-component-adapter.js';
+  return SOURCE_SYMBOL_RELOCATIONS.find(entry => entry.path === file && entry.symbol === symbol)?.canonicalPath || file;
+}
 
 // Only these immutable pre-migration records may use the historical source.
 // Fingerprints bind complete parsed records plus review ID, intake and timestamp;
@@ -192,7 +203,7 @@ function validateObservatoryDocuments(options) {
       }
       const absolutePath = resolveRepoPath(archived
         ? 'tests/fixtures/native-first/observatory-llm-source.mjs.txt'
-        : repoSymbol.path || '', rootDir);
+        : canonicalSourcePath(repoSymbol.path || '', repoSymbol.symbol), rootDir);
       if (!repoSymbol.path || !fs.existsSync(absolutePath)) {
         errors.push(`review ${label} references a non-existent XTend path`);
         return;
@@ -322,7 +333,7 @@ function assertHistoricalArchiveNegatives(context, base) {
   try {
     // Copy referenced security evidence only; never mutate the real checkout.
     const sourcePaths = new Set(base.runs.flatMap((run) => run.review.records.flatMap((record) =>
-      (record.repoSymbols || []).map((symbol) => symbol.path))));
+      (record.repoSymbols || []).map((symbol) => canonicalSourcePath(symbol.path, symbol.symbol)))));
     sourcePaths.delete('products/xtend-llm/src/llm/transformers-worker.mjs');
     const requiredFiles = new Set([...sourcePaths, 'components/native-managed.js']);
     for (const sourcePath of sourcePaths) {
@@ -331,9 +342,10 @@ function assertHistoricalArchiveNegatives(context, base) {
       }
     }
     requiredFiles.forEach((sourcePath) => {
-      const target = resolveRepoPath(sourcePath, temporaryRoot);
+      const currentPath = canonicalSourcePath(sourcePath);
+      const target = resolveRepoPath(currentPath, temporaryRoot);
       fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.copyFileSync(resolveRepoPath(sourcePath, base.rootDir), target);
+      fs.copyFileSync(resolveRepoPath(currentPath, base.rootDir), target);
     });
     const candidate = { ...base, rootDir: temporaryRoot };
     const archiveTarget = resolveRepoPath(archivePath, temporaryRoot);
@@ -469,6 +481,16 @@ function runBrowserPrimitiveRadarSuite(options = {}) {
   assertRejected(context, 'non-existent XTend symbol', (candidate) => {
     candidate.runs[1].review.records[0].repoSymbols[0].symbol = 'ImaginaryStreamingTransport';
   }, base);
+  const unknownRelocationPath = clone(base);
+  unknownRelocationPath.runs.flatMap(run => run.review.records).find(record => record.findingId === 'scheduler-yield')
+    .repoSymbols[0].path = 'xtendrmt/not-a-relocated-source.js';
+  context.assert(validateRunIndexDocuments(unknownRelocationPath).some(error => error.includes('review scheduler-yield references a non-existent XTend path')),
+    'Relocation whitelist rejects a known symbol on an unknown path');
+  const unknownRelocationSymbol = clone(base);
+  unknownRelocationSymbol.runs.flatMap(run => run.review.records).find(record => record.findingId === 'html-streaming-insertion-chrome-154-beta')
+    .repoSymbols[0].symbol = 'function renderTrustedHtmlUnknown';
+  context.assert(validateRunIndexDocuments(unknownRelocationSymbol).some(error => error.includes('review html-streaming-insertion-chrome-154-beta references a non-existent XTend symbol')),
+    'Relocation whitelist rejects an unknown symbol on a known path');
 
   // A weekly snapshot may repeat a finding absent from the intervening terminal review.
   const latestRepeatedRun = runs.find((run) => run.intake.provenance.reportDate > '2026-09-03' && run.review.records.some((record) => record.previousReviewRef));

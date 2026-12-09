@@ -239,7 +239,7 @@ async function runMaracaResponsivenessSuite({ rootDir = path.resolve(__dirname, 
 
   // Actual worker transport: closing a presentation settles/removes only its request.
   const scope = { __XTENDRMT_GLOBAL__: { AppModules: {} } };
-  vm.runInNewContext(fs.readFileSync(path.join(rootDir, 'xtendrmt/kernel/modules/rmt-prewarm-worker-runtime.js'), 'utf8'), scope);
+  vm.runInNewContext(fs.readFileSync(path.join(rootDir, 'xtendrmt/runtime/modules/rmt-prewarm-worker-runtime.js'), 'utf8'), scope);
   let worker;
   class Worker {
     constructor() { worker = this; this.messages = []; }

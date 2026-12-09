@@ -1,4 +1,5 @@
 'use strict';
+const releasePackageCount = require('../../scripts/release/inventory.json').packages.length;
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -46,7 +47,7 @@ for (const scope of [['--groups','mcp'], ['--groups','material'], ['--packages',
 test('temporary source-retired fixture reaches direct sequential mock publisher, production source remains enabled', async t => {
   const f = await packedFixture(t), r = registryFixture(f.artifact);
   const result = await loadPublisher().publishRelease({ artifact: f.artifact, ...r, ledgerFile: f.ledgerFile, publish: true });
-  assert.equal(result.status, 'complete'); assert.equal(r.calls.filter(call => call[0] === 'publish').length, 10);
+  assert.equal(result.status, 'complete'); assert.equal(r.calls.filter(call => call[0] === 'publish').length, releasePackageCount);
   assert.throws(() => require('../../scripts/scan_schema_inventory').assertCandidateInitialAuthorityRetiredForRelease(), /source-level/);
 });
 test('public scanner API and portable ci-publish execute/verify guard remain canonical', () => {

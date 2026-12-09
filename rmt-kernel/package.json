@@ -1,0 +1,27 @@
+{
+  "name": "@ccslabs/xtend-rmt-kernel",
+  "version": "0.9.1",
+  "private": false,
+  "description": "Dependency-free RMT scheduler with an explicit host port.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/konnilabs/xtend.git",
+    "directory": "rmt-kernel"
+  },
+  "main": "./dist/scheduler.js",
+  "types": "./dist/scheduler.d.ts",
+  "sideEffects": false,
+  "engines": { "node": ">=24" },
+  "publishConfig": { "access": "public", "provenance": true, "tag": "latest" },
+  "files": ["README.md", "LICENSE", "dist"],
+  "exports": {
+    ".": {
+      "types": "./dist/scheduler.d.ts",
+      "import": "./dist/scheduler.js",
+      "default": "./dist/scheduler.js"
+    },
+    "./package.json": "./package.json"
+  }
+}

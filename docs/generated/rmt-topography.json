@@ -1,0 +1,2301 @@
+{
+  "schema": "xtend.rmt.topography.v1",
+  "version": "0.9.1",
+  "sourceManifest": "xtendrmt/kernel/rmt-kernel-sources.json",
+  "inputGraphSha256": "7a99a52dee7df8d52d94f184755416deef378c7b436ebee864b7dd4de4ba4918",
+  "kernel": {
+    "package": {
+      "path": "rmt-kernel/package.json",
+      "name": "@ccslabs/xtend-rmt-kernel",
+      "version": "0.9.1",
+      "sha256": "b7a22d3249fe34bae897733848416a9067f7ae172d60b901ad27a3f2984b3f67"
+    },
+    "source": {
+      "path": "rmt-kernel/src/scheduler.js",
+      "sha256": "c9f0bac491e277eab0d93007d7d70f68d5058488d7b66ec72df6ead3518add6b",
+      "rawBytes": 27831,
+      "gzipBytes": 6619,
+      "actualImports": []
+    },
+    "types": {
+      "path": "rmt-kernel/src/scheduler.d.ts",
+      "sha256": "88885d6ab3c54b4195253d89dbf33b40e5e0d4ef6356efd628228da2ea12463a",
+      "rawBytes": 7022,
+      "gzipBytes": 1781,
+      "actualImports": []
+    }
+  },
+  "modules": [
+    {
+      "id": "rmt-action-effect-runtime-source",
+      "path": "xtendrmt/rmt-action-effect-runtime.js",
+      "layer": "service",
+      "mvcRole": "controller",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 64481,
+      "gzipBytes": 12981,
+      "sha256": "455995d274cf2d12e92be4d1567b154769fc5369b4fb3f7b7886075b2839a4d9"
+    },
+    {
+      "id": "rmt-animation-engine-runtime-source",
+      "path": "xtendrmt/rmt-animation-engine-runtime.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 26448,
+      "gzipBytes": 5845,
+      "sha256": "53dcfc56eb434bb38a4fd8088452598edd62326ca4e95d94b680045142dca417"
+    },
+    {
+      "id": "rmt-app-host-adapter-source",
+      "path": "xtendrmt/rmt-app-host-adapter.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 7080,
+      "gzipBytes": 2047,
+      "sha256": "3ecd0c1b660dfa96de8a36de7605b17e89b1470a7c052df4b69da78538d486da"
+    },
+    {
+      "id": "rmt-app-runtime-source",
+      "path": "xtendrmt/rmt-app-runtime.js",
+      "layer": "service",
+      "mvcRole": "controller",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 104004,
+      "gzipBytes": 21171,
+      "sha256": "3d20461b92e62ac73af1317e855bd2426337f3886f51c91d23297f92c90fdceb"
+    },
+    {
+      "id": "rmt-app-view-projector-source",
+      "path": "xtendrmt/rmt-app-view-projector.js",
+      "layer": "service",
+      "mvcRole": "view",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 8136,
+      "gzipBytes": 2185,
+      "sha256": "b7e38a3dbda64a39ead08ed7cd24a3dde761ed4c9e2f010635e10e0bf849d5c4"
+    },
+    {
+      "id": "rmt-browser-host-adapter",
+      "path": "xtendrmt/runtime/modules/rmt-browser-host-adapter.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 4690,
+      "gzipBytes": 1008,
+      "sha256": "69397f746e82301b72846d31b3d7f02ac78d8c38f9663b95b0d16a332afd52b5"
+    },
+    {
+      "id": "rmt-browser-runtime",
+      "path": "xtendrmt/runtime/modules/rmt-browser-runtime.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 51805,
+      "gzipBytes": 7471,
+      "sha256": "ad040d35fa94f7a0610dbbc16952299bfdcf272d6efd9947cccd44489040dae7"
+    },
+    {
+      "id": "rmt-browser-scheduler",
+      "path": "xtendrmt/rmt-browser-scheduler.js",
+      "layer": "compatibility",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-scheduler-compat",
+        "rmt-scheduler-compatibility-entry"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./rmt-kernel-scheduler.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-kernel-scheduler.js",
+          "moduleId": "rmt-scheduler-compatibility-entry"
+        },
+        {
+          "specifier": "./rmt-scheduler-compat.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-scheduler-compat.js",
+          "moduleId": "rmt-scheduler-compat"
+        }
+      ],
+      "rawBytes": 4874,
+      "gzipBytes": 1500,
+      "sha256": "94d39edf0774f3ca7ecc6cebae17a8d0c1147276210d071398ece297526ed2c5"
+    },
+    {
+      "id": "rmt-command-bus",
+      "path": "xtendrmt/runtime/modules/rmt-command-bus.js",
+      "layer": "service",
+      "mvcRole": "controller",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 44920,
+      "gzipBytes": 7441,
+      "sha256": "03e13b81267175b8ddcd807881a7fad31e3bc9a798120094b20e6927f635eed7"
+    },
+    {
+      "id": "rmt-component-capability-registry-source",
+      "path": "xtendrmt/rmt-component-capability-registry.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 34599,
+      "gzipBytes": 7429,
+      "sha256": "8cafb4a7aa91ce63e395eaed43cf71ae28e8621052a5f64cc795b4c924de040f"
+    },
+    {
+      "id": "rmt-detached-dom-runtime",
+      "path": "xtendrmt/runtime/modules/rmt-detached-dom-runtime.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 3554,
+      "gzipBytes": 896,
+      "sha256": "2200fbb440103ba4576282e266f6b4b999af45f4585c22f19d26fe3057658ab5"
+    },
+    {
+      "id": "rmt-diagnostics",
+      "path": "xtendrmt/runtime/modules/rmt-diagnostics.js",
+      "layer": "service",
+      "mvcRole": "shared",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 25180,
+      "gzipBytes": 4084,
+      "sha256": "d02395ec0dd1e1c1c7ed2dec447605e7c95ebcf1098ed7e625ed766fc19fd812"
+    },
+    {
+      "id": "rmt-diagnostics-hub",
+      "path": "xtendrmt/runtime/modules/rmt-diagnostics-hub.js",
+      "layer": "service",
+      "mvcRole": "shared",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 18032,
+      "gzipBytes": 3598,
+      "sha256": "c98fa1e5c3a71bcabcda2a9effcd0da5bb644c090f1b723ae27dcdc87eb47a75"
+    },
+    {
+      "id": "rmt-dom-compat-view-adapter",
+      "path": "xtendrmt/runtime/modules/rmt-dom-compat-view-adapter.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-generic-host-adapter"
+      ],
+      "actualImports": [],
+      "rawBytes": 10250,
+      "gzipBytes": 2169,
+      "sha256": "754c2a6985a7bb53d29a417fa926adfe9beca8bc12baf379e62cbf6809077b37"
+    },
+    {
+      "id": "rmt-dom-descriptor-renderer",
+      "path": "xtendrmt/rmt-dom-descriptor-renderer.js",
+      "layer": "compatibility",
+      "mvcRole": "view",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm",
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-dom-renderer",
+        "rmt-rich-text-adapter"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./rmt-dom-renderer.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-dom-renderer.js",
+          "moduleId": "rmt-dom-renderer"
+        },
+        {
+          "specifier": "./rmt-rich-text-adapter.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-rich-text-adapter.js",
+          "moduleId": "rmt-rich-text-adapter"
+        }
+      ],
+      "rawBytes": 2501,
+      "gzipBytes": 653,
+      "sha256": "1a8c7428683d096b46054f89049ea3552fd40ef780279db37a5098eea055f97b"
+    },
+    {
+      "id": "rmt-dom-renderer",
+      "path": "xtendrmt/rmt-dom-renderer.js",
+      "layer": "service",
+      "mvcRole": "view",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 221445,
+      "gzipBytes": 44583,
+      "sha256": "f89f32f7b4fe2c63de59a0485b5f14dc9c58a3b5d212bd2c971cefd6b8f941f6"
+    },
+    {
+      "id": "rmt-engine",
+      "path": "xtendrmt/runtime/modules/rmt-engine.js",
+      "layer": "compatibility",
+      "mvcRole": "composition",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-command-bus",
+        "rmt-diagnostics",
+        "rmt-engine-controller",
+        "rmt-engine-host-adapter",
+        "rmt-reactivity"
+      ],
+      "actualImports": [],
+      "rawBytes": 2471,
+      "gzipBytes": 619,
+      "sha256": "7733941bd37037f2e76a38c189b0e48834e300944920fad2c41cfdedfe32b7f9"
+    },
+    {
+      "id": "rmt-engine-controller",
+      "path": "xtendrmt/runtime/modules/rmt-engine-controller.js",
+      "layer": "compatibility",
+      "mvcRole": "controller",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-scheduler-compat"
+      ],
+      "actualImports": [],
+      "rawBytes": 67139,
+      "gzipBytes": 10827,
+      "sha256": "13e2c3e84e354a0e998bff8d8be6d47beb3c8b895b59d90e09e4c2f575c852cf"
+    },
+    {
+      "id": "rmt-engine-host-adapter",
+      "path": "xtendrmt/runtime/modules/rmt-engine-host-adapter.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 5195,
+      "gzipBytes": 1181,
+      "sha256": "1ee296a71357e2031172b3992eb934101c9da232a27897e7419a4a62fde1d6f7"
+    },
+    {
+      "id": "rmt-event-routing-runtime-source",
+      "path": "xtendrmt/rmt-event-routing-runtime.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 67030,
+      "gzipBytes": 14113,
+      "sha256": "0e629eeee2ab8e5b5bdecaea5ccfb2ded0201d7756dd189cdd7c628d1bbd6f66"
+    },
+    {
+      "id": "rmt-form-validation-evaluator-source",
+      "path": "xtendrmt/rmt-form-validation-evaluator.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 14590,
+      "gzipBytes": 3593,
+      "sha256": "e7af3af5c7e3a3e8c8ae2d9170411f43a5ceac9b5e56cd3156e08be2591cbcc8"
+    },
+    {
+      "id": "rmt-form-validation-model-command-adapter-source",
+      "path": "xtendrmt/rmt-form-validation-model-command-adapter.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 2284,
+      "gzipBytes": 800,
+      "sha256": "0cb436c24421d5338cd6db42960c6a2339a60ea601581ad0358a4c4fa24c2fa9"
+    },
+    {
+      "id": "rmt-form-validation-runtime-source",
+      "path": "xtendrmt/rmt-form-validation-runtime.js",
+      "layer": "service",
+      "mvcRole": "composition",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-form-validation-evaluator-source",
+        "rmt-form-validation-model-command-adapter-source",
+        "rmt-form-validation-view-projector-source"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./rmt-form-validation-evaluator.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-form-validation-evaluator.js",
+          "moduleId": "rmt-form-validation-evaluator-source"
+        },
+        {
+          "specifier": "./rmt-form-validation-model-command-adapter.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-form-validation-model-command-adapter.js",
+          "moduleId": "rmt-form-validation-model-command-adapter-source"
+        },
+        {
+          "specifier": "./rmt-form-validation-view-projector.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-form-validation-view-projector.js",
+          "moduleId": "rmt-form-validation-view-projector-source"
+        }
+      ],
+      "rawBytes": 10939,
+      "gzipBytes": 2778,
+      "sha256": "0d9dcf864b5e66c0e3871f8b653c38d4d70c210be017d9b41ae0db7775417f70"
+    },
+    {
+      "id": "rmt-form-validation-view-projector-source",
+      "path": "xtendrmt/rmt-form-validation-view-projector.js",
+      "layer": "service",
+      "mvcRole": "view",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 9875,
+      "gzipBytes": 2466,
+      "sha256": "3f3f59dd368df398702b30d745ff394fa398f4c8c55eec9d236414270de56efa"
+    },
+    {
+      "id": "rmt-format-model",
+      "path": "xtendrmt/runtime/modules/rmt-format.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 55732,
+      "gzipBytes": 9255,
+      "sha256": "4264cd9b1f887d3de0a342cc8e323fc50e104d67b99f83322488043b8223dcd6"
+    },
+    {
+      "id": "rmt-generic-host-adapter",
+      "path": "xtendrmt/runtime/modules/rmt-generic-host-adapter.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 2784,
+      "gzipBytes": 807,
+      "sha256": "22beee42211233acbb70303015eeaac2839b5a05220d52648e0c8d6420d86f66"
+    },
+    {
+      "id": "rmt-html-sanitizer",
+      "path": "xtendrmt/runtime/modules/rmt-html-sanitizer.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 90375,
+      "gzipBytes": 24097,
+      "sha256": "e5ca4626545ae9f52a03351c046c08a95c3a09d59effe7689a887dd86be19e17"
+    },
+    {
+      "id": "rmt-input-routing-controller",
+      "path": "xtendrmt/runtime/modules/rmt-input-routing-controller.js",
+      "layer": "service",
+      "mvcRole": "controller",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-format-model"
+      ],
+      "actualImports": [],
+      "rawBytes": 20551,
+      "gzipBytes": 4106,
+      "sha256": "a7c66e8ba93ee0861e5d37eaf953b0dbed5c269d00853bbd3afc75e1d1a38210"
+    },
+    {
+      "id": "rmt-kernel-feature-adoption-registry-source",
+      "path": "xtendrmt/rmt-kernel-feature-adoption-registry.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 12597,
+      "gzipBytes": 2467,
+      "sha256": "4480b8ac58d149f671f10b0dc645ef0910b865fa6b30c73b386e4c3e9f4b4313"
+    },
+    {
+      "id": "rmt-kernel-orchestration-controller-source",
+      "path": "xtendrmt/rmt-kernel-orchestration-controller.js",
+      "layer": "compatibility",
+      "mvcRole": "composition",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-orchestration-controller",
+        "rmt-scheduler-compat",
+        "rmt-scheduler-host"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./rmt-orchestration-controller.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-orchestration-controller.js",
+          "moduleId": "rmt-orchestration-controller"
+        },
+        {
+          "specifier": "./rmt-scheduler-compat.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-scheduler-compat.js",
+          "moduleId": "rmt-scheduler-compat"
+        },
+        {
+          "specifier": "./rmt-scheduler-host.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-scheduler-host.js",
+          "moduleId": "rmt-scheduler-host"
+        }
+      ],
+      "rawBytes": 1609,
+      "gzipBytes": 577,
+      "sha256": "c8577f37156098a4e414d679d3511ba995e25a61a1b011c7c4083da58dbfb3e9"
+    },
+    {
+      "id": "rmt-kernel-policy-parity",
+      "path": "xtendrmt/runtime/modules/rmt-policy-parity.js",
+      "layer": "service",
+      "mvcRole": "shared",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 20562,
+      "gzipBytes": 4124,
+      "sha256": "46ccd1095d756938b523835c03f4c5623bddb13fdc06813d539db59a3d19a8b6"
+    },
+    {
+      "id": "rmt-maraca-view-projection-adapter-source",
+      "path": "xtendrmt/rmt-maraca-view-projection-adapter.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 20655,
+      "gzipBytes": 4829,
+      "sha256": "ee09855bee0e3973cfd8ec521c6b661256c3f1be7e4e8b6e782dd323ffb313be"
+    },
+    {
+      "id": "rmt-motion-policy-browser-adapter",
+      "path": "xtendrmt/rmt-motion-policy-browser-adapter.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 2055,
+      "gzipBytes": 878,
+      "sha256": "7b6251c144458fffcccc7c4b5d19ba45e340a7a7f28caffb30e342bede744b59"
+    },
+    {
+      "id": "rmt-motion-policy-controller",
+      "path": "xtendrmt/rmt-motion-policy-controller.js",
+      "layer": "service",
+      "mvcRole": "controller",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-motion-policy-model"
+      ],
+      "actualImports": [],
+      "rawBytes": 2285,
+      "gzipBytes": 835,
+      "sha256": "ae8b82b4ede563cb6fcb19d298164f52ef0ff2de9b7c77a1b820280b2de3b67f"
+    },
+    {
+      "id": "rmt-motion-policy-model",
+      "path": "xtendrmt/rmt-motion-policy-model.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 4048,
+      "gzipBytes": 1331,
+      "sha256": "c10dd5343f952307bd9c99cae2a88a88148a207b2c13127b3866f237755dc093"
+    },
+    {
+      "id": "rmt-motion-policy-runtime",
+      "path": "xtendrmt/rmt-motion-policy-runtime.js",
+      "layer": "service",
+      "mvcRole": "composition",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-motion-policy-browser-adapter",
+        "rmt-motion-policy-controller",
+        "rmt-motion-policy-model"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./rmt-motion-policy-browser-adapter.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-motion-policy-browser-adapter.js",
+          "moduleId": "rmt-motion-policy-browser-adapter"
+        },
+        {
+          "specifier": "./rmt-motion-policy-controller.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-motion-policy-controller.js",
+          "moduleId": "rmt-motion-policy-controller"
+        },
+        {
+          "specifier": "./rmt-motion-policy-model.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-motion-policy-model.js",
+          "moduleId": "rmt-motion-policy-model"
+        }
+      ],
+      "rawBytes": 607,
+      "gzipBytes": 268,
+      "sha256": "9edc544891689602946e9e2610d0edb870cdc10749cb48f6b665a4696a4dc589"
+    },
+    {
+      "id": "rmt-native-shell-runtime-source",
+      "path": "xtendrmt/rmt-native-shell-runtime.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 11893,
+      "gzipBytes": 2696,
+      "sha256": "f522437db32e20b3b26681e79cfa6d7018a3ab043f8cd81abf8e5e1c9bdb490c"
+    },
+    {
+      "id": "rmt-node-ssr-adapter-source",
+      "path": "xtendrmt/rmt-node-ssr-adapter.js",
+      "layer": "compatibility",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-component-capability-registry-source",
+        "rmt-dom-descriptor-renderer",
+        "rmt-ssr-stream-host"
+      ],
+      "actualImports": [
+        {
+          "specifier": "../tools/rmt-language/vnext-compiler.js",
+          "kind": "dynamic-import",
+          "resolvedPath": "tools/rmt-language/vnext-compiler.js",
+          "moduleId": null
+        },
+        {
+          "specifier": "../tools/rmt-language/vnext-streaming.js",
+          "kind": "dynamic-import",
+          "resolvedPath": "tools/rmt-language/vnext-streaming.js",
+          "moduleId": null
+        },
+        {
+          "specifier": "./html-sanitizer.mjs",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/html-sanitizer.mjs",
+          "moduleId": null
+        },
+        {
+          "specifier": "./rmt-component-capability-registry.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-component-capability-registry.js",
+          "moduleId": "rmt-component-capability-registry-source"
+        },
+        {
+          "specifier": "./rmt-dom-descriptor-renderer.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "moduleId": "rmt-dom-descriptor-renderer"
+        },
+        {
+          "specifier": "./rmt-ssr-stream-host.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-ssr-stream-host.js",
+          "moduleId": "rmt-ssr-stream-host"
+        },
+        {
+          "specifier": "jsdom",
+          "kind": "import",
+          "resolvedPath": null,
+          "moduleId": null
+        },
+        {
+          "specifier": "node:crypto",
+          "kind": "import",
+          "resolvedPath": null,
+          "moduleId": null
+        },
+        {
+          "specifier": "node:stream",
+          "kind": "import",
+          "resolvedPath": null,
+          "moduleId": null
+        }
+      ],
+      "rawBytes": 70917,
+      "gzipBytes": 15936,
+      "sha256": "0a40b931761390a330ea870af2e20b450f89f00a7cad51586545524e1ac84a20"
+    },
+    {
+      "id": "rmt-orchestration-controller",
+      "path": "xtendrmt/rmt-orchestration-controller.js",
+      "layer": "service",
+      "mvcRole": "controller",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [
+        {
+          "specifier": "@ccslabs/xtend-rmt-kernel",
+          "kind": "import",
+          "resolvedPath": "rmt-kernel/src/scheduler.js",
+          "moduleId": "@ccslabs/xtend-rmt-kernel"
+        }
+      ],
+      "rawBytes": 47847,
+      "gzipBytes": 9359,
+      "sha256": "8713c20bb7c77a9f992d96d570048217a7d095b10adfc9f71902b54a9fdfdf11"
+    },
+    {
+      "id": "rmt-performance-compatibility",
+      "path": "tools/performance-reporting/rmt-performance-compatibility.js",
+      "layer": "compatibility",
+      "mvcRole": "composition",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-performance-reporting",
+        "rmt-performance-runtime"
+      ],
+      "actualImports": [],
+      "rawBytes": 2054,
+      "gzipBytes": 736,
+      "sha256": "37f76205592ba228c906a4919217d32509923d5b7faa14443e432c08884f6233"
+    },
+    {
+      "id": "rmt-performance-reporting",
+      "path": "tools/performance-reporting/rmt-performance-reporting.js",
+      "layer": "tooling",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-performance-runtime"
+      ],
+      "actualImports": [],
+      "rawBytes": 115246,
+      "gzipBytes": 14585,
+      "sha256": "a65b11a282b6dd671bd09ba1e85fc74806184837ae9840d4a0b6acd0d1b294ef"
+    },
+    {
+      "id": "rmt-performance-runtime",
+      "path": "xtendrmt/runtime/modules/rmt-performance-runtime.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 109619,
+      "gzipBytes": 15445,
+      "sha256": "f17d3e4a161b9df1b42478dbbdd5bcb8168c669d8d2b70e337482b999b98d7f8"
+    },
+    {
+      "id": "rmt-performance-service-entry",
+      "path": "xtendrmt/rmt-performance-runtime.js",
+      "layer": "service",
+      "mvcRole": "composition",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-performance-runtime"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./runtime/modules/rmt-performance-runtime.js",
+          "kind": "reexport",
+          "resolvedPath": "xtendrmt/runtime/modules/rmt-performance-runtime.js",
+          "moduleId": "rmt-performance-runtime"
+        }
+      ],
+      "rawBytes": 319,
+      "gzipBytes": 172,
+      "sha256": "9bfdd50595f2d16b8fb6b24c5ee5e67fc761b4b62023944f55fd214000ae7208"
+    },
+    {
+      "id": "rmt-portable-render",
+      "path": "xtendrmt/rmt-portable-render.js",
+      "layer": "compatibility",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-dom-descriptor-renderer",
+        "rmt-state-selector-runtime-source"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./rmt-dom-descriptor-renderer.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "moduleId": "rmt-dom-descriptor-renderer"
+        },
+        {
+          "specifier": "./rmt-state-selector-runtime.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-state-selector-runtime.js",
+          "moduleId": "rmt-state-selector-runtime-source"
+        }
+      ],
+      "rawBytes": 14260,
+      "gzipBytes": 4087,
+      "sha256": "ebddbb95cff37ea8515f65fd3d3a6781d6d2df1132bd69dfe1b9625bc1c2d0a7"
+    },
+    {
+      "id": "rmt-presentation-effect-adapter-source",
+      "path": "xtendrmt/rmt-presentation-effect-adapter.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 26486,
+      "gzipBytes": 5605,
+      "sha256": "87c7d4a3e886bfd45d98b7b5dd385ce06a578dc408a3ceb0a6122f5010f9cd0f"
+    },
+    {
+      "id": "rmt-prewarm-worker-runtime",
+      "path": "xtendrmt/runtime/modules/rmt-prewarm-worker-runtime.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-prewarm-worker-source"
+      ],
+      "actualImports": [],
+      "rawBytes": 22679,
+      "gzipBytes": 4591,
+      "sha256": "e8c732d730f7226533f9e39c5f8677c70cf1bc8bd4a4a93cb6172645ad5d8e54"
+    },
+    {
+      "id": "rmt-prewarm-worker-source",
+      "path": "xtendrmt/runtime/modules/rmt-prewarm-worker-source.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 14487,
+      "gzipBytes": 2652,
+      "sha256": "3c82c481f606dd22aa6f74e6a320b67e9f8f86ff7cd1f2ab33879afca09bc9d3"
+    },
+    {
+      "id": "rmt-product-surface",
+      "path": "xtendrmt/runtime/modules/rmt-product-surface.js",
+      "layer": "compatibility",
+      "mvcRole": "composition",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-browser-host-adapter"
+      ],
+      "actualImports": [],
+      "rawBytes": 17625,
+      "gzipBytes": 2505,
+      "sha256": "552a53f9131b435573b1096d31184bc8a205d42cf5ce9bc2d2e2384ef0c2b0cc"
+    },
+    {
+      "id": "rmt-public-api",
+      "path": "xtendrmt/runtime/modules/rmt-public-api.js",
+      "layer": "compatibility",
+      "mvcRole": "composition",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-browser-host-adapter",
+        "rmt-command-bus",
+        "rmt-diagnostics",
+        "rmt-diagnostics-hub",
+        "rmt-dom-compat-view-adapter",
+        "rmt-engine",
+        "rmt-format-model",
+        "rmt-generic-host-adapter",
+        "rmt-public-island-controller",
+        "rmt-reactivity",
+        "rmt-template-artifacts",
+        "rmt-template-binding-model",
+        "rmt-template-compiler",
+        "rmt-template-execution-path",
+        "rmt-template-loader",
+        "rmt-template-registry",
+        "rmt-template-runtime-renderer",
+        "rmt-template-transport-adapters"
+      ],
+      "actualImports": [],
+      "rawBytes": 50943,
+      "gzipBytes": 7166,
+      "sha256": "0290ce9a8e99aef92eff7b09d907db470368cd21008106df726268e6099df1a3"
+    },
+    {
+      "id": "rmt-public-island-controller",
+      "path": "xtendrmt/runtime/modules/rmt-public-island-controller.js",
+      "layer": "service",
+      "mvcRole": "controller",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 10449,
+      "gzipBytes": 2275,
+      "sha256": "df55f4ef442b141fb1b4cd2f19c073eb7aefcbc6682b20ac299f2c4d74e72101"
+    },
+    {
+      "id": "rmt-reactivity",
+      "path": "xtendrmt/runtime/modules/rmt-reactivity.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 14792,
+      "gzipBytes": 2818,
+      "sha256": "845548a9d8b33eea107872fe0ac00ed5c364bc00283098a0c0c479d4847f3935"
+    },
+    {
+      "id": "rmt-resume-capture-adapter-source",
+      "path": "xtendrmt/rmt-resume-capture-adapter.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-resume-protocol-source"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./rmt-resume-protocol.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-resume-protocol.js",
+          "moduleId": "rmt-resume-protocol-source"
+        }
+      ],
+      "rawBytes": 4815,
+      "gzipBytes": 1513,
+      "sha256": "8536cb95233a4823c9a649aba6eb60ef5029ab24386216c96f21258cd66a8b3f"
+    },
+    {
+      "id": "rmt-resume-command-adapter-source",
+      "path": "xtendrmt/rmt-resume-command-adapter.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-resume-protocol-source"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./rmt-resume-protocol.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-resume-protocol.js",
+          "moduleId": "rmt-resume-protocol-source"
+        }
+      ],
+      "rawBytes": 4440,
+      "gzipBytes": 1382,
+      "sha256": "188c073aa37ef260f37682e65cf29651e3f6b4a37b6737da7a28a64007f3c896"
+    },
+    {
+      "id": "rmt-resume-command-controller-source",
+      "path": "xtendrmt/rmt-resume-command-controller.js",
+      "layer": "service",
+      "mvcRole": "controller",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-resume-protocol-source"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./rmt-resume-protocol.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-resume-protocol.js",
+          "moduleId": "rmt-resume-protocol-source"
+        }
+      ],
+      "rawBytes": 16100,
+      "gzipBytes": 3461,
+      "sha256": "c12f618a4dd04090499ded4f27b5825d7da136775639be86016ab2e1846b2f3d"
+    },
+    {
+      "id": "rmt-resume-host-adapter-source",
+      "path": "xtendrmt/rmt-resume-host-adapter.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-resume-protocol-source"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./rmt-resume-protocol.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-resume-protocol.js",
+          "moduleId": "rmt-resume-protocol-source"
+        }
+      ],
+      "rawBytes": 3570,
+      "gzipBytes": 1219,
+      "sha256": "33d981e5028a48feaeec60c98dba59555375561f123d6721d9b4dec60701ef5f"
+    },
+    {
+      "id": "rmt-resume-protocol-source",
+      "path": "xtendrmt/rmt-resume-protocol.js",
+      "layer": "service",
+      "mvcRole": "shared",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 3011,
+      "gzipBytes": 962,
+      "sha256": "efc18ddc7e240c5640fbc9153ce83f95c35844d24282b23d8b8897d2eb618477"
+    },
+    {
+      "id": "rmt-resume-runtime-source",
+      "path": "xtendrmt/rmt-resume-runtime.js",
+      "layer": "service",
+      "mvcRole": "composition",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-resume-capture-adapter-source",
+        "rmt-resume-command-adapter-source",
+        "rmt-resume-command-controller-source",
+        "rmt-resume-host-adapter-source",
+        "rmt-resume-protocol-source"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./rmt-resume-capture-adapter.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-resume-capture-adapter.js",
+          "moduleId": "rmt-resume-capture-adapter-source"
+        },
+        {
+          "specifier": "./rmt-resume-command-adapter.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-resume-command-adapter.js",
+          "moduleId": "rmt-resume-command-adapter-source"
+        },
+        {
+          "specifier": "./rmt-resume-command-controller.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-resume-command-controller.js",
+          "moduleId": "rmt-resume-command-controller-source"
+        },
+        {
+          "specifier": "./rmt-resume-host-adapter.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-resume-host-adapter.js",
+          "moduleId": "rmt-resume-host-adapter-source"
+        },
+        {
+          "specifier": "./rmt-resume-protocol.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-resume-protocol.js",
+          "moduleId": "rmt-resume-protocol-source"
+        }
+      ],
+      "rawBytes": 2091,
+      "gzipBytes": 529,
+      "sha256": "34fa4effde845c60a49f859d3728e1f83c3ec56555b9e8939cbad1e4e1098a57"
+    },
+    {
+      "id": "rmt-rich-text-adapter",
+      "path": "xtendrmt/rmt-rich-text-adapter.js",
+      "layer": "service",
+      "mvcRole": "view",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 9418,
+      "gzipBytes": 1988,
+      "sha256": "346a3b13f85e9c3e5ee9b7a6b58ce0755e246f5f3090fb1aa9404a4d5a1ce8f7"
+    },
+    {
+      "id": "rmt-safe-preview",
+      "path": "xtendrmt/rmt-safe-preview.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 10643,
+      "gzipBytes": 3289,
+      "sha256": "03c5e6d416462526ea572a7a8d473b9975baa46e5ecb8e814ea1240c0b0a7b6b"
+    },
+    {
+      "id": "rmt-scheduler-compat",
+      "path": "xtendrmt/rmt-scheduler-compat.js",
+      "layer": "compatibility",
+      "mvcRole": "model",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm",
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 3378,
+      "gzipBytes": 1150,
+      "sha256": "df25d2f15185580cb6e2834a7c73dc41b7a3ec9cace6930e31e7b9ecab5dc5bb"
+    },
+    {
+      "id": "rmt-scheduler-compatibility-entry",
+      "path": "xtendrmt/rmt-kernel-scheduler.js",
+      "layer": "compatibility",
+      "mvcRole": "composition",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [
+        "rmt-scheduler-compat",
+        "rmt-scheduler-host"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./rmt-scheduler-compat.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-scheduler-compat.js",
+          "moduleId": "rmt-scheduler-compat"
+        },
+        {
+          "specifier": "./rmt-scheduler-host.js",
+          "kind": "import",
+          "resolvedPath": "xtendrmt/rmt-scheduler-host.js",
+          "moduleId": "rmt-scheduler-host"
+        },
+        {
+          "specifier": "@ccslabs/xtend-rmt-kernel",
+          "kind": "import",
+          "resolvedPath": "rmt-kernel/src/scheduler.js",
+          "moduleId": "@ccslabs/xtend-rmt-kernel"
+        }
+      ],
+      "rawBytes": 2669,
+      "gzipBytes": 869,
+      "sha256": "68d471e3b4ad75c871ca5bba8e79aafe256fd59d0f0a7f18ec001a82f0e479d0"
+    },
+    {
+      "id": "rmt-scheduler-host",
+      "path": "xtendrmt/rmt-scheduler-host.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 2255,
+      "gzipBytes": 805,
+      "sha256": "fdb75159dcfa7f9ab48e7f92d915c24d424089c18c9ca4743ccdbd885a1e3c71"
+    },
+    {
+      "id": "rmt-server-prerender-runtime",
+      "path": "xtendrmt/runtime/modules/rmt-server-prerender-runtime.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 11531,
+      "gzipBytes": 2101,
+      "sha256": "44d490002ed6c38d43d7b31d4e5f8498e1b07aed836241121edda53a38b8351f"
+    },
+    {
+      "id": "rmt-ssr-stream-host",
+      "path": "xtendrmt/rmt-ssr-stream-host.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 1692,
+      "gzipBytes": 654,
+      "sha256": "d2fadb9ea55eaa0ed8b1a6c21732f431fbae440398e6994b41313cb794753f8f"
+    },
+    {
+      "id": "rmt-state-binding-view-projector-source",
+      "path": "xtendrmt/rmt-state-binding-view-projector.js",
+      "layer": "service",
+      "mvcRole": "view",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 25521,
+      "gzipBytes": 5877,
+      "sha256": "ae1bb4ecfe246701f55b026f4f6a6fb4160c81bf0db21a6b0ce4fc404eb25589"
+    },
+    {
+      "id": "rmt-state-host-adapter-source",
+      "path": "xtendrmt/rmt-state-host-adapter.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 6323,
+      "gzipBytes": 1661,
+      "sha256": "1c3b0ce150cee986ecdda1d0a9c92e7f323ee31cbb920c5072aa2772cd078de6"
+    },
+    {
+      "id": "rmt-state-selector-runtime-source",
+      "path": "xtendrmt/rmt-state-selector-runtime.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 48591,
+      "gzipBytes": 9888,
+      "sha256": "150f5ae1a279cf7457be54fc7a466afeb1a2a026a911ab1cb1d16ae5da2a669d"
+    },
+    {
+      "id": "rmt-state-telemetry-adapter",
+      "path": "xtendrmt/runtime/modules/rmt-state-telemetry-adapter.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 42671,
+      "gzipBytes": 7166,
+      "sha256": "28764f195a0008514db1845088b3f11979c64b97c6e8295cf616b8bcf4b6593d"
+    },
+    {
+      "id": "rmt-surface-adapter",
+      "path": "xtendrmt/runtime/modules/rmt-surface-adapter.js",
+      "layer": "compatibility",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-dom-descriptor-renderer",
+        "rmt-format-model"
+      ],
+      "actualImports": [],
+      "rawBytes": 81549,
+      "gzipBytes": 13423,
+      "sha256": "3959ccc5aaf8f139e0b35d04b21dae0ef586c8ea3eedec8458a6c9b1633c19cf"
+    },
+    {
+      "id": "rmt-surface-resource-graph-runtime-source",
+      "path": "xtendrmt/rmt-surface-resource-graph-runtime.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 81545,
+      "gzipBytes": 15596,
+      "sha256": "9344b64339e1e08d4bd64933fabe5c14a12fadd24cd546b787cf727de469f446"
+    },
+    {
+      "id": "rmt-surface-transition-runtime-source",
+      "path": "xtendrmt/rmt-surface-transition-runtime.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 32691,
+      "gzipBytes": 6775,
+      "sha256": "02f54b2f8d83a4c1b2c24b13a5cf690e4d95bfbab0057375b552bd4694e208ae"
+    },
+    {
+      "id": "rmt-template-artifacts",
+      "path": "xtendrmt/runtime/modules/rmt-template-artifacts.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-format-model",
+        "rmt-template-compiler",
+        "rmt-template-registry"
+      ],
+      "actualImports": [],
+      "rawBytes": 12719,
+      "gzipBytes": 2605,
+      "sha256": "c72667b5f4a077000a2b52c0122ceaba28c753765fb1d3b37eff325ad3072cde"
+    },
+    {
+      "id": "rmt-template-binding-model",
+      "path": "xtendrmt/runtime/modules/rmt-template-binding-model.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 14156,
+      "gzipBytes": 2620,
+      "sha256": "81c5dfbdddaa4aa1652a25cb0982ace57debcb83487dd11c1712527d4e3439af"
+    },
+    {
+      "id": "rmt-template-compiler",
+      "path": "xtendrmt/runtime/modules/rmt-template-compiler.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-format-model",
+        "rmt-template-binding-model",
+        "rmt-template-registry"
+      ],
+      "actualImports": [],
+      "rawBytes": 20832,
+      "gzipBytes": 3604,
+      "sha256": "9c70f2a46e990cb9bb65b244d8656fdd1bc8ed7dccb801ad1e135deb9d7c38d1"
+    },
+    {
+      "id": "rmt-template-execution-controller",
+      "path": "xtendrmt/runtime/modules/rmt-template-execution-controller.js",
+      "layer": "service",
+      "mvcRole": "controller",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 7970,
+      "gzipBytes": 1525,
+      "sha256": "3262b1887f46c97e4bd7a696c8c92f265a27235e78608991e2d91e0570328397"
+    },
+    {
+      "id": "rmt-template-execution-model",
+      "path": "xtendrmt/runtime/modules/rmt-template-execution-model.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 16890,
+      "gzipBytes": 3258,
+      "sha256": "5b6caf3618b181c38d8c8552e3695c6045f99e7a59367eec5591a3c77939b7f9"
+    },
+    {
+      "id": "rmt-template-execution-path",
+      "path": "xtendrmt/runtime/modules/rmt-template-execution-path.js",
+      "layer": "service",
+      "mvcRole": "composition",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-html-sanitizer",
+        "rmt-template-execution-controller",
+        "rmt-template-execution-model",
+        "rmt-template-interaction-adapter",
+        "rmt-template-recovery-model",
+        "rmt-template-runtime-renderer",
+        "rmt-template-trust-model"
+      ],
+      "actualImports": [],
+      "rawBytes": 4284,
+      "gzipBytes": 942,
+      "sha256": "bf047375da110089edfcb6f78fe28d7bc6fffbba84dba37625a1f31b3ec8c700"
+    },
+    {
+      "id": "rmt-template-interaction-adapter",
+      "path": "xtendrmt/runtime/modules/rmt-template-interaction-adapter.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 29846,
+      "gzipBytes": 5464,
+      "sha256": "c1518ee332ea90af585a3082c096142e8f9ee1b2e7423ad18085ef19e292ee70"
+    },
+    {
+      "id": "rmt-template-loader",
+      "path": "xtendrmt/runtime/modules/rmt-template-loader.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 5597,
+      "gzipBytes": 1189,
+      "sha256": "a1b8cb29ff8dda6495537c663f8039b804a80713ba6f5f3721875770ffe7806c"
+    },
+    {
+      "id": "rmt-template-recovery-model",
+      "path": "xtendrmt/runtime/modules/rmt-template-recovery-model.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 4569,
+      "gzipBytes": 1199,
+      "sha256": "3819ed9aabecf8bd29107d257d4a3e90d8b3eceb351539f12d317256d4f1aa76"
+    },
+    {
+      "id": "rmt-template-registry",
+      "path": "xtendrmt/runtime/modules/rmt-template-registry.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 11445,
+      "gzipBytes": 2083,
+      "sha256": "c08e197ab92c0b2ef763074ccf1fd79740ca3d4b69694757cda3a86bf157731e"
+    },
+    {
+      "id": "rmt-template-runtime-renderer",
+      "path": "xtendrmt/runtime/modules/rmt-template-runtime-renderer.js",
+      "layer": "service",
+      "mvcRole": "view",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 187074,
+      "gzipBytes": 25611,
+      "sha256": "d24766b173fb0ecb5a783cff8096c0210482d49318d6d75ae369e4490b8ce25a"
+    },
+    {
+      "id": "rmt-template-transport-adapters",
+      "path": "xtendrmt/runtime/modules/rmt-template-transport-adapters.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-template-execution-path"
+      ],
+      "actualImports": [],
+      "rawBytes": 33511,
+      "gzipBytes": 4844,
+      "sha256": "680638f6541a25289811901136b469d9b03214fc6dd56565b56b01927773c393"
+    },
+    {
+      "id": "rmt-template-trust-model",
+      "path": "xtendrmt/runtime/modules/rmt-template-trust-model.js",
+      "layer": "service",
+      "mvcRole": "model",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 2865,
+      "gzipBytes": 971,
+      "sha256": "bf5383e65071a92774ad04c2a706395fbd26b5854961be2d79e776273a21199d"
+    },
+    {
+      "id": "rmt-worker-prerender-runtime",
+      "path": "xtendrmt/runtime/modules/rmt-worker-prerender-runtime.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 12262,
+      "gzipBytes": 2203,
+      "sha256": "fa9ff5b79427a014a2e8627a7087fe636cc069eebe231ca04cf6bb819a55057d"
+    },
+    {
+      "id": "rmt-xtend-component-adapter",
+      "path": "xtendrmt/runtime/modules/rmt-xtend-component-adapter.js",
+      "layer": "compatibility",
+      "mvcRole": "adapter",
+      "targets": [
+        "browser",
+        "core-esm",
+        "runtime-esm"
+      ],
+      "declaredDeps": [
+        "rmt-dom-descriptor-renderer",
+        "rmt-format-model"
+      ],
+      "actualImports": [],
+      "rawBytes": 63204,
+      "gzipBytes": 10465,
+      "sha256": "454792209fcadafd721b14727f94621c548fdaeba4f48b2b80f8c426df01306c"
+    },
+    {
+      "id": "xtend-maraca-browser-composition-runtime",
+      "path": "xtend-maraca/browser-composition-runtime.mjs",
+      "layer": "service",
+      "mvcRole": "composition",
+      "targets": [
+        "maraca"
+      ],
+      "declaredDeps": [
+        "xtend-maraca-browser-host-adapter",
+        "xtend-maraca-plan-runtime"
+      ],
+      "actualImports": [
+        {
+          "specifier": "./browser-host-adapter.mjs",
+          "kind": "import",
+          "resolvedPath": "xtend-maraca/browser-host-adapter.mjs",
+          "moduleId": "xtend-maraca-browser-host-adapter"
+        },
+        {
+          "specifier": "./fastpass.mjs",
+          "kind": "import",
+          "resolvedPath": "xtend-maraca/fastpass.mjs",
+          "moduleId": null
+        }
+      ],
+      "rawBytes": 51955,
+      "gzipBytes": 11440,
+      "sha256": "ba77037d2808286704e7630ccb846560c2efe9fecf385ddb02202bd0dd3cb86f"
+    },
+    {
+      "id": "xtend-maraca-browser-host-adapter",
+      "path": "xtend-maraca/browser-host-adapter.mjs",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "maraca"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 32650,
+      "gzipBytes": 8161,
+      "sha256": "8b41c3f0d86a6b820c925df95d113be622d101dc4d143a7602bfc83cb65bca07"
+    },
+    {
+      "id": "xtend-maraca-native-platform-host",
+      "path": "xtend-maraca/native-platform-host.mjs",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "maraca"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 16310,
+      "gzipBytes": 4907,
+      "sha256": "e1223d2f6a828019c256b1e557b0a9737895ab796e227eee79c06efb07adad7d"
+    },
+    {
+      "id": "xtend-maraca-plan-runtime",
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "layer": "service",
+      "mvcRole": "controller",
+      "targets": [
+        "maraca"
+      ],
+      "declaredDeps": [],
+      "actualImports": [
+        {
+          "specifier": "./abort-boundary.mjs",
+          "kind": "import",
+          "resolvedPath": "xtend-maraca/abort-boundary.mjs",
+          "moduleId": null
+        },
+        {
+          "specifier": "./abort-boundary.mjs",
+          "kind": "reexport",
+          "resolvedPath": "xtend-maraca/abort-boundary.mjs",
+          "moduleId": null
+        },
+        {
+          "specifier": "./fastpass.mjs",
+          "kind": "import",
+          "resolvedPath": "xtend-maraca/fastpass.mjs",
+          "moduleId": null
+        },
+        {
+          "specifier": "./native-owned-io-runtime.mjs",
+          "kind": "import",
+          "resolvedPath": "xtend-maraca/native-owned-io-runtime.mjs",
+          "moduleId": null
+        }
+      ],
+      "rawBytes": 218648,
+      "gzipBytes": 45694,
+      "sha256": "01901af95f96f3a2cf729f98a9a4a0f7845ccf92a7f2d2d132f4b4e33ddd434d"
+    },
+    {
+      "id": "xtend-surface-controller-source",
+      "path": "components/xsurfacemanager-controller.js",
+      "layer": "service",
+      "mvcRole": "controller",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [
+        {
+          "specifier": "./surface-bounds-limits.js",
+          "kind": "import",
+          "resolvedPath": "components/surface-bounds-limits.js",
+          "moduleId": null
+        }
+      ],
+      "rawBytes": 46997,
+      "gzipBytes": 9249,
+      "sha256": "57efe37c95b28e9b7db0ffe0e597410f7650c3dfdf34479c8de3614bbf66a094"
+    },
+    {
+      "id": "xtend-surface-host-clock-adapter-source",
+      "path": "components/xsurfacemanager-host-clock-adapter.js",
+      "layer": "host",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 501,
+      "gzipBytes": 324,
+      "sha256": "368e26bf5042866f31ee567b67ee5f98dbc3eedf08121741265c1981f6768962"
+    },
+    {
+      "id": "xtend-surface-state-projection-adapter-source",
+      "path": "components/xsurfacemanager-state-projection-adapter.js",
+      "layer": "service",
+      "mvcRole": "adapter",
+      "targets": [
+        "standalone"
+      ],
+      "declaredDeps": [],
+      "actualImports": [],
+      "rawBytes": 1425,
+      "gzipBytes": 596,
+      "sha256": "534b1f65e66984f40759865aca8cddbff8e403d9ca752d241a26ba0b076b058e"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "components/surface-bounds-limits.js",
+      "sha256": "b4245e2755a276e9bfd18b90527ebcffd801209726817b3c543419fb4bc9733d"
+    },
+    {
+      "path": "components/xsurfacemanager-controller.js",
+      "sha256": "57efe37c95b28e9b7db0ffe0e597410f7650c3dfdf34479c8de3614bbf66a094"
+    },
+    {
+      "path": "components/xsurfacemanager-host-clock-adapter.js",
+      "sha256": "368e26bf5042866f31ee567b67ee5f98dbc3eedf08121741265c1981f6768962"
+    },
+    {
+      "path": "components/xsurfacemanager-state-projection-adapter.js",
+      "sha256": "534b1f65e66984f40759865aca8cddbff8e403d9ca752d241a26ba0b076b058e"
+    },
+    {
+      "path": "rmt-kernel/package.json",
+      "sha256": "b7a22d3249fe34bae897733848416a9067f7ae172d60b901ad27a3f2984b3f67"
+    },
+    {
+      "path": "rmt-kernel/src/scheduler.d.ts",
+      "sha256": "88885d6ab3c54b4195253d89dbf33b40e5e0d4ef6356efd628228da2ea12463a"
+    },
+    {
+      "path": "rmt-kernel/src/scheduler.js",
+      "sha256": "c9f0bac491e277eab0d93007d7d70f68d5058488d7b66ec72df6ead3518add6b"
+    },
+    {
+      "path": "tools/performance-reporting/rmt-performance-compatibility.js",
+      "sha256": "37f76205592ba228c906a4919217d32509923d5b7faa14443e432c08884f6233"
+    },
+    {
+      "path": "tools/performance-reporting/rmt-performance-reporting.js",
+      "sha256": "a65b11a282b6dd671bd09ba1e85fc74806184837ae9840d4a0b6acd0d1b294ef"
+    },
+    {
+      "path": "tools/rmt-language/vnext-compiler.js",
+      "sha256": "ebf054eb7abaf839be7a609cce2e4c570e30a64effe69c1a96c98e96f8dc2071"
+    },
+    {
+      "path": "tools/rmt-language/vnext-streaming.js",
+      "sha256": "e8a5bfb65f985edf221b6aff61313f7a4ed223ef0156eb981bdc8f2c6b3a2265"
+    },
+    {
+      "path": "xtend-maraca/abort-boundary.mjs",
+      "sha256": "bbedb71080e7e1aff6787171773ef457810f7396bdc3f96b63ceac50d7a86ae7"
+    },
+    {
+      "path": "xtend-maraca/browser-composition-runtime.mjs",
+      "sha256": "ba77037d2808286704e7630ccb846560c2efe9fecf385ddb02202bd0dd3cb86f"
+    },
+    {
+      "path": "xtend-maraca/browser-host-adapter.mjs",
+      "sha256": "8b41c3f0d86a6b820c925df95d113be622d101dc4d143a7602bfc83cb65bca07"
+    },
+    {
+      "path": "xtend-maraca/fastpass.mjs",
+      "sha256": "e641e82b8671f0c4057a7c4de300ccded5eb955009576121ab1c3ddccca3a6ad"
+    },
+    {
+      "path": "xtend-maraca/native-owned-io-runtime.mjs",
+      "sha256": "1312e60951b4c939ce1cc67bfd3b134c6274bdc57935ca85461722a14212b49c"
+    },
+    {
+      "path": "xtend-maraca/native-platform-host.mjs",
+      "sha256": "e1223d2f6a828019c256b1e557b0a9737895ab796e227eee79c06efb07adad7d"
+    },
+    {
+      "path": "xtend-maraca/plan-runtime.mjs",
+      "sha256": "01901af95f96f3a2cf729f98a9a4a0f7845ccf92a7f2d2d132f4b4e33ddd434d"
+    },
+    {
+      "path": "xtendrmt/html-sanitizer.mjs",
+      "sha256": "e079963d83be55ab9cab0e5b4ee882a6a1dab378a8ed7ab12c6ec7a95eb34dab"
+    },
+    {
+      "path": "xtendrmt/kernel/rmt-kernel-sources.json",
+      "sha256": "af0a4773ff38f94f58cdc9e9bc4d27f6f09aad38e4da266bb1b28cedc6060490"
+    },
+    {
+      "path": "xtendrmt/package.json",
+      "sha256": "1ada9c10a6c8b4a8c3c85601ae4466b9da9863b8f4b740d4145ca4956aed8481"
+    },
+    {
+      "path": "xtendrmt/rmt-action-effect-runtime.js",
+      "sha256": "455995d274cf2d12e92be4d1567b154769fc5369b4fb3f7b7886075b2839a4d9"
+    },
+    {
+      "path": "xtendrmt/rmt-animation-engine-runtime.js",
+      "sha256": "53dcfc56eb434bb38a4fd8088452598edd62326ca4e95d94b680045142dca417"
+    },
+    {
+      "path": "xtendrmt/rmt-app-host-adapter.js",
+      "sha256": "3ecd0c1b660dfa96de8a36de7605b17e89b1470a7c052df4b69da78538d486da"
+    },
+    {
+      "path": "xtendrmt/rmt-app-runtime.js",
+      "sha256": "3d20461b92e62ac73af1317e855bd2426337f3886f51c91d23297f92c90fdceb"
+    },
+    {
+      "path": "xtendrmt/rmt-app-view-projector.js",
+      "sha256": "b7e38a3dbda64a39ead08ed7cd24a3dde761ed4c9e2f010635e10e0bf849d5c4"
+    },
+    {
+      "path": "xtendrmt/rmt-browser-scheduler.js",
+      "sha256": "94d39edf0774f3ca7ecc6cebae17a8d0c1147276210d071398ece297526ed2c5"
+    },
+    {
+      "path": "xtendrmt/rmt-component-capability-registry.js",
+      "sha256": "8cafb4a7aa91ce63e395eaed43cf71ae28e8621052a5f64cc795b4c924de040f"
+    },
+    {
+      "path": "xtendrmt/rmt-dom-descriptor-renderer.d.ts",
+      "sha256": "4a50a20f4d810c4cbc4f53d04173ebba69d07202d370e289b6f3b8c734c7ac26"
+    },
+    {
+      "path": "xtendrmt/rmt-dom-descriptor-renderer.js",
+      "sha256": "1a8c7428683d096b46054f89049ea3552fd40ef780279db37a5098eea055f97b"
+    },
+    {
+      "path": "xtendrmt/rmt-dom-renderer.d.ts",
+      "sha256": "d36d5fe4ed40aa541f33df407cf0d7d92424314db04c3dc05fac9d78803e2872"
+    },
+    {
+      "path": "xtendrmt/rmt-dom-renderer.js",
+      "sha256": "f89f32f7b4fe2c63de59a0485b5f14dc9c58a3b5d212bd2c971cefd6b8f941f6"
+    },
+    {
+      "path": "xtendrmt/rmt-event-routing-runtime.js",
+      "sha256": "0e629eeee2ab8e5b5bdecaea5ccfb2ded0201d7756dd189cdd7c628d1bbd6f66"
+    },
+    {
+      "path": "xtendrmt/rmt-form-validation-evaluator.js",
+      "sha256": "e7af3af5c7e3a3e8c8ae2d9170411f43a5ceac9b5e56cd3156e08be2591cbcc8"
+    },
+    {
+      "path": "xtendrmt/rmt-form-validation-model-command-adapter.js",
+      "sha256": "0cb436c24421d5338cd6db42960c6a2339a60ea601581ad0358a4c4fa24c2fa9"
+    },
+    {
+      "path": "xtendrmt/rmt-form-validation-runtime.js",
+      "sha256": "0d9dcf864b5e66c0e3871f8b653c38d4d70c210be017d9b41ae0db7775417f70"
+    },
+    {
+      "path": "xtendrmt/rmt-form-validation-view-projector.js",
+      "sha256": "3f3f59dd368df398702b30d745ff394fa398f4c8c55eec9d236414270de56efa"
+    },
+    {
+      "path": "xtendrmt/rmt-kernel-feature-adoption-registry.js",
+      "sha256": "4480b8ac58d149f671f10b0dc645ef0910b865fa6b30c73b386e4c3e9f4b4313"
+    },
+    {
+      "path": "xtendrmt/rmt-kernel-orchestration-controller.js",
+      "sha256": "c8577f37156098a4e414d679d3511ba995e25a61a1b011c7c4083da58dbfb3e9"
+    },
+    {
+      "path": "xtendrmt/rmt-kernel-scheduler.d.ts",
+      "sha256": "ebcadd7483443e1982ab70d97c89923b7c048841507a65c41835fe63adabc63e"
+    },
+    {
+      "path": "xtendrmt/rmt-kernel-scheduler.js",
+      "sha256": "68d471e3b4ad75c871ca5bba8e79aafe256fd59d0f0a7f18ec001a82f0e479d0"
+    },
+    {
+      "path": "xtendrmt/rmt-maraca-view-projection-adapter.js",
+      "sha256": "ee09855bee0e3973cfd8ec521c6b661256c3f1be7e4e8b6e782dd323ffb313be"
+    },
+    {
+      "path": "xtendrmt/rmt-motion-policy-browser-adapter.js",
+      "sha256": "7b6251c144458fffcccc7c4b5d19ba45e340a7a7f28caffb30e342bede744b59"
+    },
+    {
+      "path": "xtendrmt/rmt-motion-policy-controller.js",
+      "sha256": "ae8b82b4ede563cb6fcb19d298164f52ef0ff2de9b7c77a1b820280b2de3b67f"
+    },
+    {
+      "path": "xtendrmt/rmt-motion-policy-model.js",
+      "sha256": "c10dd5343f952307bd9c99cae2a88a88148a207b2c13127b3866f237755dc093"
+    },
+    {
+      "path": "xtendrmt/rmt-motion-policy-runtime.js",
+      "sha256": "9edc544891689602946e9e2610d0edb870cdc10749cb48f6b665a4696a4dc589"
+    },
+    {
+      "path": "xtendrmt/rmt-native-shell-runtime.js",
+      "sha256": "f522437db32e20b3b26681e79cfa6d7018a3ab043f8cd81abf8e5e1c9bdb490c"
+    },
+    {
+      "path": "xtendrmt/rmt-node-ssr-adapter.js",
+      "sha256": "0a40b931761390a330ea870af2e20b450f89f00a7cad51586545524e1ac84a20"
+    },
+    {
+      "path": "xtendrmt/rmt-orchestration-controller.js",
+      "sha256": "8713c20bb7c77a9f992d96d570048217a7d095b10adfc9f71902b54a9fdfdf11"
+    },
+    {
+      "path": "xtendrmt/rmt-performance-runtime.d.ts",
+      "sha256": "a0d6808ebad3d391d2abb2dddf82d51b0590e787ff8053e865f0fbd08c951263"
+    },
+    {
+      "path": "xtendrmt/rmt-performance-runtime.js",
+      "sha256": "9bfdd50595f2d16b8fb6b24c5ee5e67fc761b4b62023944f55fd214000ae7208"
+    },
+    {
+      "path": "xtendrmt/rmt-portable-render.js",
+      "sha256": "ebddbb95cff37ea8515f65fd3d3a6781d6d2df1132bd69dfe1b9625bc1c2d0a7"
+    },
+    {
+      "path": "xtendrmt/rmt-presentation-effect-adapter.js",
+      "sha256": "87c7d4a3e886bfd45d98b7b5dd385ce06a578dc408a3ceb0a6122f5010f9cd0f"
+    },
+    {
+      "path": "xtendrmt/rmt-resume-capture-adapter.js",
+      "sha256": "8536cb95233a4823c9a649aba6eb60ef5029ab24386216c96f21258cd66a8b3f"
+    },
+    {
+      "path": "xtendrmt/rmt-resume-command-adapter.js",
+      "sha256": "188c073aa37ef260f37682e65cf29651e3f6b4a37b6737da7a28a64007f3c896"
+    },
+    {
+      "path": "xtendrmt/rmt-resume-command-controller.js",
+      "sha256": "c12f618a4dd04090499ded4f27b5825d7da136775639be86016ab2e1846b2f3d"
+    },
+    {
+      "path": "xtendrmt/rmt-resume-host-adapter.js",
+      "sha256": "33d981e5028a48feaeec60c98dba59555375561f123d6721d9b4dec60701ef5f"
+    },
+    {
+      "path": "xtendrmt/rmt-resume-protocol.js",
+      "sha256": "efc18ddc7e240c5640fbc9153ce83f95c35844d24282b23d8b8897d2eb618477"
+    },
+    {
+      "path": "xtendrmt/rmt-resume-runtime.js",
+      "sha256": "34fa4effde845c60a49f859d3728e1f83c3ec56555b9e8939cbad1e4e1098a57"
+    },
+    {
+      "path": "xtendrmt/rmt-rich-text-adapter.d.ts",
+      "sha256": "a9f2a4eef3c476e0acdb089fb46bdadf70e14976876f635d880276a5c4e0a5d0"
+    },
+    {
+      "path": "xtendrmt/rmt-rich-text-adapter.js",
+      "sha256": "346a3b13f85e9c3e5ee9b7a6b58ce0755e246f5f3090fb1aa9404a4d5a1ce8f7"
+    },
+    {
+      "path": "xtendrmt/rmt-safe-preview.js",
+      "sha256": "03c5e6d416462526ea572a7a8d473b9975baa46e5ecb8e814ea1240c0b0a7b6b"
+    },
+    {
+      "path": "xtendrmt/rmt-scheduler-compat.d.ts",
+      "sha256": "ce1e19089b2f0114d6dab4eb7f672cd9e950aaa24a0d112a466c25cfcc60007c"
+    },
+    {
+      "path": "xtendrmt/rmt-scheduler-compat.js",
+      "sha256": "df25d2f15185580cb6e2834a7c73dc41b7a3ec9cace6930e31e7b9ecab5dc5bb"
+    },
+    {
+      "path": "xtendrmt/rmt-scheduler-host.d.ts",
+      "sha256": "35802c8463846256dfe802381f9940e9def169f4da5f761562eb4a3df4f8ce5e"
+    },
+    {
+      "path": "xtendrmt/rmt-scheduler-host.js",
+      "sha256": "fdb75159dcfa7f9ab48e7f92d915c24d424089c18c9ca4743ccdbd885a1e3c71"
+    },
+    {
+      "path": "xtendrmt/rmt-ssr-stream-host.js",
+      "sha256": "d2fadb9ea55eaa0ed8b1a6c21732f431fbae440398e6994b41313cb794753f8f"
+    },
+    {
+      "path": "xtendrmt/rmt-state-binding-view-projector.js",
+      "sha256": "ae1bb4ecfe246701f55b026f4f6a6fb4160c81bf0db21a6b0ce4fc404eb25589"
+    },
+    {
+      "path": "xtendrmt/rmt-state-host-adapter.js",
+      "sha256": "1c3b0ce150cee986ecdda1d0a9c92e7f323ee31cbb920c5072aa2772cd078de6"
+    },
+    {
+      "path": "xtendrmt/rmt-state-selector-runtime.js",
+      "sha256": "150f5ae1a279cf7457be54fc7a466afeb1a2a026a911ab1cb1d16ae5da2a669d"
+    },
+    {
+      "path": "xtendrmt/rmt-surface-resource-graph-runtime.js",
+      "sha256": "9344b64339e1e08d4bd64933fabe5c14a12fadd24cd546b787cf727de469f446"
+    },
+    {
+      "path": "xtendrmt/rmt-surface-transition-runtime.js",
+      "sha256": "02f54b2f8d83a4c1b2c24b13a5cf690e4d95bfbab0057375b552bd4694e208ae"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-browser-host-adapter.js",
+      "sha256": "69397f746e82301b72846d31b3d7f02ac78d8c38f9663b95b0d16a332afd52b5"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-browser-runtime.js",
+      "sha256": "ad040d35fa94f7a0610dbbc16952299bfdcf272d6efd9947cccd44489040dae7"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-command-bus.js",
+      "sha256": "03e13b81267175b8ddcd807881a7fad31e3bc9a798120094b20e6927f635eed7"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-detached-dom-runtime.js",
+      "sha256": "2200fbb440103ba4576282e266f6b4b999af45f4585c22f19d26fe3057658ab5"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-diagnostics-hub.js",
+      "sha256": "c98fa1e5c3a71bcabcda2a9effcd0da5bb644c090f1b723ae27dcdc87eb47a75"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-diagnostics.js",
+      "sha256": "d02395ec0dd1e1c1c7ed2dec447605e7c95ebcf1098ed7e625ed766fc19fd812"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-dom-compat-view-adapter.js",
+      "sha256": "754c2a6985a7bb53d29a417fa926adfe9beca8bc12baf379e62cbf6809077b37"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-engine-controller.js",
+      "sha256": "13e2c3e84e354a0e998bff8d8be6d47beb3c8b895b59d90e09e4c2f575c852cf"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-engine-host-adapter.js",
+      "sha256": "1ee296a71357e2031172b3992eb934101c9da232a27897e7419a4a62fde1d6f7"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-engine.js",
+      "sha256": "7733941bd37037f2e76a38c189b0e48834e300944920fad2c41cfdedfe32b7f9"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-format.js",
+      "sha256": "4264cd9b1f887d3de0a342cc8e323fc50e104d67b99f83322488043b8223dcd6"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-generic-host-adapter.js",
+      "sha256": "22beee42211233acbb70303015eeaac2839b5a05220d52648e0c8d6420d86f66"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-html-sanitizer.js",
+      "sha256": "e5ca4626545ae9f52a03351c046c08a95c3a09d59effe7689a887dd86be19e17"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-input-routing-controller.js",
+      "sha256": "a7c66e8ba93ee0861e5d37eaf953b0dbed5c269d00853bbd3afc75e1d1a38210"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-performance-runtime.js",
+      "sha256": "f17d3e4a161b9df1b42478dbbdd5bcb8168c669d8d2b70e337482b999b98d7f8"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-policy-parity.js",
+      "sha256": "46ccd1095d756938b523835c03f4c5623bddb13fdc06813d539db59a3d19a8b6"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-prewarm-worker-runtime.js",
+      "sha256": "e8c732d730f7226533f9e39c5f8677c70cf1bc8bd4a4a93cb6172645ad5d8e54"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-prewarm-worker-source.js",
+      "sha256": "3c82c481f606dd22aa6f74e6a320b67e9f8f86ff7cd1f2ab33879afca09bc9d3"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-product-surface.js",
+      "sha256": "552a53f9131b435573b1096d31184bc8a205d42cf5ce9bc2d2e2384ef0c2b0cc"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-public-api.js",
+      "sha256": "0290ce9a8e99aef92eff7b09d907db470368cd21008106df726268e6099df1a3"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-public-island-controller.js",
+      "sha256": "df55f4ef442b141fb1b4cd2f19c073eb7aefcbc6682b20ac299f2c4d74e72101"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-reactivity.js",
+      "sha256": "845548a9d8b33eea107872fe0ac00ed5c364bc00283098a0c0c479d4847f3935"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-server-prerender-runtime.js",
+      "sha256": "44d490002ed6c38d43d7b31d4e5f8498e1b07aed836241121edda53a38b8351f"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-state-telemetry-adapter.js",
+      "sha256": "28764f195a0008514db1845088b3f11979c64b97c6e8295cf616b8bcf4b6593d"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-surface-adapter.js",
+      "sha256": "3959ccc5aaf8f139e0b35d04b21dae0ef586c8ea3eedec8458a6c9b1633c19cf"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-artifacts.js",
+      "sha256": "c72667b5f4a077000a2b52c0122ceaba28c753765fb1d3b37eff325ad3072cde"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-binding-model.js",
+      "sha256": "81c5dfbdddaa4aa1652a25cb0982ace57debcb83487dd11c1712527d4e3439af"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-compiler.js",
+      "sha256": "9c70f2a46e990cb9bb65b244d8656fdd1bc8ed7dccb801ad1e135deb9d7c38d1"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-execution-controller.js",
+      "sha256": "3262b1887f46c97e4bd7a696c8c92f265a27235e78608991e2d91e0570328397"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-execution-model.js",
+      "sha256": "5b6caf3618b181c38d8c8552e3695c6045f99e7a59367eec5591a3c77939b7f9"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-execution-path.js",
+      "sha256": "bf047375da110089edfcb6f78fe28d7bc6fffbba84dba37625a1f31b3ec8c700"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-interaction-adapter.js",
+      "sha256": "c1518ee332ea90af585a3082c096142e8f9ee1b2e7423ad18085ef19e292ee70"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-loader.js",
+      "sha256": "a1b8cb29ff8dda6495537c663f8039b804a80713ba6f5f3721875770ffe7806c"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-recovery-model.js",
+      "sha256": "3819ed9aabecf8bd29107d257d4a3e90d8b3eceb351539f12d317256d4f1aa76"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-registry.js",
+      "sha256": "c08e197ab92c0b2ef763074ccf1fd79740ca3d4b69694757cda3a86bf157731e"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-runtime-renderer.js",
+      "sha256": "d24766b173fb0ecb5a783cff8096c0210482d49318d6d75ae369e4490b8ce25a"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-transport-adapters.js",
+      "sha256": "680638f6541a25289811901136b469d9b03214fc6dd56565b56b01927773c393"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-template-trust-model.js",
+      "sha256": "bf5383e65071a92774ad04c2a706395fbd26b5854961be2d79e776273a21199d"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-worker-prerender-runtime.js",
+      "sha256": "fa9ff5b79427a014a2e8627a7087fe636cc069eebe231ca04cf6bb819a55057d"
+    },
+    {
+      "path": "xtendrmt/runtime/modules/rmt-xtend-component-adapter.js",
+      "sha256": "454792209fcadafd721b14727f94621c548fdaeba4f48b2b80f8c426df01306c"
+    },
+    {
+      "path": "xtendrmt/runtime/templates/rmt-browser-preamble.js",
+      "sha256": "bba5f3d0015255b2d3f7d158a35a2781027bf811019a570cf36818b7f1522ef7"
+    },
+    {
+      "path": "xtendrmt/runtime/templates/rmt-browser-suffix.js",
+      "sha256": "7633c654495ebf98733d753ed01f5d920b4808908d4f01c35e2de85cfd0a0580"
+    },
+    {
+      "path": "xtendrmt/runtime/templates/rmt-core.d.ts",
+      "sha256": "4c5e6e29957044e04a85ed7e6c7f48f65d206992f5f35afc1c9375b9ebb98996"
+    },
+    {
+      "path": "xtendrmt/runtime/templates/rmt-esm-preamble.js",
+      "sha256": "eb31fbf3ade50643824bb3d6d960f27a7e88f455b54dbbc667fadc134adb5ff6"
+    },
+    {
+      "path": "xtendrmt/runtime/templates/rmt-esm-suffix.js",
+      "sha256": "4f4dd90ad41225ae08d765f76fabda22a2c45b6cd96b48de17e5496872e6d222"
+    },
+    {
+      "path": "xtendrmt/runtime/templates/rmt-manifest.json",
+      "sha256": "cf44699abd7a2bd8f01ba1240f65cd390baf4218305085dd6d3bfde03dda33d3"
+    },
+    {
+      "path": "xtendrmt/runtime/templates/rmt.schema.json",
+      "sha256": "725ad1c10dcca8e9c1ce7f447e8557a28d0b7d69b79f894fa3edd50a4b00a228"
+    }
+  ]
+}

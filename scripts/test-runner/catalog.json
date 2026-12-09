@@ -7634,6 +7634,26 @@
         "repository"
       ],
       "timeoutMs": 300000
+    },
+    {
+      "id": "rmt-kernel-mainline",
+      "label": "RMT mainline kernel and service acceptance",
+      "description": "Actual Node tests exercise isolated kernel tarballs, scheduler authority, live measurement and compiler reporting, renderer preflight and Maraca service closure; missing prerequisites and all skips fail.",
+      "defaultIncluded": true,
+      "handler": "rmt-kernel-mainline",
+      "implementations": [
+        {
+          "path": "tests/rmt/kernel_mainline_suite.cjs",
+          "function": "runRmtKernelMainlineSuite",
+          "arguments": [
+            "{ rootDir }"
+          ]
+        }
+      ],
+      "resources": [
+        "repository"
+      ],
+      "timeoutMs": 180000
     }
   ],
   "profiles": {
@@ -8706,7 +8726,8 @@
         "rmt-linter-cli",
         "rmt-language-server",
         "rmt-language-regression",
-        "rmt-tooling-docs"
+        "rmt-tooling-docs",
+        "rmt-kernel-mainline"
       ],
       "reports": [
         ".xtend-test-results/xtend-rmt-pr-gate-report.json"
@@ -8817,7 +8838,8 @@
     },
     "type-exports-rmt": {
       "suites": [
-        "type-exports-rmt"
+        "type-exports-rmt",
+        "rmt-kernel-mainline"
       ],
       "reports": [],
       "includes": []
@@ -9921,7 +9943,8 @@
         "ssr-pages",
         "ssr-pages-browser",
         "product-migration-contracts",
-        "docs-current"
+        "docs-current",
+        "rmt-kernel-mainline"
       ],
       "reports": [
         ".xtend-test-results/xtend-pr-gate-report.json"
@@ -10093,7 +10116,8 @@
         "ssr-pages",
         "ssr-pages-browser",
         "product-migration-contracts",
-        "docs-current"
+        "docs-current",
+        "rmt-kernel-mainline"
       ],
       "reports": [
         ".xtend-test-results/xtend-release-gate-report.json"
@@ -10363,7 +10387,8 @@
         "type-exports-policy",
         "type-exports-builder",
         "type-exports-catalog",
-        "type-exports-vendor"
+        "type-exports-vendor",
+        "rmt-kernel-mainline"
       ],
       "reports": [
         ".xtend-test-results/xtend-type-exports-report.json"
@@ -11108,6 +11133,13 @@
     "docs-current": {
       "suites": [
         "docs-current"
+      ],
+      "reports": [],
+      "includes": []
+    },
+    "rmt-kernel-mainline": {
+      "suites": [
+        "rmt-kernel-mainline"
       ],
       "reports": [],
       "includes": []
@@ -13041,6 +13073,11 @@
       "profile": "rmt-adaptive-motion",
       "report": null,
       "flags": []
+    },
+    "test:rmt-kernel-mainline": {
+      "profile": "rmt-kernel-mainline",
+      "report": null,
+      "flags": []
     }
   },
   "ci": {
@@ -13142,7 +13179,7 @@
           },
           "commands": [
             "mkdir -p .xtend-test-results\nnpm run pack:dry-run\n",
-            "npm pack --workspace xtendrmt --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtendrmt.json\nnpm pack --workspace fabric --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-fabric.json\nnpm pack --workspace tools --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-tools.json\nnpm pack --workspace xtend-builder --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-builder.json\nnpm pack --workspace xtend-maraca --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-maraca.json\nnpm pack --workspace @ccslabs/xtend-mcp --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-mcp.json\nnpm pack --workspace xsurface-shard --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xsurface-shard.json\n"
+            "npm pack --workspace rmt-kernel --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-rmt-kernel.json\nnpm pack --workspace xtendrmt --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtendrmt.json\nnpm pack --workspace fabric --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-fabric.json\nnpm pack --workspace tools --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-tools.json\nnpm pack --workspace xtend-builder --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-builder.json\nnpm pack --workspace xtend-maraca --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-maraca.json\nnpm pack --workspace @ccslabs/xtend-mcp --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-mcp.json\nnpm pack --workspace xsurface-shard --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xsurface-shard.json\n"
           ],
           "workflow": ".github/workflows/xtend-default-gates.yml"
         },
@@ -13272,7 +13309,7 @@
           },
           "commands": [
             "mkdir -p .xtend-test-results\nnpm run pack:dry-run\n",
-            "npm pack --workspace xtendrmt --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtendrmt.json\nnpm pack --workspace fabric --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-fabric.json\nnpm pack --workspace tools --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-tools.json\nnpm pack --workspace xtend-builder --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-builder.json\nnpm pack --workspace xtend-maraca --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-maraca.json\nnpm pack --workspace @ccslabs/xtend-mcp --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-mcp.json\nnpm pack --workspace xsurface-shard --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xsurface-shard.json\n"
+            "npm pack --workspace rmt-kernel --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-rmt-kernel.json\nnpm pack --workspace xtendrmt --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtendrmt.json\nnpm pack --workspace fabric --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-fabric.json\nnpm pack --workspace tools --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-tools.json\nnpm pack --workspace xtend-builder --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-builder.json\nnpm pack --workspace xtend-maraca --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-maraca.json\nnpm pack --workspace @ccslabs/xtend-mcp --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-mcp.json\nnpm pack --workspace xsurface-shard --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xsurface-shard.json\n"
           ],
           "workflow": ".github/workflows/xtend-default-gates.yml"
         },
@@ -13398,7 +13435,7 @@
         },
         {
           "step": "Validate workspace package dry runs",
-          "command": "npm pack --workspace xtendrmt --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtendrmt.json\nnpm pack --workspace fabric --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-fabric.json\nnpm pack --workspace tools --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-tools.json\nnpm pack --workspace xtend-builder --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-builder.json\nnpm pack --workspace xtend-maraca --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-maraca.json\nnpm pack --workspace @ccslabs/xtend-mcp --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-mcp.json\nnpm pack --workspace xsurface-shard --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xsurface-shard.json\n",
+          "command": "npm pack --workspace rmt-kernel --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-rmt-kernel.json\nnpm pack --workspace xtendrmt --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtendrmt.json\nnpm pack --workspace fabric --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-fabric.json\nnpm pack --workspace tools --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-tools.json\nnpm pack --workspace xtend-builder --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-builder.json\nnpm pack --workspace xtend-maraca --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-maraca.json\nnpm pack --workspace @ccslabs/xtend-mcp --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-mcp.json\nnpm pack --workspace xsurface-shard --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xsurface-shard.json\n",
           "advisory": false
         },
         {
@@ -13527,6 +13564,18 @@
         },
         "pack_workspaces": {
           "commands": [
+            {
+              "command": "npm",
+              "args": [
+                "pack",
+                "--workspace",
+                "rmt-kernel",
+                "--dry-run",
+                "--json",
+                "--silent"
+              ],
+              "output": ".xtend-test-results/xtend-pack-dry-run-rmt-kernel.json"
+            },
             {
               "command": "npm",
               "args": [
@@ -13771,6 +13820,11 @@
           "path": ".xtend-test-results/xtend-package-export-lock-report.json",
           "kind": "outcome",
           "producer": "pack_root"
+        },
+        {
+          "path": ".xtend-test-results/xtend-pack-dry-run-rmt-kernel.json",
+          "kind": "pack",
+          "producer": "pack_workspaces"
         },
         {
           "path": ".xtend-test-results/xtend-pack-dry-run-xtendrmt.json",
@@ -14194,7 +14248,7 @@
           },
           "commands": [
             "mkdir -p .xtend-test-results\nnpm run pack:dry-run\n",
-            "npm pack --workspace xtendrmt --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtendrmt.json\nnpm pack --workspace fabric --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-fabric.json\nnpm pack --workspace tools --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-tools.json\nnpm pack --workspace xtend-builder --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-builder.json\nnpm pack --workspace xtend-maraca --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-maraca.json\nnpm pack --workspace @ccslabs/xtend-mcp --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-mcp.json\nnpm pack --workspace xsurface-shard --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xsurface-shard.json\n"
+            "npm pack --workspace rmt-kernel --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-rmt-kernel.json\nnpm pack --workspace xtendrmt --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtendrmt.json\nnpm pack --workspace fabric --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-fabric.json\nnpm pack --workspace tools --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-tools.json\nnpm pack --workspace xtend-builder --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-builder.json\nnpm pack --workspace xtend-maraca --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-maraca.json\nnpm pack --workspace @ccslabs/xtend-mcp --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-mcp.json\nnpm pack --workspace xsurface-shard --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xsurface-shard.json\n"
           ],
           "workflow": ".github/workflows/xtend-default-gates.yml"
         },
@@ -14310,7 +14364,7 @@
         },
         {
           "step": "Validate workspace package dry runs",
-          "command": "npm pack --workspace xtendrmt --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtendrmt.json\nnpm pack --workspace fabric --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-fabric.json\nnpm pack --workspace tools --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-tools.json\nnpm pack --workspace xtend-builder --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-builder.json\nnpm pack --workspace xtend-maraca --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-maraca.json\nnpm pack --workspace @ccslabs/xtend-mcp --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-mcp.json\nnpm pack --workspace xsurface-shard --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xsurface-shard.json\n",
+          "command": "npm pack --workspace rmt-kernel --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-rmt-kernel.json\nnpm pack --workspace xtendrmt --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtendrmt.json\nnpm pack --workspace fabric --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-fabric.json\nnpm pack --workspace tools --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-tools.json\nnpm pack --workspace xtend-builder --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-builder.json\nnpm pack --workspace xtend-maraca --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-maraca.json\nnpm pack --workspace @ccslabs/xtend-mcp --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xtend-mcp.json\nnpm pack --workspace xsurface-shard --dry-run --json --silent > .xtend-test-results/xtend-pack-dry-run-xsurface-shard.json\n",
           "advisory": false
         },
         {

@@ -4,9 +4,12 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const {
-  generateEntrypoint
-} = require('node:module').createRequire(path.resolve(__dirname, '../../package.json'))('@ccslabs/xtend/product-support');
+const v8 = require('node:v8');
+const { createPositiveResultCache } = require('./rmt-kernel-lab-cache');
+const { parseSource, stripEsmSurface, assembleRegistryModule, shareCanonicalHelpers, analyzeSourceLayers, createRmtKernelSourceClosure } = require('./rmt-kernel-lab-graph');
+function generateEntrypoint(...args) {
+  return require('node:module').createRequire(path.resolve(__dirname, '../../package.json'))('@ccslabs/xtend/product-support').generateEntrypoint(...args);
+}
 const {
   DOM_COMMIT_RESULT_SCHEMA,
   DOM_RENDERER_FACTORY,
@@ -31,11 +34,19 @@ const RMT_KERNEL_MICROKERNEL_REPORT_SCHEMA = 'xtend.rmt.kernel-lab.microkernel-r
 const DEFAULT_PROFILE = 'clean';
 const MODULE_MANIFEST_PATH = 'xtendrmt/rmt-kernel-module-manifest.json';
 const SOURCE_MANIFEST_PATH = 'xtendrmt/kernel/rmt-kernel-sources.json';
-const MICROKERNEL_PATH = 'xtendrmt/rmt-kernel-scheduler.js';
-const MICROKERNEL_TYPES_PATH = 'xtendrmt/rmt-kernel-scheduler.d.ts';
-const MICROKERNEL_RAW_BUDGET_BYTES = 160 * 1024;
-const MICROKERNEL_GZIP_BUDGET_BYTES = 32 * 1024;
+const MICROKERNEL_PATH = 'rmt-kernel/src/scheduler.js';
+const MICROKERNEL_TYPES_PATH = 'rmt-kernel/src/scheduler.d.ts';
+const MICROKERNEL_PACKAGE_PATH = 'rmt-kernel/package.json';
+const MICROKERNEL_DIST_PATH = 'rmt-kernel/dist/scheduler.js';
+const MICROKERNEL_DIST_TYPES_PATH = 'rmt-kernel/dist/scheduler.d.ts';
+const MICROKERNEL_OUTPUT_MANIFEST_PATH = 'rmt-kernel/dist/output-manifest.json';
+const MICROKERNEL_RAW_BUDGET_BYTES = 32 * 1024;
+const MICROKERNEL_GZIP_BUDGET_BYTES = 8 * 1024;
 const FULL_KERNEL_DUPLICATE_BUDGET_BYTES = 12000;
+// Cache successful pure work only. Serialized private values cannot be mutated by
+// callers; every lookup still captures bytes and checks real filesystem paths.
+const sourceValidationCache = createPositiveResultCache(4, 4 * 1024 * 1024);
+const sourceArtifactCache = createPositiveResultCache(12, 24 * 1024 * 1024);
 const DEFAULT_KERNEL_VERSION = '0.0.0';
 const KERNEL_LAB_BUILD_COMMAND_BASE = 'xtend kernel-lab build --profile clean';
 const DEPRECATED_BRAND_PARTS = Object.freeze(['Render', 'Man']);
@@ -71,13 +82,16 @@ function createKernelSourceInputCatalog() {
   add(SOURCE_MANIFEST_PATH, 'source-manifest', 'rmt-kernel-source-manifest');
   add(MICROKERNEL_PATH, 'microkernel-source', 'rmt-kernel-scheduler');
   add(MICROKERNEL_TYPES_PATH, 'microkernel-types', 'rmt-kernel-scheduler-types');
+  add(MICROKERNEL_PACKAGE_PATH, 'microkernel-package', 'rmt-kernel-package');
+  add('xtendrmt/package.json', 'runtime-package', 'rmt-runtime-package');
   (manifest.modules || [])
     .filter((entry) => entry && entry.sourceMode === 'canonical')
     .forEach((entry) => add(
       entry.sourcePath,
-      String(entry.sourcePath).includes('/kernel/modules/') ? 'module-source' : 'source',
+      String(entry.sourcePath).includes('/runtime/modules/') ? 'module-source' : 'source',
       entry.id
     ));
+  (manifest.modules || []).forEach((entry) => add(entry.typesPath, 'source-types'));
   add(DOM_RENDERER_TYPES_PATH, 'source-types', 'rmt-dom-descriptor-renderer-types-source');
   Object.values(manifest.bundle || {}).forEach((value) => {
     if (typeof value === 'string') add(value, 'template-source');
@@ -85,12 +99,17 @@ function createKernelSourceInputCatalog() {
   return Object.freeze(Array.from(inputs.values()));
 }
 
-const KERNEL_SOURCE_INPUTS = createKernelSourceInputCatalog();
+let kernelSourceInputCatalog = null;
+function getKernelSourceInputs() {
+  if (!kernelSourceInputCatalog) kernelSourceInputCatalog = createKernelSourceInputCatalog();
+  return kernelSourceInputCatalog;
+}
 
 const KERNEL_BUILD_TARGETS = Object.freeze([
   ...KERNEL_ANALYSIS_TARGETS,
-  { id: 'rmt-kernel-scheduler', path: MICROKERNEL_PATH, kind: 'microkernel' },
-  { id: 'rmt-kernel-scheduler-types', path: MICROKERNEL_TYPES_PATH, kind: 'microkernel-types' },
+  { id: 'rmt-kernel-scheduler', path: MICROKERNEL_DIST_PATH, kind: 'microkernel' },
+  { id: 'rmt-kernel-scheduler-types', path: MICROKERNEL_DIST_TYPES_PATH, kind: 'microkernel-types' },
+  { id: 'rmt-kernel-output-manifest', path: MICROKERNEL_OUTPUT_MANIFEST_PATH, kind: 'output-manifest' },
   { id: 'rmt-kernel-module-manifest', path: MODULE_MANIFEST_PATH, kind: 'module-manifest' }
 ]);
 
@@ -216,6 +235,59 @@ function resolvePath(rootDir, relativePath) {
 
 function readText(rootDir, relativePath) {
   return fs.readFileSync(resolvePath(rootDir, relativePath), 'utf8');
+}
+
+function canonicalSourceIdentity(rootDir, sourcePaths) {
+  const root = resolveRootDir(rootDir);
+  const realRoot = fs.realpathSync(root);
+  const paths = sourcePaths.slice().sort().map((file) => {
+    const absolute = path.resolve(root, file);
+    if (!absolute.startsWith(root + path.sep)) {
+      const error = new Error(`KernelLab canonical source escapes its root: ${file}`);
+      error.code = 'xtend.rmt.kernel_lab.source_escape';
+      throw error;
+    }
+    let real;
+    try { real = fs.realpathSync(absolute); }
+    catch (cause) {
+      const error = new Error(`KernelLab canonical source is missing: ${file}`, { cause });
+      error.code = 'xtend.rmt.kernel_lab.source_missing';
+      throw error;
+    }
+    if (!real.startsWith(realRoot + path.sep)) {
+      const error = new Error(`KernelLab canonical source escapes its root: ${file}`);
+      error.code = 'xtend.rmt.kernel_lab.source_escape';
+      throw error;
+    }
+    return [file, real];
+  });
+  return { root, realRoot, paths };
+}
+
+function kernelSourceSnapshotPaths(manifest) {
+  const paths = new Set([SOURCE_MANIFEST_PATH, 'xtendrmt/package.json', MICROKERNEL_PACKAGE_PATH, MICROKERNEL_PATH, MICROKERNEL_TYPES_PATH,
+    DOM_RENDERER_SOURCE_PATH, DOM_RENDERER_TYPES_PATH, 'xtendrmt/rmt-dom-renderer.js', 'xtendrmt/rmt-rich-text-adapter.js']);
+  normalizeKernelSourceEntries(manifest).forEach((entry) => {
+    if (entry.sourcePath) paths.add(entry.sourcePath);
+    if (entry.typesPath) paths.add(entry.typesPath);
+  });
+  Object.values(manifest.bundle || {}).forEach((value) => { if (typeof value === 'string') paths.add(value); });
+  return Array.from(paths);
+}
+
+function sourceSnapshotCacheKey(snapshot) {
+  const requiredPaths = kernelSourceSnapshotPaths(snapshot.manifest);
+  const identity = canonicalSourceIdentity(snapshot.rootDir, Array.from(new Set([...Object.keys(snapshot.sources), ...requiredPaths])));
+  const missing = requiredPaths.filter((file) => !Object.hasOwn(snapshot.sources, file) || typeof snapshot.sources[file] !== 'string');
+  if (missing.length) {
+    const error = new Error(`KernelLab source snapshot has no captured bytes for: ${missing.join(', ')}`);
+    error.code = 'xtend.rmt.kernel_lab.source_snapshot_incomplete';
+    error.paths = missing;
+    throw error;
+  }
+  return crypto.createHash('sha256').update(v8.serialize({ identity, manifest: snapshot.manifest,
+    sources: snapshot.sources, architectureVersion: snapshot.architectureVersion,
+    versionInfo: snapshot.versionInfo, requestedVersion: snapshot.requestedVersion })).digest('hex');
 }
 
 function writeText(rootDir, relativePath, content) {
@@ -510,7 +582,7 @@ function detectObservedCapabilities(source) {
   if (matches(/(?:^|[^\w$.])fetch\s*\(|\bXMLHttpRequest\b|\.serviceWorker\.register\s*\(|\bserviceWorker\.register\s*\(/u)) observed.add('network');
   if (matches(/\b(?:Worker|SharedWorker)\s*\(|\.serviceWorker\.register\s*\(|\bserviceWorker\.register\s*\(/u)) observed.add('worker');
   if (matches(/\b(?:localStorage|sessionStorage|indexedDB)\b/u)) observed.add('storage');
-  if (matches(/\b(?:globalThis|globalTarget)\b|\btypeof\s+window\b|(?:^|[^\w$.])window\s*(?:\.|\[)/u)) observed.add('global.read');
+  if (matches(/\bglobalThis\b|\btypeof\s+window\b|(?:^|[^\w$.])(?:window|globalTarget)\s*(?:\.|\[)/u)) observed.add('global.read');
   if (matches(/\b(?:globalThis|globalTarget)\s*(?:\.[A-Za-z0-9_$]+|\[[^\]]+\])\s*=|(?:^|[^\w$.])window\s*(?:\.[A-Za-z0-9_$]+|\[[^\]]+\])\s*=/u)) observed.add('global.write');
   return Array.from(observed).sort();
 }
@@ -578,16 +650,10 @@ function detectAppModuleConsumes(source, ownProviders, providerOwners) {
 }
 
 function detectStaticSourceDependencies(source, sourcePath, sourceOwnerByPath) {
-  const dependencies = new Set();
-  const importPattern = /\b(?:import|export)\s+(?:[^'";]*?\s+from\s+)?['"](\.[^'"]+)['"]/gu;
-  let match = importPattern.exec(String(source || ''));
-  while (match) {
-    const resolvedPath = path.posix.normalize(path.posix.join(path.posix.dirname(sourcePath), match[1]));
-    const dependencyId = sourceOwnerByPath.get(resolvedPath);
-    if (dependencyId) dependencies.add(dependencyId);
-    match = importPattern.exec(String(source || ''));
-  }
-  return Array.from(dependencies).sort();
+  return Array.from(new Set(parseSource(source, sourcePath).imports
+    .filter((edge) => edge.specifier && edge.specifier.startsWith('.'))
+    .map((edge) => sourceOwnerByPath.get(path.posix.normalize(path.posix.join(path.posix.dirname(sourcePath), edge.specifier)))))
+  ).filter(Boolean).sort();
 }
 
 function normalizeKernelSourceEntries(manifest) {
@@ -877,7 +943,8 @@ function analyzeKernelMvcArchitecture(options = {}) {
       violations.push(createMvcViolation('xtend.rmt.kernel_mvc.canonical_output_cycle', `Generated artifact ${entry.sourcePath} cannot be a canonical source.`, { moduleId: entry.id, sourcePath: entry.sourcePath }));
     }
   });
-  const packageSource = options.manifest ? null : maybeReadText(rootDir, 'xtendrmt/package.json');
+  const packageSource = Object.hasOwn(sources, 'xtendrmt/package.json')
+    ? sources['xtendrmt/package.json'] : options.manifest ? null : maybeReadText(rootDir, 'xtendrmt/package.json');
   if (packageSource !== null) {
     const packageManifest = parseJsonSource(packageSource, 'xtendrmt/package.json');
     const canonicalPaths = new Set(entries.filter((entry) => entry.sourceMode === 'canonical').map((entry) => entry.sourcePath));
@@ -1234,6 +1301,22 @@ function findDuplicateFunctionBodies(source, artifactPath, options = {}) {
   const minBytes = Number.isFinite(options.minBytes) ? options.minBytes : 32;
   const maxGroups = Number.isFinite(options.maxGroups) ? options.maxGroups : 30;
   const groups = new Map();
+  // Each function previously split the entire preceding bundle to compute its
+  // line. Index newline offsets once to avoid allocating bundle-sized prefixes.
+  const newlines = [];
+  for (let index = 0; index < source.length; index += 1) {
+    if (source[index] === '\n') newlines.push(index);
+  }
+  const lineAt = (index) => {
+    let low = 0;
+    let high = newlines.length;
+    while (low < high) {
+      const middle = (low + high) >>> 1;
+      if (newlines[middle] < index) low = middle + 1;
+      else high = middle;
+    }
+    return low + 1;
+  };
 
   extractModuleSections(source, artifactPath).forEach((section) => {
     const regex = /\bfunction\s+([A-Za-z0-9_$]+)\s*\([^)]*\)\s*\{/gu;
@@ -1251,7 +1334,7 @@ function findDuplicateFunctionBodies(source, artifactPath, options = {}) {
             artifactPath,
             moduleId: section.modulePath.replace(/\.js$/u, ''),
             functionName: match[1],
-            line: lineNumberAt(source, section.start + match.index),
+            line: lineAt(section.start + match.index),
             byteCount: bytes
           });
         }
@@ -1343,75 +1426,92 @@ function findStandaloneDuplicateFunctionBodies(source) {
     }));
 }
 
+function createMicrokernelSnapshot(rootDir, input = {}) {
+  const paths = [MICROKERNEL_PATH, MICROKERNEL_TYPES_PATH, MICROKERNEL_PACKAGE_PATH];
+  const sources = Object.fromEntries(paths.map((file) => [file,
+    Object.hasOwn(input.sources || {}, file) ? input.sources[file] : maybeReadText(rootDir, file)]));
+  return { rootDir, sources };
+}
+
+function resolveMicrokernelVersion(snapshot, requestedVersion) {
+  let packageManifest = null;
+  try { packageManifest = JSON.parse(snapshot.sources[MICROKERNEL_PACKAGE_PATH] || 'null'); } catch (_) { /* diagnostic below */ }
+  const version = packageManifest && packageManifest.version;
+  const diagnostics = [];
+  if (!isValidKernelVersion(version || '')) diagnostics.push(createMvcViolation(
+    'xtend.rmt.kernel_lab.source_version_missing', 'The canonical kernel package requires a valid version.', { path: MICROKERNEL_PACKAGE_PATH }));
+  if (requestedVersion && requestedVersion !== version) diagnostics.push(createMvcViolation(
+    'xtend.rmt.kernel_lab.kernel_version_mismatch', `Requested kernel version ${requestedVersion} differs from canonical package version ${version}.`, { version, requestedVersion }));
+  if (packageManifest && ['dependencies', 'peerDependencies', 'optionalDependencies'].some((field) => Object.keys(packageManifest[field] || {}).length)) {
+    diagnostics.push(createMvcViolation('xtend.rmt.kernel_lab.kernel_package_dependency', 'The kernel package must have no runtime, peer or optional dependencies.'));
+  }
+  return { ok: diagnostics.length === 0, version: version || null, source: 'kernel-package', packageManifest, diagnostics };
+}
+
 function createMicrokernelReport(rootDir, options = {}) {
-  const manifest = options.manifest || readKernelSourceManifest(rootDir);
-  const policy = manifest.microkernel && typeof manifest.microkernel === 'object' ? manifest.microkernel : {};
-  const sourcePath = policy.sourcePath || MICROKERNEL_PATH;
-  const typesPath = policy.typesPath || MICROKERNEL_TYPES_PATH;
-  const source = Object.prototype.hasOwnProperty.call(options.sources || {}, sourcePath)
-    ? options.sources[sourcePath]
-    : maybeReadText(rootDir, sourcePath);
-  const types = Object.prototype.hasOwnProperty.call(options.sources || {}, typesPath)
-    ? options.sources[typesPath]
-    : maybeReadText(rootDir, typesPath);
+  const snapshot = options.snapshot || createMicrokernelSnapshot(rootDir, options);
+  const policy = options.manifest && options.manifest.microkernel || {};
+  const sourcePath = MICROKERNEL_PATH;
+  const typesPath = MICROKERNEL_TYPES_PATH;
+  const source = snapshot.sources[sourcePath];
+  const types = snapshot.sources[typesPath];
   const rawBytes = byteCount(source || '');
-  const gzipBytes = source === null ? 0 : zlib.gzipSync(Buffer.from(source, 'utf8'), { level: 9 }).byteLength;
-  const rawBudgetBytes = Number.isFinite(policy.rawBudgetBytes) ? policy.rawBudgetBytes : MICROKERNEL_RAW_BUDGET_BYTES;
-  const gzipBudgetBytes = Number.isFinite(policy.gzipBudgetBytes) ? policy.gzipBudgetBytes : MICROKERNEL_GZIP_BUDGET_BYTES;
-  const requiredRuntimePorts = Array.isArray(policy.requiredRuntimePorts) ? policy.requiredRuntimePorts : [];
-  const runtimePortProviders = policy.runtimePortProviders && typeof policy.runtimePortProviders === 'object'
-    ? policy.runtimePortProviders
-    : {};
-  const missingRuntimePortProviders = requiredRuntimePorts.filter((port) => !runtimePortProviders[port]);
-  const imports = source === null ? [] : Array.from(source.matchAll(/\b(?:import|export)\s+(?:[^'";]*?\s+from\s+)?['"]([^'"]+)['"]/gu)).map((match) => match[1]);
-  const forbiddenImports = imports.filter((specifier) => /(?:runtime|core|product|surface|prewarm|template|renderer|dom)/iu.test(specifier));
-  const compositionEdges = imports.map((specifier) => ({ from: sourcePath, to: specifier, kind: 'composition' }));
-  const runtimePortEdges = Object.entries(runtimePortProviders).map(([port, provider]) => ({
-    from: sourcePath,
-    port,
-    provider: String(provider),
-    kind: 'injected-runtime-port'
-  }));
-  const code = source === null ? '' : stripCommentsAndStrings(source);
-  const forbiddenServiceReferences = [
-    ['dom', /\b(?:document|HTMLElement|customElements|ShadowRoot)\b|\.innerHTML\b/u],
-    ['template', /\b(?:createRmtTemplate|RmtTemplateRegistry|templateRuntime)\b/u],
-    ['product-surface', /\b(?:createRmtProductSurface|installRmtProductSurface|ProductSurface)\b/u],
-    ['prewarm', /\b(?:createRmtPrewarm|PrewarmWorker|retainedWarm)\b/u]
-  ].filter(([, pattern]) => pattern.test(code)).map(([service]) => service);
-  const duplicateFunctionBodies = source === null ? [] : findStandaloneDuplicateFunctionBodies(source);
-  const schedulerCycles = imports.filter((specifier) => {
-    const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(sourcePath), specifier));
-    return resolved === sourcePath || /kernel-scheduler/iu.test(specifier);
-  });
-  const violations = [];
-  if (source === null) violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_source_missing', `Microkernel source is missing: ${sourcePath}.`, { sourcePath }));
-  if (types === null) violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_types_missing', `Microkernel types are missing: ${typesPath}.`, { typesPath }));
-  if (rawBytes > rawBudgetBytes) violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_raw_budget', `Microkernel raw size ${rawBytes} exceeds ${rawBudgetBytes} bytes.`, { rawBytes, rawBudgetBytes }));
-  if (gzipBytes > gzipBudgetBytes) violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_gzip_budget', `Microkernel gzip size ${gzipBytes} exceeds ${gzipBudgetBytes} bytes.`, { gzipBytes, gzipBudgetBytes }));
-  forbiddenImports.forEach((specifier) => violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_service_import', `Microkernel imports forbidden service dependency ${specifier}.`, { specifier, sourcePath })));
-  forbiddenServiceReferences.forEach((service) => violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_service_reference', `Microkernel contains forbidden ${service} service code.`, { service, sourcePath })));
-  missingRuntimePortProviders.forEach((port) => violations.push(createMvcViolation('xtend.rmt.kernel_lab.runtime_port_provider_missing', `Microkernel runtime port ${port} has no declared provider.`, { port, sourcePath })));
-  schedulerCycles.forEach((specifier) => violations.push(createMvcViolation('xtend.rmt.kernel_lab.scheduler_cycle', `Microkernel scheduler dependency cycle detected through ${specifier}.`, { specifier, sourcePath })));
-  duplicateFunctionBodies.forEach((group) => violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_duplicate_function', 'Microkernel contains a duplicated function body.', { hash: group.hash, entries: group.entries })));
-  return {
-    schema: RMT_KERNEL_MICROKERNEL_REPORT_SCHEMA,
-    ok: violations.length === 0,
-    status: violations.length === 0 ? 'conformant' : 'blocked',
-    sourcePath,
-    typesPath,
-    rawBytes,
-    gzipBytes,
-    budgets: { rawBytes: rawBudgetBytes, gzipBytes: gzipBudgetBytes },
-    compositionEdges,
-    runtimePortEdges,
-    missingRuntimePortProviders,
-    forbiddenImports,
-    forbiddenServiceReferences,
-    schedulerCycles,
-    duplicateFunctionBodies,
-    violations
+  const gzipBytes = source == null ? 0 : zlib.gzipSync(Buffer.from(source, 'utf8'), { level: 9 }).byteLength;
+  const requiredRuntimePorts = policy.requiredRuntimePorts || ['clock', 'microtask', 'timer', 'abort'];
+  const runtimePortProviders = policy.runtimePortProviders || {
+    clock: 'RmtSchedulerHostPort.now', microtask: 'RmtSchedulerHostPort.queueMicrotask',
+    timer: 'RmtSchedulerHostPort.setTimeout/clearTimeout', abort: 'RmtSchedulerHostPort.createAbortController'
   };
+  const missingRuntimePortProviders = requiredRuntimePorts.filter((port) => !runtimePortProviders[port]);
+  const violations = [];
+  let graph = { imports: [], directHostReferences: [], syntaxErrors: [] };
+  try { graph = parseSource(source || '', sourcePath); }
+  catch (error) { violations.push(createMvcViolation('xtend.rmt.kernel_lab.graph_unavailable', error.message)); }
+  let typeGraph = { imports: [], syntaxErrors: [] };
+  try { typeGraph = parseSource(types || '', typesPath); }
+  catch (error) { violations.push(createMvcViolation('xtend.rmt.kernel_lab.graph_unavailable', error.message)); }
+  const allImports = [...graph.imports.map((edge) => ({ ...edge, sourcePath })),
+    ...typeGraph.imports.map((edge) => ({ ...edge, sourcePath: typesPath }))];
+  const forbiddenImports = allImports.map((edge) => edge.specifier || '<computed>');
+  const compositionEdges = allImports.map((edge) => ({ from: edge.sourcePath, to: edge.specifier, kind: edge.kind, line: edge.line }));
+  const runtimePortEdges = Object.entries(runtimePortProviders).map(([port, provider]) => ({ from: sourcePath, port, provider, kind: 'injected-runtime-port' }));
+  const duplicateFunctionBodies = source == null ? [] : findStandaloneDuplicateFunctionBodies(source);
+  if (source == null) violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_source_missing', `Microkernel source is missing: ${sourcePath}.`));
+  if (types == null) violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_types_missing', `Microkernel types are missing: ${typesPath}.`));
+  if (rawBytes > MICROKERNEL_RAW_BUDGET_BYTES) violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_raw_budget', `Microkernel raw size ${rawBytes} exceeds ${MICROKERNEL_RAW_BUDGET_BYTES} bytes.`));
+  if (gzipBytes > MICROKERNEL_GZIP_BUDGET_BYTES) violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_gzip_budget', `Microkernel gzip size ${gzipBytes} exceeds ${MICROKERNEL_GZIP_BUDGET_BYTES} bytes.`));
+  forbiddenImports.forEach((specifier) => violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_service_import', `Microkernel may not import another module: ${specifier}.`, { specifier, sourcePath })));
+  graph.directHostReferences.forEach((reference) => violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_direct_host', `Microkernel directly references host ${reference.name}; inject a host port.`, { ...reference, sourcePath })));
+  graph.syntaxErrors.forEach((error) => violations.push(createMvcViolation('xtend.rmt.kernel_lab.source_syntax', error.message, { sourcePath, line: error.line })));
+  typeGraph.syntaxErrors.forEach((error) => violations.push(createMvcViolation('xtend.rmt.kernel_lab.source_syntax', error.message, { sourcePath: typesPath, line: error.line })));
+  missingRuntimePortProviders.forEach((port) => violations.push(createMvcViolation('xtend.rmt.kernel_lab.runtime_port_provider_missing', `Microkernel runtime port ${port} has no declared provider.`, { port, sourcePath })));
+  duplicateFunctionBodies.forEach((group) => violations.push(createMvcViolation('xtend.rmt.kernel_lab.microkernel_duplicate_function', 'Microkernel contains a duplicated function body.', { hash: group.hash, entries: group.entries })));
+  const versionInfo = resolveMicrokernelVersion(snapshot, options.version);
+  violations.push(...versionInfo.diagnostics);
+  return { schema: RMT_KERNEL_MICROKERNEL_REPORT_SCHEMA, ok: violations.length === 0,
+    status: violations.length ? 'blocked' : 'conformant', sourcePath, typesPath,
+    kernelVersion: versionInfo.version, rawBytes, gzipBytes,
+    budgets: { rawBytes: MICROKERNEL_RAW_BUDGET_BYTES, gzipBytes: MICROKERNEL_GZIP_BUDGET_BYTES },
+    compositionEdges, runtimePortEdges, missingRuntimePortProviders, forbiddenImports,
+    forbiddenServiceReferences: graph.directHostReferences.map((entry) => entry.name),
+    directHostReferences: graph.directHostReferences, schedulerCycles: [], duplicateFunctionBodies, violations };
+}
+
+function createMicrokernelOutputs(rootDir, input = {}) {
+  const snapshot = input.snapshot || createMicrokernelSnapshot(rootDir, input);
+  const versionInfo = resolveMicrokernelVersion(snapshot, input.version);
+  const report = createMicrokernelReport(rootDir, { snapshot, version: input.version });
+  const outputs = [
+    { id: 'rmt-kernel-scheduler', path: MICROKERNEL_DIST_PATH, kind: 'microkernel', desired: snapshot.sources[MICROKERNEL_PATH] || '' },
+    { id: 'rmt-kernel-scheduler-types', path: MICROKERNEL_DIST_TYPES_PATH, kind: 'microkernel-types', desired: snapshot.sources[MICROKERNEL_TYPES_PATH] || '' }
+  ];
+  const manifest = { schema: 'xtend.rmt.kernel-output-manifest.v1', package: versionInfo.packageManifest && versionInfo.packageManifest.name,
+    version: versionInfo.version, sourceOfTruth: MICROKERNEL_PACKAGE_PATH,
+    inputs: [MICROKERNEL_PATH, MICROKERNEL_TYPES_PATH, MICROKERNEL_PACKAGE_PATH].map((file) => ({ path: file, sha256: sha256(snapshot.sources[file] || '') })),
+    outputs: outputs.map((output) => ({ path: output.path, bytes: byteCount(output.desired), sha256: sha256(output.desired) })) };
+  outputs.push({ id: 'rmt-kernel-output-manifest', path: MICROKERNEL_OUTPUT_MANIFEST_PATH, kind: 'output-manifest', desired: stableJson(manifest) });
+  return { snapshot, versionInfo, microkernelReport: report,
+    outputs: outputs.map((output) => ({ ...output, current: maybeReadText(rootDir, output.path) })) };
 }
 
 function findDashboardSymbols(source) {
@@ -1559,102 +1659,11 @@ function extractKernelVersionFromJsSource(source) {
 }
 
 function resolveKernelVersion(rootDir, requestedVersion) {
-  const requested = normalizeKernelVersion(requestedVersion);
-  if (requested) {
-    if (!isValidKernelVersion(requested)) {
-      return {
-        ok: false,
-        version: requested,
-        source: 'flag',
-        diagnostics: [{
-          severity: 'error',
-          code: 'xtend.rmt.kernel_lab.invalid_version',
-          message: `KernelLab version "${requested}" is invalid. Use semantic versions such as "0.6.0".`,
-          version: requested
-        }]
-      };
-    }
-    return {
-      ok: true,
-      version: requested,
-      source: 'flag',
-      diagnostics: []
-    };
-  }
-
-  const manifestVersion = extractKernelVersionFromManifestSource(maybeReadText(rootDir, 'xtendrmt/rmt-manifest.json'));
-  if (manifestVersion) {
-    return {
-      ok: true,
-      version: manifestVersion,
-      source: 'manifest',
-      diagnostics: []
-    };
-  }
-
-  const runtimeVersion = extractKernelVersionFromJsSource(maybeReadText(rootDir, 'xtendrmt/rmt-core.esm.js'));
-  if (runtimeVersion) {
-    return {
-      ok: true,
-      version: runtimeVersion,
-      source: 'runtime',
-      diagnostics: []
-    };
-  }
-
-  return {
-    ok: true,
-    version: DEFAULT_KERNEL_VERSION,
-    source: 'default',
-    diagnostics: [{
-      severity: 'warning',
-      code: 'xtend.rmt.kernel_lab.version_defaulted',
-      message: `KernelLab could not infer a kernel version and defaulted to ${DEFAULT_KERNEL_VERSION}.`
-    }]
-  };
+  return resolveMicrokernelVersion(createMicrokernelSnapshot(rootDir), requestedVersion);
 }
 
 function resolveKernelSourceVersion(rootDir, requestedVersion) {
-  const requested = normalizeKernelVersion(requestedVersion);
-  if (requested) {
-    if (!isValidKernelVersion(requested)) {
-      return {
-        ok: false,
-        version: requested,
-        source: 'flag',
-        diagnostics: [{
-          severity: 'error',
-          code: 'xtend.rmt.kernel_lab.invalid_version',
-          message: `KernelLab version "${requested}" is invalid. Use semantic versions such as "0.6.0".`,
-          version: requested
-        }]
-      };
-    }
-    return { ok: true, version: requested, source: 'flag', diagnostics: [] };
-  }
-
-  const packageSource = maybeReadText(rootDir, 'xtendrmt/package.json');
-  if (packageSource !== null) {
-    try {
-      const packageVersion = normalizeKernelVersion(JSON.parse(packageSource).version);
-      if (packageVersion && isValidKernelVersion(packageVersion)) {
-        return { ok: true, version: packageVersion, source: 'source-package', diagnostics: [] };
-      }
-    } catch (_) {
-      // The source-artifact report below provides one stable fail-closed diagnostic.
-    }
-  }
-
-  return {
-    ok: false,
-    version: DEFAULT_KERNEL_VERSION,
-    source: 'source-package',
-    diagnostics: [{
-      severity: 'error',
-      code: 'xtend.rmt.kernel_lab.source_version_missing',
-      message: 'KernelLab source assembly requires a valid version in xtendrmt/package.json.'
-    }]
-  };
+  return resolveKernelVersion(rootDir, requestedVersion);
 }
 
 function buildProvenance(version) {
@@ -1751,7 +1760,7 @@ function createKernelModuleManifest(options = {}) {
   const rootDir = resolveRootDir(options.rootDir);
   const contentsByPath = options.contentsByPath || {};
   const mvcReport = options.mvcReport || analyzeKernelMvcArchitecture({ rootDir });
-  const sourceManifest = readKernelSourceManifest(rootDir);
+  const sourceManifest = options.sourceManifest || readKernelSourceManifest(rootDir);
   const sourceEntryById = new Map(mvcReport.entries.map((entry) => [entry.id, entry]));
   const domSources = options.domSources || {
     rendererSource: maybeReadText(rootDir, DOM_RENDERER_SOURCE_PATH) || '',
@@ -1777,7 +1786,7 @@ function createKernelModuleManifest(options = {}) {
     sourceManifest: {
       path: SOURCE_MANIFEST_PATH,
       schema: RMT_KERNEL_SOURCE_MANIFEST_SCHEMA,
-      sha256: sha256(maybeReadText(rootDir, SOURCE_MANIFEST_PATH) || '')
+      sha256: sha256(options.sources && options.sources[SOURCE_MANIFEST_PATH] || maybeReadText(rootDir, SOURCE_MANIFEST_PATH) || '')
     },
     architecture: {
       pattern: 'mvc',
@@ -1789,11 +1798,17 @@ function createKernelModuleManifest(options = {}) {
       compatibilityComposerCount: mvcReport.compatibilityComposerCount,
       globalMirrorCompatibilityCount: mvcReport.globalMirrorCompatibilityCount
     },
+    kernel: { package: '@ccslabs/xtend-rmt-kernel', version: kernelVersion, sourcePath: MICROKERNEL_PATH,
+      sourceSha256: sha256(options.sources && options.sources[MICROKERNEL_PATH] || maybeReadText(rootDir, MICROKERNEL_PATH) || ''),
+      typesSha256: sha256(options.sources && options.sources[MICROKERNEL_TYPES_PATH] || maybeReadText(rootDir, MICROKERNEL_TYPES_PATH) || ''),
+      outputManifestPath: MICROKERNEL_OUTPUT_MANIFEST_PATH },
     sourceModuleCount: mvcReport.canonicalModuleCount,
     bundledModuleCount: visibleModuleCount,
     standaloneModuleCount: mvcReport.entries.filter((entry) => entry.targets.includes('standalone')).length,
     legacyBundleModuleCount: mvcReport.legacyBundleModuleCount,
-    canonicalSources: KERNEL_SOURCE_INPUTS.map((entry) => entry.path),
+    canonicalSources: getKernelSourceInputs().map((entry) => entry.path),
+    canonicalInputs: Object.entries(options.sources || {}).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
+      .map(([sourcePath, content]) => ({ path: sourcePath, sha256: sha256(content) })),
     domCommitSource: createDomSourceReport(domSources),
     expectedBundledModuleCount,
     expectedHistoricalModuleCount: expectedBundledModuleCount,
@@ -1832,6 +1847,9 @@ function createKernelModuleManifest(options = {}) {
         sourceMode: sourceEntry.sourceMode || 'legacy-bundle',
         sourceSha256: sourceEntry.sourceSha256 || null,
         mvcRole: sourceEntry.mvcRole || 'composition',
+        layer: sourceEntry.layer || null,
+        registryScope: sourceEntry.registryScope || null,
+        cjsExportShim: sourceEntry.cjsExportShim === true,
         adapterDirection: sourceEntry.adapterDirection || null,
         provides: sourceEntry.provides && sourceEntry.provides.length ? sourceEntry.provides : entry.factories,
         consumes: sourceEntry.consumes || [],
@@ -1856,6 +1874,9 @@ function createKernelModuleManifest(options = {}) {
         sourceMode: entry.sourceMode,
         sourceSha256: entry.sourceSha256 || null,
         mvcRole: entry.mvcRole,
+        layer: entry.layer || null,
+        registryScope: entry.registryScope || null,
+        cjsExportShim: entry.cjsExportShim === true,
         adapterDirection: entry.adapterDirection,
         provides: entry.provides,
         consumes: entry.consumes,
@@ -1910,10 +1931,10 @@ function getCanonicalBundleSourceModules(sourceManifest) {
   return sourceManifest.bundle.moduleOrder.map((moduleId) => {
     if (moduleId === 'rmt-dom-descriptor-renderer') return DOM_RENDERER_MODULE_PATH;
     const entry = sourceEntryById.get(moduleId);
-    if (!entry || !entry.sourcePath.startsWith('xtendrmt/kernel/')) {
+    if (!entry || !entry.sourcePath) {
       throw new Error(`Kernel public manifest cannot resolve canonical source module ${moduleId}.`);
     }
-    return entry.sourcePath.slice('xtendrmt/kernel/'.length);
+    return entry.bundleModulePath || `modules/${path.posix.basename(entry.sourcePath)}`;
   });
 }
 
@@ -1967,9 +1988,12 @@ function cleanRmtKernelArtifactContent(source, artifactPath, options = {}) {
   return String(source || '');
 }
 
-function readKernelDomSources(rootDir) {
-  const rendererSource = maybeReadText(rootDir, DOM_RENDERER_SOURCE_PATH);
-  const rendererTypesSource = maybeReadText(rootDir, DOM_RENDERER_TYPES_PATH);
+function readKernelDomSources(rootDir, sources = null) {
+  const readSource = (file) => sources ? sources[file] : maybeReadText(rootDir, file);
+  const rendererSource = readSource(DOM_RENDERER_SOURCE_PATH);
+  const rendererTypesSource = readSource(DOM_RENDERER_TYPES_PATH);
+  const genericRendererSource = readSource('xtendrmt/rmt-dom-renderer.js');
+  const richTextAdapterSource = readSource('xtendrmt/rmt-rich-text-adapter.js');
   if (rendererSource === null || rendererTypesSource === null) {
     const missing = [
       rendererSource === null ? DOM_RENDERER_SOURCE_PATH : '',
@@ -1980,18 +2004,28 @@ function readKernelDomSources(rootDir) {
     error.paths = missing;
     throw error;
   }
-  return {
-    rendererSource,
-    rendererTypesSource
-  };
+  return { rendererSource, rendererTypesSource, genericRendererSource, richTextAdapterSource };
 }
 
 function createRmtKernelLabAnalysis(input = {}) {
   const rootDir = resolveRootDir(input.rootDir);
+  if (input.profile === 'microkernel') {
+    const snapshot = createMicrokernelSnapshot(rootDir, input);
+    const versionInfo = resolveMicrokernelVersion(snapshot, input.version);
+    const microkernelReport = createMicrokernelReport(rootDir, { snapshot, version: input.version });
+    return { schema: RMT_KERNEL_LAB_ANALYSIS_SCHEMA, ok: microkernelReport.ok,
+      status: microkernelReport.ok ? 'analyzed' : 'blocked', profile: 'microkernel',
+      kernelVersion: versionInfo.version, versionSource: versionInfo.source,
+      microkernelReport, diagnostics: microkernelReport.violations };
+  }
   const versionInfo = resolveKernelVersion(rootDir, input.version);
   let mvcReport = null;
+  let snapshot = null;
+  let validation = null;
   try {
-    mvcReport = analyzeKernelMvcArchitecture({ rootDir });
+    snapshot = createRmtKernelSourceSnapshot(input);
+    validation = validateKernelSourceSnapshot(snapshot);
+    mvcReport = validation.mvcReport;
   } catch (error) {
     mvcReport = {
       schema: RMT_KERNEL_MVC_REPORT_SCHEMA,
@@ -2014,7 +2048,7 @@ function createRmtKernelLabAnalysis(input = {}) {
   }
   let domSources = null;
   try {
-    domSources = readKernelDomSources(rootDir);
+    domSources = readKernelDomSources(rootDir, snapshot && snapshot.sources);
   } catch (error) {
     domSources = {
       rendererSource: '',
@@ -2029,16 +2063,20 @@ function createRmtKernelLabAnalysis(input = {}) {
   }
   const moduleManifest = createKernelModuleManifest({
     rootDir,
+    sourceManifest: snapshot && snapshot.manifest,
+    sources: snapshot && snapshot.sources,
     version: versionInfo.version,
     versionSource: versionInfo.source,
     domSources,
     mvcReport
   });
   const optimizationReport = moduleManifest.optimizationReport;
-  const microkernelReport = createMicrokernelReport(rootDir);
+  const microkernelReport = validation ? validation.microkernelReport : createMicrokernelReport(rootDir);
+  const layerReport = validation ? validation.layerReport : { ok: false, edges: [], violations: [] };
   const artifacts = KERNEL_ANALYSIS_TARGETS.map((target) => analyzeArtifact(rootDir, target));
   const diagnostics = versionInfo.diagnostics.slice();
   mvcReport.violations.forEach((violation) => diagnostics.push(violation));
+  layerReport.violations.forEach((violation) => diagnostics.push(violation));
   microkernelReport.violations.forEach((violation) => diagnostics.push(violation));
   if (!optimizationReport.ok) {
     diagnostics.push(createMvcViolation(
@@ -2113,6 +2151,7 @@ function createRmtKernelLabAnalysis(input = {}) {
     optimizationReport,
     microkernelReport,
     architectureReport: mvcReport,
+    layerReport,
     domSourceReport: createDomSourceReport(domSources),
     artifacts: publicArtifacts,
     moduleManifest,
@@ -2162,12 +2201,12 @@ function assembleCanonicalKernelJs(rootDir, target, version, sourceManifest, dom
   const preamblePath = browser ? bundle.browserPreamble : bundle.esmPreamble;
   const suffixPath = browser ? bundle.browserSuffix : bundle.esmSuffix;
   const buildTarget = target.path.split('/').pop().replace(/\.js$/u, '');
-  const preamble = materializeKernelTemplate(readSource(preamblePath), version, buildTarget);
+  let preamble = materializeKernelTemplate(readSource(preamblePath), version, buildTarget);
   const suffix = materializeKernelTemplate(readSource(suffixPath), version, buildTarget);
   const entryById = new Map(normalizeKernelSourceEntries(sourceManifest).map((entry) => [entry.id, entry]));
   const moduleSources = bundle.moduleOrder.map((moduleId) => {
     if (moduleId === 'rmt-dom-descriptor-renderer') {
-      return createBundledRendererModule(domSources.rendererSource).trimEnd();
+      return createBundledRendererModule(domSources.rendererSource, domSources).trimEnd();
     }
     const entry = entryById.get(moduleId);
     if (!entry || entry.sourceMode !== 'canonical') {
@@ -2175,11 +2214,11 @@ function assembleCanonicalKernelJs(rootDir, target, version, sourceManifest, dom
       error.code = 'xtend.rmt.kernel_lab.bundle_module_source_missing';
       throw error;
     }
-    const moduleSource = deduplicateKernelModuleHelpers(materializeKernelTemplate(
+    const moduleSource = deduplicateKernelModuleHelpers(assembleRegistryModule(materializeKernelTemplate(
       readSource(entry.sourcePath),
       version,
       buildTarget
-    )).trim();
+    ), entry)).trim();
     if (!moduleSource.startsWith('/* modules/') || !moduleSource.includes('(function register')) {
       const error = new Error(`Canonical kernel module ${moduleId} is not an assemblable module source.`);
       error.code = 'xtend.rmt.kernel_lab.bundle_module_invalid';
@@ -2189,7 +2228,14 @@ function assembleCanonicalKernelJs(rootDir, target, version, sourceManifest, dom
   });
   const canonicalSourceModules = getCanonicalBundleSourceModules(sourceManifest);
   const sourceTopology = `const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(${JSON.stringify(canonicalSourceModules)});\n`;
-  return `${preamble}${sourceTopology}${moduleSources.join('\n\n')}\n${suffix.replace(/^\n/u, '')}`;
+  const shared = shareCanonicalHelpers(moduleSources, ['normalizeMeasurementPhase', 'normalizeFilterValues', 'normalizeBudgetId', 'isObjectLike', 'toFiniteNumber']);
+  if (shared.definitions.length) {
+    const marker = 'const __XTENDRMT_SHARED__ = Object.freeze({';
+    if (!preamble.includes(marker)) throw new Error('Canonical shared-helper owner is missing from the Runtime preamble.');
+    preamble = preamble.replace(marker,
+      `const __XTENDRMT_CANONICAL_HELPERS__ = Object.freeze({${shared.definitions.join(',\n')}});\n${marker}\n    ...__XTENDRMT_CANONICAL_HELPERS__,`);
+  }
+  return `${preamble}${sourceTopology}${shared.moduleSources.join('\n\n')}\n${suffix.replace(/^\n/u, '')}`;
 }
 
 function canonicalTemplatePathForTarget(sourceManifest, target) {
@@ -2202,19 +2248,21 @@ function canonicalTemplatePathForTarget(sourceManifest, target) {
 
 function createDesiredCleanOutputs(rootDir, options = {}) {
   const version = normalizeKernelVersion(options.version);
-  const domSources = readKernelDomSources(rootDir);
-  const sourceManifest = readKernelSourceManifest(rootDir);
-  const mvcReport = analyzeKernelMvcArchitecture({ rootDir, manifest: sourceManifest });
+  const snapshot = options.snapshot || createRmtKernelSourceSnapshot({ rootDir, version: options.version });
+  const validation = validateKernelSourceSnapshot(snapshot);
+  const domSources = readKernelDomSources(rootDir, snapshot.sources);
+  const sourceManifest = snapshot.manifest;
+  const mvcReport = validation.mvcReport;
   if (mvcReport.legacyBundleModuleCount > 0) {
     const error = new Error(`KernelLab release build refuses ${mvcReport.legacyBundleModuleCount} legacy bundle module sources.`);
     error.code = 'xtend.rmt.kernel_lab.legacy_bundle_release_blocked';
     error.architectureReport = mvcReport;
     throw error;
   }
-  if (!mvcReport.ok) {
-    const error = new Error(`KernelLab MVC architecture gate has ${mvcReport.violations.length} violation(s).`);
+  if (!validation.ok) {
+    const error = new Error(`KernelLab source gates have ${validation.diagnostics.length} violation(s).`);
     error.code = 'xtend.rmt.kernel_lab.mvc_release_blocked';
-    error.architectureReport = mvcReport;
+    error.architectureReport = { ...mvcReport, ok: false, violations: validation.diagnostics };
     throw error;
   }
   const contentsByPath = {};
@@ -2222,8 +2270,8 @@ function createDesiredCleanOutputs(rootDir, options = {}) {
     const current = maybeReadText(rootDir, target.path);
     const templatePath = canonicalTemplatePathForTarget(sourceManifest, target);
     const source = target.kind === 'esm' || target.kind === 'browser'
-      ? assembleCanonicalKernelJs(rootDir, target, version, sourceManifest, domSources)
-      : materializeKernelTemplate(readText(rootDir, templatePath), version, target.id);
+      ? assembleCanonicalKernelJs(rootDir, target, version, sourceManifest, domSources, snapshot.sources)
+      : materializeKernelTemplate(snapshot.sources[templatePath], version, target.id);
     const cleaned = cleanRmtKernelArtifactContent(source, target.path, { version, sourceManifest });
     const synchronized = synchronizeKernelArtifact(cleaned, target.path, domSources);
     const desired = target.kind === 'esm'
@@ -2238,6 +2286,8 @@ function createDesiredCleanOutputs(rootDir, options = {}) {
   });
   const moduleManifest = createKernelModuleManifest({
     rootDir,
+    sourceManifest: snapshot.manifest,
+    sources: snapshot.sources,
     contentsByPath,
     version,
     versionSource: options.versionSource || null,
@@ -2251,6 +2301,7 @@ function createDesiredCleanOutputs(rootDir, options = {}) {
     current: maybeReadText(rootDir, MODULE_MANIFEST_PATH),
     desired: stableJson(moduleManifest)
   });
+  outputs.push(...createMicrokernelOutputs(rootDir, { snapshot, version }).outputs);
   return {
     domSourceReport: createDomSourceReport(domSources),
     moduleManifest,
@@ -2285,7 +2336,12 @@ function assembleRmtKernelSourceArtifact(input = {}, snapshot = null, shared = n
     };
   }
 
-  const versionInfo = snapshot ? snapshot.versionInfo : resolveKernelSourceVersion(rootDir, input.version);
+  snapshot = effectiveSourceSnapshot(snapshot || input.snapshot || createRmtKernelSourceSnapshot(input), input.version);
+  const artifactCacheKey = `${sourceSnapshotCacheKey(snapshot)}:${artifactPath}`;
+  const cachedArtifact = sourceArtifactCache.get(artifactCacheKey);
+  if (cachedArtifact) return cachedArtifact;
+  shared = shared || validateKernelSourceSnapshot(snapshot);
+  const versionInfo = snapshot.versionInfo;
   if (!versionInfo.ok) {
     return {
       schema: RMT_KERNEL_SOURCE_ARTIFACT_SCHEMA,
@@ -2301,9 +2357,9 @@ function assembleRmtKernelSourceArtifact(input = {}, snapshot = null, shared = n
   }
 
   try {
-    const sourceManifest = snapshot ? snapshot.manifest : readKernelSourceManifest(rootDir);
-    const mvcReport = shared ? shared.mvcReport : analyzeKernelMvcArchitecture({ rootDir, manifest: sourceManifest });
-    if (mvcReport.legacyBundleModuleCount > 0 || !mvcReport.ok) {
+    const sourceManifest = snapshot.manifest;
+    const mvcReport = shared.mvcReport;
+    if (mvcReport.legacyBundleModuleCount > 0 || !shared.ok) {
       return {
         schema: RMT_KERNEL_SOURCE_ARTIFACT_SCHEMA,
         ok: false,
@@ -2315,11 +2371,11 @@ function assembleRmtKernelSourceArtifact(input = {}, snapshot = null, shared = n
         sourceManifestPath: SOURCE_MANIFEST_PATH,
         architectureReport: mvcReport,
         content: null,
-        diagnostics: mvcReport.violations
+        diagnostics: shared.diagnostics
       };
     }
 
-    const domSources = shared ? shared.domSources : readKernelDomSources(rootDir);
+    const domSources = shared.domSources || readKernelDomSources(rootDir, snapshot.sources);
     const templatePath = canonicalTemplatePathForTarget(sourceManifest, target);
     const source = target.kind === 'esm' || target.kind === 'browser'
       ? assembleCanonicalKernelJs(rootDir, target, versionInfo.version, sourceManifest, domSources, snapshot && snapshot.sources)
@@ -2333,9 +2389,15 @@ function assembleRmtKernelSourceArtifact(input = {}, snapshot = null, shared = n
       ? generateEntrypoint(synchronized, target.path)
       : synchronized;
     const diagnostics = validateDomCommitArtifact(content, target.path);
+    if (target.kind === 'esm' || target.kind === 'browser') {
+      const duplicateBytes = findDuplicateFunctionBodies(content, target.path)
+        .reduce((total, group) => total + group.estimatedRepeatedBytes, 0);
+      if (duplicateBytes > FULL_KERNEL_DUPLICATE_BUDGET_BYTES) diagnostics.push(createMvcViolation(
+        'xtend.rmt.kernel_lab.full_bundle_duplicate_budget', `Full runtime duplicate estimate ${duplicateBytes} exceeds ${FULL_KERNEL_DUPLICATE_BUDGET_BYTES}.`));
+    }
     const ok = !diagnostics.some((diagnostic) => diagnostic.severity === 'error');
 
-    return {
+    const artifact = {
       schema: RMT_KERNEL_SOURCE_ARTIFACT_SCHEMA,
       ok,
       status: ok ? 'assembled' : 'failed',
@@ -2354,6 +2416,11 @@ function assembleRmtKernelSourceArtifact(input = {}, snapshot = null, shared = n
       sha256: sha256(content),
       diagnostics
     };
+    if (artifact.ok) {
+      sourceArtifactCache.set(artifactCacheKey, artifact);
+      return sourceArtifactCache.get(artifactCacheKey) || v8.deserialize(v8.serialize(artifact));
+    }
+    return artifact;
   } catch (error) {
     return {
       schema: RMT_KERNEL_SOURCE_ARTIFACT_SCHEMA,
@@ -2375,14 +2442,43 @@ function assembleRmtKernelSourceArtifact(input = {}, snapshot = null, shared = n
   }
 }
 
+function effectiveSourceSnapshot(snapshot, requestedVersion) {
+  const assertion = requestedVersion === undefined ? snapshot.requestedVersion : requestedVersion;
+  return { ...snapshot, requestedVersion: assertion || null,
+    versionInfo: resolveMicrokernelVersion(snapshot, assertion) };
+}
+
+function validateKernelSourceSnapshot(snapshot) {
+  snapshot = effectiveSourceSnapshot(snapshot);
+  const cacheKey = sourceSnapshotCacheKey(snapshot);
+  const cached = sourceValidationCache.get(cacheKey);
+  if (cached) return cached;
+  const mvcReport = analyzeKernelMvcArchitecture({ rootDir: snapshot.rootDir, manifest: snapshot.manifest,
+    sources: snapshot.sources, version: snapshot.architectureVersion });
+  const layerReport = analyzeSourceLayers(snapshot.manifest, snapshot.sources);
+  const microkernelReport = createMicrokernelReport(snapshot.rootDir, { snapshot, manifest: snapshot.manifest });
+  const diagnostics = [...snapshot.versionInfo.diagnostics, ...mvcReport.violations,
+    ...layerReport.violations, ...microkernelReport.violations];
+  (snapshot.manifest.modules || []).filter((entry) => entry.registryScope).forEach((entry) => {
+    try { assembleRegistryModule(snapshot.sources[entry.sourcePath], entry); }
+    catch (error) { diagnostics.push(createMvcViolation('xtend.rmt.kernel_lab.registry_scope_invalid', error.message, { sourcePath: entry.sourcePath })); }
+  });
+  const validation = { ok: !diagnostics.some((entry) => entry.severity === 'error'), mvcReport, layerReport, microkernelReport, diagnostics };
+  if (validation.ok) {
+    sourceValidationCache.set(cacheKey, validation);
+    return sourceValidationCache.get(cacheKey) || v8.deserialize(v8.serialize(validation));
+  }
+  return validation;
+}
+
 /** Capture canonical bytes before validation so both products describe one source state. */
 function createRmtKernelSourceSnapshot(input = {}) {
   const rootDir = resolveRootDir(input.rootDir);
+  canonicalSourceIdentity(rootDir, [SOURCE_MANIFEST_PATH]);
   const manifestText = readText(rootDir, SOURCE_MANIFEST_PATH);
   const manifest = JSON.parse(manifestText);
-  const paths = new Set([SOURCE_MANIFEST_PATH, 'xtendrmt/package.json', DOM_RENDERER_SOURCE_PATH, DOM_RENDERER_TYPES_PATH]);
-  normalizeKernelSourceEntries(manifest).forEach((entry) => { if (entry.sourcePath) paths.add(entry.sourcePath); });
-  Object.values(manifest.bundle || {}).forEach((value) => { if (typeof value === 'string') paths.add(value); });
+  const paths = kernelSourceSnapshotPaths(manifest);
+  canonicalSourceIdentity(rootDir, paths);
   const sources = Object.create(null);
   paths.forEach((file) => {
     sources[file] = file === SOURCE_MANIFEST_PATH ? manifestText : maybeReadText(rootDir, file);
@@ -2392,16 +2488,14 @@ function createRmtKernelSourceSnapshot(input = {}) {
       throw error;
     }
   });
-  return { rootDir, manifest, sources, architectureVersion: normalizeKernelVersion(manifest.currentVersion) || resolveKernelVersion(rootDir).version, versionInfo: resolveKernelSourceVersion(rootDir, input.version) };
+  const versionInfo = resolveMicrokernelVersion({ rootDir, sources }, input.version);
+  return { rootDir, manifest, sources, architectureVersion: versionInfo.version, versionInfo,
+    requestedVersion: input.version || null };
 }
 
 function createRmtKernelSourceArtifacts(input = {}) {
-  const snapshot = input.snapshot || createRmtKernelSourceSnapshot(input);
-  const mvcReport = analyzeKernelMvcArchitecture({ rootDir: snapshot.rootDir, manifest: snapshot.manifest, sources: snapshot.sources, version: snapshot.architectureVersion });
-  const shared = { mvcReport, domSources: {
-    rendererSource: snapshot.sources[DOM_RENDERER_SOURCE_PATH],
-    rendererTypesSource: snapshot.sources[DOM_RENDERER_TYPES_PATH]
-  } };
+  const snapshot = effectiveSourceSnapshot(input.snapshot || createRmtKernelSourceSnapshot(input), input.version);
+  const shared = { ...validateKernelSourceSnapshot(snapshot), domSources: readKernelDomSources(snapshot.rootDir, snapshot.sources) };
   if (shared.domSources.rendererSource === null || shared.domSources.rendererTypesSource === null) {
     throw new Error('KernelLab DOM commit sources are missing.');
   }
@@ -2503,6 +2597,21 @@ function createRmtKernelLabBuild(input = {}) {
     };
   }
 
+  if (profile === 'microkernel') {
+    const desired = createMicrokernelOutputs(rootDir, input);
+    const outputs = desired.outputs.map((output) => summarizeOutput(output, mode));
+    const changedCount = outputs.filter((output) => output.changed).length;
+    const diagnostics = desired.microkernelReport.violations;
+    const blocked = diagnostics.some((entry) => entry.severity === 'error');
+    if (!blocked && write) desired.outputs.forEach((output, index) => {
+      if (outputs[index].changed) writeText(rootDir, output.path, output.desired);
+    });
+    return { schema: RMT_KERNEL_LAB_BUILD_SCHEMA, ok: !blocked && (!check || changedCount === 0),
+      status: blocked ? 'blocked' : check ? (changedCount ? 'out_of_date' : 'current') : write ? (changedCount ? 'written' : 'current') : 'planned',
+      profile, mode, kernelVersion: desired.versionInfo.version, versionSource: desired.versionInfo.source,
+      changedCount, outputCount: outputs.length, outputs, microkernelReport: desired.microkernelReport, diagnostics };
+  }
+
   const versionInfo = resolveKernelVersion(rootDir, input.version);
   if (!versionInfo.ok) {
     return {
@@ -2518,35 +2627,6 @@ function createRmtKernelLabBuild(input = {}) {
     };
   }
 
-  if (profile === 'microkernel') {
-    const microkernelReport = createMicrokernelReport(rootDir);
-    const outputs = [
-      { id: 'rmt-kernel-scheduler', path: microkernelReport.sourcePath, kind: 'microkernel' },
-      { id: 'rmt-kernel-scheduler-types', path: microkernelReport.typesPath, kind: 'microkernel-types' }
-    ].map((output) => ({
-      ...output,
-      action: 'verify',
-      changed: false,
-      byteCountBefore: byteCount(maybeReadText(rootDir, output.path) || ''),
-      byteCountAfter: byteCount(maybeReadText(rootDir, output.path) || ''),
-      sha256Before: maybeReadText(rootDir, output.path) === null ? null : sha256(maybeReadText(rootDir, output.path)),
-      sha256After: maybeReadText(rootDir, output.path) === null ? null : sha256(maybeReadText(rootDir, output.path))
-    }));
-    return {
-      schema: RMT_KERNEL_LAB_BUILD_SCHEMA,
-      ok: microkernelReport.ok,
-      status: microkernelReport.ok ? 'current' : 'blocked',
-      profile,
-      mode,
-      kernelVersion: versionInfo.version,
-      versionSource: versionInfo.source,
-      changedCount: 0,
-      outputCount: outputs.length,
-      outputs,
-      microkernelReport,
-      diagnostics: versionInfo.diagnostics.concat(microkernelReport.violations)
-    };
-  }
 
   let desired = null;
   try {
@@ -2687,11 +2767,14 @@ module.exports = {
   DASHBOARD_SYMBOLS,
   KERNEL_ANALYSIS_TARGETS,
   KERNEL_BUILD_TARGETS,
-  KERNEL_SOURCE_INPUTS,
   MODULE_MANIFEST_PATH,
   SOURCE_MANIFEST_PATH,
   MICROKERNEL_PATH,
   MICROKERNEL_TYPES_PATH,
+  MICROKERNEL_PACKAGE_PATH,
+  MICROKERNEL_DIST_PATH,
+  MICROKERNEL_DIST_TYPES_PATH,
+  MICROKERNEL_OUTPUT_MANIFEST_PATH,
   DOM_COMMIT_RESULT_SCHEMA,
   DOM_RENDERER_FACTORY,
   DOM_RENDERER_MODULE_PATH,
@@ -2715,5 +2798,12 @@ module.exports = {
   createRmtKernelSourceArtifact,
   createRmtKernelSourceArtifacts,
   createRmtKernelSourceSnapshot,
+  validateKernelSourceSnapshot,
+  createRmtKernelSourceClosure,
+  parseRmtKernelSource: parseSource,
+  assembleRmtKernelModuleSource: assembleRegistryModule,
   findDeprecatedKernelBranding
 };
+
+// A scheduler-only build must not load the Runtime source manifest or DOM inputs.
+Object.defineProperty(module.exports, 'KERNEL_SOURCE_INPUTS', { enumerable: true, get: getKernelSourceInputs });

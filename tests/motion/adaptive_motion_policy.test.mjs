@@ -136,10 +136,9 @@ test('browser signal port ignores epoch timestamps, stale buffered entries and n
   policy.dispose(); assert.equal(detached, 1);
 });
 
-test('performance subscription is live-only and isolated from diagnostics/history and listener errors', () => {
-  const global = {};
-  vm.runInNewContext(readFileSync(new URL('../../xtendrmt/kernel/modules/rmt-performance-runtime.js', import.meta.url), 'utf8'), { __XTENDRMT_GLOBAL__: global });
-  const runtime = global.AppModules.createRmtPerformanceRuntime({ collectBrowserSignals: false });
+test('performance subscription is live-only and isolated from diagnostics/history and listener errors', async () => {
+  const { createRmtPerformanceMeasurementRuntime } = await import('../../xtendrmt/runtime/modules/rmt-performance-runtime.js');
+  const runtime = createRmtPerformanceMeasurementRuntime({ collectBrowserSignals: false });
   runtime.recordBrowserSignalSample({ durationMs: 130 });
   const received = [];
   const offBad = runtime.subscribeBrowserSignals(() => { throw Error('subscriber'); });

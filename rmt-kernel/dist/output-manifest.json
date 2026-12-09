@@ -1,0 +1,32 @@
+{
+  "schema": "xtend.rmt.kernel-output-manifest.v1",
+  "package": "@ccslabs/xtend-rmt-kernel",
+  "version": "0.9.1",
+  "sourceOfTruth": "rmt-kernel/package.json",
+  "inputs": [
+    {
+      "path": "rmt-kernel/src/scheduler.js",
+      "sha256": "c9f0bac491e277eab0d93007d7d70f68d5058488d7b66ec72df6ead3518add6b"
+    },
+    {
+      "path": "rmt-kernel/src/scheduler.d.ts",
+      "sha256": "88885d6ab3c54b4195253d89dbf33b40e5e0d4ef6356efd628228da2ea12463a"
+    },
+    {
+      "path": "rmt-kernel/package.json",
+      "sha256": "b7a22d3249fe34bae897733848416a9067f7ae172d60b901ad27a3f2984b3f67"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "rmt-kernel/dist/scheduler.js",
+      "bytes": 27831,
+      "sha256": "c9f0bac491e277eab0d93007d7d70f68d5058488d7b66ec72df6ead3518add6b"
+    },
+    {
+      "path": "rmt-kernel/dist/scheduler.d.ts",
+      "bytes": 7022,
+      "sha256": "88885d6ab3c54b4195253d89dbf33b40e5e0d4ef6356efd628228da2ea12463a"
+    }
+  ]
+}

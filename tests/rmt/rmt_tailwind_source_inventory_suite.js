@@ -22,7 +22,7 @@ async function runRmtTailwindSourceInventorySuite(options = {}) {
   const rootDir = options.rootDir || path.resolve(__dirname, '..', '..');
   const context = createSuiteContext({ id: 'rmt-tailwind-source-inventory', label: 'RMT Tailwind Source Inventory' });
   const validSource = fs.readFileSync(path.join(rootDir, VALID_FIXTURE), 'utf8');
-  const rendererSource = fs.readFileSync(path.join(rootDir, 'xtendrmt/rmt-dom-descriptor-renderer.js'), 'utf8');
+  const rendererSource = fs.readFileSync(path.join(rootDir, 'xtendrmt/rmt-dom-renderer.js'), 'utf8');
   const backlog = fs.readFileSync(path.join(rootDir, 'development/BACKLOG-XTend-Material-Tailwind-CSS-Fast-Path.md'), 'utf8');
   const adapterManifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'xtend-maraca-css-tailwind/package.json'), 'utf8'));
 

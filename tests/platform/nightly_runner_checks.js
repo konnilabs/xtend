@@ -54,6 +54,47 @@ function assertWorkflowCachePolicy(name, source) {
 async function runNightlyRunnerChecks({ check, temp, identity, rootDir }) {
   const fixture = path.join(temp, 'nightly'); fs.mkdirSync(fixture);
   const save = (name, value) => writeJsonReport(value, name, fixture);
+  await check('Current CI contracts pack and capture the standalone RMT kernel', () => {
+    const output = '.xtend-test-results/xtend-pack-dry-run-rmt-kernel.json';
+    const args = ['pack', '--workspace', 'rmt-kernel', '--dry-run', '--json', '--silent'];
+    const line = `npm ${args.join(' ')} > ${output}`;
+    function projections(definition) {
+      return Object.entries(definition.ci).flatMap(([profile, spec]) => (spec.additionalChecks || []).flatMap((row, index) =>
+        ['command', 'commands'].flatMap(key => (Array.isArray(row[key]) ? row[key] : row[key] ? [row[key]] : [])
+          .map((command, commandIndex) => ({ profile, index, key, commandIndex, command })))))
+        .filter(row => row.command.includes('npm pack --workspace xtendrmt'));
+    }
+    function verify(definition) {
+      const projected = projections(definition);
+      for (const profile of ['ci-pr', 'ci-release', 'ci-nightly', 'ci-validation'])
+        assert(projected.some(row => row.profile === profile), `Missing current workspace pack projection: ${profile}`);
+      for (const row of projected)
+        assert.equal(row.command.split('\n').filter(command => command === line).length, 1, `Missing or duplicate kernel pack: ${row.profile}/${row.index}`);
+      const nightly = definition.ci['ci-nightly'];
+      const producer = nightly.phases.pack_workspaces.commands.filter(command => command.command === 'npm'
+        && command.args[0] === 'pack' && command.args[command.args.indexOf('--workspace') + 1] === 'rmt-kernel');
+      assert.equal(producer.length, 1, 'Nightly must execute exactly one kernel pack command');
+      assert.deepEqual(producer[0], { command: 'npm', args, output });
+      assert.deepEqual(nightly.artifacts.filter(artifact => artifact.path === output),
+        [{ path: output, kind: 'pack', producer: 'pack_workspaces' }], 'Nightly must capture exactly the produced kernel pack evidence');
+    }
+    verify(catalog);
+    for (const row of projections(catalog)) {
+      const missing = structuredClone(catalog), target = missing.ci[row.profile].additionalChecks[row.index];
+      if (Array.isArray(target[row.key])) target[row.key][row.commandIndex] = target[row.key][row.commandIndex].replace(line + '\n', '');
+      else target[row.key] = target[row.key].replace(line + '\n', '');
+      assert.throws(() => verify(missing), /kernel pack/);
+    }
+    for (const mutate of [
+      nightly => { nightly.phases.pack_workspaces.commands = nightly.phases.pack_workspaces.commands.filter(command => command.output !== output); },
+      nightly => { nightly.phases.pack_workspaces.commands.push(structuredClone(nightly.phases.pack_workspaces.commands.find(command => command.output === output))); },
+      nightly => { nightly.artifacts = nightly.artifacts.filter(artifact => artifact.path !== output); },
+      nightly => { nightly.artifacts.find(artifact => artifact.path === output).producer = 'pack_root'; }
+    ]) {
+      const missing = structuredClone(catalog); mutate(missing.ci['ci-nightly']);
+      assert.throws(() => verify(missing), /kernel pack/);
+    }
+  });
   await check('Nightly locks reject missing root locks, dependency drift and internal registry copies', () => {
     assert(verifyCiDependencyLocks({rootDir}).ok);
     const manifest = {name:'root',version:'1.0.0',workspaces:['packages/internal'],devDependencies:{external:'1.0.0'}};

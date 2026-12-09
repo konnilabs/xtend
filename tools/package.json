@@ -73,7 +73,8 @@
     "xtensions/native-component-catalog.js",
     "xtensions/native-*.js",
     "xtensions/native-*.d.ts",
-    "xtensions/url-state-managed.*"
+    "xtensions/url-state-managed.*",
+    "performance-reporting"
   ],
   "exports": {
     ".": {
@@ -270,6 +271,10 @@
     "./rmt-language/project-watch": {
       "types": "./rmt-language/project-watch.d.ts",
       "default": "./rmt-language/project-watch.js"
+    },
+    "./performance-reporting": {
+      "types": "./performance-reporting/index.d.ts",
+      "default": "./performance-reporting/index.js"
     }
   },
   "publishConfig": {

@@ -1,6 +1,6 @@
 # XTendRMT Kernel Sicherheits-Hardening Backlog
 
-- Status: Active
+- Status: `completed` (RKSH-WP-00 bis RKSH-WP-11; historische Hardening-Welle)
 - Datum: 14. Mai 2026
 - Contract: `xtend.rmt.kernel-trust-hardening.v1`
 - Zielstatus: `panic-aware-trusted-runtime`
@@ -48,6 +48,10 @@
   - `development/XTendRMT-vNext-Security-Policy-Contract.md`
   - `development/XTend-Epic13-Trusted-DOM-Boundary-Contract.md`
   - `development/XTend-Trusted-DOM-und-Sanitizing-Policy.md`
+
+## Historie und Mainline-Fortführung
+
+Alle zwölf unten geführten Workpackages sind abgeschlossen. Die Audit-Ausgangslage und damaligen Aufgaben bleiben zur Rückverfolgung erhalten. Seit dem 9. Dezember 2026 beschreibt der [Mainline-Contract](XTendRMT-Kernel-Mainline-Contract.md) die eigenständige Scheduler-Grenze und neue Vertragslücken. Trust/Sanitizing, Panic-/Recovery-Policy und sichere DOM-Commits gehören zu den externen Runtime-Services; der Scheduler erhält generische Blocking-, Fehler- und Cancellation-Signale. Die lokalen Source-/KernelLab-Regeln aus [ADR RMT-KERNEL-009](ADR-RMT-KERNEL-009-Scheduler-Only-Mainline.md) ersetzen historische Upstream-/Bundle-Patchregeln.
 
 ## Zweck
 

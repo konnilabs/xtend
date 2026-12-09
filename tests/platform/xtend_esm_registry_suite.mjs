@@ -97,7 +97,9 @@ await registry.schedule(() => { scheduled += 1; });
 assert.equal(scheduled, 1, 'schedule delegates to the configured singleton');
 assert.throws(() => registry.configureXTend({}), /already initialized/, 'late configuration is rejected');
 registry.disposeXTend();
-assert.equal(scheduled, -100, 'disposeXTend disposes the singleton');
+assert.equal(scheduled, 1, 'disposeXTend preserves a borrowed scheduler');
+await fakeScheduler.scheduleEndpoint('borrowed.after-dispose', 'test.registry', () => { scheduled += 1; });
+assert.equal(scheduled, 2, 'the owner can keep using its scheduler after Registry disposal');
 const fakeRenderer = {
   commit(request) { return { operation: request.operation }; },
   render(root, descriptor) { return { root, descriptor }; },

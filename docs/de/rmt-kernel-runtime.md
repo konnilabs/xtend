@@ -1,6 +1,6 @@
 # RMT Kernel Runtime
 
-XTend 0.8.0 trennt den hostneutralen Microkernel von den darauf aufbauenden Runtime-Services. `createRmtKernelScheduler()` besitzt die gemeinsame Scheduler-Queue; die RMT Runtime verarbeitet kompilierte Records über injizierte Model-, Surface- und Host-Ports.
+Die Mainline trennt das eigenständige Paket `@ccslabs/xtend-rmt-kernel` von den darauf aufbauenden Runtime-Services. `createRmtKernelScheduler({ hostPort })` besitzt die gemeinsame Scheduler-Queue; der explizite Host-Port kommt aus dem RMT-`scheduler-host`-Adapter oder einem eigenen Host. Die alten Root-/RMT-`kernel-scheduler`-Einstiege behalten ihre Default-Host-Komposition. Die RMT Runtime verarbeitet kompilierte Records über injizierte Model-, Surface- und Host-Ports. [Mainline-Migration](./rmt-kernel-mainline-migration.md) und [Topographie](./rmt-kernel-topography-map.md) zeigen die Paketgrenze.
 
 ## Was diese Schicht ist
 
@@ -19,6 +19,19 @@ Der Kernel kennt keine konkreten DOM-Komponenten, kein CSS, keine Framework-Komp
 Er führt keine fremde Remote-UI aus. Remote Surfaces und Framework-Module werden über Adapter, Allowlists und Host-Policies angebunden.
 
 ## Schnittstellen
+
+Der direkte Kernel ist ein Scheduler-only-Einstieg. Ein Composition Root erzeugt genau eine Instanz:
+
+```js
+import { createRmtKernelScheduler } from '@ccslabs/xtend-rmt-kernel';
+import { createRmtSchedulerHostPort } from '@ccslabs/xtend-rmt/scheduler-host';
+
+const kernelScheduler = createRmtKernelScheduler({
+  hostPort: createRmtSchedulerHostPort()
+});
+```
+
+Die folgenden Einstiege bleiben Runtime-Service-Komposition:
 
 ```js
 import {
@@ -65,7 +78,7 @@ Siehe [0.8-Migration](./rmt-kernel-0-8-migration.md) für `RmtJobHandle`, die se
 
 ## Scheduler-API: terminale Job-History
 
-`createRmtKernelScheduler({ maxCompletedJobs })` hält standardmäßig die letzten
+`createRmtKernelScheduler({ hostPort, maxCompletedJobs })` hält standardmäßig die letzten
 **200 terminalen Jobs** für `getJob(id)` vor. Erlaubt sind nichtnegative sichere
 ganze Zahlen einschließlich `0` sowie ausdrücklich `Infinity`. Fehlende oder
 ungültige Werte (auch negative Zahlen, Brüche, NaN, Strings und null) verwenden
@@ -83,3 +96,7 @@ die gehaltenen Jobs, `snapshot().telemetry` bleibt kumulativ.
 innerhalb derselben Grenze. Es leert sie nicht zusätzlich und setzt kumulative
 Zähler nicht zurück. Die History-Grenze ist keine Admission-/Concurrency-Grenze.
 Siehe [Migration](./rmt-kernel-0-8-migration.md).
+
+## Begrenzte Scheduler-Diagnosen
+
+`maxDiagnostics` begrenzt gespeicherte Scheduler-Diagnosen standardmäßig auf 200. Nichtnegative sichere ganze Zahlen einschließlich `0` sowie ausdrücklich `Infinity` sind zulässig; ungültige Werte verwenden 200. Älteste Einträge werden zuerst verworfen. `diagnosticsDropped` und `observerErrors` bleiben kumulative Telemetrie. Diese Grenze ist unabhängig von `maxCompletedJobs` und begrenzt weder Admission noch Concurrency. Details und neue Service-Einstiege stehen in der [Mainline-Migration](./rmt-kernel-mainline-migration.md).

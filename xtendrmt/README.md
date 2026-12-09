@@ -70,7 +70,11 @@ The package exports the core/runtime/browser entries plus dedicated modules for 
 
 ### Kernel and host boundary
 
-- The RMT kernel schedules and evaluates records; it does not import XTend UI runtime types.
+The standalone `@ccslabs/xtend-rmt-kernel` package owns only scheduling. Compose it with `createRmtSchedulerHostPort()` from `@ccslabs/xtend-rmt/scheduler-host`, then inject one instance into runtime services. Existing `./kernel-scheduler` imports remain compatible facades with default-host composition. See [mainline migration](../docs/en/rmt-kernel-mainline-migration.md).
+
+Dedicated service entries are `./performance-runtime`, `./dom-renderer` and `./rich-text-adapter`. The generic `createRmtDomRenderer` requires an explicit `richTextAdapter` for rich-text descriptors; `createRmtRichTextAdapter()` supplies that projection. The existing `./dom-descriptor-renderer` composes the compatibility default. Build/CI reports live in `@ccslabs/xtend-compiler/performance-reporting`; its reporter receives an existing performance measurement runtime.
+
+- The RMT kernel schedules generic jobs; compiled-record evaluation belongs to runtime services. It does not import XTend UI runtime types.
 - DOM access stays behind browser and renderer adapters.
 - Host capabilities and services are registered explicitly.
 - Remote surfaces remain subject to XScaler Preflight and do not turn the kernel into a remote-code executor.
@@ -164,7 +168,11 @@ Das Paket exportiert Core-/Runtime-/Browser-Einstiege sowie eigene Module für D
 
 ### Kernel- und Host-Grenze
 
-- Der RMT-Kernel plant und bewertet Records; er importiert keine XTend-UI-Runtime-Typen.
+Das eigenständige Paket `@ccslabs/xtend-rmt-kernel` besitzt ausschließlich Scheduling. Komponiere es mit `createRmtSchedulerHostPort()` aus `@ccslabs/xtend-rmt/scheduler-host` und injiziere dieselbe Instanz in die Runtime-Services. Bisherige `./kernel-scheduler`-Importe bleiben kompatible Fassaden mit Default-Host-Komposition. Siehe [Mainline-Migration](../docs/de/rmt-kernel-mainline-migration.md).
+
+Eigene Service-Einstiege sind `./performance-runtime`, `./dom-renderer` und `./rich-text-adapter`. Der generische `createRmtDomRenderer` benötigt für Rich-Text-Deskriptoren einen expliziten `richTextAdapter`; `createRmtRichTextAdapter()` liefert diese Projektion. Das bestehende `./dom-descriptor-renderer` komponiert den Kompatibilitätsdefault. Build-/CI-Reports liegen in `@ccslabs/xtend-compiler/performance-reporting`; der Reporter erhält eine vorhandene Performance-Messinstanz.
+
+- Der RMT-Kernel plant generische Jobs; die Auswertung kompilierter Records gehört zu Runtime-Services. Er importiert keine XTend-UI-Runtime-Typen.
 - DOM-Zugriff bleibt hinter Browser- und Renderer-Adaptern.
 - Host-Capabilities und Services werden explizit registriert.
 - Remote Surfaces unterliegen weiterhin dem XScaler Preflight und machen den Kernel nicht zu einem Remote-Code-Executor.

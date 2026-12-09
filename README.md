@@ -41,6 +41,8 @@ Node.js 24 or newer is required by the public scoped packages. Repository develo
 
 The package root is the concise ESM entry point for XTend applications. Importing it is side-effect-free; call `await readyXTend()` once to boot the default RMT orchestration kernel, or configure `{ orchestration: 'lightweight' }` for the synchronous minimal path.
 
+Scheduler-only integrations use the standalone `@ccslabs/xtend-rmt-kernel` package with an explicit host port from `@ccslabs/xtend-rmt/scheduler-host`. State, rendering, rich text, motion and performance reporting remain external services; existing `rmt/kernel-scheduler` imports remain compatible facades. See [mainline migration](./docs/en/rmt-kernel-mainline-migration.md).
+
 ```js
 import { readyXTend, schedule, render, createApp, createStore } from '@ccslabs/xtend';
 
@@ -198,6 +200,8 @@ Die öffentlichen Scoped Packages benötigen Node.js 24 oder neuer. Die Reposito
 ### ESM-Registry
 
 Der Paket-Root ist der kompakte ESM-Einstieg für XTend-Apps. Der Import ist side-effect-free; `await readyXTend()` bootet einmalig den standardmäßigen RMT-Orchestrierungskernel, alternativ erhält `{ orchestration: 'lightweight' }` den synchronen Minimalpfad.
+
+Scheduler-only-Integrationen verwenden das eigene Paket `@ccslabs/xtend-rmt-kernel` mit explizitem Host-Port aus `@ccslabs/xtend-rmt/scheduler-host`. State, Rendering, Rich Text, Motion und Performance-Reporting bleiben externe Services; bisherige `rmt/kernel-scheduler`-Importe bleiben kompatible Fassaden. Siehe [Mainline-Migration](./docs/de/rmt-kernel-mainline-migration.md).
 
 ```js
 import { readyXTend, schedule, render, createApp, createStore } from '@ccslabs/xtend';

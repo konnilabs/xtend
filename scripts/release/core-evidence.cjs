@@ -50,16 +50,16 @@ function verifyConsumer(report, lock, { artifact, node, now, startedAt, director
     sdk.lockIntegrity === digest(Buffer.from(JSON.stringify(candidateSDKLock))) &&
     Array.isArray(sdk.packages) && sdk.packages.length === sdkScope.packages.length &&
     new Set(sdk.packages.map(item => item.name)).size === sdkScope.packages.length &&
-    isDeepStrictEqual(sdk.registryDependencies, []), 'Independent all-ten installed SDK evidence incomplete');
+    isDeepStrictEqual(sdk.registryDependencies, []), 'Independent complete-inventory installed SDK evidence incomplete');
   verifyInstalledClosure(candidateSDKLock, sdkScope.manifest, { app: sdkScope.app });
   for (const entry of sdkScope.packages) {
     const actual = sdk.packages.find(item => item.name === entry.name);
     check(actual?.integrity === entry.integrity &&
       ['consumerInstall','entrypoints','types','bin','files','resolution'].every(key => actual[key] === true),
-      'All-ten SDK candidate lacks real installed checks: ' + entry.name);
+      'Complete-inventory SDK candidate lacks real installed checks: ' + entry.name);
   }
   check(sdk.mcpKnowledgeGenerated === true && sdk.mcpKnowledgeChecked === true,
-    'All-ten SDK MCP generation/check proof missing');
+    'Complete-inventory SDK MCP generation/check proof missing');
   check(isDeepStrictEqual(report.registryDependencies, artifact.registryDependencies.map(item => ({...item,consumerInstall:true}))),
     'Core consumer registry closure proof differs from pinned dependency identities');
   if (artifact.order.includes('@ccslabs/xtend-mcp')) check(report.mcpKnowledgeGenerated === true && report.mcpKnowledgeChecked === true,

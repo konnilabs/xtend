@@ -116,7 +116,18 @@
     "rmt-motion-policy-runtime.d.ts",
     "rmt-motion-policy-model.d.ts",
     "rmt-motion-policy-controller.d.ts",
-    "rmt-motion-policy-browser-adapter.d.ts"
+    "rmt-motion-policy-browser-adapter.d.ts",
+    "rmt-scheduler-host.js",
+    "rmt-scheduler-host.d.ts",
+    "rmt-performance-runtime.js",
+    "rmt-performance-runtime.d.ts",
+    "rmt-dom-renderer.js",
+    "rmt-dom-renderer.d.ts",
+    "rmt-rich-text-adapter.js",
+    "rmt-rich-text-adapter.d.ts",
+    "rmt-scheduler-compat.js",
+    "rmt-scheduler-compat.d.ts",
+    "runtime/modules/rmt-performance-runtime.js"
   ],
   "exports": {
     ".": {
@@ -272,6 +283,22 @@
     "./motion-policy-runtime": {
       "types": "./rmt-motion-policy-runtime.d.ts",
       "default": "./rmt-motion-policy-runtime.js"
+    },
+    "./scheduler-host": {
+      "types": "./rmt-scheduler-host.d.ts",
+      "default": "./rmt-scheduler-host.js"
+    },
+    "./performance-runtime": {
+      "types": "./rmt-performance-runtime.d.ts",
+      "default": "./rmt-performance-runtime.js"
+    },
+    "./dom-renderer": {
+      "types": "./rmt-dom-renderer.d.ts",
+      "default": "./rmt-dom-renderer.js"
+    },
+    "./rich-text-adapter": {
+      "types": "./rmt-rich-text-adapter.d.ts",
+      "default": "./rmt-rich-text-adapter.js"
     }
   },
   "publishConfig": {
@@ -284,6 +311,7 @@
   },
   "dependencies": {
     "dompurify": "3.5.0",
-    "jsdom": "30.1.2"
+    "jsdom": "30.1.2",
+    "@ccslabs/xtend-rmt-kernel": "0.9.1"
   }
 }

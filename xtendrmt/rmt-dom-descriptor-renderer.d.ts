@@ -1,3 +1,5 @@
+import type { RmtRichTextAdapter } from './rmt-rich-text-adapter.js';
+
 export const RMT_DOM_DESCRIPTOR_RENDERER_API_VERSION: '2.7.0';
 export const RMT_DOM_SSR_SHELL_REQUEST_SCHEMA: 'xtend.rmt.dom-ssr-shell.v1';
 export const RMT_DOM_ADOPTION_REQUEST_SCHEMA: 'xtend.rmt.dom-adoption.v1';
@@ -35,6 +37,8 @@ export interface RmtDomDescriptorDiagnostic {
 }
 
 export interface RmtDomDescriptorRendererOptions {
+  /** Optional product projector. The historical entry installs the standard adapter. */
+  richTextAdapter?: RmtRichTextAdapter;
   /** Legacy contracts are supported through 0.10; removal requires a major release. */
   rendererSchema?: RmtRendererSchema;
   documentTarget?: Document;
@@ -60,6 +64,7 @@ export interface RmtComponentRegistryLike {
 }
 
 export interface RmtDomDescriptorRenderOptions {
+  richTextAdapter?: RmtRichTextAdapter;
   rendererSchema?: RmtRendererSchema;
   model?: Record<string, unknown>;
   selectorValues?: Record<string, unknown>;

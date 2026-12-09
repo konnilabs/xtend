@@ -67,6 +67,10 @@ CLI, buffer lifecycle and report-only impact examples.
 
 `@ccslabs/xtend-compiler/tooling-bridge` provides versioned JSON envelopes for `compile`, `language-diagnostics`, `maraca-plan`, and `safe-preview`. PHP hosts use the packaged `tooling-bridge-client.php`, which owns timeout, process termination, concurrency and output limits.
 
+### Performance reporting
+
+`@ccslabs/xtend-compiler/performance-reporting` provides `createRmtPerformanceReportingFactory(runtime, options)` and `createRmtPerformanceReporting` for reports, baselines, trends, CI summaries, file/export artifacts, harness/automation and persistence. It consumes an existing measurement runtime from `@ccslabs/xtend-rmt/performance-runtime`; it does not install a second browser observer or enter the scheduler-only kernel. See [mainline migration](../docs/en/rmt-kernel-mainline-migration.md).
+
 ### Public entry points
 
 - compiler and parsers under `rmt-language/*`
@@ -160,6 +164,10 @@ Der Language Server bleibt die Source of Truth für Diagnosen, Completion, Hover
 ### Tooling Bridge
 
 `@ccslabs/xtend-compiler/tooling-bridge` stellt versionierte JSON-Envelopes für `compile`, `language-diagnostics`, `maraca-plan` und `safe-preview` bereit. PHP-Hosts verwenden den paketierten `tooling-bridge-client.php`, der Timeout, Prozessabbruch, Concurrency und Output-Limits besitzt.
+
+### Performance-Reporting
+
+`@ccslabs/xtend-compiler/performance-reporting` stellt `createRmtPerformanceReportingFactory(runtime, options)` und `createRmtPerformanceReporting` für Reports, Baselines, Trends, CI Summaries, Datei-/Exportartefakte, Harness/Automation und Persistenz bereit. Der Reporter konsumiert eine vorhandene Messinstanz aus `@ccslabs/xtend-rmt/performance-runtime`; er installiert keinen zweiten Browser-Observer und gehört nicht in den Scheduler-only-Kernel. Siehe [Mainline-Migration](../docs/de/rmt-kernel-mainline-migration.md).
 
 ### Öffentliche Einstiegspunkte
 

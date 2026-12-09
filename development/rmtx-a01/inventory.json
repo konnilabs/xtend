@@ -9,7 +9,7 @@
   ],
   "toolchain": {
     "parser": "typescript@5.9.3",
-    "generatorSha256": "616df12023643925f9fa1e35c9e9d5986f4664141055870819193097f2e6ccd4"
+    "generatorSha256": "ffdc1398ddb9fc180573197d3dbae2937fb0a2990a2543c418daeedfe8399596"
   },
   "inputs": [
     {
@@ -27,6 +27,10 @@
     {
       "file": "docs/xtendrmt-docs-document-v2.rmt",
       "sha256": "56c718ce05d79579bb08ea381d9c797f8184af2188d99eb9ec840a264e087718"
+    },
+    {
+      "file": "rmt-kernel/src/scheduler.d.ts",
+      "sha256": "88885d6ab3c54b4195253d89dbf33b40e5e0d4ef6356efd628228da2ea12463a"
     },
     {
       "file": "tests/rmt-language/fixtures/maraca-orchestration-app.rmt",
@@ -170,15 +174,11 @@
     },
     {
       "file": "xtend-maraca/plan-runtime.mjs",
-      "sha256": "24d30881804372f94a205e3deffacf1a0bbe647d995a5f9e6d35a67269d2b08e"
+      "sha256": "01901af95f96f3a2cf729f98a9a4a0f7845ccf92a7f2d2d132f4b4e33ddd434d"
     },
     {
       "file": "xtendrmt/contracts/portable-render.v2.json",
       "sha256": "5d3a7d639bf83b781256f3a3106b5e26f15282593e809b05c36ac46fead771d6"
-    },
-    {
-      "file": "xtendrmt/kernel/templates/rmt.schema.json",
-      "sha256": "725ad1c10dcca8e9c1ce7f447e8557a28d0b7d69b79f894fa3edd50a4b00a228"
     },
     {
       "file": "xtendrmt/rmt-action-effect-runtime.d.ts",
@@ -194,7 +194,11 @@
     },
     {
       "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-      "sha256": "b69a76033c47307b6709050ab6c663cac7b466fdf6662b36b5150fcd185a81f0"
+      "sha256": "1a8c7428683d096b46054f89049ea3552fd40ef780279db37a5098eea055f97b"
+    },
+    {
+      "file": "xtendrmt/rmt-dom-renderer.js",
+      "sha256": "f89f32f7b4fe2c63de59a0485b5f14dc9c58a3b5d212bd2c971cefd6b8f941f6"
     },
     {
       "file": "xtendrmt/rmt-event-routing-runtime.d.ts",
@@ -210,7 +214,7 @@
     },
     {
       "file": "xtendrmt/rmt-kernel-scheduler.d.ts",
-      "sha256": "c39dd306a6b2f662ec80d20e6773b0dd07098ef818e6871559c61f1c4b488003"
+      "sha256": "ebcadd7483443e1982ab70d97c89923b7c048841507a65c41835fe63adabc63e"
     },
     {
       "file": "xtendrmt/rmt-portable-render.d.ts",
@@ -227,6 +231,10 @@
     {
       "file": "xtendrmt/rmt-resume-runtime.d.ts",
       "sha256": "997a9778db3fb0fb9f6d51a8363b0a9fbe99c431c7d812b89928416459b0207d"
+    },
+    {
+      "file": "xtendrmt/rmt-rich-text-adapter.js",
+      "sha256": "346a3b13f85e9c3e5ee9b7a6b58ce0755e246f5f3090fb1aa9404a4d5a1ce8f7"
     },
     {
       "file": "xtendrmt/rmt-state-binding-view-projector.js",
@@ -258,6 +266,10 @@
     },
     {
       "file": "xtendrmt/rmt.schema.json",
+      "sha256": "725ad1c10dcca8e9c1ce7f447e8557a28d0b7d69b79f894fa3edd50a4b00a228"
+    },
+    {
+      "file": "xtendrmt/runtime/templates/rmt.schema.json",
       "sha256": "725ad1c10dcca8e9c1ce7f447e8557a28d0b7d69b79f894fa3edd50a4b00a228"
     }
   ],
@@ -7522,62 +7534,72 @@
       "artifactLayouts": []
     },
     "xtendrmt/rmt-dom-descriptor-renderer.js": {
+      "versionedIdentifiers": [],
+      "catalogs": [],
+      "evaluators": [],
+      "operatorBranches": [],
+      "interfaces": [],
+      "astFactories": [],
+      "coreRecords": [],
+      "artifactLayouts": []
+    },
+    "xtendrmt/rmt-dom-renderer.js": {
       "versionedIdentifiers": [
         {
           "name": "RMT_DOM_SSR_SHELL_REQUEST_SCHEMA",
           "value": "xtend.rmt.dom-ssr-shell.v1",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 3,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "RMT_DOM_ADOPTION_REQUEST_SCHEMA",
           "value": "xtend.rmt.dom-adoption.v1",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 4,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "RMT_DOM_DESCRIPTOR_RENDERER_SCHEMA",
           "value": "xtend.epic18.rmt-dom-descriptor-renderer.v2",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 6,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "RMT_DOM_DESCRIPTOR_RENDERER_LEGACY_SCHEMA",
           "value": "xtend.epic18.rmt-dom-descriptor-renderer.v1",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 7,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "RMT_DOM_DESCRIPTOR_RENDERER_DIAGNOSTIC_SCHEMA",
           "value": "xtend.epic18.rmt-dom-renderer-diagnostic.v2",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 8,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "RMT_DOM_COMMIT_RESULT_SCHEMA",
           "value": "xtend.rmt.dom-commit-result.v1",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 9,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "RMT_DOM_APPLICATION_BINDING_SCHEMA",
           "value": "xtend.rmt.dom-application-binding.v1",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 10,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "RMT_DOM_BINDING_SCOPE_SCHEMA",
           "value": "xtend.rmt.dom-binding-scope.v1",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 11,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         }
       ],
       "catalogs": [
@@ -7606,9 +7628,9 @@
             "template",
             "xmp"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 19,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "URL_ATTRIBUTE_NAMES",
@@ -7620,9 +7642,9 @@
             "src",
             "xlink:href"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 23,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "URL_PROPERTY_NAMES",
@@ -7633,9 +7655,9 @@
             "poster",
             "src"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 24,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "UNSAFE_PATH_SEGMENTS",
@@ -7644,9 +7666,9 @@
             "constructor",
             "prototype"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 25,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "BLOCKED_ATTRIBUTE_NAMES",
@@ -7659,9 +7681,9 @@
             "prototype",
             "srcdoc"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 26,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "BLOCKED_PROPERTY_NAMES",
@@ -7674,9 +7696,9 @@
             "prototype",
             "srcdoc"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 35,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "SAFE_NATIVE_PROPERTY_NAMES",
@@ -7733,9 +7755,9 @@
             "volume",
             "width"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 44,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "BOOLEAN_PROPERTY_NAMES",
@@ -7757,9 +7779,9 @@
             "selected",
             "spellcheck"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 97,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "OWNERSHIP_DOMAINS",
@@ -7775,9 +7797,9 @@
             "validation",
             "visibility"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 130,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "EXPLICIT_FALSE_ATTRIBUTE_NAMES",
@@ -7787,9 +7809,9 @@
             "collapsible",
             "pinnable"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 142,
-          "symbol": "attachRmtDomDescriptorRenderer"
+          "symbol": "createRmtDomRendererModule"
         },
         {
           "name": "operations",
@@ -7800,8 +7822,8 @@
             "reconcile-element",
             "replace-children"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4220,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4012,
           "symbol": "validateCommitRequest"
         }
       ],
@@ -7844,7 +7866,7 @@
             "upper",
             "uppercase"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1414,
           "symbol": "evaluateExpression"
         },
@@ -7867,8 +7889,8 @@
             "trusted_html",
             "when"
           ],
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 2780,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 2569,
           "symbol": "renderNode"
         }
       ],
@@ -7878,7 +7900,7 @@
             "replace-children"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 482,
           "symbol": "operationDomains"
         },
@@ -7887,7 +7909,7 @@
             "reconcile-children"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 482,
           "symbol": "operationDomains"
         },
@@ -7896,7 +7918,7 @@
             "create-node"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 485,
           "symbol": "operationDomains"
         },
@@ -7905,7 +7927,7 @@
             "equals"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1306,
           "symbol": "compareValues"
         },
@@ -7914,7 +7936,7 @@
             "eq"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1306,
           "symbol": "compareValues"
         },
@@ -7923,7 +7945,7 @@
             "not-equals"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1307,
           "symbol": "compareValues"
         },
@@ -7932,7 +7954,7 @@
             "neq"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1307,
           "symbol": "compareValues"
         },
@@ -7941,7 +7963,7 @@
             "truthy"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1308,
           "symbol": "compareValues"
         },
@@ -7950,7 +7972,7 @@
             "falsy"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1309,
           "symbol": "compareValues"
         },
@@ -7959,7 +7981,7 @@
             "gt"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1310,
           "symbol": "compareValues"
         },
@@ -7968,7 +7990,7 @@
             "gte"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1311,
           "symbol": "compareValues"
         },
@@ -7977,7 +7999,7 @@
             "lt"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1312,
           "symbol": "compareValues"
         },
@@ -7986,7 +8008,7 @@
             "lte"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1313,
           "symbol": "compareValues"
         },
@@ -7995,7 +8017,7 @@
             "in"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1314,
           "symbol": "compareValues"
         },
@@ -8004,7 +8026,7 @@
             "includes"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1315,
           "symbol": "compareValues"
         },
@@ -8013,7 +8035,7 @@
             "contains"
           ],
           "dispatch": "normalizedOp",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1315,
           "symbol": "compareValues"
         },
@@ -8024,7 +8046,7 @@
             "static"
           ],
           "dispatch": "op",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
+          "file": "xtendrmt/rmt-dom-renderer.js",
           "line": 1403,
           "symbol": "evaluateExpression"
         },
@@ -8033,8 +8055,8 @@
             "replace-children"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4236,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4028,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8042,8 +8064,8 @@
             "reconcile-children"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4236,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4028,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8051,8 +8073,8 @@
             "reconcile-element"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4243,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4035,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8060,8 +8082,8 @@
             "merge-element"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4243,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4035,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8069,8 +8091,8 @@
             "reconcile-children"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4255,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4047,
           "symbol": "validateCommitRequest"
         },
         {
@@ -8078,8 +8100,8 @@
             "create-node"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4296,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4088,
           "symbol": "createBindingCommitState"
         },
         {
@@ -8087,8 +8109,8 @@
             "reconcile-children"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4335,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4127,
           "symbol": "prepareDescriptor"
         },
         {
@@ -8096,8 +8118,8 @@
             "reconcile-element"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4335,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4127,
           "symbol": "prepareDescriptor"
         },
         {
@@ -8105,8 +8127,8 @@
             "reconcile-children"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4343,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4135,
           "symbol": "prepareDescriptor"
         },
         {
@@ -8114,8 +8136,8 @@
             "reconcile-children"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4352,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4144,
           "symbol": "prepareDescriptor"
         },
         {
@@ -8123,8 +8145,8 @@
             "reconcile-element"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4364,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4156,
           "symbol": "prepareDescriptor"
         },
         {
@@ -8132,8 +8154,8 @@
             "create-node"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4381,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4173,
           "symbol": "<anonymous>"
         },
         {
@@ -8141,8 +8163,8 @@
             "create-node"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4390,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4182,
           "symbol": "<anonymous>"
         },
         {
@@ -8150,8 +8172,8 @@
             "replace-children"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4391,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4183,
           "symbol": "<anonymous>"
         },
         {
@@ -8159,8 +8181,8 @@
             "reconcile-children"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4392,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4184,
           "symbol": "<anonymous>"
         },
         {
@@ -8168,8 +8190,8 @@
             "create-node"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4395,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4187,
           "symbol": "<anonymous>"
         },
         {
@@ -8177,8 +8199,8 @@
             "create-node"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4396,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4188,
           "symbol": "<anonymous>"
         },
         {
@@ -8186,8 +8208,8 @@
             "replace-children"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4405,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4197,
           "symbol": "<anonymous>"
         },
         {
@@ -8195,11 +8217,21 @@
             "reconcile-children"
           ],
           "dispatch": "operation",
-          "file": "xtendrmt/rmt-dom-descriptor-renderer.js",
-          "line": 4413,
+          "file": "xtendrmt/rmt-dom-renderer.js",
+          "line": 4205,
           "symbol": "<anonymous>"
         }
       ],
+      "interfaces": [],
+      "astFactories": [],
+      "coreRecords": [],
+      "artifactLayouts": []
+    },
+    "xtendrmt/rmt-rich-text-adapter.js": {
+      "versionedIdentifiers": [],
+      "catalogs": [],
+      "evaluators": [],
+      "operatorBranches": [],
       "interfaces": [],
       "astFactories": [],
       "coreRecords": [],
@@ -8868,6 +8900,12 @@
               "declaration": "readonly endpoint?: string;"
             },
             {
+              "name": "kind",
+              "optional": true,
+              "type": "string",
+              "declaration": "readonly kind?: string;"
+            },
+            {
               "name": "scope",
               "optional": true,
               "type": "string",
@@ -8910,16 +8948,34 @@
               "declaration": "readonly delayMs?: number;"
             },
             {
+              "name": "delay",
+              "optional": true,
+              "type": "number",
+              "declaration": "readonly delay?: number;"
+            },
+            {
               "name": "budgetClass",
               "optional": true,
               "type": "string",
               "declaration": "readonly budgetClass?: string;"
             },
             {
+              "name": "budget",
+              "optional": true,
+              "type": "{ readonly class?: string }",
+              "declaration": "readonly budget?: { readonly class?: string };"
+            },
+            {
               "name": "maxChunkMs",
               "optional": true,
               "type": "number",
               "declaration": "readonly maxChunkMs?: number;"
+            },
+            {
+              "name": "chunking",
+              "optional": true,
+              "type": "{ readonly maxChunkMs?: number }",
+              "declaration": "readonly chunking?: { readonly maxChunkMs?: number };"
             },
             {
               "name": "coalesceKey",
@@ -8941,163 +8997,24 @@
             }
           ],
           "file": "xtendrmt/rmt-kernel-scheduler.d.ts",
-          "line": 9,
+          "line": 17,
           "symbol": "<anonymous>"
         },
         {
           "name": "RmtJobContext",
-          "fields": [
-            {
-              "name": "schema",
-              "optional": false,
-              "type": "'xtend.rmt.kernel-job-context.v1'",
-              "declaration": "readonly schema: 'xtend.rmt.kernel-job-context.v1';"
-            },
-            {
-              "name": "jobId",
-              "optional": false,
-              "type": "string",
-              "declaration": "readonly jobId: string;"
-            },
-            {
-              "name": "endpointName",
-              "optional": false,
-              "type": "string",
-              "declaration": "readonly endpointName: string;"
-            },
-            {
-              "name": "scope",
-              "optional": false,
-              "type": "string",
-              "declaration": "readonly scope: string;"
-            },
-            {
-              "name": "rootId",
-              "optional": false,
-              "type": "string",
-              "declaration": "readonly rootId: string;"
-            },
-            {
-              "name": "lane",
-              "optional": false,
-              "type": "RmtSchedulerLane",
-              "declaration": "readonly lane: RmtSchedulerLane;"
-            },
-            {
-              "name": "priority",
-              "optional": false,
-              "type": "number",
-              "declaration": "readonly priority: number;"
-            },
-            {
-              "name": "deadlineMs",
-              "optional": false,
-              "type": "number",
-              "declaration": "readonly deadlineMs: number;"
-            },
-            {
-              "name": "budgetClass",
-              "optional": false,
-              "type": "string",
-              "declaration": "readonly budgetClass: string;"
-            },
-            {
-              "name": "maxChunkMs",
-              "optional": false,
-              "type": "number",
-              "declaration": "readonly maxChunkMs: number;"
-            },
-            {
-              "name": "signal",
-              "optional": false,
-              "type": "AbortSignal | null",
-              "declaration": "readonly signal: AbortSignal | null;"
-            },
-            {
-              "name": "metadata",
-              "optional": false,
-              "type": "Readonly<Record<string, unknown>>",
-              "declaration": "readonly metadata: Readonly<Record<string, unknown>>;"
-            },
-            {
-              "name": "now",
-              "optional": false,
-              "type": "number",
-              "declaration": "now(): number;"
-            },
-            {
-              "name": "shouldYield",
-              "optional": false,
-              "type": "boolean",
-              "declaration": "shouldYield(): boolean;"
-            },
-            {
-              "name": "yield",
-              "optional": false,
-              "type": "Promise<void>",
-              "declaration": "yield(reason?: string): Promise<void>;"
-            }
-          ],
+          "fields": [],
           "file": "xtendrmt/rmt-kernel-scheduler.d.ts",
-          "line": 28,
+          "line": 44,
           "symbol": "<anonymous>"
         },
         {
           "name": "RmtKernelJobSnapshot",
           "fields": [
             {
-              "name": "schema",
-              "optional": false,
-              "type": "typeof RMT_KERNEL_JOB_SCHEMA",
-              "declaration": "readonly schema: typeof RMT_KERNEL_JOB_SCHEMA;"
-            },
-            {
-              "name": "id",
-              "optional": false,
-              "type": "string",
-              "declaration": "readonly id: string;"
-            },
-            {
-              "name": "status",
-              "optional": false,
-              "type": "RmtSchedulerJobStatus",
-              "declaration": "readonly status: RmtSchedulerJobStatus;"
-            },
-            {
-              "name": "reason",
-              "optional": false,
-              "type": "string",
-              "declaration": "readonly reason: string;"
-            },
-            {
               "name": "request",
               "optional": false,
               "type": "Readonly<RmtKernelWorkRequest>",
               "declaration": "readonly request: Readonly<RmtKernelWorkRequest>;"
-            },
-            {
-              "name": "createdAt",
-              "optional": false,
-              "type": "number",
-              "declaration": "readonly createdAt: number;"
-            },
-            {
-              "name": "startedAt",
-              "optional": false,
-              "type": "number",
-              "declaration": "readonly startedAt: number;"
-            },
-            {
-              "name": "finishedAt",
-              "optional": false,
-              "type": "number",
-              "declaration": "readonly finishedAt: number;"
-            },
-            {
-              "name": "yieldCount",
-              "optional": false,
-              "type": "number",
-              "declaration": "readonly yieldCount: number;"
             }
           ],
           "file": "xtendrmt/rmt-kernel-scheduler.d.ts",
@@ -9108,68 +9025,14 @@
           "name": "RmtJobHandle",
           "fields": [
             {
-              "name": "schema",
-              "optional": false,
-              "type": "typeof RMT_KERNEL_JOB_SCHEMA",
-              "declaration": "readonly schema: typeof RMT_KERNEL_JOB_SCHEMA;"
-            },
-            {
-              "name": "id",
-              "optional": false,
-              "type": "string",
-              "declaration": "readonly id: string;"
-            },
-            {
-              "name": "status",
-              "optional": false,
-              "type": "RmtSchedulerJobStatus",
-              "declaration": "readonly status: RmtSchedulerJobStatus;"
-            },
-            {
-              "name": "reason",
-              "optional": false,
-              "type": "string",
-              "declaration": "readonly reason: string;"
-            },
-            {
-              "name": "result",
-              "optional": false,
-              "type": "Promise<T>",
-              "declaration": "readonly result: Promise<T>;"
-            },
-            {
-              "name": "signal",
-              "optional": false,
-              "type": "AbortSignal | null",
-              "declaration": "readonly signal: AbortSignal | null;"
-            },
-            {
-              "name": "cancel",
-              "optional": false,
-              "type": "boolean",
-              "declaration": "cancel(reason?: string): boolean;"
-            },
-            {
               "name": "snapshot",
               "optional": false,
               "type": "RmtKernelJobSnapshot",
               "declaration": "snapshot(): RmtKernelJobSnapshot;"
-            },
-            {
-              "name": "catch",
-              "optional": false,
-              "type": "Promise<T | TResult>",
-              "declaration": "catch<TResult = never>(onRejected?: ((reason: unknown) => TResult | PromiseLike<TResult>) | null): Promise<T | TResult>;"
-            },
-            {
-              "name": "finally",
-              "optional": false,
-              "type": "Promise<T>",
-              "declaration": "finally(onFinally?: (() => void) | null): Promise<T>;"
             }
           ],
           "file": "xtendrmt/rmt-kernel-scheduler.d.ts",
-          "line": 58,
+          "line": 50,
           "symbol": "<anonymous>"
         },
         {
@@ -9243,7 +9106,7 @@
             }
           ],
           "file": "xtendrmt/rmt-kernel-scheduler.d.ts",
-          "line": 71,
+          "line": 54,
           "symbol": "<anonymous>"
         },
         {
@@ -9268,6 +9131,12 @@
               "declaration": "readonly observer?: ((event: Readonly<Record<string, unknown>>) => void) | { onJobEvent(event: Readonly<Record<string, unknown>>): void };"
             },
             {
+              "name": "observerPort",
+              "optional": true,
+              "type": "((event: Readonly<Record<string, unknown>>) => void) | { onJobEvent(event: Readonly<Record<string, unknown>>): void }",
+              "declaration": "readonly observerPort?: ((event: Readonly<Record<string, unknown>>) => void) | { onJobEvent(event: Readonly<Record<string, unknown>>): void };"
+            },
+            {
               "name": "panicMonitor",
               "optional": true,
               "type": "{ getSnapshot(): Readonly<Record<string, unknown>> }",
@@ -9278,6 +9147,12 @@
               "optional": true,
               "type": "(request: Readonly<RmtKernelWorkRequest>) => boolean",
               "declaration": "readonly isPanicBlocked?: (request: Readonly<RmtKernelWorkRequest>) => boolean;"
+            },
+            {
+              "name": "isBlocked",
+              "optional": true,
+              "type": "(request: Readonly<RmtKernelWorkRequest>) => boolean",
+              "declaration": "readonly isBlocked?: (request: Readonly<RmtKernelWorkRequest>) => boolean;"
             },
             {
               "name": "strict",
@@ -9304,6 +9179,12 @@
               "declaration": "readonly maxCompletedJobs?: number;"
             },
             {
+              "name": "maxDiagnostics",
+              "optional": true,
+              "type": "number",
+              "declaration": "readonly maxDiagnostics?: number;"
+            },
+            {
               "name": "maxMicrotaskTurns",
               "optional": true,
               "type": "number",
@@ -9317,7 +9198,7 @@
             }
           ],
           "file": "xtendrmt/rmt-kernel-scheduler.d.ts",
-          "line": 85,
+          "line": 68,
           "symbol": "<anonymous>"
         },
         {
@@ -9379,7 +9260,708 @@
             }
           ],
           "file": "xtendrmt/rmt-kernel-scheduler.d.ts",
-          "line": 102,
+          "line": 92,
+          "symbol": "<anonymous>"
+        }
+      ],
+      "astFactories": [],
+      "coreRecords": [],
+      "artifactLayouts": []
+    },
+    "rmt-kernel/src/scheduler.d.ts": {
+      "versionedIdentifiers": [],
+      "catalogs": [],
+      "evaluators": [],
+      "operatorBranches": [],
+      "interfaces": [
+        {
+          "name": "RmtAbortSignal",
+          "fields": [
+            {
+              "name": "aborted",
+              "optional": false,
+              "type": "boolean",
+              "declaration": "readonly aborted: boolean;"
+            },
+            {
+              "name": "reason",
+              "optional": true,
+              "type": "unknown",
+              "declaration": "readonly reason?: unknown;"
+            }
+          ],
+          "file": "rmt-kernel/src/scheduler.d.ts",
+          "line": 11,
+          "symbol": "<anonymous>"
+        },
+        {
+          "name": "RmtAbortController",
+          "fields": [
+            {
+              "name": "signal",
+              "optional": false,
+              "type": "S",
+              "declaration": "readonly signal: S;"
+            },
+            {
+              "name": "abort",
+              "optional": false,
+              "type": "void",
+              "declaration": "abort(reason?: unknown): void;"
+            }
+          ],
+          "file": "rmt-kernel/src/scheduler.d.ts",
+          "line": 15,
+          "symbol": "<anonymous>"
+        },
+        {
+          "name": "RmtIdleDeadline",
+          "fields": [
+            {
+              "name": "didTimeout",
+              "optional": false,
+              "type": "boolean",
+              "declaration": "readonly didTimeout: boolean;"
+            },
+            {
+              "name": "timeRemaining",
+              "optional": false,
+              "type": "number",
+              "declaration": "timeRemaining(): number;"
+            }
+          ],
+          "file": "rmt-kernel/src/scheduler.d.ts",
+          "line": 19,
+          "symbol": "<anonymous>"
+        },
+        {
+          "name": "RmtKernelWorkRequest",
+          "fields": [
+            {
+              "name": "schema",
+              "optional": true,
+              "type": "typeof RMT_KERNEL_WORK_REQUEST_SCHEMA",
+              "declaration": "readonly schema?: typeof RMT_KERNEL_WORK_REQUEST_SCHEMA;"
+            },
+            {
+              "name": "id",
+              "optional": true,
+              "type": "string",
+              "declaration": "readonly id?: string;"
+            },
+            {
+              "name": "endpointName",
+              "optional": true,
+              "type": "string",
+              "declaration": "readonly endpointName?: string;"
+            },
+            {
+              "name": "scope",
+              "optional": true,
+              "type": "string",
+              "declaration": "readonly scope?: string;"
+            },
+            {
+              "name": "rootId",
+              "optional": true,
+              "type": "string",
+              "declaration": "readonly rootId?: string;"
+            },
+            {
+              "name": "lane",
+              "optional": true,
+              "type": "RmtSchedulerLane",
+              "declaration": "readonly lane?: RmtSchedulerLane;"
+            },
+            {
+              "name": "priority",
+              "optional": true,
+              "type": "number",
+              "declaration": "readonly priority?: number;"
+            },
+            {
+              "name": "deadlineMs",
+              "optional": true,
+              "type": "number",
+              "declaration": "readonly deadlineMs?: number;"
+            },
+            {
+              "name": "timeoutMs",
+              "optional": true,
+              "type": "number",
+              "declaration": "readonly timeoutMs?: number;"
+            },
+            {
+              "name": "delayMs",
+              "optional": true,
+              "type": "number",
+              "declaration": "readonly delayMs?: number;"
+            },
+            {
+              "name": "budgetClass",
+              "optional": true,
+              "type": "string",
+              "declaration": "readonly budgetClass?: string;"
+            },
+            {
+              "name": "maxChunkMs",
+              "optional": true,
+              "type": "number",
+              "declaration": "readonly maxChunkMs?: number;"
+            },
+            {
+              "name": "coalesceKey",
+              "optional": true,
+              "type": "string",
+              "declaration": "readonly coalesceKey?: string;"
+            },
+            {
+              "name": "strategy",
+              "optional": true,
+              "type": "RmtSchedulerStrategy",
+              "declaration": "readonly strategy?: RmtSchedulerStrategy;"
+            },
+            {
+              "name": "metadata",
+              "optional": true,
+              "type": "Readonly<Record<string, unknown>>",
+              "declaration": "readonly metadata?: Readonly<Record<string, unknown>>;"
+            }
+          ],
+          "file": "rmt-kernel/src/scheduler.d.ts",
+          "line": 24,
+          "symbol": "<anonymous>"
+        },
+        {
+          "name": "RmtJobContext",
+          "fields": [
+            {
+              "name": "schema",
+              "optional": false,
+              "type": "'xtend.rmt.kernel-job-context.v1'",
+              "declaration": "readonly schema: 'xtend.rmt.kernel-job-context.v1';"
+            },
+            {
+              "name": "jobId",
+              "optional": false,
+              "type": "string",
+              "declaration": "readonly jobId: string;"
+            },
+            {
+              "name": "endpointName",
+              "optional": false,
+              "type": "string",
+              "declaration": "readonly endpointName: string;"
+            },
+            {
+              "name": "scope",
+              "optional": false,
+              "type": "string",
+              "declaration": "readonly scope: string;"
+            },
+            {
+              "name": "rootId",
+              "optional": false,
+              "type": "string",
+              "declaration": "readonly rootId: string;"
+            },
+            {
+              "name": "lane",
+              "optional": false,
+              "type": "RmtSchedulerLane",
+              "declaration": "readonly lane: RmtSchedulerLane;"
+            },
+            {
+              "name": "priority",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly priority: number;"
+            },
+            {
+              "name": "deadlineMs",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly deadlineMs: number;"
+            },
+            {
+              "name": "budgetClass",
+              "optional": false,
+              "type": "string",
+              "declaration": "readonly budgetClass: string;"
+            },
+            {
+              "name": "maxChunkMs",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly maxChunkMs: number;"
+            },
+            {
+              "name": "signal",
+              "optional": false,
+              "type": "S | null",
+              "declaration": "readonly signal: S | null;"
+            },
+            {
+              "name": "metadata",
+              "optional": false,
+              "type": "Readonly<Record<string, unknown>>",
+              "declaration": "readonly metadata: Readonly<Record<string, unknown>>;"
+            },
+            {
+              "name": "now",
+              "optional": false,
+              "type": "number",
+              "declaration": "now(): number;"
+            },
+            {
+              "name": "shouldYield",
+              "optional": false,
+              "type": "boolean",
+              "declaration": "shouldYield(): boolean;"
+            },
+            {
+              "name": "yield",
+              "optional": false,
+              "type": "Promise<void>",
+              "declaration": "yield(reason?: string): Promise<void>;"
+            }
+          ],
+          "file": "rmt-kernel/src/scheduler.d.ts",
+          "line": 42,
+          "symbol": "<anonymous>"
+        },
+        {
+          "name": "RmtKernelJobSnapshot",
+          "fields": [
+            {
+              "name": "schema",
+              "optional": false,
+              "type": "typeof RMT_KERNEL_JOB_SCHEMA",
+              "declaration": "readonly schema: typeof RMT_KERNEL_JOB_SCHEMA;"
+            },
+            {
+              "name": "id",
+              "optional": false,
+              "type": "string",
+              "declaration": "readonly id: string;"
+            },
+            {
+              "name": "status",
+              "optional": false,
+              "type": "RmtSchedulerJobStatus",
+              "declaration": "readonly status: RmtSchedulerJobStatus;"
+            },
+            {
+              "name": "reason",
+              "optional": false,
+              "type": "string",
+              "declaration": "readonly reason: string;"
+            },
+            {
+              "name": "request",
+              "optional": false,
+              "type": "Readonly<RmtKernelWorkRequest>",
+              "declaration": "readonly request: Readonly<RmtKernelWorkRequest>;"
+            },
+            {
+              "name": "createdAt",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly createdAt: number;"
+            },
+            {
+              "name": "startedAt",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly startedAt: number;"
+            },
+            {
+              "name": "finishedAt",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly finishedAt: number;"
+            },
+            {
+              "name": "yieldCount",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly yieldCount: number;"
+            }
+          ],
+          "file": "rmt-kernel/src/scheduler.d.ts",
+          "line": 60,
+          "symbol": "<anonymous>"
+        },
+        {
+          "name": "RmtJobHandle",
+          "fields": [
+            {
+              "name": "schema",
+              "optional": false,
+              "type": "typeof RMT_KERNEL_JOB_SCHEMA",
+              "declaration": "readonly schema: typeof RMT_KERNEL_JOB_SCHEMA;"
+            },
+            {
+              "name": "id",
+              "optional": false,
+              "type": "string",
+              "declaration": "readonly id: string;"
+            },
+            {
+              "name": "status",
+              "optional": false,
+              "type": "RmtSchedulerJobStatus",
+              "declaration": "readonly status: RmtSchedulerJobStatus;"
+            },
+            {
+              "name": "reason",
+              "optional": false,
+              "type": "string",
+              "declaration": "readonly reason: string;"
+            },
+            {
+              "name": "result",
+              "optional": false,
+              "type": "Promise<T>",
+              "declaration": "readonly result: Promise<T>;"
+            },
+            {
+              "name": "signal",
+              "optional": false,
+              "type": "S | null",
+              "declaration": "readonly signal: S | null;"
+            },
+            {
+              "name": "cancel",
+              "optional": false,
+              "type": "boolean",
+              "declaration": "cancel(reason?: string): boolean;"
+            },
+            {
+              "name": "snapshot",
+              "optional": false,
+              "type": "RmtKernelJobSnapshot",
+              "declaration": "snapshot(): RmtKernelJobSnapshot;"
+            },
+            {
+              "name": "catch",
+              "optional": false,
+              "type": "Promise<T | TResult>",
+              "declaration": "catch<TResult = never>(onRejected?: ((reason: unknown) => TResult | PromiseLike<TResult>) | null): Promise<T | TResult>;"
+            },
+            {
+              "name": "finally",
+              "optional": false,
+              "type": "Promise<T>",
+              "declaration": "finally(onFinally?: (() => void) | null): Promise<T>;"
+            }
+          ],
+          "file": "rmt-kernel/src/scheduler.d.ts",
+          "line": 71,
+          "symbol": "<anonymous>"
+        },
+        {
+          "name": "RmtSchedulerHostPort",
+          "fields": [
+            {
+              "name": "schema",
+              "optional": true,
+              "type": "string",
+              "declaration": "readonly schema?: string;"
+            },
+            {
+              "name": "now",
+              "optional": false,
+              "type": "number",
+              "declaration": "now(): number;"
+            },
+            {
+              "name": "queueMicrotask",
+              "optional": false,
+              "type": "unknown",
+              "declaration": "queueMicrotask(callback: () => void): unknown;"
+            },
+            {
+              "name": "setTimeout",
+              "optional": false,
+              "type": "unknown",
+              "declaration": "setTimeout(callback: () => void, delayMs: number): unknown;"
+            },
+            {
+              "name": "clearTimeout",
+              "optional": false,
+              "type": "void",
+              "declaration": "clearTimeout(handle: unknown): void;"
+            },
+            {
+              "name": "createAbortController",
+              "optional": false,
+              "type": "RmtAbortController<S> | null",
+              "declaration": "createAbortController(): RmtAbortController<S> | null;"
+            },
+            {
+              "name": "requestAnimationFrame",
+              "optional": true,
+              "type": "unknown",
+              "declaration": "requestAnimationFrame?(callback: (timestamp: number) => void): unknown;"
+            },
+            {
+              "name": "cancelAnimationFrame",
+              "optional": true,
+              "type": "void",
+              "declaration": "cancelAnimationFrame?(handle: unknown): void;"
+            },
+            {
+              "name": "requestIdleCallback",
+              "optional": true,
+              "type": "unknown",
+              "declaration": "requestIdleCallback?(callback: (deadline: RmtIdleDeadline) => void, options?: { timeout?: number }): unknown;"
+            },
+            {
+              "name": "cancelIdleCallback",
+              "optional": true,
+              "type": "void",
+              "declaration": "cancelIdleCallback?(handle: unknown): void;"
+            },
+            {
+              "name": "postTask",
+              "optional": true,
+              "type": "PromiseLike<unknown> | unknown",
+              "declaration": "postTask?(callback: () => void, options?: { priority?: string; signal?: S }): PromiseLike<unknown> | unknown;"
+            }
+          ],
+          "file": "rmt-kernel/src/scheduler.d.ts",
+          "line": 84,
+          "symbol": "<anonymous>"
+        },
+        {
+          "name": "RmtSchedulerTelemetry",
+          "fields": [
+            {
+              "name": "scheduled",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly scheduled: number;"
+            },
+            {
+              "name": "completed",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly completed: number;"
+            },
+            {
+              "name": "failed",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly failed: number;"
+            },
+            {
+              "name": "cancelled",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly cancelled: number;"
+            },
+            {
+              "name": "aborted",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly aborted: number;"
+            },
+            {
+              "name": "panicBlocked",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly panicBlocked: number;"
+            },
+            {
+              "name": "yielded",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly yielded: number;"
+            },
+            {
+              "name": "coalesced",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly coalesced: number;"
+            },
+            {
+              "name": "observerErrors",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly observerErrors: number;"
+            },
+            {
+              "name": "diagnosticsDropped",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly diagnosticsDropped: number;"
+            }
+          ],
+          "file": "rmt-kernel/src/scheduler.d.ts",
+          "line": 97,
+          "symbol": "<anonymous>"
+        },
+        {
+          "name": "RmtKernelSchedulerSnapshot",
+          "fields": [
+            {
+              "name": "schema",
+              "optional": false,
+              "type": "typeof RMT_KERNEL_SCHEDULER_SCHEMA",
+              "declaration": "readonly schema: typeof RMT_KERNEL_SCHEDULER_SCHEMA;"
+            },
+            {
+              "name": "disposed",
+              "optional": false,
+              "type": "boolean",
+              "declaration": "readonly disposed: boolean;"
+            },
+            {
+              "name": "pressureLevel",
+              "optional": false,
+              "type": "string",
+              "declaration": "readonly pressureLevel: string;"
+            },
+            {
+              "name": "activeJobId",
+              "optional": false,
+              "type": "string | null",
+              "declaration": "readonly activeJobId: string | null;"
+            },
+            {
+              "name": "pendingJobIds",
+              "optional": false,
+              "type": "readonly string[]",
+              "declaration": "readonly pendingJobIds: readonly string[];"
+            },
+            {
+              "name": "counts",
+              "optional": false,
+              "type": "Readonly<Record<RmtSchedulerJobStatus, number>>",
+              "declaration": "readonly counts: Readonly<Record<RmtSchedulerJobStatus, number>>;"
+            },
+            {
+              "name": "telemetry",
+              "optional": false,
+              "type": "RmtSchedulerTelemetry",
+              "declaration": "readonly telemetry: RmtSchedulerTelemetry;"
+            },
+            {
+              "name": "diagnosticCount",
+              "optional": false,
+              "type": "number",
+              "declaration": "readonly diagnosticCount: number;"
+            }
+          ],
+          "file": "rmt-kernel/src/scheduler.d.ts",
+          "line": 109,
+          "symbol": "<anonymous>"
+        },
+        {
+          "name": "RmtKernelSchedulerOptions",
+          "fields": [
+            {
+              "name": "hostPort",
+              "optional": false,
+              "type": "RmtSchedulerHostPort<S>",
+              "declaration": "readonly hostPort: RmtSchedulerHostPort<S>;"
+            },
+            {
+              "name": "observer",
+              "optional": true,
+              "type": "((event: Readonly<Record<string, unknown>>) => void) | { onJobEvent(event: Readonly<Record<string, unknown>>): void }",
+              "declaration": "readonly observer?: ((event: Readonly<Record<string, unknown>>) => void) | { onJobEvent(event: Readonly<Record<string, unknown>>): void };"
+            },
+            {
+              "name": "isBlocked",
+              "optional": true,
+              "type": "(request: Readonly<RmtKernelWorkRequest>) => boolean",
+              "declaration": "readonly isBlocked?: (request: Readonly<RmtKernelWorkRequest>) => boolean;"
+            },
+            {
+              "name": "maxCompletedJobs",
+              "optional": true,
+              "type": "number",
+              "declaration": "readonly maxCompletedJobs?: number;"
+            },
+            {
+              "name": "maxDiagnostics",
+              "optional": true,
+              "type": "number",
+              "declaration": "readonly maxDiagnostics?: number;"
+            },
+            {
+              "name": "maxMicrotaskTurns",
+              "optional": true,
+              "type": "number",
+              "declaration": "readonly maxMicrotaskTurns?: number;"
+            }
+          ],
+          "file": "rmt-kernel/src/scheduler.d.ts",
+          "line": 120,
+          "symbol": "<anonymous>"
+        },
+        {
+          "name": "RmtKernelScheduler",
+          "fields": [
+            {
+              "name": "schema",
+              "optional": false,
+              "type": "typeof RMT_KERNEL_SCHEDULER_SCHEMA",
+              "declaration": "readonly schema: typeof RMT_KERNEL_SCHEDULER_SCHEMA;"
+            },
+            {
+              "name": "lanes",
+              "optional": false,
+              "type": "readonly RmtSchedulerLane[]",
+              "declaration": "readonly lanes: readonly RmtSchedulerLane[];"
+            },
+            {
+              "name": "schedule",
+              "optional": false,
+              "type": "RmtJobHandle<T, S>",
+              "declaration": "schedule<T>(request: RmtKernelWorkRequest, work: (context: RmtJobContext<S>) => T | PromiseLike<T>): RmtJobHandle<T, S>;"
+            },
+            {
+              "name": "scheduleEndpoint",
+              "optional": false,
+              "type": "RmtJobHandle<T, S>",
+              "declaration": "scheduleEndpoint<T>(endpointName: string, scope: string, work: (context: RmtJobContext<S>) => T | PromiseLike<T>, request?: RmtKernelWorkRequest): RmtJobHandle<T, S>;"
+            },
+            {
+              "name": "updatePressure",
+              "optional": false,
+              "type": "string",
+              "declaration": "updatePressure(input: string | { level?: string }): string;"
+            },
+            {
+              "name": "getJob",
+              "optional": false,
+              "type": "RmtJobHandle<unknown, S> | null",
+              "declaration": "getJob(jobId: string): RmtJobHandle<unknown, S> | null;"
+            },
+            {
+              "name": "listDiagnostics",
+              "optional": false,
+              "type": "ReadonlyArray<Readonly<Record<string, unknown>>>",
+              "declaration": "listDiagnostics(): ReadonlyArray<Readonly<Record<string, unknown>>>;"
+            },
+            {
+              "name": "snapshot",
+              "optional": false,
+              "type": "RmtKernelSchedulerSnapshot",
+              "declaration": "snapshot(): RmtKernelSchedulerSnapshot;"
+            },
+            {
+              "name": "dispose",
+              "optional": false,
+              "type": "boolean",
+              "declaration": "dispose(reason?: string): boolean;"
+            }
+          ],
+          "file": "rmt-kernel/src/scheduler.d.ts",
+          "line": 131,
           "symbol": "<anonymous>"
         }
       ],

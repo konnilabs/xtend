@@ -1,4 +1,5 @@
 'use strict';
+const releasePackageCount = require('../../scripts/release/inventory.json').packages.length;
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {compile}=require('./declarative-contract-checker.cjs'),{candidateFixture,preparedFixture}=require('./core-fixture.cjs');
 const {installedProof}=require('./contract-proof-fixture.cjs'),{write}=require('./fixtures.cjs');
@@ -19,9 +20,9 @@ test('test-only checker exercises each validation branch',()=>{
 test('actual adapter output and existing external artifact phases match complete contract',async t=>{
  const f=await candidateFixture(t);f.options.buildEvidence.toolchain.node='24.18.0';fs.writeFileSync(path.join(f.f.rootDir,'.nvmrc'),'24.18.0\n');
  const m=await candidates.adaptCandidates(f.options);accept('artifact-v2',m);assert.deepEqual(validators['artifact-v2'].phase('adapted',m),[]);
- const phase=require('../../scripts/release/contracts.cjs').verifyEnvelopePhase;phase(m,{phase:'adapted',requireCanary:false,packageCount:10});
- m.preparedAt=new Date().toISOString();accept('artifact-v2',m);phase(m,{phase:'prepared',requireCanary:false,packageCount:10});
- m.sealedAt=m.preparedAt;m.canary={file:'core-evidence/24.18.0/consumer.json',integrity:m.buildEvidence.integrity};m.coreEvidence={file:'core-evidence/index.json',integrity:m.buildEvidence.integrity};accept('artifact-v2',m);phase(m,{phase:'sealed',requireCanary:true,packageCount:10});
+ const phase=require('../../scripts/release/contracts.cjs').verifyEnvelopePhase;phase(m,{phase:'adapted',requireCanary:false,packageCount:releasePackageCount});
+ m.preparedAt=new Date().toISOString();accept('artifact-v2',m);phase(m,{phase:'prepared',requireCanary:false,packageCount:releasePackageCount});
+ m.sealedAt=m.preparedAt;m.canary={file:'core-evidence/24.18.0/consumer.json',integrity:m.buildEvidence.integrity};m.coreEvidence={file:'core-evidence/index.json',integrity:m.buildEvidence.integrity};accept('artifact-v2',m);phase(m,{phase:'sealed',requireCanary:true,packageCount:releasePackageCount});
  // Phase structure alone is intentionally no authenticated seal.
  await assert.rejects(artifact.assertSealedArtifact({manifest:m}),/verified|source-level|artifact/i);
 });
@@ -34,7 +35,8 @@ for(const node of profile.lanes)test('complete controlled installed proofs satis
  // Unknown JSON extensions are ignored today, not a new authenticated assertion.
  p.report.security={arbitraryClaim:true};accept('canary-v2',p.report);check();delete p.report.security;
  for(const field of ['candidateSDK','lockIntegrity','runtime','resolution']){const value=p.report[field];delete p.report[field];reject('canary-v2',p.report);assert.throws(check);p.report[field]=value;}
- p.report.candidateSDK.packages.pop();reject('canary-v2',p.report);assert.throws(check);
+ // Inventory completeness is relational; the reusable declaration cannot authorize a shorter SDK.
+ p.report.candidateSDK.packages.pop();accept('canary-v2',p.report);assert.throws(check);
 });
 test('real consumer producer persists complete SDK-failure phase without accepting it as a seal',async t=>{
  const f=await prepared(t),a=await f.verify(),out=path.join(f.directory,'failed-consumer.json');

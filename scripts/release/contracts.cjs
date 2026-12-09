@@ -8,7 +8,7 @@ const sha = value => /^[a-f0-9]{40}$/.test(value || '');
 const iso = value => typeof value === 'string' && Number.isFinite(Date.parse(value)) &&
   new Date(Date.parse(value)).toISOString() === value;
 function buildCommands(mcpKnowledge = true) {
-  const commands = [['scripts', 'build:components'], ['scripts', 'build:rmt-esm-entrypoints'], ['scripts', 'build:html-sanitizer']];
+  const commands = [['scripts', 'build:components'], ['scripts', 'build:rmt-kernel'], ['scripts', 'build:rmt-esm-entrypoints'], ['scripts', 'build:html-sanitizer']];
   if (mcpKnowledge) commands.push(['node', 'products/xtend-mcp/scripts/build-knowledge.mjs'],
     ['node', 'products/xtend-mcp/scripts/build-knowledge.mjs', '--check', '--quiet']);
   return commands;

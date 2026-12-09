@@ -1,4 +1,5 @@
 'use strict';
+const releasePackageCount = require('../../scripts/release/inventory.json').packages.length;
 // Legacy v1 audit suite; frozen release envelope code, current shared verifiers.
 // Current Core v2 boundaries are covered separately in core-contracts.test.cjs.
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
@@ -70,8 +71,8 @@ test('real adapter-produced prepared and sealed miniature envelopes pass full pr
   for (const sealed of [false, true]) {
     const f = await productionFixture(t, { sealed });
     const artifact = await f.verify();
-    assert.equal(artifact.packages.length, 10);
-    assert.equal(artifact.manifest.candidateBinding.allPackages.length, 10);
+    assert.equal(artifact.packages.length, releasePackageCount);
+    assert.equal(artifact.manifest.candidateBinding.allPackages.length, releasePackageCount);
     if (sealed) await assertSealedArtifact(artifact);
     else await assert.rejects(assertSealedArtifact(artifact), /fully verified sealed/);
   }
@@ -266,7 +267,8 @@ function producer(t, fault) {
   compiled._compile(fs.readFileSync(file, 'utf8'), file);
   return { run: () => compiled.exports.buildCommittedSource('a'.repeat(40)), seen, npmCli };
 }
-test('actual producer returns the exact five-command receipt only after all controlled commands succeed', t => {
+test('actual producer returns the current ordered build receipt only after all controlled commands succeed', t => {
+  const { verifyBuildCommands, buildCommands } = require('../../scripts/release/contracts.cjs');
   const f = producer(t), receipt = f.run();
   verifyBuildCommands(receipt, { mcpSelected: true });
   assert.deepEqual(receipt.commands, buildCommands());

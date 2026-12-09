@@ -1,6 +1,7 @@
 {
   "schema": "xtend.release.inventory.v1",
   "packages": [
+    { "name": "@ccslabs/xtend-rmt-kernel", "path": "rmt-kernel", "group": "core" },
     { "name": "@ccslabs/xtend-rmt", "path": "xtendrmt", "group": "core" },
     { "name": "@ccslabs/xtend-fabric", "path": "fabric", "group": "core" },
     { "name": "@ccslabs/xtend", "path": ".", "group": "core" },

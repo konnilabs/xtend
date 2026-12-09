@@ -1,5 +1,5 @@
 'use strict';
-// Ten miniature real tarballs, with authentic current Core adapter/verification.
+// Complete-inventory miniature real tarballs, with authentic current Core adapter/verification.
 // No Source/Authority/FirstRelease grant is created by this fixture.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {packedFixture,registryFixture,write}=require('./fixtures.cjs');

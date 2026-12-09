@@ -13,12 +13,11 @@ Dieser Contract erweitert die bestehende XTendRMT-Artefaktparitaet um die neuen 
 
 Das Ziel ist bewusst konservativ: `xtendrmt/` bleibt synchronisierte Build- und Regression-Referenz, aber die neuen Kernel-Sicherheitsoberflaechen duerfen nicht mehr still zwischen Schema, Manifest, Types und Runtime-Bundles driften.
 
-## Source of Truth
+## Source of Truth – Mainline-Baseline vom 9. Dezember 2026
 
-- Upstream RMT-Source bleibt die primaere Source of Truth fuer produktive Bundle-Generierung.
-- Dieses Repository haelt die synchronisierten Artefakte als Regression-Referenz.
-- `development/WP-RKSH-10-Buildprozess-und-Artefakt-Paritaet-fuer-neue-Layer-absichern.md` ist das lokale Handoff fuer Kernel-Hardening-Paritaet.
-- Manuelles Bundle-Patching ist nur als bewusst synchronisierte Handoff-Aktion akzeptabel und muss `scripts/verify_xtendrmt_artifact_parity.js` passieren.
+Maßgeblich sind [ADR RMT-KERNEL-009](ADR-RMT-KERNEL-009-Scheduler-Only-Mainline.md), der [Mainline-Contract](XTendRMT-Kernel-Mainline-Contract.md), das lokale `xtendrmt/kernel/rmt-kernel-sources.json` und die darin deklarierten unabhängigen Quellen. Der Scheduler wird aus `rmt-kernel/src/` gebaut. Kernel-Dist, Runtime-Bundles, Typen, Schema und Manifest sind synchronisierte Ausgaben von KernelLab. Kompatibilitätsfassaden sind externe Quellen, die den kanonischen Kernel mit Hostprovider und Legacy-Normalisierung komponieren; manuelles Bundle-Patching ist kein produktiver Buildpfad.
+
+Die ursprüngliche RKSH-WP-10-Baseline behandelte externe Upstream-RMT-Source als primär und erlaubte bewusst synchronisierte manuelle Handoff-Patches. Diese Regeln sind historische Beschreibung des abgeschlossenen Hardening-Pakets und gelten seit der Mainline-Entscheidung nicht mehr. Die Trust-/Panic-/Recovery-/Policy-Paritätsanforderungen bleiben bestehen. Die frühere `AppModules`-Darstellung unten bezeichnet den damaligen Artefaktvertrag und führt keine entfernten globalen Factory-Mirrors wieder ein.
 
 ## Pflichtoberflaechen
 

@@ -6069,9 +6069,11 @@ function copyPlanRuntimeAsset(plan) {
     fileName: PLAN_RUNTIME_BUNDLE_FILE,
     path: targetPath,
     bytes: fs.statSync(targetPath).size,
+    sha256: hashText(fs.readFileSync(targetPath)),
+    sourceSha256: hashText(fs.readFileSync(sourcePath)),
     isEntry: false,
     isDynamicEntry: false,
-    imports: ['runtime/abort-boundary.mjs', 'runtime/fastpass-contract.js', 'runtime/fastpass.mjs', 'runtime/native-owned-io-runtime.mjs'],
+    imports: ['runtime/abort-boundary.mjs', 'runtime/fastpass.mjs', 'runtime/native-owned-io-runtime.mjs'],
     dynamicImports: []
   };
 }
@@ -6106,45 +6108,60 @@ async function minifyCopiedMaracaRuntimeAssets(plan, files) {
   }
 }
 
+function copyRelativeRuntimeAssets(plan, sourceRoot, entryNames, convertJavaScript = false) {
+  const assembler = loadRmtKernelLabAssembler(path.dirname(sourceRoot));
+  if (!assembler || typeof assembler.createRmtKernelSourceClosure !== 'function') {
+    throw new Error('Maraca requires the KernelLab AST source-closure assembler.');
+  }
+  const graph = assembler.createRmtKernelSourceClosure({ rootDir: sourceRoot, entryPaths: [...entryNames.keys()] });
+  if (!graph.ok || graph.edges.some(edge => edge.external || edge.kind === 'require')) {
+    const error = new Error('Copied runtime assets require a closed native ESM source graph.');
+    error.code = 'xtend.maraca.runtime_source_closure_invalid';
+    error.report = graph;
+    throw error;
+  }
+  const names = new Map(graph.paths.map(sourceId => [sourceId, entryNames.get(path.resolve(sourceRoot, sourceId))
+    || path.posix.join('runtime', convertJavaScript ? sourceId.replace(/\.js$/u, '.mjs') : sourceId)]));
+  if (new Set(names.values()).size !== names.size) throw new Error('Runtime asset filenames collide.');
+  return graph.paths.map(sourceId => {
+    const fileName = names.get(sourceId);
+    const edges = graph.edges.filter(edge => edge.from === sourceId);
+    let source = graph.sources[sourceId];
+    for (const edge of edges.toSorted((a, b) => b.start - a.start)) {
+      let specifier = path.posix.relative(path.posix.dirname(fileName), names.get(edge.to));
+      if (!specifier.startsWith('.')) specifier = './' + specifier;
+      source = source.slice(0, edge.start) + JSON.stringify(specifier) + source.slice(edge.end);
+    }
+    const target = path.join(plan.outputDir, fileName);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    if (convertJavaScript) removeLegacyGeneratedEsmAsset(target);
+    fs.writeFileSync(target, source);
+    return { type: 'asset', fileName, path: target, bytes: Buffer.byteLength(source),
+      sha256: hashText(source), sourceSha256: hashText(graph.sources[sourceId]),
+      isEntry: false, isDynamicEntry: false,
+      imports: [...new Set(edges.filter(edge => edge.kind !== 'dynamic-import').map(edge => names.get(edge.to)))],
+      dynamicImports: [...new Set(edges.filter(edge => edge.kind === 'dynamic-import').map(edge => names.get(edge.to)))] };
+  });
+}
+
 function copyMaracaBrowserRuntimeAssets(plan) {
   if (!plan) return [];
   const packageRoot = path.dirname(path.dirname(__filename));
-  return [
-    ...['abort-boundary.mjs', 'fastpass-contract.js', 'fastpass.mjs', 'fastpass.schema.json', 'native-owned-io-runtime.mjs'].map(name => ({
-      sourceCandidates: [path.resolve(plan.rootDir || packageRoot, 'xtend-maraca', name), path.resolve(__dirname, name)],
-      fileName: 'runtime/' + name
-    })),
-    {
-      sourceCandidates: [
-        path.resolve(plan.rootDir || packageRoot, 'xtend-maraca/browser-composition-runtime.mjs'),
-        path.resolve(__dirname, 'browser-composition-runtime.mjs')
-      ],
-      fileName: BROWSER_COMPOSITION_RUNTIME_BUNDLE_FILE
-    },
-    {
-      sourceCandidates: [
-        path.resolve(plan.rootDir || packageRoot, 'xtend-maraca/browser-host-adapter.mjs'),
-        path.resolve(__dirname, 'browser-host-adapter.mjs')
-      ],
-      fileName: BROWSER_HOST_ADAPTER_BUNDLE_FILE
-    }
-  ].map((record) => {
-    const sourcePath = record.sourceCandidates.find((candidate) => fs.existsSync(candidate));
-    if (!sourcePath) return null;
-    const targetPath = path.join(plan.outputDir, record.fileName);
-    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-    fs.copyFileSync(sourcePath, targetPath);
-    return {
-      type: 'asset',
-      fileName: record.fileName,
-      path: targetPath,
-      bytes: fs.statSync(targetPath).size,
-      isEntry: false,
-      isDynamicEntry: false,
-      imports: [],
-      dynamicImports: []
-    };
-  }).filter(Boolean);
+  const candidates = [path.resolve(plan.rootDir || packageRoot, 'xtend-maraca'), __dirname];
+  const sourceRoot = candidates.find(directory => fs.existsSync(path.join(directory, 'browser-composition-runtime.mjs')));
+  if (!sourceRoot) throw new Error('Maraca browser composition source is missing.');
+  const entries = new Map(['abort-boundary.mjs', 'fastpass-contract.js', 'fastpass.mjs', 'native-owned-io-runtime.mjs']
+    .map(name => [path.join(sourceRoot, name), 'runtime/' + name]));
+  entries.set(path.join(sourceRoot, 'browser-composition-runtime.mjs'), BROWSER_COMPOSITION_RUNTIME_BUNDLE_FILE);
+  entries.set(path.join(sourceRoot, 'browser-host-adapter.mjs'), BROWSER_HOST_ADAPTER_BUNDLE_FILE);
+  const files = copyRelativeRuntimeAssets(plan, sourceRoot, entries);
+  const schemaSource = path.join(sourceRoot, 'fastpass.schema.json');
+  const schemaTarget = path.join(plan.outputDir, 'runtime/fastpass.schema.json');
+  fs.copyFileSync(schemaSource, schemaTarget);
+  files.push({ type: 'asset', fileName: 'runtime/fastpass.schema.json', path: schemaTarget,
+    bytes: fs.statSync(schemaTarget).size, sha256: hashText(fs.readFileSync(schemaTarget)),
+    isEntry: false, isDynamicEntry: false, imports: [], dynamicImports: [] });
+  return files;
 }
 
 function copyKernelRuntimeAsset(plan) {
@@ -6156,18 +6173,26 @@ function copyKernelRuntimeAsset(plan) {
     fs.mkdirSync(path.dirname(targetPath), { recursive: true });
     removeLegacyGeneratedEsmAsset(targetPath);
     fs.writeFileSync(targetPath, content);
+    const graph = loadRmtKernelLabAssembler(plan.rootDir).parseRmtKernelSource(content, KERNEL_RUNTIME_BUNDLE_FILE);
+    if (graph.syntaxErrors.length || graph.imports.some(edge => !edge.specifier || !edge.specifier.startsWith('.'))) {
+      throw new Error('Assembled Runtime assets must have explicit relative native imports.');
+    }
+    const imported = kind => [...new Set(graph.imports.filter(edge => (edge.kind === 'dynamic-import') === kind)
+      .map(edge => path.posix.normalize(path.posix.join(path.posix.dirname(KERNEL_RUNTIME_BUNDLE_FILE), edge.specifier))))];
     return {
       type: 'asset',
       fileName: KERNEL_RUNTIME_BUNDLE_FILE,
       path: targetPath,
       bytes: fs.statSync(targetPath).size,
       integrity: `sha256:${hashText(content)}`,
+      sha256: hashText(content),
+      sourceSha256: hashText(artifact.content),
       sourceManifest: artifact.sourceManifestPath,
       sourceModuleCount: artifact.sourceModuleCount,
       isEntry: false,
       isDynamicEntry: false,
-      imports: [],
-      dynamicImports: []
+      imports: imported(false),
+      dynamicImports: imported(true)
     };
   } catch (error) {
     if (Array.isArray(plan.diagnostics)) {
@@ -6177,7 +6202,9 @@ function copyKernelRuntimeAsset(plan) {
         message: error && error.message ? error.message : String(error)
       });
     }
-    return null;
+    // The enabled bootstrap imports this asset unconditionally. Missing source
+    // or failed gates must fail the build, rather than a later page import.
+    throw error;
   }
 }
 
@@ -6195,33 +6222,6 @@ function removeLegacyGeneratedEsmAsset(targetPath) {
   }
 }
 
-function collectRelativeEsmSourceClosure(entryPath, sourceRoot) {
-  const resolvedRoot = path.resolve(sourceRoot);
-  const queue = [path.resolve(entryPath)];
-  const visited = new Set();
-  const ordered = [];
-  const importPattern = /\b(?:import|export)\s+(?:[^'";]*?\s+from\s+)?['"](\.[^'"]+)['"]/gu;
-  while (queue.length > 0) {
-    const sourcePath = queue.shift();
-    if (visited.has(sourcePath)) continue;
-    if (sourcePath !== resolvedRoot && !sourcePath.startsWith(`${resolvedRoot}${path.sep}`)) {
-      throw new Error(`Maraca runtime source dependency escapes its canonical source root: ${sourcePath}`);
-    }
-    if (!fs.existsSync(sourcePath) || !fs.statSync(sourcePath).isFile()) {
-      throw new Error(`Maraca runtime source dependency is missing: ${sourcePath}`);
-    }
-    visited.add(sourcePath);
-    ordered.push(sourcePath);
-    const source = fs.readFileSync(sourcePath, 'utf8');
-    let match;
-    while ((match = importPattern.exec(source)) !== null) {
-      const dependencyPath = path.resolve(path.dirname(sourcePath), match[1]);
-      if (!visited.has(dependencyPath)) queue.push(dependencyPath);
-    }
-  }
-  return ordered;
-}
-
 function copyKernelResumeRuntimeAssets(plan) {
   if (!plan || !plan.kernel || !plan.kernel.enabled) return [];
   const packageRoot = path.dirname(path.dirname(__filename));
@@ -6230,29 +6230,9 @@ function copyKernelResumeRuntimeAssets(plan) {
     path.resolve(packageRoot, 'xtendrmt/rmt-resume-runtime.js'),
     resolveXtendPeerRoot() && path.resolve(resolveXtendPeerRoot(), 'xtendrmt/rmt-resume-runtime.js')
   ];
-  const sourcePath = candidates.find((candidate) => candidate && fs.existsSync(candidate));
-  if (!sourcePath) return [];
-  const sourceRoot = path.dirname(sourcePath);
-  return collectRelativeEsmSourceClosure(sourcePath, sourceRoot).map((dependencyPath) => {
-    const relativePath = path.relative(sourceRoot, dependencyPath);
-    const relativeAssetPath = relativePath.split(path.sep).join('/').replace(/\.js$/u, '.mjs');
-    const fileName = path.posix.join(path.posix.dirname(KERNEL_RESUME_RUNTIME_BUNDLE_FILE), relativeAssetPath);
-    const targetPath = path.join(plan.outputDir, fileName);
-    const content = rewriteRelativeEsmImportsToMjs(fs.readFileSync(dependencyPath, 'utf8'));
-    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-    removeLegacyGeneratedEsmAsset(targetPath);
-    fs.writeFileSync(targetPath, content);
-    return {
-      type: 'asset',
-      fileName,
-      path: targetPath,
-      bytes: fs.statSync(targetPath).size,
-      isEntry: false,
-      isDynamicEntry: false,
-      imports: [],
-      dynamicImports: []
-    };
-  });
+  const sourcePath = candidates.find(candidate => candidate && fs.existsSync(candidate));
+  if (!sourcePath) throw new Error('Enabled kernel resume source is missing.');
+  return copyRelativeRuntimeAssets(plan, path.dirname(sourcePath), new Map([[sourcePath, KERNEL_RESUME_RUNTIME_BUNDLE_FILE]]), true);
 }
 
 function copyKernelControllerRuntimeAssets(plan) {
@@ -6264,36 +6244,66 @@ function copyKernelControllerRuntimeAssets(plan) {
     resolveXtendPeerRoot() && path.resolve(resolveXtendPeerRoot(), 'xtendrmt/rmt-kernel-orchestration-controller.js')
   ];
   const sourcePath = candidates.find((candidate) => candidate && fs.existsSync(candidate));
-  if (!sourcePath) return [];
-  const targetPath = path.join(plan.outputDir, KERNEL_CONTROLLER_BUNDLE_FILE);
-  fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-  removeLegacyGeneratedEsmAsset(targetPath);
-  fs.writeFileSync(targetPath, rewriteRelativeEsmImportsToMjs(fs.readFileSync(sourcePath, 'utf8')));
-  const controllerAsset = {
-    type: 'asset',
-    fileName: KERNEL_CONTROLLER_BUNDLE_FILE,
-    path: targetPath,
-    bytes: fs.statSync(targetPath).size,
-    isEntry: false,
-    isDynamicEntry: false,
-    imports: [],
-    dynamicImports: []
-  };
-  const schedulerSourcePath = path.resolve(path.dirname(sourcePath), 'rmt-kernel-scheduler.js');
-  if (!fs.existsSync(schedulerSourcePath)) return [controllerAsset];
-  const schedulerTargetPath = path.join(plan.outputDir, KERNEL_SCHEDULER_BUNDLE_FILE);
-  removeLegacyGeneratedEsmAsset(schedulerTargetPath);
-  fs.writeFileSync(schedulerTargetPath, rewriteRelativeEsmImportsToMjs(fs.readFileSync(schedulerSourcePath, 'utf8')));
-  return [controllerAsset, {
-    type: 'asset',
-    fileName: KERNEL_SCHEDULER_BUNDLE_FILE,
-    path: schedulerTargetPath,
-    bytes: fs.statSync(schedulerTargetPath).size,
-    isEntry: false,
-    isDynamicEntry: false,
-    imports: [],
-    dynamicImports: []
-  }];
+  if (!sourcePath) throw new Error('Enabled kernel controller source is missing.');
+  const sourceRoot = path.dirname(path.dirname(sourcePath));
+  const assembler = loadRmtKernelLabAssembler(sourceRoot);
+  if (!assembler || typeof assembler.createRmtKernelSourceClosure !== 'function') {
+    throw new Error('Maraca requires the KernelLab source-closure assembler for scheduler assets.');
+  }
+  // Resolve the installed package as well as a monorepo source checkout. A
+  // relative sibling package path would fail for independently packed peers.
+  const kernelEntry = createRequire(path.join(sourceRoot, 'package.json')).resolve('@ccslabs/xtend-rmt-kernel');
+  const kernelRoot = path.dirname(path.dirname(kernelEntry));
+  const kernelPackage = JSON.parse(fs.readFileSync(path.join(kernelRoot, 'package.json'), 'utf8'));
+  if (kernelPackage.name !== '@ccslabs/xtend-rmt-kernel') throw new Error('Unexpected scheduler package identity.');
+  const graph = assembler.createRmtKernelSourceClosure({
+    rootDir: sourceRoot,
+    entryPaths: [sourcePath],
+    packageMappings: { '@ccslabs/xtend-rmt-kernel': kernelEntry },
+    allowedRoots: [kernelRoot]
+  });
+  if (!graph.ok || graph.edges.some((edge) => edge.external || edge.kind === 'require')) {
+    const error = new Error('Maraca scheduler assets require a closed native ESM source graph.');
+    error.code = 'xtend.maraca.kernel_runtime_closure_invalid';
+    error.report = graph;
+    throw error;
+  }
+  const outputNames = new Map(graph.paths.map((sourceId) => {
+    const absolute = path.resolve(sourceRoot, sourceId);
+    if (absolute === sourcePath) return [sourceId, KERNEL_CONTROLLER_BUNDLE_FILE];
+    if (absolute === kernelEntry) return [sourceId, KERNEL_SCHEDULER_BUNDLE_FILE];
+    const relative = path.relative(path.dirname(sourcePath), absolute);
+    if (!relative.startsWith('..') && !path.isAbsolute(relative)) {
+      return [sourceId, path.posix.join('runtime', relative.split(path.sep).join('/').replace(/\.js$/u, '.mjs'))];
+    }
+    const kernelRelative = path.relative(path.dirname(kernelEntry), absolute);
+    if (kernelRelative.startsWith('..') || path.isAbsolute(kernelRelative)) {
+      throw new Error(`Unexpected scheduler source dependency: ${sourceId}`);
+    }
+    return [sourceId, path.posix.join('runtime/kernel', kernelRelative.split(path.sep).join('/').replace(/\.js$/u, '.mjs'))];
+  }));
+  if (new Set(outputNames.values()).size !== outputNames.size) throw new Error('Scheduler asset filenames collide.');
+  return graph.paths.map((sourceId) => {
+    const fileName = outputNames.get(sourceId);
+    const edges = graph.edges.filter((edge) => edge.from === sourceId);
+    let content = graph.sources[sourceId];
+    for (const edge of edges.toSorted((left, right) => right.start - left.start)) {
+      let specifier = path.posix.relative(path.posix.dirname(fileName), outputNames.get(edge.to));
+      if (!specifier.startsWith('.')) specifier = './' + specifier;
+      content = content.slice(0, edge.start) + JSON.stringify(specifier) + content.slice(edge.end);
+    }
+    const targetPath = path.join(plan.outputDir, fileName);
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+    removeLegacyGeneratedEsmAsset(targetPath);
+    fs.writeFileSync(targetPath, content);
+    return {
+      type: 'asset', fileName, path: targetPath, bytes: Buffer.byteLength(content),
+      sha256: hashText(content), sourceSha256: hashText(graph.sources[sourceId]),
+      isEntry: false, isDynamicEntry: false,
+      imports: [...new Set(edges.filter((edge) => edge.kind !== 'dynamic-import').map((edge) => outputNames.get(edge.to)))],
+      dynamicImports: [...new Set(edges.filter((edge) => edge.kind === 'dynamic-import').map((edge) => outputNames.get(edge.to)))]
+    };
+  });
 }
 
 function sourceFingerprintForPlan(plan, repoRoot) {
@@ -7164,6 +7174,9 @@ function createBundleReport(plan, bundleFiles, sizeBudgetReport, options = {}) {
       fileName: file.fileName,
       path: repoRelative(file.path, repoRoot),
       bytes: file.bytes,
+      ...(file.sha256 ? { sha256: file.sha256 } : {}),
+      ...(file.sourceSha256 ? { sourceSha256: file.sourceSha256 } : {}),
+      ...(file.sourceManifest ? { sourceManifest: file.sourceManifest, sourceModuleCount: file.sourceModuleCount } : {}),
       isEntry: file.isEntry,
       isDynamicEntry: file.isDynamicEntry,
       imports: file.imports,

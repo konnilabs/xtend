@@ -5,6 +5,10 @@
 - Zielrelease: `0.8.0`
 - Owner: `RMT Kernel / Performance`
 
+## Mainline-Fortführung
+
+[ADR RMT-KERNEL-009](ADR-RMT-KERNEL-009-Scheduler-Only-Mainline.md) ergänzt seit dem 9. Dezember 2026 das eigenständige Scheduler-Paket, die Quellen-/Dist-Grenze und externe Host-/Service-Komposition. Die folgende 0.8-Entscheidung bleibt gültige Architekturhistorie; frühere Modulpfade bezeichnen keine zusätzliche Scheduler-Autorität.
+
 ## Kontext
 
 Der bisherige RMT-Stack enthielt Scheduling-Verantwortung in Kernel-, Performance-, Browser- und Fabric-nahen Pfaden. Dadurch konnten Queue-Reihenfolge, Cancellation, Async-Fehler und Backpressure je nach Einstieg unterschiedlich behandelt werden. KernelLab zeigte außerdem, dass Scheduler-Code mit Rendering-, Product-Surface- und Prewarm-Services im vollständigen Bundle gekoppelt war.
