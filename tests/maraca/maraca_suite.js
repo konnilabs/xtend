@@ -50,6 +50,7 @@ const {
   RMT_KERNEL_SOURCE_ARTIFACT_SCHEMA,
   createRmtKernelLabBuild,
   createRmtKernelSourceClosure,
+  createRmtKernelSourceSnapshot,
   createRmtKernelSourceArtifact
 } = require('../../xtend-builder/generators/rmt-kernel-lab');
 const {
@@ -341,6 +342,10 @@ function copyCanonicalKernelSourceCheckout(rootDir) {
   Object.values(sourceManifest.bundle || {}).forEach((sourcePath) => {
     if (typeof sourcePath === 'string') sourcePaths.add(sourcePath);
   });
+  // Capture the complete canonical relative inputs consumed by the assembler.
+  // Public generated outputs remain excluded and are still poisoned below.
+  Object.keys(createRmtKernelSourceSnapshot({ rootDir }).sources)
+    .forEach((sourcePath) => sourcePaths.add(sourcePath));
   // The browser composition now copies a real closed native module graph;
   // reproduce its canonical transitive inputs in this source-only checkout.
   const maracaRoot = resolveRepoPath('xtend-maraca', rootDir);
