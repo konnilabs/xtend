@@ -10,6 +10,8 @@ const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const ts = require('typescript');
 const { buildMaracaBundleAsync } = require('../../xtend-maraca');
+const maraca = require('../../xtend-maraca');
+const lab = require('../../xtend-builder/generators/rmt-kernel-lab');
 
 const rootDir = path.resolve(__dirname, '../..');
 const controllerName = 'runtime/xtendrmt-kernel-orchestration-controller.mjs';
@@ -44,6 +46,98 @@ function schedulerFactoryCount(source, fileName) {
   visit(ast);
   return count;
 }
+
+test('planning shares one private validated snapshot and composes only canonical performance services', () => {
+  const capture = lab.createRmtKernelSourceSnapshot;
+  const artifact = lab.createRmtKernelSourceArtifact;
+  const assemble = lab.assembleRmtKernelModuleSource;
+  const captures = [];
+  const artifacts = [];
+  const modules = [];
+  lab.createRmtKernelSourceSnapshot = (...args) => { const result = capture(...args); captures.push(result); return result; };
+  lab.createRmtKernelSourceArtifact = (input) => { artifacts.push(input.artifactPath); return artifact(input); };
+  lab.assembleRmtKernelModuleSource = (source, entry) => { modules.push(entry.id); return assemble(source, entry); };
+  try {
+    const input = { sourceText: fs.readFileSync(path.join(rootDir, 'tests/rmt-language/fixtures/maraca-orchestration-app.rmt'), 'utf8'),
+      virtualSourcePath: 'tests/rmt-language/fixtures/maraca-orchestration-app.rmt', orchestration: 'strict', kernel: 'strict', profile: 'debug' };
+    const before = Reflect.ownKeys(input);
+    const result = maraca.createMaracaBuildPlan(input, { rootDir, inspectToolchain: false });
+    assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
+    assert.equal(captures.length, 1);
+    assert.equal(Object.keys(captures[0].sources).length, lab.KERNEL_SOURCE_INPUTS.length);
+    assert.deepEqual(artifacts, ['xtendrmt/rmt-manifest.json']);
+    assert.deepEqual(modules, ['rmt-performance-runtime', 'rmt-performance-reporting', 'rmt-performance-compatibility']);
+    assert.deepEqual(Reflect.ownKeys(input), before);
+    const seen = new Set();
+    const inspect = value => {
+      if (!value || typeof value !== 'object' || seen.has(value)) return;
+      seen.add(value);
+      assert.notEqual(value, captures[0]);
+      assert.notEqual(value, captures[0].sources);
+      assert.equal(Object.getOwnPropertySymbols(value).length, 0, 'private source state has no returned symbol carrier');
+      Object.values(value).forEach(inspect);
+    };
+    inspect(result);
+  } finally {
+    lab.createRmtKernelSourceSnapshot = capture;
+    lab.createRmtKernelSourceArtifact = artifact;
+    lab.assembleRmtKernelModuleSource = assemble;
+  }
+});
+
+test('canonical performance service composition preserves every legacy report and rejects forged contexts', () => {
+  const prepared = lab.createRmtKernelSourceArtifacts({ rootDir,
+    artifactPaths: ['xtendrmt/rmt-manifest.json', 'xtendrmt/rmt-runtime.browser.js'] });
+  assert.equal(prepared.ok, true);
+  for (const documentId of ['first', 'second']) {
+    const input = { rootDir, coreDocument: { manifest: { documentId } }, sourcePath: path.join(rootDir, documentId + '.rmt') };
+    const expected = maraca.createMaracaPerformanceReport({ ...input, kernelSourceArtifacts: prepared });
+    const actual = maraca.createMaracaPerformanceReport(input);
+    assert.equal(expected.supported, true);
+    assert.equal(actual.supported, true);
+    assert.ok(actual.runReport && actual.ciSummary && actual.fileArtifact && actual.baselineComparison);
+    assert.deepEqual(JSON.parse(JSON.stringify(actual)), JSON.parse(JSON.stringify(expected)),
+      'budget, pressure, reports, baseline, CI and file artefacts are identical across compositions');
+    let forgedReads = 0;
+    const forged = Object.fromEntries(['validatedSnapshot', 'factory', 'manifest', 'error'].map(name => [name, undefined]));
+    for (const name of Object.keys(forged)) Object.defineProperty(forged, name, { get() { forgedReads++; throw new Error('forged source context'); } });
+    assert.deepEqual(JSON.parse(JSON.stringify(maraca.createMaracaPerformanceReport(input, forged))), JSON.parse(JSON.stringify(actual)));
+    assert.equal(forgedReads, 0);
+    assert.deepEqual(Reflect.ownKeys(input), ['rootDir', 'coreDocument', 'sourcePath']);
+  }
+});
+
+test('performance service factories revalidate changed source bytes before cache lookup', () => {
+  const { copyCanonicalKernelSourceCheckout } = require('./maraca_suite');
+  const directory = copyCanonicalKernelSourceCheckout(rootDir);
+  const serviceFile = path.join(directory, 'xtendrmt/runtime/modules/rmt-performance-runtime.js');
+  const kernelFile = path.join(directory, lab.MICROKERNEL_PATH);
+  const service = fs.readFileSync(serviceFile, 'utf8');
+  const kernel = fs.readFileSync(kernelFile, 'utf8');
+  const fixedTime = new Date('2026-01-01T00:00:00Z');
+  try {
+    fs.utimesSync(serviceFile, fixedTime, fixedTime);
+    fs.utimesSync(kernelFile, fixedTime, fixedTime);
+    const input = { rootDir: directory };
+    assert.equal(maraca.createMaracaPerformanceReport(input).supported, true);
+    fs.writeFileSync(serviceFile, service.replace('function createRmtPerformanceMeasurementRuntime(deps = {}) {',
+      'function createRmtPerformanceMeasurementRuntime(deps = {}) { throw new Error("changed-service-factory");'));
+    fs.utimesSync(serviceFile, fixedTime, fixedTime);
+    const changed = maraca.createMaracaPerformanceReport(input);
+    assert.equal(changed.supported, false);
+    assert.ok(changed.diagnostics.some(item => /changed-service-factory/u.test(item.message)));
+    fs.writeFileSync(serviceFile, service);
+    fs.utimesSync(serviceFile, fixedTime, fixedTime);
+    assert.equal(maraca.createMaracaPerformanceReport(input).supported, true);
+    fs.writeFileSync(kernelFile, kernel + '\nDate.now();\n');
+    fs.utimesSync(kernelFile, fixedTime, fixedTime);
+    const blocked = maraca.createMaracaPerformanceReport(input);
+    assert.equal(blocked.supported, false);
+    assert.ok(blocked.diagnostics.some(item => /Date/u.test(item.message)));
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 test('a real Maraca build emits a closed, hash-bound scheduler graph that imports without node_modules', { timeout: 120000 }, async () => {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'xtend-kernel-package-closure-'));

@@ -378,13 +378,85 @@ let rmtKernelFeatureAdoptionRegistryModule = null;
 let rmtKernelFeatureAdoptionRegistryModuleError = null;
 let rmtKernelPolicyParityModule = null;
 let rmtKernelPolicyParityModuleError = null;
-const rmtManifestCache = new Map();
 const jitManifestCache = new WeakMap();
 const jitFactoryCache = new WeakMap();
 const jitFactoryErrors = new WeakMap();
-const rmtPerformanceRuntimeFactories = new Map();
-const rmtPerformanceRuntimeFactoryErrors = new Map();
+const rmtPerformanceServiceFactories = new Map();
 const rmtKernelLabAssemblerCache = new Map();
+const rmtPlanSourceContexts = new WeakSet();
+
+// Invocation-local state is passed only as a private argument, never attached to
+// inputs, returned plans, helper reports or the factories compiled in the VM.
+function createRmtPlanSourceContext(rootDir, kernelSourceArtifacts) {
+  if (kernelSourceArtifacts) return null;
+  const sourceRoot = resolveRmtKernelSourceRoot(rootDir);
+  const assembler = loadRmtKernelLabAssembler(sourceRoot);
+  let snapshot;
+  let validation;
+  const context = {
+    sourceRoot,
+    assembler,
+    manifest: null,
+    factory: null,
+    error: null,
+    validatedSnapshot() {
+      if (!assembler || typeof assembler.createRmtKernelSourceSnapshot !== 'function'
+        || typeof assembler.validateKernelSourceSnapshot !== 'function') {
+        throw new Error('KernelLab canonical source validation is not available.');
+      }
+      snapshot ||= assembler.createRmtKernelSourceSnapshot({ rootDir: sourceRoot });
+      validation ||= assembler.validateKernelSourceSnapshot(snapshot);
+      if (!validation.ok || validation.mvcReport.legacyBundleModuleCount > 0) {
+        const diagnostic = validation.diagnostics[0];
+        const error = new Error(diagnostic && diagnostic.message || 'Canonical RMT source gates failed.');
+        error.code = diagnostic && diagnostic.code || 'xtend.maraca.kernel_source_validation_failed';
+        throw error;
+      }
+      return snapshot;
+    }
+  };
+  rmtPlanSourceContexts.add(context);
+  return context;
+}
+
+function createRmtPerformanceServiceFactory(context) {
+  const snapshot = context.validatedSnapshot();
+  const key = hashText(stableJson({ root: context.sourceRoot, manifest: snapshot.manifest,
+    sources: snapshot.sources, version: snapshot.versionInfo, architectureVersion: snapshot.architectureVersion }));
+  if (rmtPerformanceServiceFactories.has(key)) {
+    const factory = rmtPerformanceServiceFactories.get(key);
+    rmtPerformanceServiceFactories.delete(key);
+    rmtPerformanceServiceFactories.set(key, factory);
+    return factory;
+  }
+  const byId = new Map(snapshot.manifest.modules.map(entry => [entry.id, entry]));
+  const selected = new Set();
+  const sources = [];
+  const visit = id => {
+    if (selected.has(id)) return;
+    selected.add(id);
+    const entry = byId.get(id);
+    if (!entry || entry.sourceMode !== 'canonical' || typeof snapshot.sources[entry.sourcePath] !== 'string') {
+      throw new Error(`Canonical performance service source is missing: ${id}`);
+    }
+    (entry.dependsOn || []).forEach(visit);
+    const source = snapshot.sources[entry.sourcePath];
+    if (context.assembler.parseRmtKernelSource(source, entry.sourcePath).imports.length) {
+      throw new Error(`Performance registry module ${id} needs an unsupported import composition.`);
+    }
+    sources.push(context.assembler.assembleRmtKernelModuleSource(source, entry));
+  };
+  visit('rmt-performance-compatibility');
+  const sandbox = { console, setTimeout, clearTimeout,
+    performance: { now: () => 0, getEntries: () => [], getEntriesByType: () => [] } };
+  sandbox.globalThis = sandbox;
+  const factory = vm.runInNewContext(`const __XTENDRMT_GLOBAL__ = { AppModules: {} };\n${sources.join('\n\n')}\n__XTENDRMT_GLOBAL__.AppModules.createRmtPerformanceRuntime;`,
+    sandbox, { filename: 'kernel-lab-canonical-performance-services', timeout: 1000 });
+  if (typeof factory !== 'function') throw new Error('Canonical performance services did not provide createRmtPerformanceRuntime.');
+  rmtPerformanceServiceFactories.set(key, factory);
+  while (rmtPerformanceServiceFactories.size > 4) rmtPerformanceServiceFactories.delete(rmtPerformanceServiceFactories.keys().next().value);
+  return factory;
+}
 
 function resolveXtendPeerRoot() {
   try {
@@ -469,8 +541,20 @@ function assembleRmtSourceArtifact(rootDir, artifactPath, kernelSourceArtifacts)
   return result;
 }
 
-function loadRmtManifest(rootDir, kernelSourceArtifacts) {
-  const cache = kernelSourceArtifacts ? jitManifestCache : rmtManifestCache;
+function loadRmtManifest(rootDir, kernelSourceArtifacts, sourceContext = null) {
+  if (!kernelSourceArtifacts) {
+    const context = rmtPlanSourceContexts.has(sourceContext) ? sourceContext : createRmtPlanSourceContext(rootDir);
+    if (context.manifest) return context.manifest;
+    try {
+      const snapshot = context.validatedSnapshot();
+      const artifact = context.assembler.createRmtKernelSourceArtifact({ rootDir: context.sourceRoot,
+        artifactPath: 'xtendrmt/rmt-manifest.json', snapshot });
+      if (!artifact.ok) throw new Error(artifact.diagnostics[0]?.message || 'Canonical RMT manifest assembly failed.');
+      context.manifest = JSON.parse(artifact.content);
+      return context.manifest;
+    } catch (error) { context.error = error; return null; }
+  }
+  const cache = jitManifestCache;
   const sourceRoot = resolveRmtKernelSourceRoot(rootDir);
   const key = kernelSourceArtifacts || sourceRoot;
   if (cache.has(key)) return cache.get(key);
@@ -484,9 +568,15 @@ function loadRmtManifest(rootDir, kernelSourceArtifacts) {
   }
 }
 
-function loadRmtPerformanceRuntimeFactory(rootDir, kernelSourceArtifacts) {
-  const cache = kernelSourceArtifacts ? jitFactoryCache : rmtPerformanceRuntimeFactories;
-  const errors = kernelSourceArtifacts ? jitFactoryErrors : rmtPerformanceRuntimeFactoryErrors;
+function loadRmtPerformanceRuntimeFactory(rootDir, kernelSourceArtifacts, sourceContext = null) {
+  if (!kernelSourceArtifacts) {
+    const context = rmtPlanSourceContexts.has(sourceContext) ? sourceContext : createRmtPlanSourceContext(rootDir);
+    if (context.factory) return context.factory;
+    try { context.factory = createRmtPerformanceServiceFactory(context); return context.factory; }
+    catch (error) { context.error = error; return null; }
+  }
+  const cache = jitFactoryCache;
+  const errors = jitFactoryErrors;
   const sourceRoot = resolveRmtKernelSourceRoot(rootDir);
   const key = kernelSourceArtifacts || sourceRoot;
   if (cache.has(key)) return cache.get(key);
@@ -522,8 +612,9 @@ function loadRmtPerformanceRuntimeFactory(rootDir, kernelSourceArtifacts) {
   }
 }
 
-function getRmtPerformanceRuntimeFactoryError(rootDir, kernelSourceArtifacts) {
-  return (kernelSourceArtifacts ? jitFactoryErrors.get(kernelSourceArtifacts) : rmtPerformanceRuntimeFactoryErrors.get(resolveRmtKernelSourceRoot(rootDir))) || null;
+function getRmtPerformanceRuntimeFactoryError(rootDir, kernelSourceArtifacts, sourceContext = null) {
+  return (kernelSourceArtifacts ? jitFactoryErrors.get(kernelSourceArtifacts)
+    : rmtPlanSourceContexts.has(sourceContext) ? sourceContext.error : null) || null;
 }
 
 function loadUmdEsmHybridModule(modulePath, globalName) {
@@ -624,7 +715,7 @@ function createFallbackKernelFeatureAdoptionReport() {
   };
 }
 
-function createMaracaKernelFeatureAdoptionReport(options = {}) {
+function createMaracaKernelFeatureAdoptionReport(options = {}, sourceContext = null) {
   const rootDir = options.rootDir || process.cwd();
   const registryModule = loadRmtKernelFeatureAdoptionRegistry(rootDir);
   if (!registryModule || typeof registryModule.createRmtKernelFeatureAdoptionRegistry !== 'function') {
@@ -654,7 +745,7 @@ function createMaracaKernelFeatureAdoptionReport(options = {}) {
       : enabled
   };
   const registry = registryModule.createRmtKernelFeatureAdoptionRegistry({
-    manifest: options.manifest || loadRmtManifest(rootDir, options.kernelSourceArtifacts),
+    manifest: options.manifest || loadRmtManifest(rootDir, options.kernelSourceArtifacts, sourceContext),
     kernelApi: options.kernelApi || null,
     runtimeModules: options.runtimeModules || [],
     planFeatureAdoption: options.planFeatureAdoption || null,
@@ -669,10 +760,10 @@ function createFallbackOptionalCompat() {
   };
 }
 
-function createMaracaKernelProductSurfaceReport(options = {}) {
+function createMaracaKernelProductSurfaceReport(options = {}, sourceContext = null) {
   const bootMode = VALID_KERNEL_BOOT_MODES.has(options.bootMode) ? options.bootMode : 'direct';
   const diagnostics = [];
-  const manifest = options.manifest || loadRmtManifest(options.rootDir, options.kernelSourceArtifacts);
+  const manifest = options.manifest || loadRmtManifest(options.rootDir, options.kernelSourceArtifacts, sourceContext);
   const productSurface = options.productSurface || null;
   let entryPoints = [];
   let optionalCompat = createFallbackOptionalCompat();
@@ -1528,8 +1619,8 @@ function createMaracaTemplateArtifactBundle(documentArtifacts, options = {}) {
   };
 }
 
-function createMaracaTemplateArtifactsReport(input = {}) {
-  const manifest = input.manifest || loadRmtManifest(input.rootDir, input.kernelSourceArtifacts);
+function createMaracaTemplateArtifactsReport(input = {}, sourceContext = null) {
+  const manifest = input.manifest || loadRmtManifest(input.rootDir, input.kernelSourceArtifacts, sourceContext);
   const factories = manifest && manifest.entryPoints && manifest.entryPoints.appModulesFactories || {};
   const diagnostics = [];
   const runtimeProfileHints = DEFAULT_TEMPLATE_RUNTIME_PROFILE_HINTS.slice();
@@ -1722,13 +1813,14 @@ function summarizePerformanceFileArtifact(fileArtifact) {
   };
 }
 
-function createMaracaPerformanceReport(input = {}) {
+function createMaracaPerformanceReport(input = {}, sourceContext = null) {
   const diagnostics = [];
   const rootDir = input.rootDir || process.cwd();
-  const manifest = input.manifest || loadRmtManifest(rootDir, input.kernelSourceArtifacts);
+  sourceContext = rmtPlanSourceContexts.has(sourceContext) ? sourceContext : createRmtPlanSourceContext(rootDir, input.kernelSourceArtifacts);
+  const manifest = input.manifest || loadRmtManifest(rootDir, input.kernelSourceArtifacts, sourceContext);
   const factories = manifest && manifest.entryPoints && manifest.entryPoints.appModulesFactories || {};
-  const factory = loadRmtPerformanceRuntimeFactory(rootDir, input.kernelSourceArtifacts);
-  const factoryError = getRmtPerformanceRuntimeFactoryError(rootDir, input.kernelSourceArtifacts);
+  const factory = loadRmtPerformanceRuntimeFactory(rootDir, input.kernelSourceArtifacts, sourceContext);
+  const factoryError = getRmtPerformanceRuntimeFactoryError(rootDir, input.kernelSourceArtifacts, sourceContext);
   const supported = typeof factory === 'function';
   const documentId = input.coreDocument && input.coreDocument.manifest && input.coreDocument.manifest.documentId
     ? String(input.coreDocument.manifest.documentId)
@@ -3209,7 +3301,7 @@ function createMaracaPolicyParityReport(options = {}) {
   };
 }
 
-function createBaseKernelPlan(mode, status, message, options = {}) {
+function createBaseKernelPlan(mode, status, message, options = {}, sourceContext = null) {
   const diagnostics = message ? [{
     code: status === 'disabled' ? 'xtend.maraca.kernel_disabled' : KERNEL_MISSING_CODE,
     severity: mode === 'strict' && status !== 'disabled' ? 'error' : 'info',
@@ -3219,7 +3311,7 @@ function createBaseKernelPlan(mode, status, message, options = {}) {
     rootDir: options.rootDir,
     kernelSourceArtifacts: options.kernelSourceArtifacts,
     bootMode: options.kernelBootMode
-  });
+  }, sourceContext);
   const prewarmWorker = createMaracaPrewarmWorkerRuntimeReport({
     enabled: false,
     runtimeModules: KERNEL_RUNTIME_MODULES.slice()
@@ -3239,7 +3331,7 @@ function createBaseKernelPlan(mode, status, message, options = {}) {
       panicRecovery: false,
       policyParity: false
     }
-  });
+  }, sourceContext);
   const panicRecovery = createMaracaPanicRecoveryReport({
     enabled: false,
     runtimeModules: KERNEL_RUNTIME_MODULES.slice()
@@ -3497,12 +3589,12 @@ function transitionDiagnostic(code, severity, message, details = {}) {
   };
 }
 
-function createMaracaKernelPlan(compileResult, orchestrationPlan, options) {
+function createMaracaKernelPlan(compileResult, orchestrationPlan, options, sourceContext = null) {
   const mode = options.kernel || 'auto';
   const strict = mode === 'strict';
 
   if (mode === 'off') {
-    return createBaseKernelPlan(mode, 'disabled', 'Maraca RMT kernel integration is disabled for this build.', options);
+    return createBaseKernelPlan(mode, 'disabled', 'Maraca RMT kernel integration is disabled for this build.', options, sourceContext);
   }
 
   if (!orchestrationPlan || !orchestrationPlan.enabled) {
@@ -3510,7 +3602,8 @@ function createMaracaKernelPlan(compileResult, orchestrationPlan, options) {
       mode,
       strict ? 'blocked' : 'fallback',
       'Maraca RMT kernel integration needs enabled app orchestration.',
-      options
+      options,
+      sourceContext
     );
   }
 
@@ -3524,7 +3617,8 @@ function createMaracaKernelPlan(compileResult, orchestrationPlan, options) {
       mode,
       strict ? 'blocked' : 'fallback',
       'RMT source did not emit kernel records for Maraca orchestration.',
-      options
+      options,
+      sourceContext
     );
   }
 
@@ -3586,7 +3680,7 @@ function createMaracaKernelPlan(compileResult, orchestrationPlan, options) {
     rootDir: options.rootDir,
     kernelSourceArtifacts: options.kernelSourceArtifacts,
     bootMode: options.kernelBootMode
-  });
+  }, sourceContext);
   const prewarmWorker = createMaracaPrewarmWorkerRuntimeReport({
     enabled: !hasErrors,
     runtimeModules: KERNEL_RUNTIME_MODULES.slice()
@@ -3624,7 +3718,7 @@ function createMaracaKernelPlan(compileResult, orchestrationPlan, options) {
       panicRecovery: true,
       policyParity: policyParity.ok === true
     }
-  });
+  }, sourceContext);
   const security = {
     schema: 'xtend.maraca.kernel-security-report.v1',
     supported: true,
@@ -4602,6 +4696,7 @@ function enrichTailwindCssBuildPlan(cssBuild, normalized, sourceText, descriptor
 function createMaracaBuildPlan(input = {}, options = {}) {
   const normalized = normalizeOptions(input, options);
   if (options.kernelSourceArtifacts) normalized.kernelSourceArtifacts = options.kernelSourceArtifacts;
+  const sourceContext = createRmtPlanSourceContext(normalized.rootDir, normalized.kernelSourceArtifacts);
   let integrated = Object.hasOwn(normalized, 'xtensionComposition');
   let planSchema = normalized.rmtxSyntaxVersion === '8.0.0' ? MARACA_RMTX_MANAGED_BUILD_PLAN_SCHEMA : normalized.rmtxSyntaxVersion === '7.0.0' ? MARACA_RMTX_ORCHESTRATED_BUILD_PLAN_SCHEMA : normalized.rmtxSyntaxVersion === '6.0.0' ? MARACA_RMTX_LIFECYCLE_BUILD_PLAN_SCHEMA : normalized.rmtxSyntaxVersion === '5.0.0' ? MARACA_RMTX_NATIVE_BUILD_PLAN_SCHEMA : Object.hasOwn(normalized, 'rmtxProviders') ? MARACA_RMTX_BUILD_PLAN_SCHEMA : integrated ? normalized.xtensionComposition?.schema === 'xtend.maraca.xtension-composition-manifest.v7' ? MARACA_SCOPED_COMPONENT_BUILD_PLAN_SCHEMA : normalized.xtensionComposition?.schema === 'xtend.maraca.xtension-composition-manifest.v6' ? MARACA_COMPONENT_BUILD_PLAN_SCHEMA : MARACA_XTENSION_BUILD_PLAN_SCHEMA : MARACA_BUILD_PLAN_SCHEMA;
   const diagnostics = normalized.buildConfigDiagnostics.slice();
@@ -4612,11 +4707,11 @@ function createMaracaBuildPlan(input = {}, options = {}) {
     const templateArtifacts = createMaracaTemplateArtifactsReport({
       rootDir: normalized.rootDir,
       status: 'source_missing'
-    });
+    }, sourceContext);
     const performance = createMaracaPerformanceReport({
       rootDir: normalized.rootDir,
       status: 'source_missing'
-    });
+    }, sourceContext);
     const webAppManifest = createMaracaWebAppManifestPlan(normalized);
     const pwa = createMaracaPwaServiceWorkerPlan({
       ...normalized,
@@ -4668,7 +4763,7 @@ function createMaracaBuildPlan(input = {}, options = {}) {
         ...normalized,
         templateArtifacts,
         performance
-      }),
+      }, sourceContext),
       hydration: createBaseHydrationPlan(normalized.hydration, 'unavailable', 'RMT source file is missing.'),
       warmReentry: createMaracaWarmReentryReport(null, null, null, null, normalized),
       uiCoprocessor: createMaracaUiCoprocessorPlan(null, null, createBaseHydrationPlan(normalized.hydration, 'unavailable', 'RMT source file is missing.'), createMaracaWarmReentryReport(null, null, null, null, normalized), {
@@ -4702,13 +4797,13 @@ function createMaracaBuildPlan(input = {}, options = {}) {
       sourceText,
       compileResult,
       status: 'compile_failed'
-    });
+    }, sourceContext);
     const performance = createMaracaPerformanceReport({
       ...normalized,
       sourceText,
       compileResult,
       status: 'compile_failed'
-    });
+    }, sourceContext);
     const webAppManifest = createMaracaWebAppManifestPlan(normalized);
     const pwa = createMaracaPwaServiceWorkerPlan({
       ...normalized,
@@ -4761,7 +4856,7 @@ function createMaracaBuildPlan(input = {}, options = {}) {
         ...normalized,
         templateArtifacts,
         performance
-      }),
+      }, sourceContext),
       hydration: createBaseHydrationPlan(normalized.hydration, 'unavailable', 'RMT source did not compile.'),
       warmReentry: createMaracaWarmReentryReport(compileResult, null, null, null, normalized),
       uiCoprocessor: createMaracaUiCoprocessorPlan(compileResult, null, createBaseHydrationPlan(normalized.hydration, 'unavailable', 'RMT source did not compile.'), createMaracaWarmReentryReport(compileResult, null, null, null, normalized), {
@@ -4781,13 +4876,13 @@ function createMaracaBuildPlan(input = {}, options = {}) {
     sourceText,
     compileResult,
     coreDocument
-  });
+  }, sourceContext);
   const performance = createMaracaPerformanceReport({
     ...normalized,
     sourceText,
     compileResult,
     coreDocument
-  });
+  }, sourceContext);
   const componentManifest = loadComponentManifest(normalized.rootDir);
   const surfaces = collectSurfaces(coreDocument);
   const renderDescriptors = compileResult.orchestrationArtifacts
@@ -4810,7 +4905,7 @@ function createMaracaBuildPlan(input = {}, options = {}) {
     ...normalized,
     templateArtifacts,
     performance
-  });
+  }, sourceContext);
   if (kernel.enabled) {
     runtimeModules = Array.from(new Set(runtimeModules.concat(KERNEL_RUNTIME_MODULES))).sort();
   }

@@ -640,8 +640,7 @@ function stripCommentsAndStrings(source) {
   return output;
 }
 
-function detectObservedCapabilities(source) {
-  const code = stripCommentsAndStrings(source);
+function detectObservedCapabilities(source, code = stripCommentsAndStrings(source)) {
   const observed = new Set();
   const matches = (pattern) => pattern.test(code);
   if (matches(/\b(?:document|window\.document)\s*\.|\.querySelector(?:All)?\s*\(|\.getAttribute\s*\(|\.ownerDocument\b/u)) observed.add('dom.read');
@@ -705,8 +704,7 @@ function extractCompatibilityShell(source) {
   };
 }
 
-function detectsConcreteViewDescriptor(source) {
-  const code = stripCommentsAndStrings(source);
+function detectsConcreteViewDescriptor(source, code = stripCommentsAndStrings(source)) {
   return /\{[^{}]{0,480}\btype\s*:[^{}]{0,240}\btag\s*:|\{[^{}]{0,480}\btag\s*:[^{}]{0,240}\btype\s*:/su.test(code);
 }
 
@@ -1072,8 +1070,9 @@ function analyzeKernelMvcArchitecture(options = {}) {
     if (illegalShellCapabilities.length > 0) {
       violations.push(createMvcViolation('xtend.rmt.kernel_mvc.compatibility_shell_capability', `Compatibility shell on ${entry.id} contains capabilities beyond the 0.6 global mirror.`, { moduleId: entry.id, sourcePath: entry.sourcePath, capabilities: illegalShellCapabilities }));
     }
-    entry.observedCapabilities = detectObservedCapabilities(compatibilityShell.coreSource);
-    entry.observedConcreteViewDescriptor = detectsConcreteViewDescriptor(compatibilityShell.coreSource);
+    const coreCode = stripCommentsAndStrings(compatibilityShell.coreSource);
+    entry.observedCapabilities = detectObservedCapabilities(compatibilityShell.coreSource, coreCode);
+    entry.observedConcreteViewDescriptor = detectsConcreteViewDescriptor(compatibilityShell.coreSource, coreCode);
     entry.sourceSha256 = sha256(source);
     entry.provides.forEach((provider) => {
       if (!sourceProvidesSymbol(source, provider)) {
