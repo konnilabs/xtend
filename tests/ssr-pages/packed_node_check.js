@@ -19,10 +19,17 @@ async function checkPackedNode(rootDir) {
   try {
     const npm=npmCliPath();
     const pack=JSON.parse(execFileSync(process.execPath,[npm,'pack','--ignore-scripts','--json','--pack-destination',output],{cwd:path.join(rootDir,'xtendrmt'),encoding:'utf8',timeout:30000}))[0];
-    const manifest={name:'xtend-page-isolated-test',version:'1.0.0',private:true,type:'module',dependencies:{'@ccslabs/xtend-rmt':`file:${pack.filename}`}};
+    const kernelPack=JSON.parse(execFileSync(process.execPath,[npm,'pack','--ignore-scripts','--json','--pack-destination',output],{cwd:path.join(rootDir,'rmt-kernel'),encoding:'utf8',timeout:30000}))[0];
+    const readPackedManifest=artifact=>JSON.parse(execFileSync('tar',['-xOf',path.join(output,artifact.filename),'package/package.json'],{encoding:'utf8',timeout:10000}));
+    const packageManifest=readPackedManifest(pack);
+    const kernelManifest=readPackedManifest(kernelPack);
+    assert.equal(kernelPack.name,'@ccslabs/xtend-rmt-kernel');
+    assert.equal(packageManifest.dependencies[kernelPack.name],kernelPack.version,'The packed RMT runtime requires the exact packed kernel version');
+    for(const field of ['dependencies','peerDependencies','optionalDependencies'])assert.equal(Object.keys(kernelManifest[field] || {}).length,0,`The packed kernel has no ${field}`);
+    assert.deepEqual(kernelPack.files.map(file=>file.path).sort(),['LICENSE','README.md','dist/output-manifest.json','dist/scheduler.d.ts','dist/scheduler.js','package.json']);
+    const manifest={name:'xtend-page-isolated-test',version:'1.0.0',private:true,type:'module',dependencies:{'@ccslabs/xtend-rmt':`file:${pack.filename}`,[kernelPack.name]:`file:${kernelPack.filename}`}};
     const sourceLock=JSON.parse(fs.readFileSync(path.join(rootDir,'package-lock.json'),'utf8'));
-    const packageManifest=JSON.parse(fs.readFileSync(path.join(rootDir,'xtendrmt/package.json'),'utf8'));
-    const packages={'':manifest,'node_modules/@ccslabs/xtend-rmt':{version:pack.version,resolved:`file:${pack.filename}`,integrity:pack.integrity,dependencies:packageManifest.dependencies,engines:packageManifest.engines}};
+    const packages={'':manifest,'node_modules/@ccslabs/xtend-rmt':{version:pack.version,resolved:`file:${pack.filename}`,integrity:pack.integrity,dependencies:packageManifest.dependencies,engines:packageManifest.engines},[`node_modules/${kernelPack.name}`]:{version:kernelPack.version,resolved:`file:${kernelPack.filename}`,integrity:kernelPack.integrity,engines:kernelManifest.engines}};
     // Reuse the CI-installed, integrity-pinned dependency closure. npm ci fills
     // tarball caches but need not cache registry metadata for an offline install.
     function addDependencies(dependencies, parent='') {
@@ -59,6 +66,8 @@ import {Prop,decodePageWire} from '@ccslabs/xtend-rmt/page-contract';
 import {createPageClient} from '@ccslabs/xtend-rmt/page-client';
 import {createPageForm} from '@ccslabs/xtend-rmt/page-form';
 import {createRmtMotionPolicyRuntime} from '@ccslabs/xtend-rmt/motion-policy-runtime';
+import {createRmtKernelScheduler} from '@ccslabs/xtend-rmt-kernel';
+assert.equal(typeof createRmtKernelScheduler,'function');
 const motion=createRmtMotionPolicyRuntime({mode:'reduced',windowTarget:null});
 assert.equal(motion.getSnapshot().reduced,true);motion.dispose();
 assert(spawnSync('php',['--version']).error, 'No PHP executable is available to this application');

@@ -75,14 +75,16 @@ export interface XTendRegistryConfiguration {
   replaceDefaults?: boolean;
   windowTarget?: Window | typeof globalThis;
   documentTarget?: Document;
-  scheduler?: RmtBrowserScheduler;
+  scheduler?: RmtBrowserScheduler | import('@ccslabs/xtend-rmt-kernel').RmtKernelScheduler;
+  kernelScheduler?: import('@ccslabs/xtend-rmt-kernel').RmtKernelScheduler;
   renderer?: RmtDomDescriptorRenderer;
 }
 
 export interface XTendResolvedRegistryConfiguration {
   windowTarget: XTendRegistryConfiguration['windowTarget'] | null;
   documentTarget: Document | null;
-  scheduler: RmtBrowserScheduler | null;
+  scheduler: XTendRegistryConfiguration['scheduler'] | null;
+  kernelScheduler: import('@ccslabs/xtend-rmt-kernel').RmtKernelScheduler | null;
   renderer: RmtDomDescriptorRenderer | null;
 }
 

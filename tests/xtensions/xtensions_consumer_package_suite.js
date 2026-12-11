@@ -62,6 +62,24 @@ async function runXTensionsConsumerPackageSuite({ rootDir } = {}) {
       assert(fs.existsSync(path.join(target, 'xtension-deployment-lifecycle.js')));assert(fs.existsSync(path.join(target, 'xtension-deployment-lifecycle-client.d.ts')));
       context.pass('Packed Maraca contains both versioned A04 APIs and their private data contract');
     }
+    {
+      const source = path.join(rootDir, 'rmt-kernel');
+      const pack = packPackage(source, temp);
+      assert.equal(pack.name, '@ccslabs/xtend-rmt-kernel');
+      assert.deepEqual(pack.files.map(file => file.path).sort(), [
+        'LICENSE', 'README.md', 'dist/output-manifest.json', 'dist/scheduler.d.ts', 'dist/scheduler.js', 'package.json'
+      ].sort(), 'The actual kernel tarball contains only its distributable contract and license');
+      const target = path.join(temp, 'node_modules', pack.name); fs.mkdirSync(target, { recursive: true });
+      command('tar', ['-xzf', path.join(temp, pack.filename), '-C', target, '--strip-components=1']);
+      const manifest = JSON.parse(fs.readFileSync(path.join(target, 'package.json')));
+      for (const section of ['dependencies', 'optionalDependencies', 'peerDependencies']) assert.deepEqual(manifest[section] || {}, {}, 'The kernel has no runtime dependency closure');
+      assert.equal(fs.existsSync(path.join(target, 'src')), false, 'The independent installed kernel is dist-only');
+      assert.equal(fs.realpathSync(target), target, 'The kernel seed is an extracted tarball, not a workspace link');
+      const rootManifest = JSON.parse(fs.readFileSync(path.join(temp, 'node_modules/@ccslabs/xtend/package.json')));
+      assert.equal(rootManifest.dependencies[pack.name], manifest.version, 'The actual Root tarball declares this exact kernel version');
+      packedPackages.push({ name: manifest.name, target, source });
+      context.pass('Packed independent kernel is dependency-free and dist-only without workspace-source substitution');
+    }
     // Repository tooling can be symlinked into a separate installed toolchain.
     // Trust that physical install only through the compiler's exact declared TS.
     const typeScriptManifest=fs.realpathSync(require.resolve('typescript/package.json'));
@@ -73,7 +91,9 @@ async function runXTensionsConsumerPackageSuite({ rootDir } = {}) {
     });
     assert(dependencies.edges.some(row=>row.from==='@ccslabs/xtend-maraca'&&row.name==='rollup'));
     assert(dependencies.edges.some(row=>row.from==='rollup'&&row.name.startsWith('@rollup/rollup-')),'The actual platform-compatible Rollup native package must be installed');
-    context.pass(`The three actual tarball manifests materialize ${dependencies.packages.length-3} declared dependency packages without implicit framework peers`);
+    assert(dependencies.edges.some(row=>row.from==='@ccslabs/xtend'&&row.name==='@ccslabs/xtend-rmt-kernel'&&row.target==='node_modules/@ccslabs/xtend-rmt-kernel'));
+    assert.equal(fs.existsSync(path.join(temp, 'node_modules/@ccslabs/xtend-rmt-kernel/src')), false, 'Dependency materialization preserves the exact dist-only kernel seed');
+    context.pass(`The ${packedPackages.length} actual tarball manifests materialize ${dependencies.packages.length-packedPackages.length} declared dependency packages without implicit framework peers`);
     const fixture=path.join(temp,'consumer.cjs');
     fs.writeFileSync(fixture, `
 'use strict';
@@ -108,6 +128,9 @@ const peers=createRequire(process.env.XTENSIONS_TEST_PEERS+'/package.json');
  assert.equal((await import('@ccslabs/xtend/maraca/native-managed-runtime')).NATIVE_MANAGED_RUNTIME_API_VERSION,'3.0.0');
  assert.equal((await import('@ccslabs/xtend-maraca/native-managed-runtime')).NATIVE_MANAGED_RUNTIME_API_VERSION,'3.0.0');
  await import('@ccslabs/xtend');
+ const canonicalKernel=await import('@ccslabs/xtend-rmt-kernel');
+ assert.equal(require.resolve('@ccslabs/xtend-rmt-kernel'),require('node:path').join(process.cwd(),'node_modules/@ccslabs/xtend-rmt-kernel/dist/scheduler.js'));
+ assert.equal(typeof canonicalKernel.createRmtKernelScheduler,'function');
  const {createRmtStateSelectorRuntime}=await import('@ccslabs/xtend/rmt/state-selector-runtime');
  const {createRmtKernelScheduler}=await import('@ccslabs/xtend/rmt/kernel-scheduler');
  const {createRmtCore}=await import('@ccslabs/xtend/rmt');

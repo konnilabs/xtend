@@ -7,7 +7,65 @@
 import { createRmtResumeRuntime, resumeResponse, resumeTemplate } from './rmt-resume-runtime.js';
 /* Private build scope: ESM evaluation never reads or mutates host globals. */
 const __XTENDRMT_GLOBAL__ = { AppModules: Object.create(null) };
+const __XTENDRMT_CANONICAL_HELPERS__ = Object.freeze({normalizeMeasurementPhase: function normalizeMeasurementPhase(value, fallbackValue = 'unknown') {
+    const safeValue = String(value || '')
+        .trim()
+        .toLowerCase();
+    if (!safeValue)
+        return fallbackValue;
+    if (safeValue === 'retained' || safeValue.includes('retained'))
+        return 'retained';
+    if (safeValue === 'warm'
+        || safeValue.includes('warm')
+        || safeValue.includes('reuse')
+        || safeValue.includes('visible-switch')
+        || safeValue.includes('fast-path')
+        || safeValue.includes('ready')) {
+        return 'warm';
+    }
+    if (safeValue === 'cold'
+        || safeValue.includes('cold')
+        || safeValue.includes('materialize')
+        || safeValue.includes('initial')
+        || safeValue.includes('standard')
+        || safeValue.includes('built')
+        || safeValue.includes('first-paint')) {
+        return 'cold';
+    }
+    if (safeValue === 'unknown')
+        return 'unknown';
+    return fallbackValue;
+},
+normalizeFilterValues: function normalizeFilterValues(values, normalizeValue) {
+    const normalizedValues = new Set();
+    const sourceValues = Array.isArray(values)
+        ? values
+        : (values !== undefined && values !== null ? [values] : []);
+    sourceValues.forEach((value) => {
+        const normalized = normalizeValue(value, '');
+        if (normalized)
+            normalizedValues.add(normalized);
+    });
+    return normalizedValues;
+},
+normalizeBudgetId: function normalizeBudgetId(value, fallbackValue = 'visible_commit') {
+    const safeValue = String(value || '')
+        .trim()
+        .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+        .replace(/[^a-zA-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .toLowerCase();
+    return safeValue || fallbackValue;
+},
+isObjectLike: function isObjectLike(value) {
+    return !!value && typeof value === 'object';
+},
+toFiniteNumber: function toFiniteNumber(value, fallbackValue = 0) {
+    const numericValue = Number(value);
+    return Number.isFinite(numericValue) ? numericValue : fallbackValue;
+}});
 const __XTENDRMT_SHARED__ = Object.freeze({
+    ...__XTENDRMT_CANONICAL_HELPERS__,
     clampString(value, fallbackValue = '') {
         const safeValue = String(value || '').trim();
         return safeValue || fallbackValue;
@@ -34,7 +92,7 @@ const __XTENDRMT_SHARED__ = Object.freeze({
         return namespace + ':' + id;
     }
 });
-const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine.js","modules/rmt-engine-host-adapter.js","modules/rmt-engine-controller.js","modules/rmt-diagnostics-hub.js","modules/rmt-command-bus.js","modules/rmt-reactivity.js","modules/rmt-diagnostics.js","modules/rmt-policy-parity.js","modules/rmt-browser-host-adapter.js","modules/rmt-performance-runtime.js","modules/rmt-generic-host-adapter.js","modules/rmt-dom-descriptor-renderer.js","modules/rmt-format.js","modules/rmt-input-routing-controller.js","modules/rmt-xtend-component-adapter.js","modules/rmt-surface-adapter.js","modules/rmt-state-telemetry-adapter.js","modules/rmt-template-registry.js","modules/rmt-template-loader.js","modules/rmt-template-binding-model.js","modules/rmt-template-compiler.js","modules/rmt-template-artifacts.js","modules/rmt-html-sanitizer.js","modules/rmt-template-runtime-renderer.js","modules/rmt-template-trust-model.js","modules/rmt-template-recovery-model.js","modules/rmt-template-execution-model.js","modules/rmt-template-interaction-adapter.js","modules/rmt-template-execution-controller.js","modules/rmt-template-execution-path.js","modules/rmt-template-transport-adapters.js","modules/rmt-prewarm-worker-source.js","modules/rmt-prewarm-worker-runtime.js","modules/rmt-dom-compat-view-adapter.js","modules/rmt-public-island-controller.js","modules/rmt-public-api.js","modules/rmt-browser-runtime.js","modules/rmt-detached-dom-runtime.js","modules/rmt-worker-prerender-runtime.js","modules/rmt-server-prerender-runtime.js","modules/rmt-product-surface.js"]);
+const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine.js","modules/rmt-engine-host-adapter.js","modules/rmt-scheduler-compat.js","modules/rmt-engine-controller.js","modules/rmt-diagnostics-hub.js","modules/rmt-command-bus.js","modules/rmt-reactivity.js","modules/rmt-diagnostics.js","modules/rmt-policy-parity.js","modules/rmt-browser-host-adapter.js","modules/rmt-performance-runtime.js","modules/rmt-performance-reporting.js","modules/rmt-performance-compatibility.js","modules/rmt-generic-host-adapter.js","modules/rmt-dom-descriptor-renderer.js","modules/rmt-format.js","modules/rmt-input-routing-controller.js","modules/rmt-xtend-component-adapter.js","modules/rmt-surface-adapter.js","modules/rmt-state-telemetry-adapter.js","modules/rmt-template-registry.js","modules/rmt-template-loader.js","modules/rmt-template-binding-model.js","modules/rmt-template-compiler.js","modules/rmt-template-artifacts.js","modules/rmt-html-sanitizer.js","modules/rmt-template-runtime-renderer.js","modules/rmt-template-trust-model.js","modules/rmt-template-recovery-model.js","modules/rmt-template-execution-model.js","modules/rmt-template-interaction-adapter.js","modules/rmt-template-execution-controller.js","modules/rmt-template-execution-path.js","modules/rmt-template-transport-adapters.js","modules/rmt-prewarm-worker-source.js","modules/rmt-prewarm-worker-runtime.js","modules/rmt-dom-compat-view-adapter.js","modules/rmt-public-island-controller.js","modules/rmt-public-api.js","modules/rmt-browser-runtime.js","modules/rmt-detached-dom-runtime.js","modules/rmt-worker-prerender-runtime.js","modules/rmt-server-prerender-runtime.js","modules/rmt-product-surface.js"]);
 /* modules/rmt-engine.js */
 (function registerRmtEngineModule(global) {
     const appModules = global.AppModules || (global.AppModules = {});
@@ -198,6 +256,71 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         };
     };
 })(__XTENDRMT_GLOBAL__);
+
+/* modules/rmt-scheduler-compat.js */
+const __RMT_SCHEDULER_COMPAT_MODULE__ = {};
+(function registerRmtSchedulerCompatModule(global) {
+  const appModules = global.AppModules || (global.AppModules = {});
+/** Migration-only work-request normalization. The kernel accepts canonical requests. */
+const LEGACY_LANES = Object.freeze({
+  critical_input: 'user-blocking',
+  visible_commit: 'visible',
+  hydration_followup: 'visible',
+  background_prepare: 'background',
+  idle_maintenance: 'idle'
+});
+const LANES = Object.freeze(['user-blocking', 'visible', 'transition', 'idle', 'background', 'diagnostics']);
+const PRIORITIES = Object.freeze({ 'user-blocking': 100, visible: 80, transition: 65, idle: 35, background: 25, diagnostics: 20 });
+const CHUNKS = Object.freeze({ 'user-blocking': 8, visible: 12, transition: 16, idle: 24, background: 32, diagnostics: 16 });
+const text = (value, fallback = '') => String(value == null ? '' : value).trim() || fallback;
+const finite = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+const nonNegative = (value, fallback = 0) => Math.max(0, finite(value, fallback));
+
+function isLegacyRmtSchedulerLane(value) {
+  return Object.prototype.hasOwnProperty.call(LEGACY_LANES, text(value));
+}
+
+function normalizeRmtSchedulerLane(value, options = {}) {
+  const requested = text(value);
+  if (LANES.includes(requested)) return requested;
+  if (options.allowLegacy === true && isLegacyRmtSchedulerLane(requested)) return LEGACY_LANES[requested];
+  return LANES.includes(options.fallback) ? options.fallback : 'visible';
+}
+
+function normalizeRmtSchedulerRequest(input = {}, options = {}) {
+  const lane = normalizeRmtSchedulerLane(input.lane, { allowLegacy: options.allowLegacyLanes === true });
+  const requestedStrategy = text(input.strategy || input.kind, 'microtask');
+  const defaultPriority = Number.isFinite(options.defaultPriority) ? options.defaultPriority : PRIORITIES[lane];
+  return {
+    id: text(input.id),
+    endpointName: text(input.endpointName || input.endpoint, 'rmt.scheduler.work'),
+    scope: text(input.scope, 'rmt.scheduler'),
+    rootId: text(input.rootId),
+    lane,
+    priority: Math.max(0, Math.min(100, finite(input.priority, defaultPriority))),
+    deadlineMs: nonNegative(input.deadlineMs),
+    timeoutMs: nonNegative(input.timeoutMs),
+    delayMs: nonNegative(input.delayMs != null ? input.delayMs : input.delay),
+    budgetClass: text(input.budgetClass || (input.budget && input.budget.class), lane),
+    maxChunkMs: nonNegative(input.maxChunkMs || (input.chunking && input.chunking.maxChunkMs), CHUNKS[lane]),
+    coalesceKey: text(input.coalesceKey),
+    strategy: ['microtask', 'after_paint', 'idle'].includes(requestedStrategy) ? requestedStrategy : 'microtask',
+    metadata: input.metadata
+  };
+}
+
+  appModules.isLegacyRmtSchedulerLane = isLegacyRmtSchedulerLane;
+  appModules.normalizeRmtSchedulerLane = normalizeRmtSchedulerLane;
+  appModules.normalizeRmtSchedulerRequest = normalizeRmtSchedulerRequest;
+})(__RMT_SCHEDULER_COMPAT_MODULE__);
+
+/* Explicit KernelLab registry binding for rmt-scheduler-compat. */
+if (typeof __RMT_SCHEDULER_COMPAT_MODULE__.AppModules["normalizeRmtSchedulerRequest"] !== 'function') throw new Error("Module rmt-scheduler-compat did not provide normalizeRmtSchedulerRequest.");
+__XTENDRMT_GLOBAL__.AppModules["normalizeRmtSchedulerRequest"] = __RMT_SCHEDULER_COMPAT_MODULE__.AppModules["normalizeRmtSchedulerRequest"];
+if (typeof __RMT_SCHEDULER_COMPAT_MODULE__.AppModules["normalizeRmtSchedulerLane"] !== 'function') throw new Error("Module rmt-scheduler-compat did not provide normalizeRmtSchedulerLane.");
+__XTENDRMT_GLOBAL__.AppModules["normalizeRmtSchedulerLane"] = __RMT_SCHEDULER_COMPAT_MODULE__.AppModules["normalizeRmtSchedulerLane"];
+if (typeof __RMT_SCHEDULER_COMPAT_MODULE__.AppModules["isLegacyRmtSchedulerLane"] !== 'function') throw new Error("Module rmt-scheduler-compat did not provide isLegacyRmtSchedulerLane.");
+__XTENDRMT_GLOBAL__.AppModules["isLegacyRmtSchedulerLane"] = __RMT_SCHEDULER_COMPAT_MODULE__.AppModules["isLegacyRmtSchedulerLane"];
 
 /* modules/rmt-engine-controller.js */
 (function registerRmtEngineControllerModule(global) {
@@ -1466,13 +1589,14 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         }
 
         function normalizeSchedulerLane(rawLane, requestedKind) {
-            const lane = String(rawLane || '').trim();
-            if (lane === 'critical_input') return 'user-blocking';
-            if (lane === 'visible_commit' || lane === 'hydration_followup') return 'visible';
-            if (lane === 'background_prepare') return 'background';
-            if (lane === 'idle_maintenance') return 'idle';
-            if (['user-blocking', 'visible', 'transition', 'idle', 'background', 'diagnostics'].includes(lane)) return lane;
-            return requestedKind === 'after_paint' ? 'visible' : 'background';
+            const port = deps.schedulerCompatPort || appModules;
+            if (typeof port.normalizeRmtSchedulerLane !== 'function') {
+                throw new TypeError('RMT Engine requires schedulerCompatPort.normalizeRmtSchedulerLane().');
+            }
+            return port.normalizeRmtSchedulerLane(rawLane, {
+                allowLegacy: true,
+                fallback: requestedKind === 'after_paint' ? 'visible' : 'background'
+            });
         }
 
         function resolveSchedulingPlan(requestedKind, options = {}) {
@@ -1491,7 +1615,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
                 timeoutMs: Number.isFinite(options.timeoutMs)
                     ? Math.max(options.timeoutMs, 0)
                     : (Number.isFinite(options.timeout) ? Math.max(options.timeout, 0) : 0),
-                priority: Number.isFinite(options.priority) ? options.priority : 50,
+                priority: options.priority != null ? options.priority : 50,
                 budgetClass: String(options.budgetClass || '').trim() || normalizeSchedulerLane(legacyLane, safeKind),
                 coalesceKey: String(options.coalesceKey || '').trim(),
                 deadlineMs: Number.isFinite(options.deadlineMs) ? Math.max(options.deadlineMs, 0) : 0
@@ -1505,14 +1629,18 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             const lane = plan.lane;
             const safeScope = String(scope || 'default');
             const rootId = String(options.rootId || '').trim();
-            const handle = schedulerAuthority.schedule({
+            const compatPort = deps.schedulerCompatPort || appModules;
+            if (typeof compatPort.normalizeRmtSchedulerRequest !== 'function') {
+                throw new TypeError('RMT Engine requires schedulerCompatPort.normalizeRmtSchedulerRequest().');
+            }
+            const request = compatPort.normalizeRmtSchedulerRequest({
                 endpointName: String(options.endpointName || requestedKind || 'rmt.engine.work'),
                 scope: safeScope,
                 rootId,
                 lane,
                 priority: plan.priority,
                 deadlineMs: plan.deadlineMs,
-                timeoutMs: Number.isFinite(options.timeoutMs) ? Math.max(options.timeoutMs, 0) : 0,
+                timeoutMs: plan.timeoutMs,
                 delayMs: plan.delayMs,
                 budgetClass: plan.budgetClass,
                 coalesceKey: plan.coalesceKey,
@@ -1522,7 +1650,8 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
                     requestedKind,
                     legacyLane: legacyLane || null
                 }
-            }, callback);
+            }, { allowLegacyLanes: true, defaultPriority: 50 });
+            const handle = schedulerAuthority.schedule(request, callback);
             return indexAuthorityHandle(handle, safeScope, rootId);
         }
 
@@ -4343,6 +4472,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
 })(__XTENDRMT_GLOBAL__);
 
 /* modules/rmt-performance-runtime.js */
+const __RMT_PERFORMANCE_MODULE__ = {};
 (function registerRmtPerformanceRuntimeModule(global) {
     const appModules = global.AppModules || (global.AppModules = {});
 
@@ -4496,7 +4626,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'after_paint',
             executionMode: 'scheduled',
             lane: 'visible_commit',
-            priority: 420,
+            priority: 84,
             budgetClass: 'visible_commit',
             isVisible: true,
             preferIdle: false,
@@ -4508,7 +4638,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'scheduled',
             lane: 'hydration_followup',
-            priority: 320,
+            priority: 64,
             budgetClass: 'hydration_followup',
             isVisible: true,
             preferIdle: true,
@@ -4520,7 +4650,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'scheduled',
             lane: 'background_prepare',
-            priority: 220,
+            priority: 44,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4532,7 +4662,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'scheduled',
             lane: 'idle_maintenance',
-            priority: 120,
+            priority: 24,
             budgetClass: 'idle_maintenance',
             isVisible: false,
             preferIdle: true,
@@ -4544,7 +4674,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'scheduled',
             lane: 'critical_input',
-            priority: 500,
+            priority: 100,
             budgetClass: 'critical_input',
             isVisible: true,
             preferIdle: false,
@@ -4556,7 +4686,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'critical_input',
-            priority: 500,
+            priority: 100,
             budgetClass: 'critical_input',
             isVisible: true,
             preferIdle: false,
@@ -4568,7 +4698,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'after_paint',
             executionMode: 'immediate',
             lane: 'visible_commit',
-            priority: 430,
+            priority: 86,
             budgetClass: 'visible_commit',
             isVisible: true,
             preferIdle: false,
@@ -4580,7 +4710,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'after_paint',
             executionMode: 'immediate',
             lane: 'visible_commit',
-            priority: 430,
+            priority: 86,
             budgetClass: 'visible_commit',
             isVisible: true,
             preferIdle: false,
@@ -4592,7 +4722,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'after_paint',
             executionMode: 'immediate',
             lane: 'visible_commit',
-            priority: 440,
+            priority: 88,
             budgetClass: 'visible_commit',
             isVisible: true,
             preferIdle: false,
@@ -4604,7 +4734,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'after_paint',
             executionMode: 'immediate',
             lane: 'hydration_followup',
-            priority: 340,
+            priority: 68,
             budgetClass: 'hydration_followup',
             isVisible: true,
             preferIdle: false,
@@ -4616,7 +4746,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'after_paint',
             executionMode: 'immediate',
             lane: 'hydration_followup',
-            priority: 340,
+            priority: 68,
             budgetClass: 'hydration_followup',
             isVisible: true,
             preferIdle: false,
@@ -4628,7 +4758,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'after_paint',
             executionMode: 'immediate',
             lane: 'hydration_followup',
-            priority: 350,
+            priority: 70,
             budgetClass: 'hydration_followup',
             isVisible: true,
             preferIdle: false,
@@ -4640,7 +4770,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 230,
+            priority: 46,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4652,7 +4782,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 230,
+            priority: 46,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4664,7 +4794,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 240,
+            priority: 48,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4676,7 +4806,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 220,
+            priority: 44,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4688,7 +4818,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 220,
+            priority: 44,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4700,7 +4830,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 200,
+            priority: 40,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4712,7 +4842,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 200,
+            priority: 40,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4724,7 +4854,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 200,
+            priority: 40,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4736,7 +4866,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 200,
+            priority: 40,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4748,7 +4878,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 200,
+            priority: 40,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4760,7 +4890,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 210,
+            priority: 42,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4772,7 +4902,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 210,
+            priority: 42,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4784,7 +4914,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'background_prepare',
-            priority: 230,
+            priority: 46,
             budgetClass: 'background_prepare',
             isVisible: false,
             preferIdle: true,
@@ -4796,7 +4926,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'after_paint',
             executionMode: 'immediate',
             lane: 'hydration_followup',
-            priority: 340,
+            priority: 68,
             budgetClass: 'hydration_followup',
             isVisible: true,
             preferIdle: false,
@@ -4808,7 +4938,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'after_paint',
             executionMode: 'immediate',
             lane: 'visible_commit',
-            priority: 430,
+            priority: 86,
             budgetClass: 'visible_commit',
             isVisible: true,
             preferIdle: false,
@@ -4820,7 +4950,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'after_paint',
             executionMode: 'immediate',
             lane: 'visible_commit',
-            priority: 430,
+            priority: 86,
             budgetClass: 'visible_commit',
             isVisible: true,
             preferIdle: false,
@@ -4832,7 +4962,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             requestedKind: 'deferred',
             executionMode: 'immediate',
             lane: 'critical_input',
-            priority: 500,
+            priority: 100,
             budgetClass: 'critical_input',
             isVisible: true,
             preferIdle: false,
@@ -4842,52 +4972,13 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
 
     const clampString = __XTENDRMT_SHARED__.clampString;
 
-    function normalizeMeasurementPhase(value, fallbackValue = 'unknown') {
-        const safeValue = String(value || '')
-            .trim()
-            .toLowerCase();
-        if (!safeValue) return fallbackValue;
-        if (safeValue === 'retained' || safeValue.includes('retained')) return 'retained';
-        if (
-            safeValue === 'warm'
-            || safeValue.includes('warm')
-            || safeValue.includes('reuse')
-            || safeValue.includes('visible-switch')
-            || safeValue.includes('fast-path')
-            || safeValue.includes('ready')
-        ) {
-            return 'warm';
-        }
-        if (
-            safeValue === 'cold'
-            || safeValue.includes('cold')
-            || safeValue.includes('materialize')
-            || safeValue.includes('initial')
-            || safeValue.includes('standard')
-            || safeValue.includes('built')
-            || safeValue.includes('first-paint')
-        ) {
-            return 'cold';
-        }
-        if (safeValue === 'unknown') return 'unknown';
-        return fallbackValue;
-    }
+    const normalizeMeasurementPhase = __XTENDRMT_SHARED__.normalizeMeasurementPhase;
 
-    function normalizeBudgetId(value, fallbackValue = 'visible_commit') {
-        const safeValue = String(value || '')
-            .trim()
-            .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
-            .replace(/[^a-zA-Z0-9]+/g, '_')
-            .replace(/^_+|_+$/g, '')
-            .toLowerCase();
-        return safeValue || fallbackValue;
-    }
+    const normalizeBudgetId = __XTENDRMT_SHARED__.normalizeBudgetId;
 
     const cloneSerializable = __XTENDRMT_SHARED__.cloneSerializable;
 
-    function isObjectLike(value) {
-        return !!value && typeof value === 'object';
-    }
+    const isObjectLike = __XTENDRMT_SHARED__.isObjectLike;
 
     function resolveMeasurementPhase(sample = {}, options = {}) {
         const sampleMetadata = isObjectLike(sample.metadata) ? sample.metadata : {};
@@ -4926,17 +5017,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         );
     }
 
-    function normalizeFilterValues(values, normalizeValue) {
-        const normalizedValues = new Set();
-        const sourceValues = Array.isArray(values)
-            ? values
-            : (values !== undefined && values !== null ? [values] : []);
-        sourceValues.forEach((value) => {
-            const normalized = normalizeValue(value, '');
-            if (normalized) normalizedValues.add(normalized);
-        });
-        return normalizedValues;
-    }
+    const normalizeFilterValues = __XTENDRMT_SHARED__.normalizeFilterValues;
 
     function matchesHistoryFilters(entry, options = {}) {
         const measurementPhaseFilter = normalizeFilterValues(
@@ -5033,10 +5114,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         return Number.isFinite(value) && value >= 0 ? value : fallbackValue;
     }
 
-    function toFiniteNumber(value, fallbackValue = 0) {
-        const numericValue = Number(value);
-        return Number.isFinite(numericValue) ? numericValue : fallbackValue;
-    }
+    const toFiniteNumber = __XTENDRMT_SHARED__.toFiniteNumber;
 
     function toNonNegativeFiniteNumber(value, fallbackValue = 0) {
         const numericValue = toFiniteNumber(value, fallbackValue);
@@ -5173,7 +5251,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         });
     }
 
-    appModules.createRmtPerformanceRuntime = function createRmtPerformanceRuntime(deps = {}) {
+    appModules.createRmtPerformanceMeasurementRuntime = function createRmtPerformanceMeasurementRuntime(deps = {}) {
         const hostAdapter = deps.hostAdapter && typeof deps.hostAdapter === 'object'
             ? deps.hostAdapter
             : null;
@@ -5186,6 +5264,9 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         const rmt = deps.rmt
             || (publicApi && typeof publicApi.getRmt === 'function' ? publicApi.getRmt() : null)
             || (rmtCore && typeof rmtCore.getRmt === 'function' ? rmtCore.getRmt() : rmtCore && rmtCore.rmt);
+        const schedulerAuthority = deps.scheduler || deps.schedulerAuthority || deps.kernelScheduler
+            || (rmt && typeof rmt.getScheduler === 'function' ? rmt.getScheduler() : null)
+            || (rmtCore && typeof rmtCore.getScheduler === 'function' ? rmtCore.getScheduler() : null);
         const diagnosticsHub = deps.diagnosticsHub
             || (rmt && typeof rmt.getDiagnosticsHub === 'function' ? rmt.getDiagnosticsHub() : null)
             || (rmtCore && typeof rmtCore.getDiagnosticsHub === 'function' ? rmtCore.getDiagnosticsHub() : null);
@@ -5222,140 +5303,6 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         let browserSignalCapabilities = null;
         let browserSignalLastMemory = null;
         let browserSignalLastInputPending = null;
-        const harnessOutputHistoryLimit = Number.isFinite(deps.harnessOutputHistoryLimit)
-            ? Math.max(1, Math.trunc(deps.harnessOutputHistoryLimit))
-            : 24;
-        const harnessOutputStorageKey = clampString(
-            deps.harnessOutputStorageKey || deps.performanceHarnessOutputStorageKey,
-            `rmt.performance.harness.outputs.${runtimeKind}.v1`
-        );
-        const historyStorage = deps.historyStorage
-            && typeof deps.historyStorage.readJson === 'function'
-            && typeof deps.historyStorage.writeJson === 'function'
-            ? deps.historyStorage
-            : null;
-        const artifactWriter = deps.artifactWriter && typeof deps.artifactWriter === 'object'
-            ? deps.artifactWriter
-            : null;
-        const persistedHarnessOutputs = loadPersistedHarnessOutputs();
-
-        function getHistoryStorageStatus() {
-            const backendInfo = historyStorage && typeof historyStorage.getBackendInfo === 'function'
-                ? historyStorage.getBackendInfo()
-                : null;
-            return {
-                storageKey: harnessOutputStorageKey,
-                backend: clampString(backendInfo && backendInfo.backend, historyStorage ? 'custom' : 'memory'),
-                persistentAvailable: backendInfo && backendInfo.persistentAvailable === true,
-                memoryFallbackActive: backendInfo ? backendInfo.memoryFallbackActive === true : historyStorage == null,
-                historyLimit: harnessOutputHistoryLimit
-            };
-        }
-
-        function normalizeHarnessOutputs(outputInputs = []) {
-            return (Array.isArray(outputInputs) ? outputInputs : [])
-                .filter((entry) => entry && typeof entry === 'object')
-                .map((entry) => cloneSerializable(entry, {}))
-                .filter((entry) => entry.runReport && typeof entry.runReport === 'object')
-                .sort((left, right) => {
-                    const timeDelta = toNonNegativeNumber(right.exportedAt, 0) - toNonNegativeNumber(left.exportedAt, 0);
-                    if (timeDelta !== 0) return timeDelta;
-                    return normalizeHarnessOutputId(left.outputId, 'left').localeCompare(normalizeHarnessOutputId(right.outputId, 'right'));
-                });
-        }
-
-        function loadPersistedHarnessOutputs() {
-            if (!historyStorage || typeof historyStorage.readJson !== 'function') return [];
-            return normalizeHarnessOutputs(historyStorage.readJson(harnessOutputStorageKey, []));
-        }
-
-        function persistHarnessOutputs(outputs = []) {
-            const normalizedOutputs = normalizeHarnessOutputs(outputs).slice(0, harnessOutputHistoryLimit);
-            if (historyStorage && typeof historyStorage.writeJson === 'function') {
-                historyStorage.writeJson(harnessOutputStorageKey, normalizedOutputs);
-            }
-            persistedHarnessOutputs.splice(0, persistedHarnessOutputs.length);
-            normalizedOutputs.forEach((entry) => persistedHarnessOutputs.push(entry));
-            return normalizedOutputs;
-        }
-
-        function listPersistedHarnessOutputs(limit = harnessOutputHistoryLimit) {
-            const safeLimit = Number.isFinite(limit)
-                ? Math.max(0, Math.min(Math.trunc(limit), harnessOutputHistoryLimit))
-                : harnessOutputHistoryLimit;
-            return persistedHarnessOutputs
-                .slice(0, safeLimit)
-                .map((entry) => cloneSerializable(entry, {}));
-        }
-
-        function extractRunReportsFromHarnessOutputs(outputs = []) {
-            return normalizeRunReports(
-                (Array.isArray(outputs) ? outputs : [])
-                    .map((entry) => entry && entry.runReport)
-                    .filter(Boolean)
-            );
-        }
-
-        function normalizeArtifactPath(value, fallbackValue = 'artifact.json') {
-            const rawValue = clampString(value, fallbackValue).replace(/\\/g, '/');
-            const isAbsolutePath = rawValue.startsWith('/') || /^[A-Za-z]:\//.test(rawValue);
-            const safeValue = rawValue
-                .replace(/\/+/g, '/')
-                .split('/')
-                .filter(Boolean)
-                .map((segment) => segment.replace(/\.\./g, '_'))
-                .join('/');
-            if (!safeValue) return fallbackValue;
-            return isAbsolutePath ? `/${safeValue}`.replace(/^\/([A-Za-z]:\/)/, '$1') : safeValue;
-        }
-
-        function resolveArtifactWriter(options = {}) {
-            const writer = options.artifactWriter || options.writer || artifactWriter;
-            return writer && typeof writer === 'object'
-                ? writer
-                : null;
-        }
-
-        function resolveArtifactTargetKind(writer) {
-            if (!writer || typeof writer !== 'object') return 'none';
-            if (typeof writer.writeArtifact === 'function') return 'artifact_writer';
-            if (typeof writer.writeText === 'function' || typeof writer.appendText === 'function') return 'text_writer';
-            if (typeof writer.writeJson === 'function') return 'json_writer';
-            return 'custom';
-        }
-
-        function resolveArtifactExportTarget(options = {}) {
-            const target = options.exportTarget || options.target || deps.externalExportTarget || deps.exportTarget || null;
-            return target && typeof target === 'object'
-                ? target
-                : null;
-        }
-
-        function resolveArtifactExportTargetKind(target) {
-            if (!target || typeof target !== 'object') return 'none';
-            if (typeof target.publishArtifact === 'function') return 'external_artifact_target';
-            if (typeof target.uploadArtifact === 'function') return 'external_upload_target';
-            if (typeof target.postJson === 'function') return 'external_json_target';
-            if (typeof target.postText === 'function') return 'external_text_target';
-            if (typeof target.writeArtifact === 'function') return 'artifact_writer';
-            if (typeof target.writeText === 'function' || typeof target.appendText === 'function') return 'text_writer';
-            if (typeof target.writeJson === 'function') return 'json_writer';
-            return 'custom';
-        }
-
-        function formatNightlyBucketFromTimestamp(value) {
-            const safeTimestamp = toNonNegativeNumber(value, now());
-            const date = new Date(safeTimestamp);
-            const year = date.getUTCFullYear();
-            const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-            const day = String(date.getUTCDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
-        function normalizeNightlyKey(value, fallbackValue = '') {
-            return clampString(value, fallbackValue);
-        }
-
         function ensureEndpointStats(endpointName) {
             const safeEndpointName = normalizeEndpointName(endpointName, 'visible_commit');
             if (!endpointStats[safeEndpointName]) {
@@ -6356,6 +6303,824 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             };
         }
 
+        function publishSnapshot(reason) {
+            if (!diagnosticsHub || typeof diagnosticsHub.publish !== 'function') return null;
+            const snapshot = buildSnapshot(reason);
+            diagnosticsHub.publish(SNAPSHOT_CHANNEL, snapshot, {
+                source: 'rmt-performance-runtime',
+                runtimeKind
+            });
+            return snapshot;
+        }
+
+        function recordEndpointEvent(plan, sample = {}) {
+            const endpointName = normalizeEndpointName(
+                sample.endpointName
+                || (plan && plan.endpointName)
+                || 'visible_commit',
+                'visible_commit'
+            );
+            const entry = {
+                at: now(),
+                endpointName,
+                endpointGroup: clampString(
+                    sample.endpointGroup
+                    || (plan && plan.endpointGroup)
+                    || getBaseEndpointProfile(endpointName).endpointGroup,
+                    'visible_commit'
+                ),
+                runtimeKind,
+                rootId: clampString(sample.rootId || (plan && plan.rootId), ''),
+                lane: clampString(sample.lane || (plan && plan.lane), 'visible_commit'),
+                durationMs: toNonNegativeNumber(sample.durationMs, 0),
+                waitMs: toNonNegativeNumber(sample.waitMs, 0),
+                scheduled: sample.scheduled === true,
+                async: sample.async === true,
+                status: clampString(sample.status, 'ok'),
+                renderPackageId: clampString(sample.renderPackageId || (plan && plan.renderPackageId), ''),
+                metadata: cloneSerializable(sample.metadata || (plan && plan.metadata), {})
+            };
+            const budgetEvaluation = evaluateBudgetSample(endpointName, entry, {
+                budgetId: sample.budgetId || (plan && plan.budgetId),
+                budgetClass: sample.budgetClass || (plan && plan.budgetClass),
+                measurementPhase: sample.measurementPhase,
+                metadata: entry.metadata
+            });
+            entry.budgetId = budgetEvaluation.budgetId;
+            entry.totalMs = budgetEvaluation.totalMs;
+            entry.budgetStatus = budgetEvaluation.status;
+            entry.budgetViolations = budgetEvaluation.violations.slice();
+            entry.budgetThresholds = cloneSerializable(budgetEvaluation.thresholds, {});
+            entry.measurementPhase = budgetEvaluation.measurementPhase;
+
+            const stats = ensureEndpointStats(endpointName);
+            stats.endpointGroup = entry.endpointGroup;
+            stats.totalCount += 1;
+            if (entry.scheduled) stats.scheduledCount += 1;
+            if (entry.async) stats.asyncCount += 1;
+            else stats.syncCount += 1;
+            if (entry.status !== 'ok') stats.errorCount += 1;
+            stats.totalDurationMs += entry.durationMs;
+            stats.totalWaitMs += entry.waitMs;
+            stats.maxDurationMs = Math.max(stats.maxDurationMs, entry.durationMs);
+            stats.maxWaitMs = Math.max(stats.maxWaitMs, entry.waitMs);
+            stats.lastAt = entry.at;
+            stats.lastDurationMs = entry.durationMs;
+            stats.lastWaitMs = entry.waitMs;
+            stats.lastStatus = entry.status;
+            if (entry.budgetStatus === 'budget_exceeded') stats.budgetViolationCount += 1;
+            stats.lastBudgetStatus = entry.budgetStatus;
+            stats.lastMeasurementPhase = entry.measurementPhase;
+            stats.measurementPhaseCounts[entry.measurementPhase] = (stats.measurementPhaseCounts[entry.measurementPhase] || 0) + 1;
+            stats.lastRenderPackageId = entry.renderPackageId;
+            stats.lastRootId = entry.rootId;
+
+            endpointHistory.push(entry);
+            if (endpointHistory.length > HISTORY_LIMIT) {
+                endpointHistory.splice(0, endpointHistory.length - HISTORY_LIMIT);
+            }
+
+            if (rmt && typeof rmt.reportPerformanceSample === 'function') {
+                rmt.reportPerformanceSample({
+                    source: 'rmt-performance-runtime',
+                    sampleType: entry.scheduled ? 'scheduled_endpoint' : 'endpoint',
+                    endpointName: entry.endpointName,
+                    endpointGroup: entry.endpointGroup,
+                    runtimeKind,
+                    rootId: entry.rootId,
+                    lane: entry.lane,
+                    durationMs: entry.durationMs,
+                    waitMs: entry.waitMs,
+                    droppedFrameCount: entry.durationMs > 16.7
+                        ? Math.max(0, Math.floor(entry.durationMs / 16.7) - 1)
+                        : 0,
+                    longTask: entry.durationMs >= 50,
+                    renderPackageId: entry.renderPackageId
+                });
+            }
+
+            if (diagnosticsHub && typeof diagnosticsHub.publish === 'function') {
+                diagnosticsHub.publish(ENDPOINT_EVENT_CHANNEL, entry, {
+                    source: 'rmt-performance-runtime',
+                    runtimeKind
+                });
+                diagnosticsHub.publish(BUDGET_EVALUATION_CHANNEL, {
+                    ...budgetEvaluation,
+                    at: entry.at,
+                    runtimeKind,
+                    lane: entry.lane,
+                    measurementPhase: entry.measurementPhase,
+                    scheduled: entry.scheduled,
+                    async: entry.async,
+                    status: entry.status
+                }, {
+                    source: 'rmt-performance-runtime',
+                    runtimeKind
+                });
+                publishSnapshot(entry.status === 'ok' ? 'endpoint_recorded' : 'endpoint_error');
+            }
+
+            return entry;
+        }
+
+        function resolveEndpointPlan(endpointName, options = {}) {
+            const baseProfile = getBaseEndpointProfile(endpointName);
+            const endpointPlan = isObjectLike(options.endpointPlan) ? options.endpointPlan : {};
+            for (const priority of [options.priority, endpointPlan.priority]) {
+                if (priority !== undefined && (typeof priority !== 'number' || !Number.isFinite(priority) || priority < 0 || priority > 100)) {
+                    throw new TypeError('Performance endpoint priority must be a finite number from 0 to 100.');
+                }
+            }
+            const requestedKind = clampString(
+                options.requestedKind || endpointPlan.requestedKind || baseProfile.requestedKind,
+                'deferred'
+            ) === 'after_paint'
+                ? 'after_paint'
+                : 'deferred';
+            const fallbackExecutionStrategy = requestedKind === 'after_paint'
+                ? 'after_paint'
+                : ((options.preferIdle !== undefined ? !!options.preferIdle : (endpointPlan.preferIdle !== undefined ? !!endpointPlan.preferIdle : !!baseProfile.preferIdle))
+                    ? 'idle'
+                    : 'timeout');
+            const diagnosticsPolicy = schedulerDiagnostics && typeof schedulerDiagnostics.resolveSchedulingPolicy === 'function'
+                ? schedulerDiagnostics.resolveSchedulingPolicy({
+                    requestedKind,
+                    kind: requestedKind,
+                    lane: options.lane || endpointPlan.lane || baseProfile.lane,
+                    rootId: options.rootId || endpointPlan.rootId || '',
+                    isVisible: Object.prototype.hasOwnProperty.call(options, 'isVisible')
+                        ? !!options.isVisible
+                        : (Object.prototype.hasOwnProperty.call(endpointPlan, 'isVisible')
+                            ? !!endpointPlan.isVisible
+                            : baseProfile.isVisible !== false),
+                    userBlocking: options.userBlocking === true || endpointPlan.userBlocking === true || baseProfile.userBlocking === true,
+                    delay: options.delay,
+                    timeout: options.timeout,
+                    preferIdle: Object.prototype.hasOwnProperty.call(options, 'preferIdle')
+                        ? !!options.preferIdle
+                        : (Object.prototype.hasOwnProperty.call(endpointPlan, 'preferIdle')
+                            ? !!endpointPlan.preferIdle
+                            : !!baseProfile.preferIdle),
+                    priority: Number.isFinite(options.priority) ? options.priority : endpointPlan.priority,
+                    budgetClass: options.budgetClass || endpointPlan.budgetClass || baseProfile.budgetClass,
+                    coalesceKey: options.coalesceKey || endpointPlan.coalesceKey || baseProfile.coalesceKey,
+                    deadlineMs: Number.isFinite(options.deadlineMs) ? options.deadlineMs : endpointPlan.deadlineMs
+                })
+                : null;
+
+            return Object.freeze({
+                endpointName: normalizeEndpointName(baseProfile.endpointName, 'visible_commit'),
+                endpointGroup: clampString(
+                    options.endpointGroup || endpointPlan.endpointGroup || baseProfile.endpointGroup,
+                    'visible_commit'
+                ),
+                requestedKind,
+                executionMode: clampString(
+                    options.executionMode || endpointPlan.executionMode || baseProfile.executionMode,
+                    'scheduled'
+                ),
+                executionStrategy: clampString(
+                    diagnosticsPolicy && diagnosticsPolicy.executionStrategy
+                        ? diagnosticsPolicy.executionStrategy
+                        : (endpointPlan.executionStrategy || fallbackExecutionStrategy),
+                    fallbackExecutionStrategy
+                ),
+                scope: clampString(options.scope || endpointPlan.scope || baseProfile.endpointName, baseProfile.endpointName),
+                rootId: clampString(options.rootId || endpointPlan.rootId, ''),
+                renderPackageId: clampString(options.renderPackageId || endpointPlan.renderPackageId, ''),
+                lane: clampString(
+                    diagnosticsPolicy && diagnosticsPolicy.lane
+                        ? diagnosticsPolicy.lane
+                        : (options.lane || endpointPlan.lane || baseProfile.lane),
+                    baseProfile.lane
+                ),
+                priority: Number.isFinite(options.priority)
+                    ? options.priority
+                    : (Number.isFinite(endpointPlan.priority)
+                        ? endpointPlan.priority
+                        : (diagnosticsPolicy && Number.isFinite(diagnosticsPolicy.priority)
+                            // Diagnostics still exposes historical endpoint preset weights.
+                            ? (diagnosticsPolicy.priority > 100 ? diagnosticsPolicy.priority / 5 : diagnosticsPolicy.priority)
+                            : baseProfile.priority)),
+                budgetClass: clampString(
+                    options.budgetClass
+                    || endpointPlan.budgetClass
+                    || (diagnosticsPolicy && diagnosticsPolicy.budgetClass)
+                    || baseProfile.budgetClass,
+                    baseProfile.budgetClass
+                ),
+                delayMs: Number.isFinite(options.delay)
+                    ? Math.max(options.delay, 0)
+                    : (Number.isFinite(endpointPlan.delayMs)
+                        ? Math.max(endpointPlan.delayMs, 0)
+                        : (diagnosticsPolicy && Number.isFinite(diagnosticsPolicy.delayMs)
+                            ? Math.max(diagnosticsPolicy.delayMs, 0)
+                            : 0)),
+                timeoutMs: Number.isFinite(options.timeout)
+                    ? Math.max(options.timeout, 0)
+                    : (Number.isFinite(endpointPlan.timeoutMs)
+                        ? Math.max(endpointPlan.timeoutMs, 0)
+                        : (diagnosticsPolicy && Number.isFinite(diagnosticsPolicy.timeoutMs)
+                            ? Math.max(diagnosticsPolicy.timeoutMs, 0)
+                            : 220)),
+                preferIdle: Object.prototype.hasOwnProperty.call(options, 'preferIdle')
+                    ? !!options.preferIdle
+                    : (Object.prototype.hasOwnProperty.call(endpointPlan, 'preferIdle')
+                        ? !!endpointPlan.preferIdle
+                        : !!baseProfile.preferIdle),
+                isVisible: Object.prototype.hasOwnProperty.call(options, 'isVisible')
+                    ? !!options.isVisible
+                    : (Object.prototype.hasOwnProperty.call(endpointPlan, 'isVisible')
+                        ? !!endpointPlan.isVisible
+                        : baseProfile.isVisible !== false),
+                userBlocking: options.userBlocking === true || endpointPlan.userBlocking === true || baseProfile.userBlocking === true,
+                pressureLevel: clampString(
+                    maxPressureLevel(
+                        diagnosticsPolicy && diagnosticsPolicy.pressureLevel
+                            ? diagnosticsPolicy.pressureLevel
+                            : (schedulerDiagnostics && schedulerDiagnostics.pressureLevel),
+                        getBrowserPressureLevel()
+                    ),
+                    'normal'
+                ),
+                coalesceKey: clampString(options.coalesceKey || endpointPlan.coalesceKey || baseProfile.coalesceKey, ''),
+                deadlineMs: Number.isFinite(options.deadlineMs)
+                    ? Math.max(options.deadlineMs, 0)
+                    : (Number.isFinite(endpointPlan.deadlineMs)
+                        ? Math.max(endpointPlan.deadlineMs, 0)
+                        : (diagnosticsPolicy && Number.isFinite(diagnosticsPolicy.deadlineMs)
+                            ? Math.max(diagnosticsPolicy.deadlineMs, 0)
+                            : 0)),
+                metadata: {
+                    ...cloneSerializable(baseProfile.metadata, {}),
+                    ...cloneSerializable(endpointPlan.metadata, {}),
+                    ...cloneSerializable(options.metadata, {})
+                }
+            });
+        }
+
+        function runEndpoint(endpointName, callback, options = {}) {
+            const endpointPlan = resolveEndpointPlan(endpointName, options);
+            if (typeof callback !== 'function') {
+                throw new Error(`RmtPerformanceRuntime.runEndpoint(${endpointPlan.endpointName}) benoetigt einen gueltigen Callback.`);
+            }
+            const queuedAt = Number.isFinite(options.queuedAt) ? options.queuedAt : null;
+            const startedAt = now();
+            const waitMs = Number.isFinite(options.waitMs)
+                ? Math.max(options.waitMs, 0)
+                : (Number.isFinite(queuedAt) ? Math.max(startedAt - queuedAt, 0) : 0);
+
+            try {
+                const result = callback(endpointPlan);
+                if (result && typeof result.then === 'function') {
+                    return result.then((resolvedValue) => {
+                        recordEndpointEvent(endpointPlan, {
+                            status: 'ok',
+                            async: true,
+                            scheduled: options.scheduled === true,
+                            durationMs: now() - startedAt,
+                            waitMs,
+                            rootId: options.rootId || endpointPlan.rootId,
+                            renderPackageId: options.renderPackageId || endpointPlan.renderPackageId,
+                            metadata: options.metadata || endpointPlan.metadata
+                        });
+                        return resolvedValue;
+                    }).catch((error) => {
+                        recordEndpointEvent(endpointPlan, {
+                            status: 'error',
+                            async: true,
+                            scheduled: options.scheduled === true,
+                            durationMs: now() - startedAt,
+                            waitMs,
+                            rootId: options.rootId || endpointPlan.rootId,
+                            renderPackageId: options.renderPackageId || endpointPlan.renderPackageId,
+                            metadata: {
+                                ...(cloneSerializable(options.metadata || endpointPlan.metadata, {})),
+                                errorName: clampString(error && error.name, 'Error')
+                            }
+                        });
+                        throw error;
+                    });
+                }
+
+                recordEndpointEvent(endpointPlan, {
+                    status: 'ok',
+                    async: false,
+                    scheduled: options.scheduled === true,
+                    durationMs: now() - startedAt,
+                    waitMs,
+                    rootId: options.rootId || endpointPlan.rootId,
+                    renderPackageId: options.renderPackageId || endpointPlan.renderPackageId,
+                    metadata: options.metadata || endpointPlan.metadata
+                });
+                return result;
+            } catch (error) {
+                recordEndpointEvent(endpointPlan, {
+                    status: 'error',
+                    async: false,
+                    scheduled: options.scheduled === true,
+                    durationMs: now() - startedAt,
+                    waitMs,
+                    rootId: options.rootId || endpointPlan.rootId,
+                    renderPackageId: options.renderPackageId || endpointPlan.renderPackageId,
+                    metadata: {
+                        ...(cloneSerializable(options.metadata || endpointPlan.metadata, {})),
+                        errorName: clampString(error && error.name, 'Error')
+                    }
+                });
+                throw error;
+            }
+        }
+
+        function scheduleEndpoint(endpointName, scope, callback, options = {}) {
+            if (!schedulerAuthority || typeof schedulerAuthority.schedule !== 'function') {
+                const error = new TypeError('Performance endpoints require an injected scheduler authority.');
+                error.code = 'rmt.performance.scheduler_missing';
+                throw error;
+            }
+            if (typeof callback !== 'function') throw new TypeError('Performance endpoint requires a work callback.');
+            const safeScope = clampString(scope, normalizeEndpointName(endpointName, 'visible_commit'));
+            const endpointPlan = resolveEndpointPlan(endpointName, {
+                ...options,
+                scope: safeScope
+            });
+            const queuedAt = now();
+            const scheduledCallback = (jobContext = {}) => runEndpoint(endpointPlan.endpointName, () => callback({
+                ...jobContext,
+                endpointPlan
+            }), {
+                ...options,
+                endpointPlan,
+                scope: safeScope,
+                scheduled: true,
+                queuedAt,
+                waitMs: now() - queuedAt,
+                rootId: options.rootId || endpointPlan.rootId,
+                renderPackageId: options.renderPackageId || endpointPlan.renderPackageId,
+                metadata: options.metadata || endpointPlan.metadata
+            });
+
+            const scheduleOptions = {
+                ...options,
+                rootId: options.rootId || endpointPlan.rootId,
+                lane: endpointPlan.lane,
+                priority: endpointPlan.priority,
+                budgetClass: endpointPlan.budgetClass,
+                delay: Number.isFinite(options.delay) ? options.delay : endpointPlan.delayMs,
+                timeout: Number.isFinite(options.timeout) ? options.timeout : endpointPlan.timeoutMs,
+                preferIdle: Object.prototype.hasOwnProperty.call(options, 'preferIdle')
+                    ? !!options.preferIdle
+                    : endpointPlan.preferIdle,
+                coalesceKey: clampString(options.coalesceKey, endpointPlan.coalesceKey),
+                deadlineMs: Number.isFinite(options.deadlineMs) ? options.deadlineMs : endpointPlan.deadlineMs,
+                isVisible: Object.prototype.hasOwnProperty.call(options, 'isVisible')
+                    ? !!options.isVisible
+                    : endpointPlan.isVisible,
+                userBlocking: options.userBlocking === true || endpointPlan.userBlocking === true
+            };
+
+            const lanes = { critical_input: 'user-blocking', visible_commit: 'visible', hydration_followup: 'visible',
+                background_prepare: 'background', idle_maintenance: 'idle' };
+            return schedulerAuthority.schedule({
+                ...scheduleOptions,
+                endpointName: endpointPlan.endpointName,
+                scope: safeScope,
+                lane: lanes[endpointPlan.lane] || endpointPlan.lane,
+                strategy: endpointPlan.executionStrategy === 'timeout' ? 'microtask' : endpointPlan.executionStrategy,
+                delayMs: scheduleOptions.delay,
+                timeoutMs: scheduleOptions.timeout,
+                metadata: cloneSerializable(options.metadata || endpointPlan.metadata, {})
+            }, scheduledCallback);
+        }
+
+        function listEndpointProfiles() {
+            return Object.keys(ENDPOINT_PROFILE_MAP)
+                .sort((left, right) => left.localeCompare(right))
+                .map((endpointName) => cloneSerializable(getBaseEndpointProfile(endpointName), {}));
+        }
+
+        function listBudgetProfiles() {
+            return Object.keys(BUDGET_PROFILE_MAP)
+                .sort((left, right) => left.localeCompare(right))
+                .map((budgetId) => cloneSerializable(BUDGET_PROFILE_MAP[budgetId], {}));
+        }
+
+        function listMeasurementPhases() {
+            return MEASUREMENT_PHASES.slice();
+        }
+
+        function getEndpointProfile(endpointName) {
+            return cloneSerializable(getBaseEndpointProfile(endpointName), {});
+        }
+
+        function resolveBudgetProfile(endpointName, options = {}) {
+            return cloneSerializable(getBaseBudgetProfile(endpointName, options), {});
+        }
+
+        function evaluateBudget(endpointName, sample = {}, options = {}) {
+            return cloneSerializable(evaluateBudgetSample(endpointName, sample, options), {});
+        }
+
+        function evaluateBudgets(reasonOrOptions = 'read', maybeOptions = {}) {
+            const reason = typeof reasonOrOptions === 'string'
+                ? reasonOrOptions
+                : 'read';
+            const options = isObjectLike(reasonOrOptions)
+                ? reasonOrOptions
+                : maybeOptions;
+            return cloneSerializable(buildBudgetSnapshot(reason, options), {});
+        }
+
+        function reportEndpointSample(endpointName, sample = {}, options = {}) {
+            const endpointPlan = resolveEndpointPlan(endpointName, options);
+            return recordEndpointEvent(endpointPlan, {
+                ...sample,
+                rootId: sample.rootId || options.rootId || endpointPlan.rootId,
+                renderPackageId: sample.renderPackageId || options.renderPackageId || endpointPlan.renderPackageId,
+                metadata: sample.metadata || options.metadata || endpointPlan.metadata
+            });
+        }
+
+        function reset() {
+            Object.keys(endpointStats).forEach((endpointName) => {
+                delete endpointStats[endpointName];
+            });
+            endpointHistory.splice(0, endpointHistory.length);
+            browserSignalHistory.splice(0, browserSignalHistory.length);
+            browserSignalLastMemory = null;
+            browserSignalLastInputPending = null;
+            publishSnapshot('reset');
+            return true;
+        }
+
+        if (deps.collectBrowserSignals !== false) {
+            startBrowserSignalCollection({
+                reason: 'runtime_init',
+                sampleInitial: true,
+                probeFrame: deps.probeBrowserFrameOnInit === true
+            });
+        }
+
+        return Object.freeze({
+            runtimeKind,
+            endpointEventChannel: ENDPOINT_EVENT_CHANNEL,
+            budgetEvaluationChannel: BUDGET_EVALUATION_CHANNEL,
+            snapshotChannel: SNAPSHOT_CHANNEL,
+            browserSignalChannel: BROWSER_SIGNAL_CHANNEL,
+            backpressureProfileChannel: BACKPRESSURE_PROFILE_CHANNEL,
+            evaluateBudget,
+            evaluateBudgets,
+            getEndpointProfile,
+            getBudgetProfile: resolveBudgetProfile,
+            getBackpressureProfile: buildBackpressureProfile,
+            getBrowserSignalSnapshot,
+            getRmt: () => rmt,
+            getSnapshot: buildSnapshot,
+            getDiagnosticsHub: () => diagnosticsHub,
+            listBudgetProfiles,
+            listEndpointProfiles,
+            listMeasurementPhases,
+            recordBrowserSignalSample,
+            subscribeBrowserSignals,
+            reportEndpointSample,
+            resolveBudgetProfile,
+            resolveEndpointPlan,
+            reset,
+            runEndpoint,
+            sampleBrowserNativeState,
+            scheduleEndpoint,
+            startBrowserSignalCollection,
+            stopBrowserSignalCollection
+        });
+    };
+})(__RMT_PERFORMANCE_MODULE__);
+
+/* Explicit KernelLab registry binding for rmt-performance-runtime. */
+if (typeof __RMT_PERFORMANCE_MODULE__.AppModules["createRmtPerformanceMeasurementRuntime"] !== 'function') throw new Error("Module rmt-performance-runtime did not provide createRmtPerformanceMeasurementRuntime.");
+__XTENDRMT_GLOBAL__.AppModules["createRmtPerformanceMeasurementRuntime"] = __RMT_PERFORMANCE_MODULE__.AppModules["createRmtPerformanceMeasurementRuntime"];
+
+/* modules/rmt-performance-reporting.js */
+// Compiler tooling: reads an existing measurement service; owns no observers or work queue.
+const __RMT_PERFORMANCE_REPORTING_MODULE__ = {};
+(function registerRmtPerformanceReportingModule(global) {
+    const appModules = global.AppModules || (global.AppModules = {});
+    const PRESSURE_LEVEL_ORDER = Object.freeze(['idle', 'normal', 'elevated', 'constrained', 'critical']);
+    appModules.createRmtPerformanceReportingFactory = function createRmtPerformanceReportingFactory(runtime, deps = {}) {
+        if (!runtime || typeof runtime.getSnapshot !== 'function' || typeof runtime.evaluateBudgets !== 'function') {
+            throw new TypeError('Performance reporting requires an existing measurement runtime.');
+        }
+        const runtimeKind = runtime.runtimeKind;
+        // The measurement service owns the clock as well as the live samples.
+        const now = () => runtime.getSnapshot('reporting_clock').updatedAt;
+        const endpointNames = new Set(runtime.listEndpointProfiles().map(profile => profile.endpointName));
+        const getBaseEndpointProfile = runtime.getEndpointProfile;
+        const buildBudgetSnapshot = runtime.evaluateBudgets;
+        const getBrowserSignalSnapshot = runtime.getBrowserSignalSnapshot;
+        const buildBackpressureProfile = runtime.getBackpressureProfile;
+        const reportEndpointSample = runtime.reportEndpointSample;
+        const resolvePressureLevel = () => runtime.getBackpressureProfile().internalPressureLevel;
+        const getBrowserPressureLevel = () => runtime.getBackpressureProfile().browserPressureLevel;
+        const readEndpointHistory = () => runtime.getSnapshot('reporting').history;
+        function buildMetricComparison(reason, history) {
+            const comparison = runtime.getSnapshot(reason).metricComparison;
+            const duration = summarizeMetricValues(history, 'durationMs');
+            const wait = summarizeMetricValues(history, 'waitMs');
+            return { ...comparison, internal: { ...comparison.internal, sampleCount: history.length,
+                avgDurationMs: duration.avg, maxDurationMs: duration.max,
+                avgWaitMs: wait.avg, maxWaitMs: wait.max,
+                longTaskCount: history.filter(entry => toNonNegativeFiniteNumber(entry && entry.durationMs, 0) >= 50).length } };
+        }
+        function clampString(value, fallbackValue = '') {
+            const safeValue = String(value || '').trim();
+            return safeValue || fallbackValue;
+        }
+
+        const normalizeMeasurementPhase = __XTENDRMT_SHARED__.normalizeMeasurementPhase;
+
+        const normalizeBudgetId = __XTENDRMT_SHARED__.normalizeBudgetId;
+
+        function cloneSerializable(value, fallbackValue = null) {
+            if (value === undefined) return fallbackValue;
+            try {
+                return JSON.parse(JSON.stringify(value));
+            } catch (_error) {
+                return fallbackValue;
+            }
+        }
+
+        const isObjectLike = __XTENDRMT_SHARED__.isObjectLike;
+
+        const normalizeFilterValues = __XTENDRMT_SHARED__.normalizeFilterValues;
+
+        function matchesHistoryFilters(entry, options = {}) {
+            const measurementPhaseFilter = normalizeFilterValues(
+                options.measurementPhases,
+                normalizeMeasurementPhase
+            );
+            if (measurementPhaseFilter.size > 0) {
+                const measurementPhase = normalizeMeasurementPhase(entry && entry.measurementPhase, 'unknown');
+                if (!measurementPhaseFilter.has(measurementPhase)) return false;
+            }
+
+            const renderPackageFilter = normalizeFilterValues(
+                options.renderPackageIds,
+                clampString
+            );
+            if (renderPackageFilter.size > 0) {
+                const renderPackageId = clampString(entry && entry.renderPackageId, '');
+                if (!renderPackageFilter.has(renderPackageId)) return false;
+            }
+
+            const rootFilter = normalizeFilterValues(
+                options.rootIds,
+                clampString
+            );
+            if (rootFilter.size > 0) {
+                const rootId = clampString(entry && entry.rootId, '');
+                if (!rootFilter.has(rootId)) return false;
+            }
+
+            return true;
+        }
+
+        function normalizeEndpointName(value, fallbackValue = 'visible_commit') {
+            const safeValue = String(value || '')
+                .trim()
+                .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+                .replace(/[^a-zA-Z0-9]+/g, '_')
+                .replace(/^_+|_+$/g, '')
+                .toLowerCase();
+            if (!safeValue) return fallbackValue;
+            switch (safeValue) {
+            case 'renderprepared':
+                return 'render_prepared';
+            case 'rendertemplate':
+                return 'render_template';
+            case 'hydrateprepared':
+                return 'hydrate_prepared';
+            case 'hydratetemplate':
+                return 'hydrate_template';
+            case 'prerenderprepared':
+                return 'prerender_prepared';
+            case 'prerendertemplate':
+                return 'prerender_template';
+            case 'preparedocument':
+                return 'prepare_document';
+            case 'preparetemplate':
+                return 'prepare_template';
+            case 'loaddocument':
+                return 'load_document';
+            case 'loadrmtdocument':
+                return 'load_rmt_document';
+            case 'loadtemplatesource':
+                return 'load_template_source';
+            case 'registerdocument':
+                return 'register_document';
+            case 'registertemplate':
+                return 'register_template';
+            case 'createartifactbundle':
+                return 'create_artifact_bundle';
+            case 'registerartifactbundle':
+                return 'register_artifact_bundle';
+            case 'requestprerender':
+                return 'request_prerender';
+            case 'hydrateresponse':
+                return 'hydrate_response';
+            case 'executetemplate':
+                return 'execute_template';
+            case 'dispatchcommand':
+                return 'dispatch_command';
+            case 'command':
+                return 'dispatch_command';
+            case 'commit':
+                return 'visible_commit';
+            case 'followup':
+                return 'hydration_followup';
+            case 'prepare':
+                return 'background_prepare';
+            default:
+                return endpointNames.has(safeValue) ? safeValue : fallbackValue;
+            }
+        }
+
+        function toNonNegativeNumber(value, fallbackValue = 0) {
+            return Number.isFinite(value) && value >= 0 ? value : fallbackValue;
+        }
+
+        const toFiniteNumber = __XTENDRMT_SHARED__.toFiniteNumber;
+
+        function toNonNegativeFiniteNumber(value, fallbackValue = 0) {
+            const numericValue = toFiniteNumber(value, fallbackValue);
+            return numericValue >= 0 ? numericValue : fallbackValue;
+        }
+
+        function normalizePressureLevel(value, fallbackValue = 'normal') {
+            const safeValue = String(value || '')
+                .trim()
+                .toLowerCase();
+            if (PRESSURE_LEVEL_ORDER.includes(safeValue)) return safeValue;
+            return PRESSURE_LEVEL_ORDER.includes(fallbackValue) ? fallbackValue : 'normal';
+        }
+
+        function getPressureLevelRank(value) {
+            const pressureLevel = normalizePressureLevel(value, 'normal');
+            const pressureIndex = PRESSURE_LEVEL_ORDER.indexOf(pressureLevel);
+            return pressureIndex >= 0 ? pressureIndex : PRESSURE_LEVEL_ORDER.indexOf('normal');
+        }
+
+        function maxPressureLevel(...levels) {
+            return levels.reduce((currentLevel, nextLevel) => (
+                getPressureLevelRank(nextLevel) > getPressureLevelRank(currentLevel)
+                    ? normalizePressureLevel(nextLevel, currentLevel)
+                    : currentLevel
+            ), 'idle');
+        }
+
+        function summarizeMetricValues(entries = [], fieldName) {
+            const values = (Array.isArray(entries) ? entries : [])
+                .map((entry) => toNonNegativeFiniteNumber(entry && entry[fieldName], 0))
+                .filter((value) => value > 0);
+            const total = values.reduce((sum, value) => sum + value, 0);
+            return {
+                count: values.length,
+                avg: values.length > 0 ? total / values.length : 0,
+                max: values.length > 0 ? Math.max(...values) : 0
+            };
+        }
+        const harnessOutputHistoryLimit = Number.isFinite(deps.harnessOutputHistoryLimit)
+            ? Math.max(1, Math.trunc(deps.harnessOutputHistoryLimit))
+            : 24;
+        const harnessOutputStorageKey = clampString(
+            deps.harnessOutputStorageKey || deps.performanceHarnessOutputStorageKey,
+            `rmt.performance.harness.outputs.${runtimeKind}.v1`
+        );
+        const historyStorage = deps.historyStorage
+            && typeof deps.historyStorage.readJson === 'function'
+            && typeof deps.historyStorage.writeJson === 'function'
+            ? deps.historyStorage
+            : null;
+        const artifactWriter = deps.artifactWriter && typeof deps.artifactWriter === 'object'
+            ? deps.artifactWriter
+            : null;
+        const persistedHarnessOutputs = loadPersistedHarnessOutputs();
+
+        function getHistoryStorageStatus() {
+            const backendInfo = historyStorage && typeof historyStorage.getBackendInfo === 'function'
+                ? historyStorage.getBackendInfo()
+                : null;
+            return {
+                storageKey: harnessOutputStorageKey,
+                backend: clampString(backendInfo && backendInfo.backend, historyStorage ? 'custom' : 'memory'),
+                persistentAvailable: backendInfo && backendInfo.persistentAvailable === true,
+                memoryFallbackActive: backendInfo ? backendInfo.memoryFallbackActive === true : historyStorage == null,
+                historyLimit: harnessOutputHistoryLimit
+            };
+        }
+
+        function normalizeHarnessOutputs(outputInputs = []) {
+            return (Array.isArray(outputInputs) ? outputInputs : [])
+                .filter((entry) => entry && typeof entry === 'object')
+                .map((entry) => cloneSerializable(entry, {}))
+                .filter((entry) => entry.runReport && typeof entry.runReport === 'object')
+                .sort((left, right) => {
+                    const timeDelta = toNonNegativeNumber(right.exportedAt, 0) - toNonNegativeNumber(left.exportedAt, 0);
+                    if (timeDelta !== 0) return timeDelta;
+                    return normalizeHarnessOutputId(left.outputId, 'left').localeCompare(normalizeHarnessOutputId(right.outputId, 'right'));
+                });
+        }
+
+        function loadPersistedHarnessOutputs() {
+            if (!historyStorage || typeof historyStorage.readJson !== 'function') return [];
+            return normalizeHarnessOutputs(historyStorage.readJson(harnessOutputStorageKey, []));
+        }
+
+        function persistHarnessOutputs(outputs = []) {
+            const normalizedOutputs = normalizeHarnessOutputs(outputs).slice(0, harnessOutputHistoryLimit);
+            if (historyStorage && typeof historyStorage.writeJson === 'function') {
+                historyStorage.writeJson(harnessOutputStorageKey, normalizedOutputs);
+            }
+            persistedHarnessOutputs.splice(0, persistedHarnessOutputs.length);
+            normalizedOutputs.forEach((entry) => persistedHarnessOutputs.push(entry));
+            return normalizedOutputs;
+        }
+
+        function listPersistedHarnessOutputs(limit = harnessOutputHistoryLimit) {
+            const safeLimit = Number.isFinite(limit)
+                ? Math.max(0, Math.min(Math.trunc(limit), harnessOutputHistoryLimit))
+                : harnessOutputHistoryLimit;
+            return persistedHarnessOutputs
+                .slice(0, safeLimit)
+                .map((entry) => cloneSerializable(entry, {}));
+        }
+
+        function extractRunReportsFromHarnessOutputs(outputs = []) {
+            return normalizeRunReports(
+                (Array.isArray(outputs) ? outputs : [])
+                    .map((entry) => entry && entry.runReport)
+                    .filter(Boolean)
+            );
+        }
+
+        function normalizeArtifactPath(value, fallbackValue = 'artifact.json') {
+            const rawValue = clampString(value, fallbackValue).replace(/\\/g, '/');
+            const isAbsolutePath = rawValue.startsWith('/') || /^[A-Za-z]:\//.test(rawValue);
+            const safeValue = rawValue
+                .replace(/\/+/g, '/')
+                .split('/')
+                .filter(Boolean)
+                .map((segment) => segment.replace(/\.\./g, '_'))
+                .join('/');
+            if (!safeValue) return fallbackValue;
+            return isAbsolutePath ? `/${safeValue}`.replace(/^\/([A-Za-z]:\/)/, '$1') : safeValue;
+        }
+
+        function resolveArtifactWriter(options = {}) {
+            const writer = options.artifactWriter || options.writer || artifactWriter;
+            return writer && typeof writer === 'object'
+                ? writer
+                : null;
+        }
+
+        function resolveArtifactTargetKind(writer) {
+            if (!writer || typeof writer !== 'object') return 'none';
+            if (typeof writer.writeArtifact === 'function') return 'artifact_writer';
+            if (typeof writer.writeText === 'function' || typeof writer.appendText === 'function') return 'text_writer';
+            if (typeof writer.writeJson === 'function') return 'json_writer';
+            return 'custom';
+        }
+
+        function resolveArtifactExportTarget(options = {}) {
+            const target = options.exportTarget || options.target || deps.externalExportTarget || deps.exportTarget || null;
+            return target && typeof target === 'object'
+                ? target
+                : null;
+        }
+
+        function resolveArtifactExportTargetKind(target) {
+            if (!target || typeof target !== 'object') return 'none';
+            if (typeof target.publishArtifact === 'function') return 'external_artifact_target';
+            if (typeof target.uploadArtifact === 'function') return 'external_upload_target';
+            if (typeof target.postJson === 'function') return 'external_json_target';
+            if (typeof target.postText === 'function') return 'external_text_target';
+            if (typeof target.writeArtifact === 'function') return 'artifact_writer';
+            if (typeof target.writeText === 'function' || typeof target.appendText === 'function') return 'text_writer';
+            if (typeof target.writeJson === 'function') return 'json_writer';
+            return 'custom';
+        }
+
+        function formatNightlyBucketFromTimestamp(value) {
+            const safeTimestamp = toNonNegativeNumber(value, now());
+            const date = new Date(safeTimestamp);
+            const year = date.getUTCFullYear();
+            const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(date.getUTCDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function normalizeNightlyKey(value, fallbackValue = '') {
+            return clampString(value, fallbackValue);
+        }
+
         function buildEndpointStatsSnapshotFromHistory(sourceHistory = []) {
             const endpointBuckets = Object.create(null);
             (Array.isArray(sourceHistory) ? sourceHistory : []).forEach((rawEntry) => {
@@ -6590,7 +7355,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         function buildSnapshotFromHistory(reason = 'read', options = {}) {
             const sourceHistory = (Array.isArray(options.history)
                 ? options.history
-                : endpointHistory)
+                : readEndpointHistory())
                 .filter((entry) => matchesHistoryFilters(entry, options));
             const budgetSnapshot = buildBudgetSnapshot(reason, {
                 ...options,
@@ -8085,482 +8850,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             return true;
         }
 
-        function publishSnapshot(reason) {
-            if (!diagnosticsHub || typeof diagnosticsHub.publish !== 'function') return null;
-            const snapshot = buildSnapshot(reason);
-            diagnosticsHub.publish(SNAPSHOT_CHANNEL, snapshot, {
-                source: 'rmt-performance-runtime',
-                runtimeKind
-            });
-            return snapshot;
-        }
-
-        function recordEndpointEvent(plan, sample = {}) {
-            const endpointName = normalizeEndpointName(
-                sample.endpointName
-                || (plan && plan.endpointName)
-                || 'visible_commit',
-                'visible_commit'
-            );
-            const entry = {
-                at: now(),
-                endpointName,
-                endpointGroup: clampString(
-                    sample.endpointGroup
-                    || (plan && plan.endpointGroup)
-                    || getBaseEndpointProfile(endpointName).endpointGroup,
-                    'visible_commit'
-                ),
-                runtimeKind,
-                rootId: clampString(sample.rootId || (plan && plan.rootId), ''),
-                lane: clampString(sample.lane || (plan && plan.lane), 'visible_commit'),
-                durationMs: toNonNegativeNumber(sample.durationMs, 0),
-                waitMs: toNonNegativeNumber(sample.waitMs, 0),
-                scheduled: sample.scheduled === true,
-                async: sample.async === true,
-                status: clampString(sample.status, 'ok'),
-                renderPackageId: clampString(sample.renderPackageId || (plan && plan.renderPackageId), ''),
-                metadata: cloneSerializable(sample.metadata || (plan && plan.metadata), {})
-            };
-            const budgetEvaluation = evaluateBudgetSample(endpointName, entry, {
-                budgetId: sample.budgetId || (plan && plan.budgetId),
-                budgetClass: sample.budgetClass || (plan && plan.budgetClass),
-                measurementPhase: sample.measurementPhase,
-                metadata: entry.metadata
-            });
-            entry.budgetId = budgetEvaluation.budgetId;
-            entry.totalMs = budgetEvaluation.totalMs;
-            entry.budgetStatus = budgetEvaluation.status;
-            entry.budgetViolations = budgetEvaluation.violations.slice();
-            entry.budgetThresholds = cloneSerializable(budgetEvaluation.thresholds, {});
-            entry.measurementPhase = budgetEvaluation.measurementPhase;
-
-            const stats = ensureEndpointStats(endpointName);
-            stats.endpointGroup = entry.endpointGroup;
-            stats.totalCount += 1;
-            if (entry.scheduled) stats.scheduledCount += 1;
-            if (entry.async) stats.asyncCount += 1;
-            else stats.syncCount += 1;
-            if (entry.status !== 'ok') stats.errorCount += 1;
-            stats.totalDurationMs += entry.durationMs;
-            stats.totalWaitMs += entry.waitMs;
-            stats.maxDurationMs = Math.max(stats.maxDurationMs, entry.durationMs);
-            stats.maxWaitMs = Math.max(stats.maxWaitMs, entry.waitMs);
-            stats.lastAt = entry.at;
-            stats.lastDurationMs = entry.durationMs;
-            stats.lastWaitMs = entry.waitMs;
-            stats.lastStatus = entry.status;
-            if (entry.budgetStatus === 'budget_exceeded') stats.budgetViolationCount += 1;
-            stats.lastBudgetStatus = entry.budgetStatus;
-            stats.lastMeasurementPhase = entry.measurementPhase;
-            stats.measurementPhaseCounts[entry.measurementPhase] = (stats.measurementPhaseCounts[entry.measurementPhase] || 0) + 1;
-            stats.lastRenderPackageId = entry.renderPackageId;
-            stats.lastRootId = entry.rootId;
-
-            endpointHistory.push(entry);
-            if (endpointHistory.length > HISTORY_LIMIT) {
-                endpointHistory.splice(0, endpointHistory.length - HISTORY_LIMIT);
-            }
-
-            if (rmt && typeof rmt.reportPerformanceSample === 'function') {
-                rmt.reportPerformanceSample({
-                    source: 'rmt-performance-runtime',
-                    sampleType: entry.scheduled ? 'scheduled_endpoint' : 'endpoint',
-                    endpointName: entry.endpointName,
-                    endpointGroup: entry.endpointGroup,
-                    runtimeKind,
-                    rootId: entry.rootId,
-                    lane: entry.lane,
-                    durationMs: entry.durationMs,
-                    waitMs: entry.waitMs,
-                    droppedFrameCount: entry.durationMs > 16.7
-                        ? Math.max(0, Math.floor(entry.durationMs / 16.7) - 1)
-                        : 0,
-                    longTask: entry.durationMs >= 50,
-                    renderPackageId: entry.renderPackageId
-                });
-            }
-
-            if (diagnosticsHub && typeof diagnosticsHub.publish === 'function') {
-                diagnosticsHub.publish(ENDPOINT_EVENT_CHANNEL, entry, {
-                    source: 'rmt-performance-runtime',
-                    runtimeKind
-                });
-                diagnosticsHub.publish(BUDGET_EVALUATION_CHANNEL, {
-                    ...budgetEvaluation,
-                    at: entry.at,
-                    runtimeKind,
-                    lane: entry.lane,
-                    measurementPhase: entry.measurementPhase,
-                    scheduled: entry.scheduled,
-                    async: entry.async,
-                    status: entry.status
-                }, {
-                    source: 'rmt-performance-runtime',
-                    runtimeKind
-                });
-                publishSnapshot(entry.status === 'ok' ? 'endpoint_recorded' : 'endpoint_error');
-            }
-
-            return entry;
-        }
-
-        function resolveEndpointPlan(endpointName, options = {}) {
-            const baseProfile = getBaseEndpointProfile(endpointName);
-            const endpointPlan = isObjectLike(options.endpointPlan) ? options.endpointPlan : {};
-            const requestedKind = clampString(
-                options.requestedKind || endpointPlan.requestedKind || baseProfile.requestedKind,
-                'deferred'
-            ) === 'after_paint'
-                ? 'after_paint'
-                : 'deferred';
-            const fallbackExecutionStrategy = requestedKind === 'after_paint'
-                ? 'after_paint'
-                : ((options.preferIdle !== undefined ? !!options.preferIdle : (endpointPlan.preferIdle !== undefined ? !!endpointPlan.preferIdle : !!baseProfile.preferIdle))
-                    ? 'idle'
-                    : 'timeout');
-            const diagnosticsPolicy = schedulerDiagnostics && typeof schedulerDiagnostics.resolveSchedulingPolicy === 'function'
-                ? schedulerDiagnostics.resolveSchedulingPolicy({
-                    requestedKind,
-                    kind: requestedKind,
-                    lane: options.lane || endpointPlan.lane || baseProfile.lane,
-                    rootId: options.rootId || endpointPlan.rootId || '',
-                    isVisible: Object.prototype.hasOwnProperty.call(options, 'isVisible')
-                        ? !!options.isVisible
-                        : (Object.prototype.hasOwnProperty.call(endpointPlan, 'isVisible')
-                            ? !!endpointPlan.isVisible
-                            : baseProfile.isVisible !== false),
-                    userBlocking: options.userBlocking === true || endpointPlan.userBlocking === true || baseProfile.userBlocking === true,
-                    delay: options.delay,
-                    timeout: options.timeout,
-                    preferIdle: Object.prototype.hasOwnProperty.call(options, 'preferIdle')
-                        ? !!options.preferIdle
-                        : (Object.prototype.hasOwnProperty.call(endpointPlan, 'preferIdle')
-                            ? !!endpointPlan.preferIdle
-                            : !!baseProfile.preferIdle),
-                    priority: Number.isFinite(options.priority) ? options.priority : endpointPlan.priority,
-                    budgetClass: options.budgetClass || endpointPlan.budgetClass || baseProfile.budgetClass,
-                    coalesceKey: options.coalesceKey || endpointPlan.coalesceKey || baseProfile.coalesceKey,
-                    deadlineMs: Number.isFinite(options.deadlineMs) ? options.deadlineMs : endpointPlan.deadlineMs
-                })
-                : null;
-
-            return Object.freeze({
-                endpointName: normalizeEndpointName(baseProfile.endpointName, 'visible_commit'),
-                endpointGroup: clampString(
-                    options.endpointGroup || endpointPlan.endpointGroup || baseProfile.endpointGroup,
-                    'visible_commit'
-                ),
-                requestedKind,
-                executionMode: clampString(
-                    options.executionMode || endpointPlan.executionMode || baseProfile.executionMode,
-                    'scheduled'
-                ),
-                executionStrategy: clampString(
-                    diagnosticsPolicy && diagnosticsPolicy.executionStrategy
-                        ? diagnosticsPolicy.executionStrategy
-                        : (endpointPlan.executionStrategy || fallbackExecutionStrategy),
-                    fallbackExecutionStrategy
-                ),
-                scope: clampString(options.scope || endpointPlan.scope || baseProfile.endpointName, baseProfile.endpointName),
-                rootId: clampString(options.rootId || endpointPlan.rootId, ''),
-                renderPackageId: clampString(options.renderPackageId || endpointPlan.renderPackageId, ''),
-                lane: clampString(
-                    diagnosticsPolicy && diagnosticsPolicy.lane
-                        ? diagnosticsPolicy.lane
-                        : (options.lane || endpointPlan.lane || baseProfile.lane),
-                    baseProfile.lane
-                ),
-                priority: Number.isFinite(options.priority)
-                    ? options.priority
-                    : (Number.isFinite(endpointPlan.priority)
-                        ? endpointPlan.priority
-                        : (diagnosticsPolicy && Number.isFinite(diagnosticsPolicy.priority)
-                            ? diagnosticsPolicy.priority
-                            : baseProfile.priority)),
-                budgetClass: clampString(
-                    options.budgetClass
-                    || endpointPlan.budgetClass
-                    || (diagnosticsPolicy && diagnosticsPolicy.budgetClass)
-                    || baseProfile.budgetClass,
-                    baseProfile.budgetClass
-                ),
-                delayMs: Number.isFinite(options.delay)
-                    ? Math.max(options.delay, 0)
-                    : (Number.isFinite(endpointPlan.delayMs)
-                        ? Math.max(endpointPlan.delayMs, 0)
-                        : (diagnosticsPolicy && Number.isFinite(diagnosticsPolicy.delayMs)
-                            ? Math.max(diagnosticsPolicy.delayMs, 0)
-                            : 0)),
-                timeoutMs: Number.isFinite(options.timeout)
-                    ? Math.max(options.timeout, 0)
-                    : (Number.isFinite(endpointPlan.timeoutMs)
-                        ? Math.max(endpointPlan.timeoutMs, 0)
-                        : (diagnosticsPolicy && Number.isFinite(diagnosticsPolicy.timeoutMs)
-                            ? Math.max(diagnosticsPolicy.timeoutMs, 0)
-                            : 220)),
-                preferIdle: Object.prototype.hasOwnProperty.call(options, 'preferIdle')
-                    ? !!options.preferIdle
-                    : (Object.prototype.hasOwnProperty.call(endpointPlan, 'preferIdle')
-                        ? !!endpointPlan.preferIdle
-                        : !!baseProfile.preferIdle),
-                isVisible: Object.prototype.hasOwnProperty.call(options, 'isVisible')
-                    ? !!options.isVisible
-                    : (Object.prototype.hasOwnProperty.call(endpointPlan, 'isVisible')
-                        ? !!endpointPlan.isVisible
-                        : baseProfile.isVisible !== false),
-                userBlocking: options.userBlocking === true || endpointPlan.userBlocking === true || baseProfile.userBlocking === true,
-                pressureLevel: clampString(
-                    maxPressureLevel(
-                        diagnosticsPolicy && diagnosticsPolicy.pressureLevel
-                            ? diagnosticsPolicy.pressureLevel
-                            : (schedulerDiagnostics && schedulerDiagnostics.pressureLevel),
-                        getBrowserPressureLevel()
-                    ),
-                    'normal'
-                ),
-                coalesceKey: clampString(options.coalesceKey || endpointPlan.coalesceKey || baseProfile.coalesceKey, ''),
-                deadlineMs: Number.isFinite(options.deadlineMs)
-                    ? Math.max(options.deadlineMs, 0)
-                    : (Number.isFinite(endpointPlan.deadlineMs)
-                        ? Math.max(endpointPlan.deadlineMs, 0)
-                        : (diagnosticsPolicy && Number.isFinite(diagnosticsPolicy.deadlineMs)
-                            ? Math.max(diagnosticsPolicy.deadlineMs, 0)
-                            : 0)),
-                metadata: {
-                    ...cloneSerializable(baseProfile.metadata, {}),
-                    ...cloneSerializable(endpointPlan.metadata, {}),
-                    ...cloneSerializable(options.metadata, {})
-                }
-            });
-        }
-
-        function runEndpoint(endpointName, callback, options = {}) {
-            const endpointPlan = resolveEndpointPlan(endpointName, options);
-            if (typeof callback !== 'function') {
-                throw new Error(`RmtPerformanceRuntime.runEndpoint(${endpointPlan.endpointName}) benoetigt einen gueltigen Callback.`);
-            }
-            const queuedAt = Number.isFinite(options.queuedAt) ? options.queuedAt : null;
-            const startedAt = now();
-            const waitMs = Number.isFinite(options.waitMs)
-                ? Math.max(options.waitMs, 0)
-                : (Number.isFinite(queuedAt) ? Math.max(startedAt - queuedAt, 0) : 0);
-
-            try {
-                const result = callback(endpointPlan);
-                if (result && typeof result.then === 'function') {
-                    return result.then((resolvedValue) => {
-                        recordEndpointEvent(endpointPlan, {
-                            status: 'ok',
-                            async: true,
-                            scheduled: options.scheduled === true,
-                            durationMs: now() - startedAt,
-                            waitMs,
-                            rootId: options.rootId || endpointPlan.rootId,
-                            renderPackageId: options.renderPackageId || endpointPlan.renderPackageId,
-                            metadata: options.metadata || endpointPlan.metadata
-                        });
-                        return resolvedValue;
-                    }).catch((error) => {
-                        recordEndpointEvent(endpointPlan, {
-                            status: 'error',
-                            async: true,
-                            scheduled: options.scheduled === true,
-                            durationMs: now() - startedAt,
-                            waitMs,
-                            rootId: options.rootId || endpointPlan.rootId,
-                            renderPackageId: options.renderPackageId || endpointPlan.renderPackageId,
-                            metadata: {
-                                ...(cloneSerializable(options.metadata || endpointPlan.metadata, {})),
-                                errorName: clampString(error && error.name, 'Error')
-                            }
-                        });
-                        throw error;
-                    });
-                }
-
-                recordEndpointEvent(endpointPlan, {
-                    status: 'ok',
-                    async: false,
-                    scheduled: options.scheduled === true,
-                    durationMs: now() - startedAt,
-                    waitMs,
-                    rootId: options.rootId || endpointPlan.rootId,
-                    renderPackageId: options.renderPackageId || endpointPlan.renderPackageId,
-                    metadata: options.metadata || endpointPlan.metadata
-                });
-                return result;
-            } catch (error) {
-                recordEndpointEvent(endpointPlan, {
-                    status: 'error',
-                    async: false,
-                    scheduled: options.scheduled === true,
-                    durationMs: now() - startedAt,
-                    waitMs,
-                    rootId: options.rootId || endpointPlan.rootId,
-                    renderPackageId: options.renderPackageId || endpointPlan.renderPackageId,
-                    metadata: {
-                        ...(cloneSerializable(options.metadata || endpointPlan.metadata, {})),
-                        errorName: clampString(error && error.name, 'Error')
-                    }
-                });
-                throw error;
-            }
-        }
-
-        function scheduleEndpoint(endpointName, scope, callback, options = {}) {
-            const safeScope = clampString(scope, normalizeEndpointName(endpointName, 'visible_commit'));
-            const endpointPlan = resolveEndpointPlan(endpointName, {
-                ...options,
-                scope: safeScope
-            });
-            const queuedAt = now();
-            const scheduledCallback = (jobContext = {}) => runEndpoint(endpointPlan.endpointName, () => callback({
-                ...jobContext,
-                endpointPlan
-            }), {
-                ...options,
-                endpointPlan,
-                scope: safeScope,
-                scheduled: true,
-                queuedAt,
-                waitMs: now() - queuedAt,
-                rootId: options.rootId || endpointPlan.rootId,
-                renderPackageId: options.renderPackageId || endpointPlan.renderPackageId,
-                metadata: options.metadata || endpointPlan.metadata
-            });
-
-            const scheduleOptions = {
-                ...options,
-                rootId: options.rootId || endpointPlan.rootId,
-                lane: endpointPlan.lane,
-                priority: endpointPlan.priority,
-                budgetClass: endpointPlan.budgetClass,
-                delay: Number.isFinite(options.delay) ? options.delay : endpointPlan.delayMs,
-                timeout: Number.isFinite(options.timeout) ? options.timeout : endpointPlan.timeoutMs,
-                preferIdle: Object.prototype.hasOwnProperty.call(options, 'preferIdle')
-                    ? !!options.preferIdle
-                    : endpointPlan.preferIdle,
-                coalesceKey: clampString(options.coalesceKey, endpointPlan.coalesceKey),
-                deadlineMs: Number.isFinite(options.deadlineMs) ? options.deadlineMs : endpointPlan.deadlineMs,
-                isVisible: Object.prototype.hasOwnProperty.call(options, 'isVisible')
-                    ? !!options.isVisible
-                    : endpointPlan.isVisible,
-                userBlocking: options.userBlocking === true || endpointPlan.userBlocking === true
-            };
-
-            if (rmt && typeof rmt.afterPaint === 'function' && endpointPlan.requestedKind === 'after_paint') {
-                return rmt.afterPaint(safeScope, scheduledCallback, scheduleOptions);
-            }
-            if (rmt && typeof rmt.deferred === 'function') {
-                return rmt.deferred(safeScope, scheduledCallback, scheduleOptions);
-            }
-            if (rmt && typeof rmt.schedule === 'function') {
-                return rmt.schedule(safeScope, scheduledCallback, {
-                    ...scheduleOptions,
-                    kind: endpointPlan.requestedKind
-                });
-            }
-            return runEndpoint(endpointPlan.endpointName, () => callback({
-                token: 0,
-                scope: safeScope,
-                endpointPlan
-            }), {
-                ...options,
-                endpointPlan,
-                scope: safeScope,
-                scheduled: true,
-                queuedAt,
-                rootId: options.rootId || endpointPlan.rootId,
-                renderPackageId: options.renderPackageId || endpointPlan.renderPackageId,
-                metadata: options.metadata || endpointPlan.metadata
-            });
-        }
-
-        function listEndpointProfiles() {
-            return Object.keys(ENDPOINT_PROFILE_MAP)
-                .sort((left, right) => left.localeCompare(right))
-                .map((endpointName) => cloneSerializable(getBaseEndpointProfile(endpointName), {}));
-        }
-
-        function listBudgetProfiles() {
-            return Object.keys(BUDGET_PROFILE_MAP)
-                .sort((left, right) => left.localeCompare(right))
-                .map((budgetId) => cloneSerializable(BUDGET_PROFILE_MAP[budgetId], {}));
-        }
-
-        function listMeasurementPhases() {
-            return MEASUREMENT_PHASES.slice();
-        }
-
-        function getEndpointProfile(endpointName) {
-            return cloneSerializable(getBaseEndpointProfile(endpointName), {});
-        }
-
-        function resolveBudgetProfile(endpointName, options = {}) {
-            return cloneSerializable(getBaseBudgetProfile(endpointName, options), {});
-        }
-
-        function evaluateBudget(endpointName, sample = {}, options = {}) {
-            return cloneSerializable(evaluateBudgetSample(endpointName, sample, options), {});
-        }
-
-        function evaluateBudgets(reasonOrOptions = 'read', maybeOptions = {}) {
-            const reason = typeof reasonOrOptions === 'string'
-                ? reasonOrOptions
-                : 'read';
-            const options = isObjectLike(reasonOrOptions)
-                ? reasonOrOptions
-                : maybeOptions;
-            return cloneSerializable(buildBudgetSnapshot(reason, options), {});
-        }
-
-        function reportEndpointSample(endpointName, sample = {}, options = {}) {
-            const endpointPlan = resolveEndpointPlan(endpointName, options);
-            return recordEndpointEvent(endpointPlan, {
-                ...sample,
-                rootId: sample.rootId || options.rootId || endpointPlan.rootId,
-                renderPackageId: sample.renderPackageId || options.renderPackageId || endpointPlan.renderPackageId,
-                metadata: sample.metadata || options.metadata || endpointPlan.metadata
-            });
-        }
-
-        function reset() {
-            Object.keys(endpointStats).forEach((endpointName) => {
-                delete endpointStats[endpointName];
-            });
-            endpointHistory.splice(0, endpointHistory.length);
-            browserSignalHistory.splice(0, browserSignalHistory.length);
-            browserSignalLastMemory = null;
-            browserSignalLastInputPending = null;
-            publishSnapshot('reset');
-            return true;
-        }
-
-        if (deps.collectBrowserSignals !== false) {
-            startBrowserSignalCollection({
-                reason: 'runtime_init',
-                sampleInitial: true,
-                probeFrame: deps.probeBrowserFrameOnInit === true
-            });
-        }
-
         return Object.freeze({
-            runtimeKind,
-            endpointEventChannel: ENDPOINT_EVENT_CHANNEL,
-            budgetEvaluationChannel: BUDGET_EVALUATION_CHANNEL,
-            snapshotChannel: SNAPSHOT_CHANNEL,
-            browserSignalChannel: BROWSER_SIGNAL_CHANNEL,
-            backpressureProfileChannel: BACKPRESSURE_PROFILE_CHANNEL,
-            evaluateBudget,
-            evaluateBudgets,
-            getEndpointProfile,
-            getBudgetProfile: resolveBudgetProfile,
-            getBackpressureProfile: buildBackpressureProfile,
-            getBrowserSignalSnapshot,
-            getRmt: () => rmt,
-            getSnapshot: buildSnapshot,
-            getDiagnosticsHub: () => diagnosticsHub,
             exportRunReport: buildPerformanceRunReport,
             compareRunReports,
             createRunBaseline,
@@ -8581,22 +8871,51 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             listPersistedHarnessOutputs,
             clearPersistedHistory,
             getHistoryStorageStatus,
-            listBudgetProfiles,
-            listEndpointProfiles,
-            listMeasurementPhases,
-            recordBrowserSignalSample,
-            subscribeBrowserSignals,
-            reportEndpointSample,
-            resolveBudgetProfile,
-            resolveEndpointPlan,
-            reset,
-            runEndpoint,
             runBatchHarness,
             runAutomationHarness,
-            sampleBrowserNativeState,
-            scheduleEndpoint,
-            startBrowserSignalCollection,
-            stopBrowserSignalCollection
+        });
+    };
+})(__RMT_PERFORMANCE_REPORTING_MODULE__);
+
+/* Explicit KernelLab registry binding for rmt-performance-reporting. */
+if (typeof __RMT_PERFORMANCE_REPORTING_MODULE__.AppModules["createRmtPerformanceReportingFactory"] !== 'function') throw new Error("Module rmt-performance-reporting did not provide createRmtPerformanceReportingFactory.");
+__XTENDRMT_GLOBAL__.AppModules["createRmtPerformanceReportingFactory"] = __RMT_PERFORMANCE_REPORTING_MODULE__.AppModules["createRmtPerformanceReportingFactory"];
+
+/* modules/rmt-performance-compatibility.js */
+// Legacy aggregate entry: one productive service plus optional compiler reporting.
+(function registerRmtPerformanceCompatibilityModule(global) {
+    const appModules = global.AppModules || (global.AppModules = {});
+
+    appModules.createRmtPerformanceRuntime = function createRmtPerformanceRuntime(deps = {}) {
+        const runtime = appModules.createRmtPerformanceMeasurementRuntime(deps);
+        let reporting;
+        try {
+            reporting = appModules.createRmtPerformanceReportingFactory(runtime, deps);
+        } catch (error) {
+            runtime.stopBrowserSignalCollection('reporting_composition_failed');
+            throw error;
+        }
+        // Historical callers accepted numeric coercion and clamped priorities.
+        // Only preset priorities were rescaled from 120..500 to 24..100.
+        function legacyOptions(options = {}) {
+            const normalized = { ...options };
+            if (options.priority !== undefined) {
+                const priority = Number(options.priority);
+                if (Number.isFinite(priority)) normalized.priority = Math.max(0, Math.min(100, priority));
+                else delete normalized.priority;
+            }
+            if (options.endpointPlan && typeof options.endpointPlan === 'object') {
+                normalized.endpointPlan = legacyOptions(options.endpointPlan);
+            }
+            return normalized;
+        }
+        return Object.freeze({
+            ...runtime,
+            ...reporting,
+            resolveEndpointPlan: (name, options) => runtime.resolveEndpointPlan(name, legacyOptions(options)),
+            runEndpoint: (name, work, options) => runtime.runEndpoint(name, work, legacyOptions(options)),
+            reportEndpointSample: (name, sample, options) => runtime.reportEndpointSample(name, sample, legacyOptions(options)),
+            scheduleEndpoint: (name, scope, work, options) => runtime.scheduleEndpoint(name, scope, work, legacyOptions(options))
         });
     };
 })(__XTENDRMT_GLOBAL__);
@@ -8668,7 +8987,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
 /* modules/rmt-dom-descriptor-renderer.js */
 (function registerRmtDomDescriptorRendererModule(global) {
     const appModules = global.AppModules || (global.AppModules = {});
-    (function attachRmtDomDescriptorRenderer(globalTarget) {
+    const __XTEND_RMT_DOM_RENDERER_API__ = (function createRmtDomRendererModule() {
       const RMT_DOM_DESCRIPTOR_RENDERER_API_VERSION = '2.7.0';
       const RMT_DOM_SSR_SHELL_REQUEST_SCHEMA = 'xtend.rmt.dom-ssr-shell.v1';
       const RMT_DOM_ADOPTION_REQUEST_SCHEMA = 'xtend.rmt.dom-adoption.v1';
@@ -8851,7 +9170,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         if (deps.documentTarget && typeof deps.documentTarget.createElement === 'function') {
           return deps.documentTarget;
         }
-        const globalDocument = globalTarget && globalTarget.document;
+        const globalDocument = typeof globalThis !== 'undefined' ? globalThis.document : null;
         if (globalDocument && typeof globalDocument.createElement === 'function') {
           return globalDocument;
         }
@@ -9107,7 +9426,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             ? []
             : toArray(resolvedSegments);
           segments.forEach((segment) => {
-            descriptorDomains(projectRichTextSegment(segment), context, depth + 1)
+            descriptorDomains(projectRichTextSegment(segment, context), context, depth + 1)
               .forEach((domain) => domains.add(domain));
           });
           if (segments.length) domains.add('structure');
@@ -10620,24 +10939,30 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         return record.rendered;
       }
 
-      // Rich-text code uses an inert, text-only carrier owned by this renderer.
-      // Identity and frozen structure keep this internal lowering distinct from
-      // caller-supplied template descriptors, which remain forbidden.
-      const codeTextTemplates = new WeakSet();
-      function codeTextTemplate(text) {
+      // Only a renderer-owned, frozen text carrier may lower to an inert template.
+      // Projection adapters receive this narrow port, never a DOM or HTML capability.
+      const inertTextCarriers = new WeakSet();
+      function createTextCarrier(text, attributes = {}) {
+        const carrierAttributes = {};
+        Object.entries(objectRecord(attributes)).forEach(([name, value]) => {
+          if (!/^data-[a-z][a-z0-9._:-]*$/u.test(name) || !['string', 'number', 'boolean'].includes(typeof value)) {
+            throw new TypeError('Text-carrier attributes must be literal data attributes.');
+          }
+          carrierAttributes[name] = value;
+        });
         const descriptor = Object.freeze({
           type: 'element',
           tag: 'template',
-          attributes: Object.freeze({ 'data-x-code-mode': 'text' }),
+          attributes: Object.freeze(carrierAttributes),
           text
         });
-        codeTextTemplates.add(descriptor);
+        inertTextCarriers.add(descriptor);
         return descriptor;
       }
 
       function isAllowedElementTag(tag, descriptor) {
         return SAFE_TAG_NAME.test(tag) && (!BLOCKED_TAG_NAMES.has(tag.toLowerCase())
-          || tag === 'template' && codeTextTemplates.has(descriptor));
+          || tag === 'template' && inertTextCarriers.has(descriptor));
       }
 
       function validateElementDescriptor(descriptor, context, depth) {
@@ -10877,7 +11202,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             ? []
             : toArray(resolvedSegments);
           segments.forEach((segment) => {
-            validateDescriptor(projectRichTextSegment(segment), context, depth + 1);
+            validateDescriptor(projectRichTextSegment(segment, context), context, depth + 1);
           });
           return;
         }
@@ -11165,237 +11490,20 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         return fragment;
       }
 
-      function renderRichTextChildren(segments, context) {
-        const fragment = createFragment(context.documentTarget);
-        toArray(segments).forEach((segment, index) => {
-          appendNodes(fragment, [renderRichTextSegment(segment, {
-            ...context,
-            source: {
-              ...(context.source || {}),
-              pointer: `${(context.source && context.source.pointer) || ''}/rich/${index}`
-            }
-          })]);
-        });
-        return fragment;
-      }
-
-      function segmentChildren(record) {
-        if (Object.prototype.hasOwnProperty.call(record, 'children')) return record.children;
-        if (Object.prototype.hasOwnProperty.call(record, 'segments')) return record.segments;
-        if (Object.prototype.hasOwnProperty.call(record, 'content')) return record.content;
-        return null;
-      }
-
-      function createRichTextContainerDescriptor(record, tag, fallbackText = '') {
-        const descriptor = {
-          type: 'element',
-          tag,
-          class: record.class || record.className || record.classes || '',
-          attributes: {
-            'data-rmt-rich-segment': record.kind || record.type || tag,
-            ...(record.attributes || record.attrs || {})
-          }
-        };
-        const children = segmentChildren(record);
-        if (children) {
-          descriptor.children = [{
-            type: 'rich-text',
-            segments: toArray(children)
-          }];
-        } else {
-          descriptor.text = Object.prototype.hasOwnProperty.call(record, 'text')
-            ? record.text
-            : fallbackText;
+      function projectRichTextSegment(segment, context) {
+        const adapter = context && context.richTextAdapter;
+        if (!adapter || typeof adapter.projectSegment !== 'function') {
+          throw createRendererError('rmt.dom.rich-text.adapter_missing', 'Rich-text descriptors require an explicitly installed projection adapter.', segment, context);
         }
-        return descriptor;
-      }
-
-      function projectRichTextSegment(segment) {
-        const record = objectRecord(segment);
-        const kind = clampString(record.kind || record.type, 'text');
-        if (kind === 'code') {
-          return {
-            type: 'component',
-            tag: 'x-code',
-            component: 'x-code',
-            class: record.class || record.className || '',
-            attributes: {
-              id: record.id || undefined,
-              lang: record.lang || record.language || 'text',
-              'fallback-class': record.fallbackClass || record['fallback-class'] || undefined,
-              'data-xtend-llm-code-block': record.codeBlock || record['code-block'] || undefined,
-              'data-insular-hydration': record.insularHydration || undefined,
-              'data-streaming': record.streaming || undefined,
-              'data-rmt-rich-segment': 'code'
-            },
-            children: [
-              codeTextTemplate(record.text || record.code || ''),
-              {
-                type: 'element',
-                tag: 'pre',
-                class: record.fallbackClass || record['fallback-class'] || 'xtend-rmt-code-fallback',
-                children: [{
-                  type: 'element',
-                  tag: 'code',
-                  text: record.text || record.code || ''
-                }]
-              }
-            ]
-          };
-        }
-        if (kind === 'citation') {
-          return {
-            type: 'element',
-            tag: 'a',
-            class: ['xtend-rmt-citation', record.class || record.className],
-            attributes: {
-              href: record.href || record.url || '#',
-              rel: record.rel || 'noreferrer',
-              target: record.target || '_blank',
-              'data-rmt-rich-segment': 'citation'
-            },
-            text: record.label || record.title || record.text || 'source'
-          };
-        }
-        if (kind === 'paragraph' || kind === 'p') return createRichTextContainerDescriptor(record, 'p');
-        if (kind === 'heading' || kind === 'h') {
-          const depth = Math.min(6, Math.max(1, Number(record.depth || record.level || 3)));
-          return createRichTextContainerDescriptor(record, `h${depth}`);
-        }
-        if (kind === 'quote' || kind === 'blockquote') return createRichTextContainerDescriptor(record, 'blockquote');
-        if (kind === 'inline-code' || kind === 'code-inline') return createRichTextContainerDescriptor(record, 'code');
-        if (kind === 'strong' || kind === 'bold') return createRichTextContainerDescriptor(record, 'strong');
-        if (kind === 'em' || kind === 'emphasis' || kind === 'italic') return createRichTextContainerDescriptor(record, 'em');
-        if (kind === 'delete' || kind === 'del' || kind === 'strike') return createRichTextContainerDescriptor(record, 'del');
-        if (kind === 'link') {
-          return {
-            type: 'element',
-            tag: 'a',
-            class: record.class || record.className || '',
-            attributes: {
-              href: record.href || record.url || '#',
-              rel: record.rel || 'noreferrer',
-              target: record.target || '_blank',
-              'data-rmt-rich-segment': 'link'
-            },
-            children: segmentChildren(record) ? [{ type: 'rich-text', segments: toArray(segmentChildren(record)) }] : undefined,
-            text: segmentChildren(record) ? undefined : record.label || record.title || record.text || record.href || ''
-          };
-        }
-        if (kind === 'list' || kind === 'ul' || kind === 'ol') {
-          const tag = record.ordered || kind === 'ol' ? 'ol' : 'ul';
-          return {
-            type: 'element',
-            tag,
-            class: record.class || record.className || '',
-            attributes: {
-              'data-rmt-rich-segment': 'list'
-            },
-            children: toArray(record.items).map((item) => ({
-              type: 'element',
-              tag: 'li',
-              children: [{
-                type: 'rich-text',
-                segments: Array.isArray(item) ? item : toArray(item && item.children || item && item.segments || item)
-              }]
-            }))
-          };
-        }
-        if (kind === 'sources' || kind === 'source-panel') {
-          return {
-            type: 'element',
-            tag: 'details',
-            class: record.class || record.className || 'xtend-rmt-sources',
-            attributes: {
-              open: record.open || undefined,
-              'data-rmt-rich-segment': 'sources'
-            },
-            children: [
-              {
-                type: 'element',
-                tag: 'summary',
-                class: record.summaryClass || 'xtend-rmt-sources-summary',
-                text: record.summary || record.label || 'Sources'
-              },
-              {
-                type: 'element',
-                tag: 'div',
-                class: record.listClass || 'xtend-rmt-sources-list',
-                children: toArray(record.sources || record.items).map((source) => ({
-                  type: 'element',
-                  tag: 'a',
-                  class: source.class || record.itemClass || 'xtend-rmt-source',
-                  attributes: {
-                    id: source.id || undefined,
-                    href: source.href || source.url || '#',
-                    target: source.target || '_blank',
-                    rel: source.rel || 'noreferrer',
-                    'data-source-index': source.index || source.id || ''
-                  },
-                  children: [
-                    {
-                      type: 'element',
-                      tag: 'span',
-                      class: source.markerClass || record.markerClass || 'xtend-rmt-source-marker',
-                      text: source.marker || source.label || `[${source.index || ''}]`
-                    },
-                    {
-                      type: 'element',
-                      tag: 'span',
-                      class: source.copyClass || record.copyClass || 'xtend-rmt-source-copy',
-                      children: [
-                        {
-                          type: 'element',
-                          tag: 'span',
-                          class: source.titleClass || record.titleClass || 'xtend-rmt-source-title',
-                          text: source.title || source.url || source.href || 'source'
-                        },
-                        {
-                          type: 'element',
-                          tag: 'span',
-                          class: source.metaClass || record.metaClass || 'xtend-rmt-source-meta',
-                          text: source.meta || ''
-                        },
-                        {
-                          type: 'element',
-                          tag: 'span',
-                          class: source.snippetClass || record.snippetClass || 'xtend-rmt-source-snippet',
-                          attributes: {
-                            hidden: { op: 'not', source: source.snippet || '' }
-                          },
-                          text: source.snippet || ''
-                        }
-                      ]
-                    }
-                  ]
-                }))
-              }
-            ]
-          };
-        }
-        if (kind === 'fragment') {
-          return {
-            type: 'fragment',
-            children: [{
-              type: 'rich-text',
-              segments: toArray(segmentChildren(record))
-            }]
-          };
-        }
-        return {
-          type: 'element',
-          tag: 'span',
-          class: record.class || record.className || '',
-          attributes: {
-            'data-rmt-rich-segment': kind
-          },
-          children: segmentChildren(record) ? [{ type: 'rich-text', segments: toArray(segmentChildren(record)) }] : undefined,
-          text: segmentChildren(record) ? undefined : record.text || ''
-        };
+        const projections = context.richTextProjections;
+        if (projections.has(segment)) return projections.get(segment);
+        const projected = adapter.projectSegment(segment, Object.freeze({ createTextCarrier }));
+        projections.set(segment, projected);
+        return projected;
       }
 
       function renderRichTextSegment(segment, context) {
-        return renderNode(projectRichTextSegment(segment), context);
+        return renderNode(projectRichTextSegment(segment, context), context);
       }
 
       function renderRichText(descriptor, context) {
@@ -12099,6 +12207,8 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
             : (rendererState ? rendererState.defaultRefs : new Map()),
           dispatchEvent: options.dispatchEvent,
           trustedDomRenderer,
+          richTextAdapter: options.richTextAdapter || null,
+          richTextProjections: new Map(),
           diagnostics: diagnosticsRecorder.diagnostics,
           publishDiagnostic: diagnosticsRecorder.publish,
           source: options.source || {},
@@ -12155,6 +12265,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         const defaultContextOptions = {
           ...objectRecord(deps.renderOptions),
           rendererSchema,
+          richTextAdapter: deps.richTextAdapter || (deps.renderOptions && deps.renderOptions.richTextAdapter) || null,
           componentRegistry: deps.componentRegistry || deps.registry || (deps.renderOptions && (deps.renderOptions.componentRegistry || deps.renderOptions.registry)),
           registry: deps.registry || (deps.renderOptions && deps.renderOptions.registry),
           trustedDomRenderer: deps.trustedDomRenderer || (deps.renderOptions && deps.renderOptions.trustedDomRenderer),
@@ -13501,13 +13612,268 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
         RMT_DOM_BINDING_SCOPE_SCHEMA,
         TRUSTED_DOM_BOUNDARY,
         createNoManualHtmlGate,
-        createRmtDomDescriptorRenderer
+        createRmtDomDescriptorRenderer,
+        createRmtDomRenderer: createRmtDomDescriptorRenderer
       };
 
-      if (globalTarget) {
-        globalTarget.XTendRmtDomDescriptorRenderer = api;
+      return api;
+    })();
+
+    // Optional product projection. The generic DOM renderer never imports this adapter.
+    const __XTEND_RMT_RICH_TEXT_ADAPTER_API__ = (function createRmtRichTextAdapterModule() {
+      function clampString(value, fallback = '') {
+        const normalized = String(value == null ? '' : value).trim();
+        return normalized || fallback;
       }
-    })(global);
+      function toArray(value) {
+        return Array.isArray(value) ? value : (value == null ? [] : [value]);
+      }
+      function objectRecord(value) {
+        return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+      }
+      function segmentChildren(record) {
+        if (Object.prototype.hasOwnProperty.call(record, 'children')) return record.children;
+        if (Object.prototype.hasOwnProperty.call(record, 'segments')) return record.segments;
+        if (Object.prototype.hasOwnProperty.call(record, 'content')) return record.content;
+        return null;
+      }
+
+      function createRichTextContainerDescriptor(record, tag, fallbackText = '') {
+        const descriptor = {
+          type: 'element',
+          tag,
+          class: record.class || record.className || record.classes || '',
+          attributes: {
+            'data-rmt-rich-segment': record.kind || record.type || tag,
+            ...(record.attributes || record.attrs || {})
+          }
+        };
+        const children = segmentChildren(record);
+        if (children) {
+          descriptor.children = [{
+            type: 'rich-text',
+            segments: toArray(children)
+          }];
+        } else {
+          descriptor.text = Object.prototype.hasOwnProperty.call(record, 'text')
+            ? record.text
+            : fallbackText;
+        }
+        return descriptor;
+      }
+
+      function projectRichTextSegment(segment, ports) {
+        const record = objectRecord(segment);
+        const kind = clampString(record.kind || record.type, 'text');
+        if (kind === 'code') {
+          return {
+            type: 'component',
+            tag: 'x-code',
+            component: 'x-code',
+            class: record.class || record.className || '',
+            attributes: {
+              id: record.id || undefined,
+              lang: record.lang || record.language || 'text',
+              'fallback-class': record.fallbackClass || record['fallback-class'] || undefined,
+              'data-xtend-llm-code-block': record.codeBlock || record['code-block'] || undefined,
+              'data-insular-hydration': record.insularHydration || undefined,
+              'data-streaming': record.streaming || undefined,
+              'data-rmt-rich-segment': 'code'
+            },
+            children: [
+              ports.createTextCarrier(record.text || record.code || '', { 'data-x-code-mode': 'text' }),
+              {
+                type: 'element',
+                tag: 'pre',
+                class: record.fallbackClass || record['fallback-class'] || 'xtend-rmt-code-fallback',
+                children: [{
+                  type: 'element',
+                  tag: 'code',
+                  text: record.text || record.code || ''
+                }]
+              }
+            ]
+          };
+        }
+        if (kind === 'citation') {
+          return {
+            type: 'element',
+            tag: 'a',
+            class: ['xtend-rmt-citation', record.class || record.className],
+            attributes: {
+              href: record.href || record.url || '#',
+              rel: record.rel || 'noreferrer',
+              target: record.target || '_blank',
+              'data-rmt-rich-segment': 'citation'
+            },
+            text: record.label || record.title || record.text || 'source'
+          };
+        }
+        if (kind === 'paragraph' || kind === 'p') return createRichTextContainerDescriptor(record, 'p');
+        if (kind === 'heading' || kind === 'h') {
+          const depth = Math.min(6, Math.max(1, Number(record.depth || record.level || 3)));
+          return createRichTextContainerDescriptor(record, `h${depth}`);
+        }
+        if (kind === 'quote' || kind === 'blockquote') return createRichTextContainerDescriptor(record, 'blockquote');
+        if (kind === 'inline-code' || kind === 'code-inline') return createRichTextContainerDescriptor(record, 'code');
+        if (kind === 'strong' || kind === 'bold') return createRichTextContainerDescriptor(record, 'strong');
+        if (kind === 'em' || kind === 'emphasis' || kind === 'italic') return createRichTextContainerDescriptor(record, 'em');
+        if (kind === 'delete' || kind === 'del' || kind === 'strike') return createRichTextContainerDescriptor(record, 'del');
+        if (kind === 'link') {
+          return {
+            type: 'element',
+            tag: 'a',
+            class: record.class || record.className || '',
+            attributes: {
+              href: record.href || record.url || '#',
+              rel: record.rel || 'noreferrer',
+              target: record.target || '_blank',
+              'data-rmt-rich-segment': 'link'
+            },
+            children: segmentChildren(record) ? [{ type: 'rich-text', segments: toArray(segmentChildren(record)) }] : undefined,
+            text: segmentChildren(record) ? undefined : record.label || record.title || record.text || record.href || ''
+          };
+        }
+        if (kind === 'list' || kind === 'ul' || kind === 'ol') {
+          const tag = record.ordered || kind === 'ol' ? 'ol' : 'ul';
+          return {
+            type: 'element',
+            tag,
+            class: record.class || record.className || '',
+            attributes: {
+              'data-rmt-rich-segment': 'list'
+            },
+            children: toArray(record.items).map((item) => ({
+              type: 'element',
+              tag: 'li',
+              children: [{
+                type: 'rich-text',
+                segments: Array.isArray(item) ? item : toArray(item && item.children || item && item.segments || item)
+              }]
+            }))
+          };
+        }
+        if (kind === 'sources' || kind === 'source-panel') {
+          return {
+            type: 'element',
+            tag: 'details',
+            class: record.class || record.className || 'xtend-rmt-sources',
+            attributes: {
+              open: record.open || undefined,
+              'data-rmt-rich-segment': 'sources'
+            },
+            children: [
+              {
+                type: 'element',
+                tag: 'summary',
+                class: record.summaryClass || 'xtend-rmt-sources-summary',
+                text: record.summary || record.label || 'Sources'
+              },
+              {
+                type: 'element',
+                tag: 'div',
+                class: record.listClass || 'xtend-rmt-sources-list',
+                children: toArray(record.sources || record.items).map((source) => ({
+                  type: 'element',
+                  tag: 'a',
+                  class: source.class || record.itemClass || 'xtend-rmt-source',
+                  attributes: {
+                    id: source.id || undefined,
+                    href: source.href || source.url || '#',
+                    target: source.target || '_blank',
+                    rel: source.rel || 'noreferrer',
+                    'data-source-index': source.index || source.id || ''
+                  },
+                  children: [
+                    {
+                      type: 'element',
+                      tag: 'span',
+                      class: source.markerClass || record.markerClass || 'xtend-rmt-source-marker',
+                      text: source.marker || source.label || `[${source.index || ''}]`
+                    },
+                    {
+                      type: 'element',
+                      tag: 'span',
+                      class: source.copyClass || record.copyClass || 'xtend-rmt-source-copy',
+                      children: [
+                        {
+                          type: 'element',
+                          tag: 'span',
+                          class: source.titleClass || record.titleClass || 'xtend-rmt-source-title',
+                          text: source.title || source.url || source.href || 'source'
+                        },
+                        {
+                          type: 'element',
+                          tag: 'span',
+                          class: source.metaClass || record.metaClass || 'xtend-rmt-source-meta',
+                          text: source.meta || ''
+                        },
+                        {
+                          type: 'element',
+                          tag: 'span',
+                          class: source.snippetClass || record.snippetClass || 'xtend-rmt-source-snippet',
+                          attributes: {
+                            hidden: { op: 'not', source: source.snippet || '' }
+                          },
+                          text: source.snippet || ''
+                        }
+                      ]
+                    }
+                  ]
+                }))
+              }
+            ]
+          };
+        }
+        if (kind === 'fragment') {
+          return {
+            type: 'fragment',
+            children: [{
+              type: 'rich-text',
+              segments: toArray(segmentChildren(record))
+            }]
+          };
+        }
+        return {
+          type: 'element',
+          tag: 'span',
+          class: record.class || record.className || '',
+          attributes: {
+            'data-rmt-rich-segment': kind
+          },
+          children: segmentChildren(record) ? [{ type: 'rich-text', segments: toArray(segmentChildren(record)) }] : undefined,
+          text: segmentChildren(record) ? undefined : record.text || ''
+        };
+      }
+
+      function createRmtRichTextAdapter() {
+        return Object.freeze({
+          projectSegment(segment, ports) {
+            if (!ports || typeof ports.createTextCarrier !== 'function') {
+              throw new TypeError('Rich-text projection requires a renderer-owned text-carrier port.');
+            }
+            return projectRichTextSegment(segment, ports);
+          }
+        });
+      }
+      return Object.freeze({ createRmtRichTextAdapter });
+    })();
+
+    const createRmtRichTextAdapter = __XTEND_RMT_RICH_TEXT_ADAPTER_API__.createRmtRichTextAdapter;
+
+    const __XTEND_RMT_DOM_DESCRIPTOR_RENDERER_API__ = (() => {
+      const defaultRichTextAdapter = createRmtRichTextAdapter();
+      function createRmtDomDescriptorRenderer(deps = {}) {
+        return __XTEND_RMT_DOM_RENDERER_API__.createRmtDomDescriptorRenderer({
+          ...deps,
+          richTextAdapter: deps.richTextAdapter || (deps.renderOptions && deps.renderOptions.richTextAdapter) || defaultRichTextAdapter
+        });
+      }
+      return Object.freeze({ ...__XTEND_RMT_DOM_RENDERER_API__, createRmtDomDescriptorRenderer });
+    })();
+
+    // The historical entry keeps its browser mirror; the generic entry is side-effect free.
+    if (typeof global !== 'undefined') global.XTendRmtDomDescriptorRenderer = __XTEND_RMT_DOM_DESCRIPTOR_RENDERER_API__;
     const rendererApi = global.XTendRmtDomDescriptorRenderer;
     if (!rendererApi || typeof rendererApi.createRmtDomDescriptorRenderer !== 'function') {
         throw new Error('KernelLab could not register the canonical RMT DOM descriptor renderer.');
@@ -19389,9 +19755,7 @@ const __XTENDRMT_CANONICAL_SOURCE_MODULES__ = Object.freeze(["modules/rmt-engine
 
     const cloneSerializable = __XTENDRMT_SHARED__.cloneSerializable;
 
-    function isObjectLike(value) {
-        return !!value && typeof value === 'object';
-    }
+    const isObjectLike = __XTENDRMT_SHARED__.isObjectLike;
 
     function toPlainObject(value) {
         return isObjectLike(value) && !Array.isArray(value) ? value : {};
@@ -31085,9 +31449,7 @@ appModules.createHtmlSanitizer = function createRmtHtmlSanitizerAdapter(windowTa
 
     const isElementLike = __XTENDRMT_SHARED__.isElementLike;
 
-    function isObjectLike(value) {
-        return !!value && typeof value === 'object';
-    }
+    const isObjectLike = __XTENDRMT_SHARED__.isObjectLike;
 
     const cloneSerializable = __XTENDRMT_SHARED__.cloneSerializable;
 
@@ -32195,9 +32557,7 @@ appModules.createHtmlSanitizer = function createRmtHtmlSanitizerAdapter(windowTa
 
     const isElementLike = __XTENDRMT_SHARED__.isElementLike;
 
-    function isObjectLike(value) {
-        return !!value && typeof value === 'object';
-    }
+    const isObjectLike = __XTENDRMT_SHARED__.isObjectLike;
 
     const cloneSerializable = __XTENDRMT_SHARED__.cloneSerializable;
 
@@ -32462,9 +32822,7 @@ appModules.createHtmlSanitizer = function createRmtHtmlSanitizerAdapter(windowTa
 
     const isElementLike = __XTENDRMT_SHARED__.isElementLike;
 
-    function isObjectLike(value) {
-        return !!value && typeof value === 'object';
-    }
+    const isObjectLike = __XTENDRMT_SHARED__.isObjectLike;
 
     const cloneSerializable = __XTENDRMT_SHARED__.cloneSerializable;
 

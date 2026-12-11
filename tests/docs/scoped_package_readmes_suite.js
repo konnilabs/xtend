@@ -13,6 +13,7 @@ const {
 const PACKAGE_ANCHORS = {
   '@ccslabs/xtend': ['xtend-loader.js', '@ccslabs/xtend-xsurface-shard', 'xt maraca build'],
   '@ccslabs/xtend-rmt': ['createRmtAppRuntime', 'createRmtDomDescriptorRenderer', 'createRmtNodeSsrAdapter'],
+  '@ccslabs/xtend-rmt-kernel': ['createRmtKernelScheduler', 'hostPort', 'maxDiagnostics'],
   '@ccslabs/xtend-fabric': ['createXtendFabric', 'createFabricRmtLaneMapping', 'createHydrationPolicyController'],
   '@ccslabs/xtend-cli': ['component-files', 'rmt-app-platform', 'maraca build'],
   '@ccslabs/xtend-compiler': ['compileRmtVNextSource', 'parseRmtVNextSource', 'xtend-rmt-lint'],
@@ -164,7 +165,17 @@ function runScopedPackageReadmesSuite(options = {}) {
   const rootPackage = readJson('package.json', rootDir);
   const packages = Array.isArray(rootPackage.scopedPackages) ? rootPackage.scopedPackages : [];
 
-  context.assert(packages.length === 10, 'Canonical scoped package inventory contains ten public packages');
+  const releaseInventory = readJson('scripts/release/inventory.json', rootDir);
+  const releasePackages = Array.isArray(releaseInventory.packages) ? releaseInventory.packages : [];
+  const identities = (entries) => entries.map((entry) => `${entry.name}:${entry.path}`).sort();
+  context.assert(
+    JSON.stringify(identities(packages)) === JSON.stringify(identities(releasePackages)),
+    'Canonical scoped package inventory matches exact release package names and paths'
+  );
+  context.assert(
+    JSON.stringify(packages.map((entry) => entry.name).sort()) === JSON.stringify(Object.keys(PACKAGE_ANCHORS).sort()),
+    'Every public package has an explicitly reviewed README API anchor set'
+  );
 
   packages.forEach((entry) => {
     const packagePath = entry.path === '.' ? 'package.json' : `${entry.path}/package.json`;

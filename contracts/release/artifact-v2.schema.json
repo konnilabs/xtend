@@ -89,7 +89,8 @@
         "$ref": "#/definitions/package"
       },
       "minItems": 1,
-      "maxItems": 10
+      "uniqueItems": true,
+      "description": "Nonempty unique records; runtime admission verifies exact membership and cardinality against the authenticated current release inventory."
     },
     "buildEvidence": {
       "type": "object",
@@ -159,8 +160,9 @@
             ],
             "additionalProperties": true
           },
-          "minItems": 10,
-          "maxItems": 10
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Nonempty unique records; runtime admission verifies exact membership and cardinality against the authenticated current release inventory."
         }
       },
       "required": [

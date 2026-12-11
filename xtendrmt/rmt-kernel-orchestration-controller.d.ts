@@ -11,6 +11,11 @@ export interface RmtKernelOrchestrationControllerOptions {
   kernelScheduler?: RmtKernelScheduler | null;
   schedulerFactory?: (options?: RmtKernelSchedulerOptions) => RmtKernelScheduler;
   schedulerHostPort?: RmtKernelSchedulerOptions['hostPort'];
+  schedulerCompatPort?: {
+    normalizeRmtSchedulerLane(value: unknown, options?: { allowLegacy?: boolean; fallback?: import('./rmt-kernel-scheduler.js').RmtSchedulerLane }): import('./rmt-kernel-scheduler.js').RmtSchedulerLane;
+    normalizeRmtSchedulerRequest?(request: Record<string, unknown>, options?: { allowLegacyLanes?: boolean }): Record<string, unknown>;
+  };
+  isBlocked?: RmtKernelSchedulerOptions['isPanicBlocked'];
   diagnostics?: unknown[];
   strict?: boolean;
   hostAdapter?: Record<string, unknown> | null;

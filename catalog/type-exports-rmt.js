@@ -28,6 +28,10 @@ const RMT_RUNTIME_PACKAGE_EXPORTS = Object.freeze([
   './rmt/browser',
   './rmt/browser-scheduler',
   './rmt/kernel-scheduler',
+  './rmt/scheduler-host',
+  './rmt/performance-runtime',
+  './rmt/dom-renderer',
+  './rmt/rich-text-adapter',
   './rmt/dom-descriptor-renderer',
   './rmt/safe-preview',
   './rmt/component-capability-registry',
@@ -51,6 +55,7 @@ const RMT_RUNTIME_PACKAGE_EXPORTS = Object.freeze([
 
 const RMT_TOOLING_PACKAGE_EXPORTS = Object.freeze([
   './compiler/tooling-bridge',
+  './compiler/performance-reporting',
   './rmt-language/source-model',
   './rmt-language/parser',
   './rmt-language/rmtx-parser',
@@ -128,6 +133,11 @@ const RMT_RUNTIME_CORE_TOKENS = Object.freeze([
 ]);
 
 const RMT_REPRESENTATIVE_DECLARATION_TOKENS = Object.freeze({
+  'xtendrmt/rmt-scheduler-host.d.ts': ['RmtSchedulerHostOptions', 'createRmtSchedulerHostPort'],
+  'xtendrmt/rmt-performance-runtime.d.ts': ['createRmtPerformanceRuntime'],
+  'xtendrmt/rmt-dom-renderer.d.ts': ['createRmtDomRenderer'],
+  'xtendrmt/rmt-rich-text-adapter.d.ts': ['RmtRichTextAdapter', 'createRmtRichTextAdapter'],
+  'tools/performance-reporting/index.d.ts': ['createRmtPerformanceReportingFactory', 'createRmtPerformanceReporting'],
   'tools/tooling-bridge.d.ts': ['XtendToolingBridgeEnvelope', 'XtendToolingBridgeResponse', 'executeToolingBridgeOperation'],
   'xtendrmt/rmt-browser-scheduler.d.ts': ['RmtBrowserScheduler', 'createRmtBrowserScheduler'],
   'xtendrmt/rmt-kernel-scheduler.d.ts': ['RmtKernelScheduler', 'RmtJobHandle', 'RmtJobContext', 'createRmtKernelScheduler'],
@@ -214,6 +224,11 @@ function getRuntimeTarget(packageManifest, exportKey) {
 }
 
 function resolveDeclarationForExport(exportKey) {
+  if (exportKey === './rmt/scheduler-host') return './xtendrmt/rmt-scheduler-host.d.ts';
+  if (exportKey === './rmt/performance-runtime') return './xtendrmt/rmt-performance-runtime.d.ts';
+  if (exportKey === './rmt/dom-renderer') return './xtendrmt/rmt-dom-renderer.d.ts';
+  if (exportKey === './rmt/rich-text-adapter') return './xtendrmt/rmt-rich-text-adapter.d.ts';
+  if (exportKey === './compiler/performance-reporting') return './tools/performance-reporting/index.d.ts';
   if (exportKey === './compiler/tooling-bridge') return './tools/tooling-bridge.d.ts';
   if (exportKey === './rmt' || exportKey === './rmt/browser') return './xtendrmt/rmt-core.d.ts';
   if (exportKey === './rmt/browser-scheduler') return './xtendrmt/rmt-browser-scheduler.d.ts';
@@ -247,6 +262,11 @@ function resolveDeclarationForExport(exportKey) {
 }
 
 function resolveSourceForExport(exportKey) {
+  if (exportKey === './rmt/scheduler-host') return './xtendrmt/rmt-scheduler-host.js';
+  if (exportKey === './rmt/performance-runtime') return './xtendrmt/rmt-performance-runtime.js';
+  if (exportKey === './rmt/dom-renderer') return './xtendrmt/rmt-dom-renderer.js';
+  if (exportKey === './rmt/rich-text-adapter') return './xtendrmt/rmt-rich-text-adapter.js';
+  if (exportKey === './compiler/performance-reporting') return './tools/performance-reporting/index.js';
   if (exportKey === './compiler/tooling-bridge') return './tools/tooling-bridge.js';
   if (exportKey === './rmt') return './xtendrmt/rmt-runtime.esm.js';
   if (exportKey === './rmt/browser') return './xtendrmt/rmt-runtime.browser.js';
@@ -285,6 +305,10 @@ const RMT_DECLARATION_FILES = Object.freeze([
   'xtendrmt/rmt-dom-descriptor-renderer.d.ts',
   'xtendrmt/rmt-browser-scheduler.d.ts',
   'xtendrmt/rmt-kernel-scheduler.d.ts',
+  'xtendrmt/rmt-scheduler-host.d.ts',
+  'xtendrmt/rmt-performance-runtime.d.ts',
+  'xtendrmt/rmt-dom-renderer.d.ts',
+  'xtendrmt/rmt-rich-text-adapter.d.ts',
   'xtendrmt/rmt-safe-preview.d.ts',
   'xtendrmt/rmt-component-capability-registry.d.ts',
   'xtendrmt/rmt-state-selector-runtime.d.ts',

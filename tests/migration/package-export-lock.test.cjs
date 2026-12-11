@@ -6,7 +6,7 @@ function manifest(){return JSON.parse(fs.readFileSync(path.join(root,'package.js
 function validateMutation(mutate){const pkg=manifest();mutate(pkg);return api.validateEpic13PackageExportLockPlan(api.createEpic13PackageExportLockPlan({packageManifest:pkg}));}
 test('explicit Core export lock keeps candidate integrity public and schema inventory private',()=>{
  const result=validateMutation(()=>{});assert.deepEqual(result.errors,[]);
- assert.equal(api.EXPECTED_EXPORT_KEYS.length,242);assert.ok(api.EXPECTED_EXPORT_KEYS.includes('./candidate-integrity'));
+ assert.equal(api.EXPECTED_EXPORT_KEYS.length,247);assert.ok(api.EXPECTED_EXPORT_KEYS.includes('./candidate-integrity'));
  assert.ok(!api.EXPECTED_EXPORT_KEYS.includes('./schema-inventory'));
  assert.ok(!manifest().files.includes('tools'));assert.ok(!manifest().files.includes('tools/schema-inventory'));
 });

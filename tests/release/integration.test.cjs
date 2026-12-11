@@ -1,4 +1,5 @@
 'use strict';
+const releasePackageCount = require('../../scripts/release/inventory.json').packages.length;
 // Legacy v1 audit suite; frozen release envelope code, current shared verifiers.
 // Current Core v2 boundaries are covered separately in core-contracts.test.cjs.
 const test = require('node:test');
@@ -64,7 +65,7 @@ for (const group of ['mcp','material']) test(`reviewed candidate adapter preserv
   // These dependencies retain their original source identity and different SRI.
   for (const entry of f.artifact.packages) r.installed({...entry,sourceSha:'b'.repeat(40)},'latest');
   const manifest=await adaptCandidates({...options,selection:{groups:[group],packages:[]}});
-  assert.equal(manifest.candidateBinding.allPackages.length,10);
+  assert.equal(manifest.candidateBinding.allPackages.length,releasePackageCount);
   assert.equal(manifest.packages.length,group==='mcp'?1:2);
   assert.ok(manifest.registryDependencies.length>0);
   for(const entry of manifest.registryDependencies)assert.equal(entry.sourceSha,'b'.repeat(40));

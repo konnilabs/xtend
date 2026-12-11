@@ -1,4 +1,5 @@
 'use strict';
+const releasePackageCount = require('../../scripts/release/inventory.json').packages.length;
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {candidateFixture,preparedFixture}=require('./core-fixture.cjs'),{write}=require('./fixtures.cjs');
 const artifact=require('../../scripts/release/artifact.cjs'),candidates=require('../../scripts/release/candidates.cjs');
@@ -136,7 +137,7 @@ for(const selection of [undefined,{groups:['mcp']},{groups:['material']}])test('
  const f=await preparedFixture(t,{selection}),bytes=fs.readFileSync(path.join(f.directory,'manifest.json')),a=await f.verify();
  assert.equal(a.manifest.schema,profile.ARTIFACT);assert.equal(a.manifest.profile,profile.PROFILE);
  assert.equal(fs.existsSync(path.join(f.f.rootDir,'product-demos.lock.json')),false);
- assert.equal(a.manifest.candidateBinding.allPackages.length,10);await candidates.verifyCandidateBinding(a,{directory:f.directory,rootDir:f.f.rootDir});
+ assert.equal(a.manifest.candidateBinding.allPackages.length,releasePackageCount);await candidates.verifyCandidateBinding(a,{directory:f.directory,rootDir:f.f.rootDir});
  assert.deepEqual(fs.readFileSync(path.join(f.directory,'manifest.json')),bytes);
  assert.equal((await artifact.assertPreflightArtifact(a)).phase,'prepared');
 });

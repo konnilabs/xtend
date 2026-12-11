@@ -66,7 +66,7 @@ const ALLOWED_SECURITY_RUNTIME_DEPENDENCIES = Object.freeze([
 ]);
 const RMTX_COMPILER_PACKAGES = new Set(['@ccslabs/xtend', '@ccslabs/xtend-compiler']);
 
-// Legacy version-sync train: deliberately remains the seven Core packages.
+// Core version-sync train includes the independently packaged scheduler.
 // Public release coverage is independently derived from the central inventory.
 const SCOPED_RELEASE_PACKAGES = Object.freeze([
   {
@@ -80,6 +80,12 @@ const SCOPED_RELEASE_PACKAGES = Object.freeze([
     path: 'xtendrmt',
     manifest: 'xtendrmt/package.json',
     scope: 'rmt-runtime'
+  },
+  {
+    name: '@ccslabs/xtend-rmt-kernel',
+    path: 'rmt-kernel',
+    manifest: 'rmt-kernel/package.json',
+    scope: 'scheduler-only-microkernel'
   },
   {
     name: '@ccslabs/xtend-fabric',
@@ -284,16 +290,27 @@ function classifyPackageSupplyChain(packageManifest = {}, lockfiles = []) {
       && allowed.section === dependency.section && allowed.versionRange === dependency.version
       && (allowed.name !== 'typescript' || RMTX_COMPILER_PACKAGES.has(packageManifest.name)))
   );
-  const unapprovedRuntimeDependencies = runtimeDependencies.filter(dependency => !allowedSecurityRuntimeDependencies.includes(dependency));
+  // This is a reviewed internal dependency, not an external runtime exception.
+  // Only the two shipping runtime facades may depend on the exact same train.
+  const allowedInternalRuntimeDependencies = runtimeDependencies.filter(dependency =>
+    dependency.name === '@ccslabs/xtend-rmt-kernel'
+      && dependency.section === 'dependencies'
+      && ['@ccslabs/xtend', '@ccslabs/xtend-rmt'].includes(packageManifest.name)
+      && typeof packageManifest.version === 'string'
+      && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(packageManifest.version)
+      && dependency.version === packageManifest.version
+  );
+  const approvedRuntimeDependencies = [...allowedSecurityRuntimeDependencies, ...allowedInternalRuntimeDependencies];
+  const unapprovedRuntimeDependencies = runtimeDependencies.filter(dependency => !approvedRuntimeDependencies.includes(dependency));
   const unapprovedDependencies = dependencies.filter((dependency) => (
-    ![...allowedDevToolingDependencies, ...allowedSecurityRuntimeDependencies].some((allowedDependency) => (
+    ![...allowedDevToolingDependencies, ...approvedRuntimeDependencies].some((allowedDependency) => (
       allowedDependency.name === dependency.name
         && allowedDependency.section === dependency.section
     ))
   ));
   const diagnostics = [];
 
-  if ((unapprovedDependencies.length > 0 || allowedSecurityRuntimeDependencies.length > 0) && !hasLockfile) {
+  if ((unapprovedDependencies.length > 0 || approvedRuntimeDependencies.length > 0) && !hasLockfile) {
     diagnostics.push('xtend.security.supply_chain.lockfile.missing');
   }
 
@@ -325,6 +342,7 @@ function classifyPackageSupplyChain(packageManifest = {}, lockfiles = []) {
     runtimeDependencyCount: runtimeDependencies.length,
     runtimeDependencies,
     allowedSecurityRuntimeDependencies,
+    allowedInternalRuntimeDependencies,
     unapprovedRuntimeDependencies,
     devToolingDependencyCount: allowedDevToolingDependencies.length,
     allowedDevToolingDependencies,

@@ -5,4 +5,9 @@ export interface RmtJitKernelArtifacts {
   architectureChecks: number;
   diagnostics: ReadonlyArray<{ code: string; severity: string; message: string }>;
 }
-export declare function prepareRmtJitKernelCache(options?: { rootDir?: string; cacheDir?: string; version?: string }): Promise<RmtJitKernelArtifacts>;
+export declare function prepareRmtJitKernelCache(options?: {
+  rootDir?: string;
+  cacheDir?: string;
+  /** Assert rmt-kernel/package.json's source version; mismatches are rejected. */
+  version?: string;
+}): Promise<RmtJitKernelArtifacts>;

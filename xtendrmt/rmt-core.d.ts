@@ -2713,7 +2713,7 @@ export interface RmtPerformanceRuntime {
     runBatchHarness(runInputs: Array<Record<string, unknown>>, runner: (input: Record<string, unknown>, index: number, context: Record<string, unknown>) => unknown | Promise<unknown>, options?: Record<string, unknown>): Promise<RmtPerformanceBatchHarnessRun>;
     runAutomationHarness(runInputs: Array<Record<string, unknown>>, automationAdapter: Record<string, unknown> | ((input: Record<string, unknown>, index: number, context: Record<string, unknown>) => unknown | Promise<unknown>), options?: Record<string, unknown>): Promise<RmtPerformanceAutomationHarnessRun>;
     sampleBrowserNativeState(reason?: string, options?: Record<string, unknown>): RmtBrowserSignalSnapshot;
-    scheduleEndpoint(endpointName: string, scope: string, callback: (jobContext: Record<string, unknown>) => unknown, options?: Record<string, unknown>): unknown;
+    scheduleEndpoint<T = unknown>(endpointName: string, scope: string, callback: (jobContext: RmtJobContext) => T | PromiseLike<T>, options?: Record<string, unknown>): RmtJobHandle<T>;
     startBrowserSignalCollection(options?: Record<string, unknown>): RmtBrowserSignalSnapshot;
     stopBrowserSignalCollection(reason?: string): RmtBrowserSignalSnapshot;
 }
@@ -3860,7 +3860,7 @@ export interface RmtBrowserRuntime {
     resolvePreparedTemplate(templateRef: string | Record<string, unknown>, options?: Record<string, unknown>): RmtPreparedTemplate | null;
     resolveTemplate(templateRef: string | Record<string, unknown>, options?: Record<string, unknown>): RmtRegisteredTemplate | null;
     runEndpoint<T = unknown>(endpointName: string, callback: (plan: RmtPerformanceEndpointProfile | null) => T | Promise<T>, options?: Record<string, unknown>): T | Promise<T>;
-    scheduleEndpoint(endpointName: string, scope: string, callback: (jobContext: Record<string, unknown>) => unknown, options?: Record<string, unknown>): unknown;
+    scheduleEndpoint<T = unknown>(endpointName: string, scope: string, callback: (jobContext: RmtJobContext) => T | PromiseLike<T>, options?: Record<string, unknown>): RmtJobHandle<T>;
     unmount(islandRef: string | RmtIslandHandle, options?: RmtUnmountIslandOptions & { hard?: boolean; appUnmount?: boolean; disposeRoot?: boolean }): boolean;
     disposeRoot(rootId: string, options?: Record<string, unknown>): boolean;
     dispose(options?: Record<string, unknown>): { schema: 'xtend.rmt.browser-runtime-dispose.v1'; ok: boolean; prewarmWorkerTerminated: boolean; coreDisposed: boolean };
@@ -4382,6 +4382,8 @@ declare global {
 }
 
 // <kernel-lab:rmt-dom-descriptor-renderer-types>
+import type { RmtRichTextAdapter } from './rmt-rich-text-adapter.js';
+
 export const RMT_DOM_DESCRIPTOR_RENDERER_API_VERSION: '2.7.0';
 export const RMT_DOM_SSR_SHELL_REQUEST_SCHEMA: 'xtend.rmt.dom-ssr-shell.v1';
 export const RMT_DOM_ADOPTION_REQUEST_SCHEMA: 'xtend.rmt.dom-adoption.v1';
@@ -4419,6 +4421,8 @@ export interface RmtDomDescriptorDiagnostic {
 }
 
 export interface RmtDomDescriptorRendererOptions {
+  /** Optional product projector. The historical entry installs the standard adapter. */
+  richTextAdapter?: RmtRichTextAdapter;
   /** Legacy contracts are supported through 0.10; removal requires a major release. */
   rendererSchema?: RmtRendererSchema;
   documentTarget?: Document;
@@ -4444,6 +4448,7 @@ export interface RmtComponentRegistryLike {
 }
 
 export interface RmtDomDescriptorRenderOptions {
+  richTextAdapter?: RmtRichTextAdapter;
   rendererSchema?: RmtRendererSchema;
   model?: Record<string, unknown>;
   selectorValues?: Record<string, unknown>;

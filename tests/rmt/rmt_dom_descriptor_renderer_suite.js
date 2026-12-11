@@ -2009,7 +2009,7 @@ function runSecurityAssertions(context, fixture, rendererModule) {
 }
 
 function runNoManualHtmlGateAssertions(context, rootDir, rendererModule) {
-  const runtimeSource = readText(RMT_DOM_DESCRIPTOR_RENDERER_RUNTIME, rootDir);
+  const runtimeSource = readText('xtendrmt/rmt-dom-renderer.js', rootDir);
   const fixtureSource = readText(RMT_DOM_DESCRIPTOR_RENDERER_FIXTURE, rootDir);
   const demoRuntime = readText('demos/xtendrmt/examples/first-app/generated/app.js', rootDir);
   const gate = rendererModule.createNoManualHtmlGate();
@@ -2043,7 +2043,7 @@ async function runRmtDomDescriptorRendererSuite(options = {}) {
   const epic = readText('development/docs-evidence/root/epic18-media-manager-vendor-upstream.md', rootDir);
   const packageManifest = require("../utils/test-catalog").resolveManifestProfiles(readJson('package.json', rootDir));
   const runner = require("../utils/test-catalog").readRunnerCatalog(rootDir);
-  const runtimeSource = readText(RMT_DOM_DESCRIPTOR_RENDERER_RUNTIME, rootDir);
+  const runtimeSource = readText('xtendrmt/rmt-dom-renderer.js', rootDir);
   const typeSource = readText(RMT_DOM_DESCRIPTOR_RENDERER_TYPES, rootDir);
   const rendererModule = await loadRendererModule(rootDir);
   const moduleSyntax = syntaxCheckFile(RMT_DOM_DESCRIPTOR_RENDERER_MODULE, { rootDir, extension: '.js' });

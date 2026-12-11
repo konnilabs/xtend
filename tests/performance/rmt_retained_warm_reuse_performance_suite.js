@@ -29,7 +29,7 @@ function runRmtRetainedWarmReusePerformanceSuite(options = {}) {
   const baseline = readJson(BASELINE_PATH, rootDir);
   const evidence = readJson(EVIDENCE_PATH, rootDir);
   const harness = readText(HARNESS_PATH, rootDir);
-  const runtimeSource = readText('xtendrmt/kernel/modules/rmt-performance-runtime.js', rootDir);
+  const runtimeSource = readText('xtendrmt/runtime/modules/rmt-performance-runtime.js', rootDir);
 
   context.assert(fs.existsSync(resolveRepoPath(HARNESS_PATH, rootDir)), 'browser performance harness exists');
   context.assert(baseline.schema === 'xtend.rmt.retained-warm-reuse-baseline.v1', 'baseline uses retained warm reuse schema');

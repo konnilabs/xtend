@@ -27,8 +27,10 @@ const sources = [parserFile, compilerFile, 'tools/rmt-language/semantic-graph.js
   'tools/rmt-language/vnext-compiler.d.ts', 'tools/rmt-language/rmt-tooling-public-types.d.ts',
   'xtendrmt/rmt-state-selector-runtime.js', 'xtendrmt/rmt-state-selector-runtime.d.ts',
   'xtendrmt/rmt-state-host-adapter.d.ts', 'xtendrmt/rmt-dom-descriptor-renderer.js',
+  'xtendrmt/rmt-dom-renderer.js', 'xtendrmt/rmt-rich-text-adapter.js',
   'xtendrmt/rmt-state-binding-view-projector.js', 'xtendrmt/rmt-portable-render.js', 'xtendrmt/rmt-portable-render.d.ts',
   'xtendrmt/rmt-portable-render.php', 'xtendrmt/rmt-kernel-scheduler.d.ts',
+  'rmt-kernel/src/scheduler.d.ts',
   'xtendrmt/rmt-action-effect-runtime.js', 'xtendrmt/rmt-event-routing-runtime.js',
   'xtendrmt/rmt-action-effect-runtime.d.ts', 'xtendrmt/rmt-event-routing-runtime.d.ts',
   'xtendrmt/rmt-surface-resource-graph-runtime.js', 'xtendrmt/rmt-surface-resource-graph-runtime.d.ts',
@@ -36,7 +38,7 @@ const sources = [parserFile, compilerFile, 'tools/rmt-language/semantic-graph.js
   'xtendrmt/rmt-surface-transition-runtime.d.ts', 'xtendrmt/rmt-resume-runtime.d.ts',
   'tools/xtensions/runtime-host-controller.d.ts', 'tools/xtensions/signal-bridge-contract.d.ts',
   'tools/xtensions/resume-adapter-contract.d.ts', 'xtend-maraca/plan-runtime.mjs',
-  'xtendrmt/rmt.schema.json', 'xtendrmt/kernel/templates/rmt.schema.json', 'xtendrmt/contracts/portable-render.v2.json'];
+  'xtendrmt/rmt.schema.json', 'xtendrmt/runtime/templates/rmt.schema.json', 'xtendrmt/contracts/portable-render.v2.json'];
 const fixtures = ['vnext-valid-minimal', 'vnext-valid-complex', 'vnext-primitives-grammar-design',
   'vnext-conditions-valid', 'vnext-lifecycle-valid', 'vnext-security-valid', 'vnext-composition-valid',
   'vnext-remote-compiler-valid', 'maraca-orchestration-app', 'maraca-validation-app',
@@ -299,7 +301,7 @@ async function inspect() {
     observedCoreFields: Object.fromEntries([...coreRecords].sort().map(([domain, records]) => [domain, { count: records.length, fields: observedFields(records) }])),
     observedArtifactFields: Object.fromEntries([...artifactRecords].sort().map(([pointer, records]) => [pointer, { count: records.length, fields: observedFields(records) }])),
     documentSchemaComparison: { id: formal.$id, additionalProperties: formal.additionalProperties,
-      templateMatchesExport: digest(read('xtendrmt/kernel/templates/rmt.schema.json')) === digest(read('xtendrmt/rmt.schema.json')),
+      templateMatchesExport: digest(read('xtendrmt/runtime/templates/rmt.schema.json')) === digest(read('xtendrmt/rmt.schema.json')),
       formalRootFields: Object.keys(formal.properties).sort(),
       compilerRootFields: Object.keys(minimal.coreDocument).sort(),
       serializedCompilerRootFields: Object.keys(JSON.parse(minimal.coreJson)).sort(),

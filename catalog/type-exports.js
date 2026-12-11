@@ -29,8 +29,8 @@ const TYPE_EXPORTS_RELEASE_STATUS = 'accepted-productive-type-exports-release-ga
 const TYPE_EXPORTS_RELEASE_TARGET = 'productive-type-exports-release-gate-ready';
 const TYPE_EXPORTS_RELEASE_PACKAGE_SCRIPT = 'npm run test:type-exports:release';
 const TYPE_EXPORTS_RELEASE_LOCAL_GATE = 'node scripts/run_xtend_tests.js type-exports type-exports-loader type-exports-api type-exports-rmt type-exports-policy type-exports-builder type-exports-catalog type-exports-vendor --report .xtend-test-results/xtend-type-exports-report.json';
-const TYPE_EXPORTS_LOCKED_EXPORT_COUNT = 242;
-const TYPE_EXPORTS_LOCKED_EXPORT_FINGERPRINT = "697a8342b25ed3062db793699c86e5e71fb013f0a8bf3d62e64e73b428ec8106";
+const TYPE_EXPORTS_LOCKED_EXPORT_COUNT = 247;
+const TYPE_EXPORTS_LOCKED_EXPORT_FINGERPRINT = "6b95f369cc7f52e0619a8cb07352126ff78db59bae1bf9b2607e043c7e9a2f54";
 
 const TYPE_EXPORTS_COMPLETED_WORKPACKAGES = Object.freeze([
   'WP-TypeExports-01',
@@ -192,14 +192,14 @@ const TYPE_EXPORT_GROUPS = Object.freeze([
     id: 'rmt-runtime',
     priority: 'P1',
     workpackage: 'WP-TypeExports-04',
-    exports: ['./rmt', './rmt/browser', './rmt/browser-scheduler', './rmt/kernel-scheduler', './rmt/dom-descriptor-renderer', './rmt/safe-preview', './rmt/component-capability-registry', './rmt/state-selector-runtime', './rmt/state-host-adapter', './rmt/state-binding-view-projector', './rmt/action-effect-runtime', './rmt/event-routing-runtime', './rmt/maraca-view-projection-adapter', './rmt/presentation-effect-adapter', './rmt/form-validation-runtime', './rmt/animation-engine-runtime', './rmt/motion-policy-runtime', './rmt/surface-transition-runtime', './rmt/surface-resource-graph-runtime', './rmt/kernel-orchestration-controller', './rmt/native-shell-runtime', './rmt/node-ssr-adapter', './rmt/resume-runtime', './rmt/resume-capture-adapter'],
+    exports: ['./rmt', './rmt/browser', './rmt/browser-scheduler', './rmt/kernel-scheduler', './rmt/dom-descriptor-renderer', './rmt/safe-preview', './rmt/component-capability-registry', './rmt/state-selector-runtime', './rmt/state-host-adapter', './rmt/state-binding-view-projector', './rmt/action-effect-runtime', './rmt/event-routing-runtime', './rmt/maraca-view-projection-adapter', './rmt/presentation-effect-adapter', './rmt/form-validation-runtime', './rmt/animation-engine-runtime', './rmt/motion-policy-runtime', './rmt/surface-transition-runtime', './rmt/surface-resource-graph-runtime', './rmt/kernel-orchestration-controller', './rmt/native-shell-runtime', './rmt/node-ssr-adapter', './rmt/resume-runtime', './rmt/resume-capture-adapter', './rmt/scheduler-host', './rmt/performance-runtime', './rmt/dom-renderer', './rmt/rich-text-adapter'],
     strategy: 'runtime-types-condition-to-rmt-core'
   },
   {
     id: 'rmt-tooling',
     priority: 'P1',
     workpackage: 'WP-TypeExports-04',
-    exports: ['./compiler/tooling-bridge'],
+    exports: ['./compiler/tooling-bridge', './compiler/performance-reporting'],
     prefixes: ['./rmt-language-server', './rmt-linter', './rmt-editor'],
     strategy: 'rmt-tooling-declaration-pack'
   },

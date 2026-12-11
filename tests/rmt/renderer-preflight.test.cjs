@@ -63,3 +63,102 @@ for (const [name, descriptor] of [
     assert.throws(() => f.renderer.commit(input), error => error.code === code); assert.equal(f.root.innerHTML, before);
   } finally { f.close(); }
 });
+
+test('generic renderer imports no RichText product adapter and creates no browser mirror', async () => {
+  const fs = require('node:fs');
+  const { execFileSync } = require('node:child_process');
+  const source = fs.readFileSync(require.resolve('../../xtendrmt/rmt-dom-renderer.js'), 'utf8');
+  assert.doesNotMatch(source, /x-code|data-xtend-llm|from\s+['"][^'"]*rich-text/u);
+  execFileSync(process.execPath, ['--input-type=module', '-e', `
+    import assert from 'node:assert/strict';
+    await import(${JSON.stringify(require('node:url').pathToFileURL(require.resolve('../../xtendrmt/rmt-dom-renderer.js')).href)});
+    assert.equal(globalThis.XTendRmtDomDescriptorRenderer, undefined);
+  `]);
+});
+
+test('generic renderer requires opt-in projection while historical entry retains RichText', async () => {
+  const generic = await import('../../xtendrmt/rmt-dom-renderer.js');
+  const { createRmtRichTextAdapter } = await import('../../xtendrmt/rmt-rich-text-adapter.js');
+  const dom = new JSDOM('<main><span>untouched</span></main>');
+  const root = dom.window.document.querySelector('main');
+  const plain = generic.createRmtDomRenderer({ documentTarget: dom.window.document });
+  try {
+    const input = request(root, { type: 'rich-text', segments: [{ kind: 'code', text: '<img onerror="bad()">' }] });
+    assert.throws(() => plain.commit(input), error => error.code === 'rmt.dom.rich-text.adapter_missing');
+    assert.equal(root.innerHTML, '<span>untouched</span>');
+    const renderer = generic.createRmtDomRenderer({ documentTarget: dom.window.document, richTextAdapter: createRmtRichTextAdapter() });
+    try {
+      renderer.commit(input);
+      assert.equal(root.querySelector('x-code template').content.textContent, '<img onerror="bad()">');
+      assert.equal(root.querySelector('img'), null);
+    } finally { renderer.dispose(); }
+  } finally { plain.dispose(); dom.window.close(); }
+});
+
+test('a commit validates, attributes ownership and renders one shared projection', async () => {
+  const generic = await import('../../xtendrmt/rmt-dom-renderer.js');
+  const dom = new JSDOM('<main></main>');
+  const root = dom.window.document.querySelector('main');
+  let calls = 0;
+  const renderer = generic.createRmtDomRenderer({ documentTarget: dom.window.document, richTextAdapter: {
+    projectSegment(segment) {
+      calls += 1;
+      return { type: 'element', tag: 'strong', text: segment.text };
+    }
+  } });
+  try {
+    renderer.commit(request(root, { type: 'rich-text', segments: [{ kind: 'text', text: 'once' }] }));
+    assert.equal(calls, 1);
+    assert.equal(root.innerHTML, '<strong>once</strong>');
+  } finally { renderer.dispose(); dom.window.close(); }
+});
+
+test('optional projectors cannot bypass safe descriptors or forge inert text carriers', async () => {
+  const generic = await import('../../xtendrmt/rmt-dom-renderer.js');
+  const dom = new JSDOM('<main><span>untouched</span></main>');
+  const root = dom.window.document.querySelector('main');
+  for (const projectSegment of [
+    () => ({ type: 'element', tag: 'template', text: 'forged' }),
+    () => ({ type: 'element', tag: 'a', attributes: { href: 'javascript:bad()' } }),
+    (_, ports) => ports.createTextCarrier('text', { shadowrootmode: 'open' }),
+    (_, ports) => ports.createTextCarrier('text', { 'data-carrier': { unsafe: true } })
+  ]) {
+    const renderer = generic.createRmtDomRenderer({ documentTarget: dom.window.document, richTextAdapter: { projectSegment } });
+    try {
+      assert.throws(() => renderer.commit(request(root, { type: 'rich-text', segments: [{}] })));
+      assert.equal(root.innerHTML, '<span>untouched</span>');
+    } finally { renderer.dispose(); }
+  }
+  dom.window.close();
+});
+
+test('root and scoped renderer TypeScript consumers share the optional projector contract', () => {
+  const ts = require('typescript');
+  const path = require('node:path');
+  const fileName = path.join(__dirname, '__rich_text_consumer__.mts');
+  const source = `
+    import api, { createRmtDomRenderer } from '@ccslabs/xtend/rmt/dom-renderer';
+    import { createRmtDomDescriptorRenderer } from '@ccslabs/xtend-rmt/dom-descriptor-renderer';
+    import { createRmtRichTextAdapter, type RmtRichTextAdapter } from '@ccslabs/xtend-rmt/rich-text-adapter';
+    import { createRmtRichTextAdapter as rootAdapter } from '@ccslabs/xtend/rmt/rich-text-adapter';
+    declare const document: Document;
+    const adapter: RmtRichTextAdapter = createRmtRichTextAdapter();
+    createRmtDomRenderer({ documentTarget: document, richTextAdapter: adapter }).renderNode({ type: 'text', text: 'safe' });
+    createRmtDomDescriptorRenderer({ documentTarget: document, richTextAdapter: rootAdapter() });
+    api.createRmtDomRenderer({ documentTarget: document });
+    api.createNoManualHtmlGate().scanText('const safe = true;');
+    // @ts-expect-error Projectors require the renderer-owned text-carrier capability.
+    adapter.projectSegment({ kind: 'code' });
+    // @ts-expect-error An arbitrary function is not a projection adapter.
+    createRmtDomRenderer({ richTextAdapter: () => ({}) });
+  `;
+  const options = { strict: true, noEmit: true, skipLibCheck: true, target: ts.ScriptTarget.ES2023, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext };
+  const host = ts.createCompilerHost(options);
+  const getSourceFile = host.getSourceFile.bind(host);
+  host.getSourceFile = (name, ...args) => name === fileName
+    ? ts.createSourceFile(name, source, options.target, true)
+    : getSourceFile(name, ...args);
+  const program = ts.createProgram([fileName], options, host);
+  const diagnostics = ts.getPreEmitDiagnostics(program);
+  assert.equal(diagnostics.length, 0, diagnostics.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n')).join('\n'));
+});

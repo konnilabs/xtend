@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const { stripEsmSurface } = require('./rmt-kernel-lab-graph');
 
 const DOM_RENDERER_SOURCE_PATH = 'xtendrmt/rmt-dom-descriptor-renderer.js';
 const DOM_RENDERER_TYPES_PATH = 'xtendrmt/rmt-dom-descriptor-renderer.d.ts';
@@ -229,8 +230,13 @@ function extractStandaloneRendererRuntime(source) {
   return runtime.replace(invocation, '})(global);');
 }
 
-function createBundledRendererModule(rendererSource) {
-  const runtime = extractStandaloneRendererRuntime(rendererSource);
+function createBundledRendererModule(rendererSource, inputs = {}) {
+  const runtime = inputs.genericRendererSource && inputs.richTextAdapterSource ? [
+    stripEsmSurface(inputs.genericRendererSource, 'xtendrmt/rmt-dom-renderer.js'),
+    stripEsmSurface(inputs.richTextAdapterSource, 'xtendrmt/rmt-rich-text-adapter.js'),
+    'const createRmtRichTextAdapter = __XTEND_RMT_RICH_TEXT_ADAPTER_API__.createRmtRichTextAdapter;',
+    stripEsmSurface(rendererSource, DOM_RENDERER_SOURCE_PATH).replace(/\bglobalThis\b/gu, 'global')
+  ].join('\n\n') : extractStandaloneRendererRuntime(rendererSource);
   return [
     DOM_RENDERER_MODULE_MARKER,
     '(function registerRmtDomDescriptorRendererModule(global) {',
@@ -1209,6 +1215,10 @@ function validateDomCommitArtifact(source, artifactPath) {
 
 function createDomSourceReport(inputs = {}) {
   return {
+    closure: [
+      ['xtendrmt/rmt-dom-renderer.js', inputs.genericRendererSource],
+      ['xtendrmt/rmt-rich-text-adapter.js', inputs.richTextAdapterSource]
+    ].filter(([, source]) => source != null).map(([sourcePath, source]) => ({ path: sourcePath, sha256: sha256(source), byteCount: Buffer.byteLength(source, 'utf8') })),
     renderer: {
       path: DOM_RENDERER_SOURCE_PATH,
       sha256: sha256(inputs.rendererSource),

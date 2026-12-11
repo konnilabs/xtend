@@ -44,9 +44,9 @@ reject `demoSha`, `demoRepository`, `productEvidence` and `unionEvidence` fields
 The legacy v1 candidate manifest remains a separate paired migration-audit
 contract; its Demo identity cannot be relabeled as Core v2 evidence.
 
-`scripts/release/inventory.json` defines the ten public packages and their release
-groups. Selection must preserve the exact dependency closure. Consumer evidence
-must cover both the all-ten SDK and the selected release with its pinned registry
+`scripts/release/inventory.json` defines the registered public packages and their release
+groups (currently eleven, including `@ccslabs/xtend-rmt-kernel`). Selection must preserve the exact dependency closure. Consumer evidence
+must cover both the complete registered SDK and the selected release with its pinned registry
 dependencies. Existing package versions, provenance checks and immutable artifact
 identities remain enforced.
 

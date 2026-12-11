@@ -95,9 +95,9 @@ function runSupplyChainPolicySuite(options = {}) {
   context.assert(LICENSE_POLICY_CONTRACT === 'xtend.security.license-policy.v1', 'Exports license policy contract');
   context.assert(VULNERABILITY_POLICY_CONTRACT === 'xtend.security.vulnerability-policy.v1', 'Exports vulnerability policy contract');
   context.assert(RELEASE_SUPPLY_CHAIN_GATE_CONTRACT === 'xtend.security.release-supply-chain-gate.v1', 'Exports release supply-chain gate contract');
-  context.assert(Array.isArray(SCOPED_RELEASE_PACKAGES) && SCOPED_RELEASE_PACKAGES.length === 7, 'Exports scoped release package matrix');
-  context.assert(PUBLIC_RELEASE_PACKAGES.length === 10 && !Object.hasOwn(plan, 'publicReleasePackages'),
-    'Public release inventory includes Core, independent MCP and Material without changing the seven-package sync train');
+  context.assert(Array.isArray(SCOPED_RELEASE_PACKAGES) && SCOPED_RELEASE_PACKAGES.length === 8, 'Exports scoped release package matrix');
+  context.assert(PUBLIC_RELEASE_PACKAGES.length === packageManifest.scopedPackages.length && !Object.hasOwn(plan, 'publicReleasePackages'),
+    'Public release inventory includes Core, independent MCP and Material with the scheduler included in the eight-package Core sync train');
   context.assert(ALLOWED_DEV_TOOLING_DEPENDENCIES.some((entry) => entry.name === 'typescript' && entry.section === 'devDependencies'), 'Exports allowed TypeScript dev tooling dependency');
   context.assert(ALLOWED_DEV_TOOLING_DEPENDENCIES.some((entry) => entry.name === '@types/node' && entry.versionRange.startsWith('^24.')), 'Exports Node 24 type declarations as build-only tooling');
   context.assert(ALLOWED_DEV_TOOLING_DEPENDENCIES.some((entry) => entry.name === 'vite' && entry.runtime === false), 'Exports Vite as demo/dev-only tooling');
@@ -152,10 +152,11 @@ function runSupplyChainPolicySuite(options = {}) {
   context.assert(packageManifest.scripts['ci:dependency-locks:check'] === 'node scripts/verify_ci_dependency_locks.js', 'Package exposes the install-free CI dependency lock check');
   context.assert(packageManifest.xtend.releaseGates.includes('npm run test:supply-chain'), 'Release gates include supply-chain gate');
   context.assert(classification.ok === true, 'Current dependency inventory passes offline classification');
-  context.assert(classification.dependencyCount === 8, 'Current package has six build tools and two pinned runtime dependencies');
-  context.assert(classification.runtimeDependencyCount === 2
+  context.assert(classification.dependencyCount === 9, 'Current package has six build tools, two pinned external runtimes and one exact internal scheduler');
+  context.assert(classification.runtimeDependencyCount === 3
     && classification.allowedSecurityRuntimeDependencies.map(({ name }) => name).sort().join(',') === 'jsdom,typescript',
   'Current runtime inventory covers the pinned sanitizer and RMTX compiler');
+  context.assert(classification.allowedInternalRuntimeDependencies.length === 1 && classification.allowedInternalRuntimeDependencies[0].name === '@ccslabs/xtend-rmt-kernel', 'The internal scheduler is classified separately from external runtime exceptions');
   context.assert(classification.unapprovedRuntimeDependencies.length === 0, 'Current package has no unapproved runtime dependencies');
   context.assert(!classifyPackageSupplyChain(packageManifest, []).ok, 'Security runtime exceptions require a lockfile');
   context.assert(!classifyPackageSupplyChain({...packageManifest, dependencies:{jsdom:'^30.1.2'}}, ['package-lock.json']).ok, 'Unpinned security runtime versions are rejected');
@@ -173,7 +174,7 @@ function runSupplyChainPolicySuite(options = {}) {
   context.assert(dependencyLockReport.schema === CI_DEPENDENCY_LOCK_REPORT_SCHEMA, 'CI dependency lock verifier returns its stable report schema');
   context.assert(dependencyLockReport.ok === true, 'CI dependency locks align with all local file dependencies');
   context.assert(dependencyLockReport.products.length === 1 && dependencyLockReport.products[0].productPath === '.', 'CI dependency lock verifier covers the retained Core workspace install');
-  context.assert(dependencyLockReport.products.reduce((sum, product) => sum + product.fileDependencies, 0) === 9, 'CI dependency lock verifier checks all nine retained workspace links');
+  context.assert(dependencyLockReport.products.reduce((sum, product) => sum + product.fileDependencies, 0) === packageManifest.workspaces.length, 'CI dependency lock verifier checks every declared workspace link');
 
   return context.result({
     plan,

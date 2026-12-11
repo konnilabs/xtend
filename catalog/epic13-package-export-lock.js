@@ -35,6 +35,7 @@ const PUBLISH_BOUNDARY = 'private-until-release-owner-acceptance';
 const EXPECTED_SCOPED_PACKAGES = Object.freeze([
   '@ccslabs/xtend',
   '@ccslabs/xtend-rmt',
+  '@ccslabs/xtend-rmt-kernel',
   '@ccslabs/xtend-fabric',
   '@ccslabs/xtend-cli',
   '@ccslabs/xtend-compiler',
@@ -284,7 +285,12 @@ const EXPECTED_EXPORT_KEYS = Object.freeze([
   "./rmt-language/rmt-project",
   "./rmt-language/rmtx-language-service",
   "./rmt-language/project-watch",
-  "./rmt/motion-policy-runtime"
+  "./rmt/motion-policy-runtime",
+  "./rmt/scheduler-host",
+  "./rmt/performance-runtime",
+  "./rmt/dom-renderer",
+  "./rmt/rich-text-adapter",
+  "./compiler/performance-reporting"
 ]);
 
 const REQUIRED_PACK_ROOTS = Object.freeze([
@@ -306,11 +312,14 @@ const REQUIRED_PACK_ROOTS = Object.freeze([
   'catalog',
   'design-tokens',
   'xtendrmt',
+  'rmt-kernel/src',
+  'rmt-kernel/package.json',
   'xtend-builder',
   'xtend-maraca',
   'xsurface-shard',
   'xscaler',
   'tools/rmt-language',
+  'tools/performance-reporting',
   'tools/rmt-language-server',
   'tools/rmt-linter',
   'tools/rmt-editor',

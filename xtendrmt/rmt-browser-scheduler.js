@@ -1,16 +1,9 @@
 import {
   RMT_KERNEL_SCHEDULER_SCHEMA
 } from './rmt-kernel-scheduler.js';
+import { isLegacyRmtSchedulerLane, normalizeRmtSchedulerLane, normalizeRmtSchedulerRequest } from './rmt-scheduler-compat.js';
 
 const RMT_BROWSER_SCHEDULER_SCHEMA = 'xtend.rmt.browser-scheduler.v2';
-const LEGACY_LANES = Object.freeze({
-  critical_input: 'user-blocking',
-  visible_commit: 'visible',
-  hydration_followup: 'visible',
-  background_prepare: 'background',
-  idle_maintenance: 'idle'
-});
-
 function text(value, fallback = '') {
   const normalized = String(value == null ? '' : value).trim();
   return normalized || fallback;
@@ -20,18 +13,17 @@ function normalizeLegacyRequest(endpointName, scope, scheduleOptions, diagnostic
   const options = scheduleOptions && typeof scheduleOptions === 'object' ? scheduleOptions : {};
   const legacyKind = text(options.kind, '');
   const requestedLane = text(options.lane || (options.schedule && options.schedule.lane), '');
-  const lane = LEGACY_LANES[requestedLane]
-    || requestedLane
-    || (legacyKind === 'idle' ? 'idle' : 'visible');
+  const legacyLane = isLegacyRmtSchedulerLane(requestedLane);
+  const lane = normalizeRmtSchedulerLane(requestedLane, { allowLegacy: true, fallback: legacyKind === 'idle' ? 'idle' : 'visible' });
 
-  if (legacyKind || Object.prototype.hasOwnProperty.call(options, 'timeout') || LEGACY_LANES[requestedLane]) {
+  if (legacyKind || Object.prototype.hasOwnProperty.call(options, 'timeout') || legacyLane) {
     diagnostics.push(Object.freeze({
       schema: 'xtend.rmt.browser-scheduler-diagnostic.v1',
       code: 'rmt.browser_scheduler.legacy_options_mapped',
       severity: 'warning',
       endpointName,
       legacyKind: legacyKind || null,
-      legacyLane: LEGACY_LANES[requestedLane] ? requestedLane : null
+      legacyLane: legacyLane ? requestedLane : null
     }));
   }
 
@@ -80,7 +72,7 @@ export function createRmtBrowserScheduler(options = {}) {
   }
 
   function schedule(request, callback) {
-    return track(kernelScheduler.schedule(request, callback));
+    return track(kernelScheduler.schedule(normalizeRmtSchedulerRequest(request, { allowLegacyLanes: true }), callback));
   }
 
   function scheduleEndpoint(endpointName, scope, callback, scheduleOptions = {}) {

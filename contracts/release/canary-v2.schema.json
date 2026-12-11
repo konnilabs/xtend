@@ -414,7 +414,8 @@
             "$ref": "#/definitions/packageCheck"
           },
           "minItems": 1,
-          "maxItems": 10
+          "uniqueItems": true,
+          "description": "Nonempty unique records; runtime admission verifies exact membership and cardinality against the authenticated current release inventory."
         },
         "registryDependencies": {
           "type": "array",
@@ -459,8 +460,9 @@
         {
           "properties": {
             "packages": {
-              "minItems": 10,
-              "maxItems": 10
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "SDK admission verifies every package against the authenticated current release inventory; fixed historical package counts do not authorize membership."
             },
             "registryDependencies": {
               "maxItems": 0

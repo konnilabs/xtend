@@ -1897,6 +1897,44 @@
     }
   },
   {
+    "slug": "rmt-kernel-mainline-migration",
+    "id": "docs.rmt.kernel.mainline.migration",
+    "label": "RMT Kernel Mainline Migration",
+    "group": "rmt",
+    "parent": "rmt-kernel-runtime",
+    "tier": "deep-dive",
+    "rank": 92,
+    "labels": {
+      "de": "RMT Kernel Mainline-Migration",
+      "en": "RMT Kernel Mainline Migration"
+    },
+    "contentType": "tutorial",
+    "trunk": "build",
+    "section": "rmt-authoring",
+    "keywords": {
+      "de": [
+        "RMT Kernel Mainline-Migration",
+        "rmt",
+        "kernel",
+        "mainline",
+        "migration",
+        "tutorial",
+        "build",
+        "rmt-authoring"
+      ],
+      "en": [
+        "RMT Kernel Mainline Migration",
+        "rmt",
+        "kernel",
+        "mainline",
+        "migration",
+        "tutorial",
+        "build",
+        "rmt-authoring"
+      ]
+    }
+  },
+  {
     "slug": "rmt-node-ssr-adapter",
     "id": "docs.rmt.node.ssr.adapter",
     "label": "RMT Node SSR Adapter",

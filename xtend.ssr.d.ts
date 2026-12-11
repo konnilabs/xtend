@@ -149,14 +149,16 @@ export interface XTendRegistryConfiguration {
   replaceDefaults?: boolean;
   windowTarget?: Record<string, unknown>;
   documentTarget?: Record<string, unknown>;
-  scheduler?: XTendScheduler;
+  scheduler?: XTendScheduler | import('@ccslabs/xtend-rmt-kernel').RmtKernelScheduler;
+  kernelScheduler?: import('@ccslabs/xtend-rmt-kernel').RmtKernelScheduler;
   renderer?: XTendRenderer;
 }
 
 export interface XTendResolvedRegistryConfiguration {
   windowTarget: Record<string, unknown> | null;
   documentTarget: Record<string, unknown> | null;
-  scheduler: XTendScheduler | null;
+  scheduler: XTendRegistryConfiguration['scheduler'] | null;
+  kernelScheduler: import('@ccslabs/xtend-rmt-kernel').RmtKernelScheduler | null;
   renderer: XTendRenderer | null;
 }
 

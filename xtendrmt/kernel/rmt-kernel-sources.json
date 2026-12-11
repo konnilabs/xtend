@@ -3,14 +3,21 @@
   "architecture": {
     "pattern": "mvc",
     "strict": true,
-    "migration": "staged-source-promotion"
+    "migration": "staged-source-promotion",
+    "layers": [
+      "kernel",
+      "host",
+      "service",
+      "tooling",
+      "compatibility"
+    ]
   },
   "microkernel": {
-    "sourcePath": "xtendrmt/rmt-kernel-scheduler.js",
-    "typesPath": "xtendrmt/rmt-kernel-scheduler.d.ts",
-    "export": "./kernel-scheduler",
-    "rawBudgetBytes": 163840,
-    "gzipBudgetBytes": 32768,
+    "sourcePath": "rmt-kernel/src/scheduler.js",
+    "typesPath": "rmt-kernel/src/scheduler.d.ts",
+    "export": "@ccslabs/xtend-rmt-kernel",
+    "rawBudgetBytes": 32768,
+    "gzipBudgetBytes": 8192,
     "requiredRuntimePorts": [
       "clock",
       "microtask",
@@ -25,7 +32,14 @@
       "animation-frame": "RmtSchedulerHostPort.requestAnimationFrame",
       "idle-callback": "RmtSchedulerHostPort.requestIdleCallback",
       "native-task": "RmtSchedulerHostPort.postTask"
-    }
+    },
+    "packagePath": "rmt-kernel/package.json",
+    "layer": "kernel",
+    "outputPaths": [
+      "rmt-kernel/dist/scheduler.js",
+      "rmt-kernel/dist/scheduler.d.ts",
+      "rmt-kernel/dist/output-manifest.json"
+    ]
   },
   "capabilities": [
     "dom.read",
@@ -69,6 +83,11 @@
       ],
       "targets": [
         "standalone"
+      ],
+      "layer": "compatibility",
+      "dependsOn": [
+        "rmt-scheduler-compatibility-entry",
+        "rmt-scheduler-compat"
       ]
     },
     {
@@ -96,15 +115,18 @@
         "global.write"
       ],
       "ownershipDomains": [
-        "dom.structure",
-        "dom.content",
-        "dom.base-values"
+        "view.renderer-compatibility"
       ],
       "targets": [
         "standalone",
         "core-esm",
         "runtime-esm",
         "browser"
+      ],
+      "layer": "compatibility",
+      "dependsOn": [
+        "rmt-dom-renderer",
+        "rmt-rich-text-adapter"
       ]
     },
     {
@@ -131,7 +153,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-component-capability-registry-source",
@@ -157,7 +180,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "rmt-state-selector-runtime-source",
@@ -184,7 +208,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-state-host-adapter-source",
@@ -211,7 +236,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-state-binding-view-projector-source",
@@ -238,7 +264,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-action-effect-runtime-source",
@@ -263,7 +290,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-event-routing-runtime-source",
@@ -291,7 +319,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-app-view-projector-source",
@@ -316,7 +345,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-app-host-adapter-source",
@@ -344,7 +374,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "rmt-app-runtime-source",
@@ -372,7 +403,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-form-validation-evaluator-source",
@@ -397,7 +429,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-form-validation-view-projector-source",
@@ -426,7 +459,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-form-validation-model-command-adapter-source",
@@ -450,7 +484,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-form-validation-runtime-source",
@@ -479,7 +514,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-animation-engine-runtime-source",
@@ -510,7 +546,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-surface-transition-runtime-source",
@@ -542,7 +579,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-surface-resource-graph-runtime-source",
@@ -573,13 +611,14 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-kernel-orchestration-controller-source",
       "sourcePath": "xtendrmt/rmt-kernel-orchestration-controller.js",
       "sourceMode": "canonical",
-      "mvcRole": "controller",
+      "mvcRole": "composition",
       "adapterDirection": null,
       "provides": [
         "createRmtKernelOrchestrationController"
@@ -591,14 +630,18 @@
         "RmtEventDispatchPort",
         "RmtKernelOrchestrationHostPort"
       ],
-      "capabilities": [
-        "state.read"
-      ],
+      "capabilities": [],
       "ownershipDomains": [
-        "controller.kernel-orchestration"
+        "composition.kernel-orchestration-compatibility"
       ],
       "targets": [
         "standalone"
+      ],
+      "layer": "compatibility",
+      "dependsOn": [
+        "rmt-orchestration-controller",
+        "rmt-scheduler-host",
+        "rmt-scheduler-compat"
       ]
     },
     {
@@ -623,7 +666,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-native-shell-runtime-source",
@@ -647,7 +691,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "rmt-node-ssr-adapter-source",
@@ -683,7 +728,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "compatibility"
     },
     {
       "id": "rmt-resume-protocol-source",
@@ -701,7 +747,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-resume-capture-adapter-source",
@@ -728,7 +775,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-resume-host-adapter-source",
@@ -756,7 +804,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "rmt-resume-command-adapter-source",
@@ -783,7 +832,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-resume-command-controller-source",
@@ -810,7 +860,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-resume-runtime-source",
@@ -841,7 +892,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-presentation-effect-adapter-source",
@@ -873,7 +925,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-maraca-view-projection-adapter-source",
@@ -902,7 +955,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "xtend-surface-controller-source",
@@ -926,7 +980,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "xtend-surface-state-projection-adapter-source",
@@ -951,7 +1006,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "xtend-surface-host-clock-adapter-source",
@@ -975,11 +1031,12 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "rmt-engine",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-engine.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-engine.js",
       "sourceMode": "canonical",
       "mvcRole": "composition",
       "adapterDirection": null,
@@ -1016,11 +1073,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "compatibility"
     },
     {
       "id": "rmt-engine-host-adapter",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-engine-host-adapter.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-engine-host-adapter.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "host",
@@ -1048,19 +1106,25 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "rmt-engine-controller",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-engine-controller.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-engine-controller.js",
       "sourceMode": "canonical",
       "mvcRole": "controller",
       "adapterDirection": null,
       "provides": [
         "createRmtEngineController"
       ],
-      "consumes": [],
-      "dependsOn": [],
+      "consumes": [
+        "normalizeRmtSchedulerLane",
+        "normalizeRmtSchedulerRequest"
+      ],
+      "dependsOn": [
+        "rmt-scheduler-compat"
+      ],
       "ports": [
         "RmtEngineHostPort",
         "RmtCommandBusPort",
@@ -1076,11 +1140,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "compatibility"
     },
     {
       "id": "rmt-diagnostics-hub",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-diagnostics-hub.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-diagnostics-hub.js",
       "sourceMode": "canonical",
       "mvcRole": "shared",
       "adapterDirection": null,
@@ -1100,11 +1165,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-command-bus",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-command-bus.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-command-bus.js",
       "sourceMode": "canonical",
       "mvcRole": "controller",
       "adapterDirection": null,
@@ -1125,11 +1191,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-reactivity",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-reactivity.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-reactivity.js",
       "sourceMode": "canonical",
       "mvcRole": "model",
       "adapterDirection": null,
@@ -1147,11 +1214,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-diagnostics",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-diagnostics.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-diagnostics.js",
       "sourceMode": "canonical",
       "mvcRole": "shared",
       "adapterDirection": null,
@@ -1171,11 +1239,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-kernel-policy-parity",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-policy-parity.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-policy-parity.js",
       "sourceMode": "canonical",
       "mvcRole": "shared",
       "adapterDirection": null,
@@ -1193,11 +1262,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-browser-host-adapter",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-browser-host-adapter.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-browser-host-adapter.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "host",
@@ -1222,16 +1292,17 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "rmt-performance-runtime",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-performance-runtime.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-performance-runtime.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "host",
       "provides": [
-        "createRmtPerformanceRuntime"
+        "createRmtPerformanceMeasurementRuntime"
       ],
       "consumes": [],
       "dependsOn": [],
@@ -1251,11 +1322,13 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "host",
+      "registryScope": "__RMT_PERFORMANCE_MODULE__"
     },
     {
       "id": "rmt-generic-host-adapter",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-generic-host-adapter.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-generic-host-adapter.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "host",
@@ -1283,11 +1356,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "rmt-format-model",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-format.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-format.js",
       "sourceMode": "canonical",
       "mvcRole": "model",
       "adapterDirection": null,
@@ -1308,11 +1382,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-input-routing-controller",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-input-routing-controller.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-input-routing-controller.js",
       "sourceMode": "canonical",
       "mvcRole": "controller",
       "adapterDirection": null,
@@ -1338,11 +1413,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-xtend-component-adapter",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-xtend-component-adapter.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-xtend-component-adapter.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "output",
@@ -1376,11 +1452,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "compatibility"
     },
     {
       "id": "rmt-surface-adapter",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-surface-adapter.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-surface-adapter.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "output",
@@ -1414,11 +1491,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "compatibility"
     },
     {
       "id": "rmt-state-telemetry-adapter",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-state-telemetry-adapter.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-state-telemetry-adapter.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "output",
@@ -1445,11 +1523,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-registry",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-registry.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-registry.js",
       "sourceMode": "canonical",
       "mvcRole": "model",
       "adapterDirection": null,
@@ -1467,11 +1546,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-loader",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-loader.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-loader.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "input",
@@ -1493,11 +1573,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-binding-model",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-binding-model.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-binding-model.js",
       "sourceMode": "canonical",
       "mvcRole": "model",
       "adapterDirection": null,
@@ -1517,11 +1598,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-compiler",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-compiler.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-compiler.js",
       "sourceMode": "canonical",
       "mvcRole": "model",
       "adapterDirection": null,
@@ -1552,11 +1634,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-artifacts",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-artifacts.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-artifacts.js",
       "sourceMode": "canonical",
       "mvcRole": "model",
       "adapterDirection": null,
@@ -1587,11 +1670,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-runtime-renderer",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-runtime-renderer.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-runtime-renderer.js",
       "sourceMode": "canonical",
       "mvcRole": "view",
       "adapterDirection": null,
@@ -1617,11 +1701,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-html-sanitizer",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-html-sanitizer.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-html-sanitizer.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "output",
@@ -1647,11 +1732,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-trust-model",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-trust-model.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-trust-model.js",
       "sourceMode": "canonical",
       "mvcRole": "model",
       "adapterDirection": null,
@@ -1671,11 +1757,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-recovery-model",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-recovery-model.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-recovery-model.js",
       "sourceMode": "canonical",
       "mvcRole": "model",
       "adapterDirection": null,
@@ -1696,11 +1783,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-execution-model",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-execution-model.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-execution-model.js",
       "sourceMode": "canonical",
       "mvcRole": "model",
       "adapterDirection": null,
@@ -1722,11 +1810,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-interaction-adapter",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-interaction-adapter.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-interaction-adapter.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "output",
@@ -1758,11 +1847,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-execution-controller",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-execution-controller.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-execution-controller.js",
       "sourceMode": "canonical",
       "mvcRole": "controller",
       "adapterDirection": null,
@@ -1783,11 +1873,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-execution-path",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-execution-path.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-execution-path.js",
       "sourceMode": "canonical",
       "mvcRole": "composition",
       "adapterDirection": null,
@@ -1827,11 +1918,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-template-transport-adapters",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-template-transport-adapters.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-template-transport-adapters.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "output",
@@ -1858,11 +1950,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-prewarm-worker-source",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-prewarm-worker-source.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-prewarm-worker-source.js",
       "sourceMode": "canonical",
       "mvcRole": "model",
       "adapterDirection": null,
@@ -1880,11 +1973,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-prewarm-worker-runtime",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-prewarm-worker-runtime.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-prewarm-worker-runtime.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "host",
@@ -1910,11 +2004,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "rmt-dom-compat-view-adapter",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-dom-compat-view-adapter.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-dom-compat-view-adapter.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "output",
@@ -1944,11 +2039,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-public-island-controller",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-public-island-controller.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-public-island-controller.js",
       "sourceMode": "canonical",
       "mvcRole": "controller",
       "adapterDirection": null,
@@ -1971,11 +2067,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-public-api",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-public-api.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-public-api.js",
       "sourceMode": "canonical",
       "mvcRole": "composition",
       "adapterDirection": null,
@@ -2043,11 +2140,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "compatibility"
     },
     {
       "id": "rmt-browser-runtime",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-browser-runtime.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-browser-runtime.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "host",
@@ -2069,11 +2167,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "rmt-detached-dom-runtime",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-detached-dom-runtime.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-detached-dom-runtime.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "output",
@@ -2093,11 +2192,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-worker-prerender-runtime",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-worker-prerender-runtime.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-worker-prerender-runtime.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "output",
@@ -2117,11 +2217,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-server-prerender-runtime",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-server-prerender-runtime.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-server-prerender-runtime.js",
       "sourceMode": "canonical",
       "mvcRole": "adapter",
       "adapterDirection": "output",
@@ -2141,11 +2242,12 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-product-surface",
-      "sourcePath": "xtendrmt/kernel/modules/rmt-product-surface.js",
+      "sourcePath": "xtendrmt/runtime/modules/rmt-product-surface.js",
       "sourceMode": "canonical",
       "mvcRole": "composition",
       "adapterDirection": null,
@@ -2173,7 +2275,8 @@
         "core-esm",
         "runtime-esm",
         "browser"
-      ]
+      ],
+      "layer": "compatibility"
     },
     {
       "id": "xtend-maraca-plan-runtime",
@@ -2202,7 +2305,8 @@
       ],
       "targets": [
         "maraca"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "xtend-maraca-native-platform-host",
@@ -2233,7 +2337,8 @@
       ],
       "targets": [
         "maraca"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "xtend-maraca-browser-host-adapter",
@@ -2267,7 +2372,8 @@
       ],
       "targets": [
         "maraca"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "xtend-maraca-browser-composition-runtime",
@@ -2295,7 +2401,8 @@
       ],
       "targets": [
         "maraca"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-ssr-stream-host",
@@ -2321,7 +2428,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "rmt-portable-render",
@@ -2352,7 +2460,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "compatibility"
     },
     {
       "id": "rmt-motion-policy-model",
@@ -2377,7 +2486,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-motion-policy-controller",
@@ -2403,7 +2513,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "service"
     },
     {
       "id": "rmt-motion-policy-browser-adapter",
@@ -2430,7 +2541,8 @@
       ],
       "targets": [
         "standalone"
-      ]
+      ],
+      "layer": "host"
     },
     {
       "id": "rmt-motion-policy-runtime",
@@ -2456,6 +2568,271 @@
       ],
       "targets": [
         "standalone"
+      ],
+      "layer": "service"
+    },
+    {
+      "id": "rmt-dom-renderer",
+      "sourcePath": "xtendrmt/rmt-dom-renderer.js",
+      "sourceMode": "canonical",
+      "mvcRole": "view",
+      "layer": "service",
+      "adapterDirection": null,
+      "provides": [
+        "createRmtDomRenderer"
+      ],
+      "consumes": [],
+      "dependsOn": [],
+      "ports": [
+        "RmtDomCommitPort"
+      ],
+      "capabilities": [
+        "dom.read",
+        "dom.write",
+        "dom.trustedHtml",
+        "event.listen",
+        "event.dispatch",
+        "host.clock",
+        "global.read",
+        "global.write"
+      ],
+      "ownershipDomains": [
+        "dom.structure",
+        "dom.content",
+        "dom.base-values"
+      ],
+      "targets": [
+        "standalone"
+      ],
+      "typesPath": "xtendrmt/rmt-dom-renderer.d.ts"
+    },
+    {
+      "id": "rmt-rich-text-adapter",
+      "sourcePath": "xtendrmt/rmt-rich-text-adapter.js",
+      "sourceMode": "canonical",
+      "mvcRole": "view",
+      "layer": "service",
+      "adapterDirection": null,
+      "provides": [
+        "createRmtRichTextAdapter"
+      ],
+      "consumes": [],
+      "dependsOn": [],
+      "ports": [
+        "RmtRichTextProjectorPort"
+      ],
+      "capabilities": [],
+      "ownershipDomains": [
+        "view.rich-text"
+      ],
+      "targets": [
+        "standalone"
+      ],
+      "typesPath": "xtendrmt/rmt-rich-text-adapter.d.ts"
+    },
+    {
+      "id": "rmt-scheduler-host",
+      "sourcePath": "xtendrmt/rmt-scheduler-host.js",
+      "sourceMode": "canonical",
+      "mvcRole": "adapter",
+      "layer": "host",
+      "adapterDirection": "host",
+      "provides": [
+        "createRmtSchedulerHostPort"
+      ],
+      "consumes": [],
+      "dependsOn": [],
+      "ports": [
+        "RmtSchedulerHostPort"
+      ],
+      "capabilities": [
+        "global.read",
+        "host.clock",
+        "host.abort"
+      ],
+      "ownershipDomains": [
+        "host.scheduler-defaults"
+      ],
+      "targets": [
+        "standalone"
+      ],
+      "typesPath": "xtendrmt/rmt-scheduler-host.d.ts"
+    },
+    {
+      "id": "rmt-scheduler-compat",
+      "sourcePath": "xtendrmt/rmt-scheduler-compat.js",
+      "sourceMode": "canonical",
+      "mvcRole": "model",
+      "layer": "compatibility",
+      "adapterDirection": null,
+      "provides": [
+        "normalizeRmtSchedulerRequest",
+        "normalizeRmtSchedulerLane",
+        "isLegacyRmtSchedulerLane"
+      ],
+      "consumes": [],
+      "dependsOn": [],
+      "ports": [
+        "RmtKernelWorkRequest"
+      ],
+      "capabilities": [],
+      "ownershipDomains": [
+        "model.scheduler-compat"
+      ],
+      "targets": [
+        "standalone",
+        "core-esm",
+        "runtime-esm",
+        "browser"
+      ],
+      "typesPath": "xtendrmt/rmt-scheduler-compat.d.ts",
+      "registryScope": "__RMT_SCHEDULER_COMPAT_MODULE__"
+    },
+    {
+      "id": "rmt-scheduler-compatibility-entry",
+      "sourcePath": "xtendrmt/rmt-kernel-scheduler.js",
+      "sourceMode": "canonical",
+      "mvcRole": "composition",
+      "layer": "compatibility",
+      "adapterDirection": null,
+      "provides": [
+        "createRmtKernelScheduler"
+      ],
+      "consumes": [],
+      "dependsOn": [
+        "rmt-scheduler-host",
+        "rmt-scheduler-compat"
+      ],
+      "ports": [
+        "RmtSchedulerHostPort",
+        "RmtKernelSchedulerPort"
+      ],
+      "capabilities": [],
+      "ownershipDomains": [
+        "composition.scheduler-compat"
+      ],
+      "targets": [
+        "standalone"
+      ],
+      "typesPath": "xtendrmt/rmt-kernel-scheduler.d.ts"
+    },
+    {
+      "id": "rmt-performance-reporting",
+      "sourcePath": "tools/performance-reporting/rmt-performance-reporting.js",
+      "sourceMode": "canonical",
+      "mvcRole": "adapter",
+      "layer": "tooling",
+      "adapterDirection": "output",
+      "provides": [
+        "createRmtPerformanceReportingFactory"
+      ],
+      "consumes": [],
+      "dependsOn": [
+        "rmt-performance-runtime"
+      ],
+      "ports": [
+        "RmtPerformanceReportingPort",
+        "RmtPerformanceMeasurementReadPort",
+        "RmtPerformanceArtifactWriterPort"
+      ],
+      "capabilities": [
+        "state.read",
+        "state.write"
+      ],
+      "ownershipDomains": [
+        "output.performance-reporting"
+      ],
+      "targets": [
+        "core-esm",
+        "runtime-esm",
+        "browser"
+      ],
+      "registryScope": "__RMT_PERFORMANCE_REPORTING_MODULE__",
+      "cjsExportShim": true
+    },
+    {
+      "id": "rmt-performance-compatibility",
+      "sourcePath": "tools/performance-reporting/rmt-performance-compatibility.js",
+      "sourceMode": "canonical",
+      "mvcRole": "composition",
+      "layer": "compatibility",
+      "adapterDirection": null,
+      "provides": [
+        "createRmtPerformanceRuntime"
+      ],
+      "consumes": [
+        "createRmtPerformanceMeasurementRuntime",
+        "createRmtPerformanceReportingFactory"
+      ],
+      "dependsOn": [
+        "rmt-performance-runtime",
+        "rmt-performance-reporting"
+      ],
+      "ports": [
+        "RmtPerformanceMeasurementPort",
+        "RmtPerformanceReportingPort"
+      ],
+      "capabilities": [],
+      "ownershipDomains": [
+        "composition.performance-compatibility"
+      ],
+      "targets": [
+        "core-esm",
+        "runtime-esm",
+        "browser"
+      ]
+    },
+    {
+      "id": "rmt-orchestration-controller",
+      "sourcePath": "xtendrmt/rmt-orchestration-controller.js",
+      "sourceMode": "canonical",
+      "mvcRole": "controller",
+      "layer": "service",
+      "adapterDirection": null,
+      "provides": [
+        "createRmtOrchestrationController"
+      ],
+      "consumes": [],
+      "dependsOn": [],
+      "ports": [
+        "RmtKernelSchedulerPort"
+      ],
+      "capabilities": [
+        "state.read"
+      ],
+      "ownershipDomains": [
+        "controller.orchestration"
+      ],
+      "targets": [
+        "standalone"
+      ]
+    },
+    {
+      "id": "rmt-performance-service-entry",
+      "sourcePath": "xtendrmt/rmt-performance-runtime.js",
+      "typesPath": "xtendrmt/rmt-performance-runtime.d.ts",
+      "sourceMode": "canonical",
+      "mvcRole": "composition",
+      "layer": "service",
+      "adapterDirection": null,
+      "provides": [],
+      "consumes": [],
+      "dependsOn": [
+        "rmt-performance-runtime"
+      ],
+      "ports": [
+        "RmtPerformanceMeasurementPort"
+      ],
+      "capabilities": [],
+      "ownershipDomains": [
+        "composition.performance-service-entry"
+      ],
+      "targets": [
+        "standalone"
+      ],
+      "reexports": [
+        "createRmtPerformanceRuntime",
+        "createRmtPerformanceMeasurementRuntime"
       ]
     }
   ],
@@ -2463,6 +2840,7 @@
     "moduleOrder": [
       "rmt-engine",
       "rmt-engine-host-adapter",
+      "rmt-scheduler-compat",
       "rmt-engine-controller",
       "rmt-diagnostics-hub",
       "rmt-command-bus",
@@ -2471,6 +2849,8 @@
       "rmt-kernel-policy-parity",
       "rmt-browser-host-adapter",
       "rmt-performance-runtime",
+      "rmt-performance-reporting",
+      "rmt-performance-compatibility",
       "rmt-generic-host-adapter",
       "rmt-dom-descriptor-renderer",
       "rmt-format-model",
@@ -2503,12 +2883,12 @@
       "rmt-server-prerender-runtime",
       "rmt-product-surface"
     ],
-    "esmPreamble": "xtendrmt/kernel/templates/rmt-esm-preamble.js",
-    "esmSuffix": "xtendrmt/kernel/templates/rmt-esm-suffix.js",
-    "browserPreamble": "xtendrmt/kernel/templates/rmt-browser-preamble.js",
-    "browserSuffix": "xtendrmt/kernel/templates/rmt-browser-suffix.js",
-    "typesTemplate": "xtendrmt/kernel/templates/rmt-core.d.ts",
-    "schemaTemplate": "xtendrmt/kernel/templates/rmt.schema.json",
-    "manifestTemplate": "xtendrmt/kernel/templates/rmt-manifest.json"
+    "esmPreamble": "xtendrmt/runtime/templates/rmt-esm-preamble.js",
+    "esmSuffix": "xtendrmt/runtime/templates/rmt-esm-suffix.js",
+    "browserPreamble": "xtendrmt/runtime/templates/rmt-browser-preamble.js",
+    "browserSuffix": "xtendrmt/runtime/templates/rmt-browser-suffix.js",
+    "typesTemplate": "xtendrmt/runtime/templates/rmt-core.d.ts",
+    "schemaTemplate": "xtendrmt/runtime/templates/rmt.schema.json",
+    "manifestTemplate": "xtendrmt/runtime/templates/rmt-manifest.json"
   }
 }

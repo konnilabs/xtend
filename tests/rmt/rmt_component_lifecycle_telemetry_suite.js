@@ -101,7 +101,7 @@ function createRuntimeModules(context, rootDir, artifactPath) {
 }
 
 function createCanonicalStateTelemetryModules(context, rootDir) {
-  const sourcePath = 'xtendrmt/kernel/modules/rmt-state-telemetry-adapter.js';
+  const sourcePath = 'xtendrmt/runtime/modules/rmt-state-telemetry-adapter.js';
   const sandbox = { AppModules: {} };
   sandbox.__XTENDRMT_GLOBAL__ = sandbox;
   try {

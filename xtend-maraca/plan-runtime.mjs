@@ -1100,6 +1100,7 @@ function createPlanRuntime(inputOptions, rmtxSSR) {
           || undefined,
         hostScheduler: options.hostScheduler,
         schedulerTarget: options.schedulerTarget,
+        schedulerHostPort: options.schedulerHostPort,
         hostAdapter: options.kernelHostAdapter || options.hostAdapter,
         windowTarget: options.windowTarget || null,
         documentTarget: viewDocumentTarget()

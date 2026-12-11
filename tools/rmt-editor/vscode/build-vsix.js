@@ -21,6 +21,9 @@ const XTEND_PEER_RUNTIME = [
   'components',
   'fabric',
   'security',
+  'rmt-kernel/src',
+  'rmt-kernel/package.json',
+  'tools/performance-reporting',
   'tools/rmt-language',
   'tools/xtensions',
   'xtend-builder',
@@ -60,7 +63,8 @@ const MCP_LOCAL_PACKAGES = new Map([
   [XTEND_PEER, '.'],
   ['@ccslabs/xtend-compiler', 'tools'],
   ['@ccslabs/xtend-maraca', 'xtend-maraca'],
-  ['@ccslabs/xtend-rmt', 'xtendrmt']
+  ['@ccslabs/xtend-rmt', 'xtendrmt'],
+  ['@ccslabs/xtend-rmt-kernel', 'rmt-kernel']
 ]);
 
 function xmlEscape(value) {

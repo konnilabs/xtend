@@ -13,15 +13,15 @@
   },
   "docs": {
     "schema": "xtend.mcp.docs-resource.v1",
-    "count": 370,
+    "count": 372,
     "counts": {
-      "de": 185,
-      "en": 185
+      "de": 186,
+      "en": 186
     },
-    "menuEntries": 185,
-    "menuSha256": "8bfaf712f9f9ff3e4685ab04439df665636b2867f3a31cb4a602eae74262d3e6",
+    "menuEntries": 186,
+    "menuSha256": "bcf66ca8ca0beb3cdf8b3059904efb9bb09dede51d90d8ccd948e45bcb23628d",
     "artifact": "docs.jsonl",
-    "artifactSha256": "5dae04f38577f81f010e5cdafd47d4fdcae8769d7bed0723951c2350dd1ecb7e",
+    "artifactSha256": "37ae5501342872435563fdef367fdc42f961f556d7e6bddf86defa235c210147",
     "missingMenuDocs": []
   },
   "rmtKit": {

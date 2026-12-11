@@ -42,7 +42,8 @@
     "xtend-material",
     "xtend-maraca-css-tailwind",
     "products/xtend-mcp",
-    "xsurface-shard"
+    "xsurface-shard",
+    "rmt-kernel"
   ],
   "browser": "./xtend.js",
   "bin": {
@@ -107,7 +108,10 @@
     "candidate-integrity.d.ts",
     "security/static-files.d.ts",
     "scripts/serve_xtend_dev.d.ts",
-    "scripts/build_laravel_package.d.ts"
+    "scripts/build_laravel_package.d.ts",
+    "tools/performance-reporting",
+    "rmt-kernel/src",
+    "rmt-kernel/package.json"
   ],
   "sideEffects": [
     "*.css",
@@ -184,6 +188,12 @@
       "path": "xsurface-shard",
       "install": "npm install @ccslabs/xtend-xsurface-shard",
       "scope": "xsurface-shard"
+    },
+    {
+      "name": "@ccslabs/xtend-rmt-kernel",
+      "path": "rmt-kernel",
+      "install": "npm install @ccslabs/xtend-rmt-kernel",
+      "scope": "scheduler-only-microkernel"
     }
   ],
   "exports": {
@@ -1148,6 +1158,26 @@
     "./rmt/motion-policy-runtime": {
       "types": "./xtendrmt/rmt-motion-policy-runtime.d.ts",
       "default": "./xtendrmt/rmt-motion-policy-runtime.js"
+    },
+    "./rmt/scheduler-host": {
+      "types": "./xtendrmt/rmt-scheduler-host.d.ts",
+      "default": "./xtendrmt/rmt-scheduler-host.js"
+    },
+    "./rmt/performance-runtime": {
+      "types": "./xtendrmt/rmt-performance-runtime.d.ts",
+      "default": "./xtendrmt/rmt-performance-runtime.js"
+    },
+    "./rmt/dom-renderer": {
+      "types": "./xtendrmt/rmt-dom-renderer.d.ts",
+      "default": "./xtendrmt/rmt-dom-renderer.js"
+    },
+    "./rmt/rich-text-adapter": {
+      "types": "./xtendrmt/rmt-rich-text-adapter.d.ts",
+      "default": "./xtendrmt/rmt-rich-text-adapter.js"
+    },
+    "./compiler/performance-reporting": {
+      "types": "./tools/performance-reporting/index.d.ts",
+      "default": "./tools/performance-reporting/index.js"
     }
   },
   "publishConfig": {
@@ -12465,7 +12495,8 @@
           "ssr-pages",
           "ssr-pages-browser",
           "product-migration-contracts",
-          "docs-current"
+          "docs-current",
+          "rmt-kernel-mainline"
         ]
       },
       "fullReleaseGate": {
@@ -12655,6 +12686,7 @@
           "ssr-pages-browser",
           "product-migration-contracts",
           "docs-current",
+          "rmt-kernel-mainline",
           "epic13-package-export-lock",
           "xtensions-runtime",
           "xtensions-runtime-browser",
@@ -12792,6 +12824,7 @@
         "publishDryRunDelegatedTo": "npm-publish-latest",
         "artifactName": "xtend-package-structure-{artifactSuffix}",
         "workspacePackages": [
+          "@ccslabs/xtend-rmt-kernel",
           "@ccslabs/xtend-rmt",
           "@ccslabs/xtend-fabric",
           "@ccslabs/xtend-compiler",
@@ -12931,6 +12964,7 @@
         "id-token: write"
       ],
       "packageSet": [
+        "@ccslabs/xtend-rmt-kernel",
         "@ccslabs/xtend-rmt",
         "@ccslabs/xtend-fabric",
         "@ccslabs/xtend",
@@ -15767,7 +15801,7 @@
       "packageDryRunArtifact": ".xtend-test-results/xtend-pack-dry-run.json",
       "packageExportSurfaceArtifact": ".xtend-test-results/xtend-package-export-surface-lock.json",
       "packageExportLockReportArtifact": ".xtend-test-results/xtend-package-export-lock-report.json",
-      "expectedExportCount": 242,
+      "expectedExportCount": 247,
       "localGateRequiresNpmPackExecution": false,
       "artifactRequiredForRc1": true,
       "nextWorkpackage": "WP-E13-13",
@@ -15792,8 +15826,8 @@
       "localGate": "node scripts/run_xtend_tests.js type-exports --json",
       "packageScript": "npm run test:type-exports",
       "reportArtifact": ".xtend-test-results/xtend-type-exports-report.json",
-      "expectedExportCount": 242,
-      "lockedExportFingerprint": "697a8342b25ed3062db793699c86e5e71fb013f0a8bf3d62e64e73b428ec8106",
+      "expectedExportCount": 247,
+      "lockedExportFingerprint": "6b95f369cc7f52e0619a8cb07352126ff78db59bae1bf9b2607e043c7e9a2f54",
       "p0Exports": [
         ".",
         "./loader",
@@ -18457,7 +18491,12 @@
     "release:rmtx:readiness": "node scripts/release/rmtx-qualification.cjs --check-ready",
     "release:rmtx:import-ci": "node scripts/release/rmtx-qualification.cjs --import-ci",
     "test:rmt-adaptive-motion": "node scripts/run_xtend_tests.js rmt-adaptive-motion",
-    "test:rmt-adaptive-motion:performance": "node scripts/measure_adaptive_motion.mjs"
+    "test:rmt-adaptive-motion:performance": "node scripts/measure_adaptive_motion.mjs",
+    "build:rmt-kernel": "node xtend-builder/scaffold.js kernel-lab build --profile clean --write --json",
+    "test:rmt-kernel-mainline": "node scripts/run_xtend_tests.js rmt-kernel-mainline",
+    "test:rmt-kernel:performance": "node --expose-gc scripts/measure_rmt_kernel.mjs",
+    "generate:rmt-topography": "node scripts/generate_rmt_topography.cjs --write",
+    "check:rmt-topography": "node scripts/generate_rmt_topography.cjs --check"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",
@@ -18469,6 +18508,7 @@
   },
   "dependencies": {
     "jsdom": "30.1.2",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@ccslabs/xtend-rmt-kernel": "0.9.1"
   }
 }

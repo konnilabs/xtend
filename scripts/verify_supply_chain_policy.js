@@ -148,7 +148,7 @@ function runSupplyChainVerification(options = {}) {
     }
   ));
   checks.push(createCheck(
-    'root package limits runtime dependencies to pinned sanitizer and RMTX compiler exceptions',
+    'root package limits runtime dependencies to pinned external exceptions and the exact internal scheduler',
     classification.unapprovedRuntimeDependencies.length === 0,
     {
       runtimeDependencies: classification.runtimeDependencies

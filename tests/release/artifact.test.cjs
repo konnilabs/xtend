@@ -1,4 +1,5 @@
 'use strict';
+const releasePackageCount = require('../../scripts/release/inventory.json').packages.length;
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -66,11 +67,11 @@ test('streamed inspection rejects empty, missing, truncated, duplicate and forbi
   await assert.rejects(inspectTarball(file), /Archive path outside package\//);
 });
 
-test('ten real fixture .tgz files verify size/SHA-512, source, toolchain, edges, files and bound canary', async t => {
-  const f = await packedFixture(t); assert.equal(f.artifact.packages.length, 10);
+test('complete-inventory real fixture .tgz files verify size/SHA-512, source, toolchain, edges, files and bound canary', async t => {
+  const f = await packedFixture(t); assert.equal(f.artifact.packages.length, releasePackageCount);
   assert.ok(f.artifact.packages.every(p => p.files.every(file => file.integrity.startsWith('sha512-'))));
   const result = await runConsumers({ artifact: f.artifact, rootDir: f.rootDir });
-  assert.equal(result.mode, 'dry-run'); assert.equal(result.packages.length, 10);
+  assert.equal(result.mode, 'dry-run'); assert.equal(result.packages.length, releasePackageCount);
 });
 for (const mutation of ['tarball-bytes', 'manifest-bytes', 'size', 'version', 'source', 'toolchain', 'edges', 'omitted', 'duplicate', 'files', 'metadata', 'build-evidence', 'canary-bytes', 'canary-binding', 'canary-incomplete', 'canary-runtime', 'canary-mcp', 'symlink']) {
   test(`artifact rejects ${mutation}`, async t => {
@@ -81,7 +82,7 @@ for (const mutation of ['tarball-bytes', 'manifest-bytes', 'size', 'version', 's
     if (mutation === 'version') m.packages[0].version = '1.0.0';
     if (mutation === 'source') m.sourceSha = 'b'.repeat(40);
     if (mutation === 'toolchain') m.toolchain.npm = '11.21.0';
-    if (mutation === 'edges') m.edges[0].hard = true;
+    if (mutation === 'edges') m.edges[0].hard = !m.edges[0].hard;
     if (mutation === 'omitted') m.packages.pop();
     if (mutation === 'duplicate') m.packages[1] = m.packages[0];
     if (mutation === 'files') m.packages[0].files.pop();
@@ -115,7 +116,7 @@ test('missing export, wildcard, bin and declaration targets fail', () => {
   for (const manifest of [{ exports: './missing.js' }, { exports: { './x/*': './x/*.js' } }, { bin: { cli: './missing' } }, { types: './missing.d.ts' }])
     assert.throws(() => checkEntrypoints(manifest, files), /Missing/);
 });
-test('real clean consumer installs all ten miniature tarballs offline, imports them and compiles declarations', async t => {
+test('real clean consumer installs every registered miniature tarball offline, imports them and compiles declarations', async t => {
   const prepared = await require('./core-fixture.cjs').preparedFixture(t);
   const f = {...prepared.f, artifact:await prepared.verify()};
   fs.symlinkSync(path.join(__dirname, '../../node_modules'), path.join(f.rootDir, 'node_modules'), 'dir');
@@ -125,7 +126,7 @@ test('real clean consumer installs all ten miniature tarballs offline, imports t
   assert.ok(npmCli, 'Run via npm run test:release-safety:unit or set XTEND_RELEASE_TEST_NPM_CLI to the pinned npm CLI');
   const report = await runConsumers({ artifact: f.artifact, rootDir: f.rootDir, npmCli,
     outputFile: path.join(f.directory, 'consumer-report.json'), executeCanary: true, offline: true });
-  assert.equal(report.ok, true); assert.equal(report.runtimeImports, true); assert.equal(report.packages.length, 10);
+  assert.equal(report.ok, true); assert.equal(report.runtimeImports, true); assert.equal(report.packages.length, releasePackageCount);
   assert.ok(report.packages.every(entry => entry.types && entry.files));
 });
 for (const group of ['mcp', 'material']) {
@@ -133,9 +134,9 @@ for (const group of ['mcp', 'material']) {
     const f = await packedFixture(t, { selection: { groups: [group] } });
     assert.equal(f.artifact.packages.length, group === 'mcp' ? 1 : 2);
     assert.ok(f.artifact.registryDependencies.every(entry => entry.sourceSha !== f.sourceSha));
-    assert.equal((await f.verify({ selection: { groups: [group] } })).inventory.packages.length, 10);
+    assert.equal((await f.verify({ selection: { groups: [group] } })).inventory.packages.length, releasePackageCount);
     await assert.rejects(f.verify({ selection: { groups: ['core'] } }), /selection differs/);
-    assert.equal((await runConsumers({ artifact: f.artifact, rootDir: f.rootDir })).registryDependencies.length, group === 'mcp' ? 3 : 1);
+    assert.equal((await runConsumers({ artifact: f.artifact, rootDir: f.rootDir })).registryDependencies.length, group === 'mcp' ? 4 : 1);
   });
 }
 for (const problem of ['missing', 'extra', 'duplicate', 'version', 'integrity', 'source', 'canary', 'selection']) {

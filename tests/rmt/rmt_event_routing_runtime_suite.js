@@ -165,7 +165,7 @@ function createFakeEvent(type, options = {}) {
 }
 
 async function assertCanonicalTemplateBindingOwnership(context, rootDir, eventRuntimeModule) {
-  const rendererPath = resolveRepoPath('xtendrmt/kernel/modules/rmt-template-runtime-renderer.js', rootDir);
+  const rendererPath = resolveRepoPath('xtendrmt/runtime/modules/rmt-template-runtime-renderer.js', rootDir);
   const rendererSource = fs.readFileSync(rendererPath, 'utf8');
   const sandbox = { AppModules: {}, console, Date };
   sandbox.globalThis = sandbox;
@@ -276,7 +276,7 @@ async function assertCanonicalTemplateBindingOwnership(context, rootDir, eventRu
   );
   isolatedSession.destroy();
 
-  const interactionAdapterPath = resolveRepoPath('xtendrmt/kernel/modules/rmt-template-interaction-adapter.js', rootDir);
+  const interactionAdapterPath = resolveRepoPath('xtendrmt/runtime/modules/rmt-template-interaction-adapter.js', rootDir);
   vm.runInNewContext(
     fs.readFileSync(interactionAdapterPath, 'utf8').replaceAll('__XTENDRMT_GLOBAL__', 'globalThis'),
     sandbox,
@@ -1002,8 +1002,8 @@ async function runRmtEventRoutingRuntimeSuite(options = {}) {
   const packageManifest = require("../utils/test-catalog").resolveManifestProfiles(readJson('package.json', rootDir));
   const xtendrmtPackage = readJson('xtendrmt/package.json', rootDir);
   const runtimeSource = readText(RMT_EVENT_ROUTING_RUNTIME_RUNTIME, rootDir);
-  const templateInteractionSource = readText('xtendrmt/kernel/modules/rmt-template-interaction-adapter.js', rootDir);
-  const xtendComponentAdapterSource = readText('xtendrmt/kernel/modules/rmt-xtend-component-adapter.js', rootDir);
+  const templateInteractionSource = readText('xtendrmt/runtime/modules/rmt-template-interaction-adapter.js', rootDir);
+  const xtendComponentAdapterSource = readText('xtendrmt/runtime/modules/rmt-xtend-component-adapter.js', rootDir);
   const typeSource = readText(RMT_EVENT_ROUTING_RUNTIME_TYPES, rootDir);
   const moduleSyntax = syntaxCheckFile(RMT_EVENT_ROUTING_RUNTIME_MODULE, { rootDir, extension: '.js' });
   const suiteSyntax = syntaxCheckFile(RMT_EVENT_ROUTING_RUNTIME_SUITE, { rootDir, extension: '.js' });

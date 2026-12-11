@@ -101,7 +101,7 @@ function packedPackages() {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'xtend-rmtx-pack-'));
   const packages = [];
   try {
-    for (const source of [root, path.join(root, 'tools'), path.join(root, 'xtend-maraca')]) {
+    for (const source of [root, path.join(root, 'tools'), path.join(root, 'xtend-maraca'), path.join(root, 'rmt-kernel')]) {
       const output = execFileSync('npm', ['pack', source, '--ignore-scripts', '--json', '--pack-destination', temporary], {
         cwd: temporary, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
         env: { ...process.env, PATH: path.dirname(process.execPath) + path.delimiter + process.env.PATH, npm_config_cache: path.join(temporary, 'npm-cache'), npm_config_offline: 'true' }, timeout: 180000, stdio: ['ignore', 'pipe', 'pipe']
@@ -118,6 +118,24 @@ function packedPackages() {
   }
 }
 test.after(() => { if (packaging) fs.rmSync(packaging.temporary, { recursive: true, force: true }); });
+
+test('actual kernel tarball stays dependency-free and dist-only in the Root consumer closure', () => {
+  const { temporary, packages } = packedPackages();
+  const kernel = packages.find(entry => entry.manifest.name === '@ccslabs/xtend-rmt-kernel');
+  assert(kernel, 'The independent kernel is an actual fourth tarball seed');
+  assert.deepEqual(kernel.report.files.map(file => file.path).sort(), [
+    'LICENSE', 'README.md', 'dist/output-manifest.json', 'dist/scheduler.d.ts', 'dist/scheduler.js', 'package.json'
+  ].sort());
+  for (const section of ['dependencies', 'optionalDependencies', 'peerDependencies']) assert.deepEqual(kernel.manifest[section] || {}, {});
+  assert.equal(fs.realpathSync(kernel.directory), kernel.directory, 'The installed kernel is an extracted tarball, not a workspace link');
+  assert.equal(fs.existsSync(path.join(kernel.directory, 'src')), false, 'Dependency materialization must preserve the dist-only tarball');
+  for (const name of ['@ccslabs/xtend']) {
+    const directory = path.join(temporary, 'node_modules', name);
+    const manifest = JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8'));
+    assert.equal(manifest.dependencies[kernel.manifest.name], kernel.manifest.version, name + ' declares the exact current kernel version');
+    assert.equal(require.resolve(kernel.manifest.name, { paths: [directory] }), path.join(kernel.directory, 'dist/scheduler.js'));
+  }
+});
 
 test('actual root and compiler tarballs expose typed RMTX entrypoints and declare their parser dependency', () => {
   for (const { directory, report, manifest } of packedPackages().packages.filter(entry => entry.manifest.exports['./rmt-language/rmtx-compiler'])) {
@@ -220,9 +238,17 @@ test('generated RMTX dependency closure runs the actual packed standalone CLI wi
   assert.equal(manifest.devDependencies['@ccslabs/xtend-compiler'], '^0.9.0');
   const declared = { ...manifest.dependencies, ...manifest.devDependencies }, modules = path.join(app, 'node_modules');
   for (const entry of packages) {
-    assert(Object.hasOwn(declared, entry.manifest.name), 'Only generated declared XTend packages may enter this closure.');
+    if (entry.manifest.name === '@ccslabs/xtend-rmt-kernel') {
+      assert(Object.hasOwn(declared, '@ccslabs/xtend'), 'The scaffold must directly declare Root before its kernel dependency enters the closure.');
+      const rootManifest = JSON.parse(fs.readFileSync(path.join(modules, '@ccslabs/xtend/package.json'), 'utf8'));
+      assert.equal(rootManifest.dependencies[entry.manifest.name], entry.manifest.version, 'The actual Root tarball declares this exact kernel version.');
+    } else assert(Object.hasOwn(declared, entry.manifest.name), 'Only generated declared XTend packages may enter this closure.');
     const target = path.join(modules, entry.manifest.name); fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.cpSync(entry.directory, target, { recursive: true });
+    if (entry.manifest.name === '@ccslabs/xtend-rmt-kernel') {
+      assert.equal(require.resolve(entry.manifest.name, { paths: [path.join(modules, '@ccslabs/xtend')] }), path.join(target, 'dist/scheduler.js'));
+      assert.equal(fs.existsSync(path.join(target, 'src')), false, 'The scaffold resolves the same actual dist-only kernel archive.');
+    }
   }
   const [cli] = JSON.parse(execFileSync('npm', ['pack', path.join(root, 'xtend-builder'), '--ignore-scripts', '--json', '--pack-destination', temporary], {
     cwd: temporary, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 180000,

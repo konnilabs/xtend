@@ -89,7 +89,7 @@ async function runConsumers({ artifact, rootDir, npmCli, buildEvidence = artifac
   registry = npmAdapters({ npmCli, cwd: rootDir }).registry }) {
   const plan = { sourceSha: artifact.sourceSha, tarballSetIntegrity: artifact.tarballSetIntegrity,
     packages: artifact.packages.map(entry => entry.name), registryDependencies: artifact.registryDependencies,
-    actions: ['independent fresh installation and real installed tests of all ten exact SDK candidate archives',
+    actions: ['independent fresh installation and real installed tests of every exact SDK candidate archive in the registered inventory',
       'separate fresh installation and real installed tests of selected publication archives plus pinned registry dependency closure',
       'shared candidate lock metadata/integrity and live isolated dependency resolution checks for both scopes',
       'installed file, export, runtime import, bin, TypeScript and explicit MCP checks; no lifecycle scripts'] };

@@ -48,6 +48,9 @@ const {
 } = require('../../xtend-maraca');
 const {
   RMT_KERNEL_SOURCE_ARTIFACT_SCHEMA,
+  createRmtKernelLabBuild,
+  createRmtKernelSourceClosure,
+  createRmtKernelSourceSnapshot,
   createRmtKernelSourceArtifact
 } = require('../../xtend-builder/generators/rmt-kernel-lab');
 const {
@@ -327,20 +330,46 @@ function copyCanonicalKernelSourceCheckout(rootDir) {
     'xtendrmt/kernel/rmt-kernel-sources.json',
     'xtendrmt/package.json',
     'xtendrmt/rmt-dom-descriptor-renderer.js',
-    'xtendrmt/rmt-dom-descriptor-renderer.d.ts'
+    'xtendrmt/rmt-dom-descriptor-renderer.d.ts',
+    sourceManifest.microkernel.sourcePath,
+    sourceManifest.microkernel.typesPath,
+    sourceManifest.microkernel.packagePath
   ]);
   (sourceManifest.modules || []).forEach((entry) => {
     if (entry && entry.sourcePath) sourcePaths.add(entry.sourcePath);
+    if (entry && entry.typesPath) sourcePaths.add(entry.typesPath);
   });
   Object.values(sourceManifest.bundle || {}).forEach((sourcePath) => {
     if (typeof sourcePath === 'string') sourcePaths.add(sourcePath);
   });
+  // Capture the complete canonical relative inputs consumed by the assembler.
+  // Public generated outputs remain excluded and are still poisoned below.
+  Object.keys(createRmtKernelSourceSnapshot({ rootDir }).sources)
+    .forEach((sourcePath) => sourcePaths.add(sourcePath));
+  // The browser composition now copies a real closed native module graph;
+  // reproduce its canonical transitive inputs in this source-only checkout.
+  const maracaRoot = resolveRepoPath('xtend-maraca', rootDir);
+  const maracaClosure = createRmtKernelSourceClosure({ rootDir: maracaRoot, entryPaths: [
+    path.join(maracaRoot, 'browser-composition-runtime.mjs'),
+    path.join(maracaRoot, 'plan-runtime.mjs'),
+    path.join(maracaRoot, 'native-owned-io-runtime.mjs')
+  ] });
+  if (!maracaClosure.ok) throw new Error(`Canonical browser source closure failed: ${JSON.stringify(maracaClosure.violations)}`);
+  maracaClosure.paths.forEach(relativePath => sourcePaths.add(path.posix.join('xtend-maraca', relativePath)));
+  sourcePaths.add('xtend-maraca/fastpass.schema.json');
   sourcePaths.forEach((relativePath) => {
     const sourcePath = resolveRepoPath(relativePath, rootDir);
     const targetPath = path.join(tempRoot, relativePath);
     fs.mkdirSync(path.dirname(targetPath), { recursive: true });
     fs.copyFileSync(sourcePath, targetPath);
   });
+  // Prepare the actual new package from canonical sources, without any old
+  // runtime bundles. The sole workspace link models its installed dependency.
+  const kernelBuild = createRmtKernelLabBuild({ rootDir: tempRoot, profile: 'microkernel', write: true });
+  if (!kernelBuild.ok) throw new Error(`Source-only scheduler package build failed: ${JSON.stringify(kernelBuild.diagnostics)}`);
+  const scopeDir = path.join(tempRoot, 'node_modules/@ccslabs');
+  fs.mkdirSync(scopeDir, { recursive: true });
+  fs.symlinkSync(path.join(tempRoot, 'rmt-kernel'), path.join(scopeDir, 'xtend-rmt-kernel'), 'dir');
   return tempRoot;
 }
 
@@ -678,7 +707,7 @@ function runMaracaPlanSuite(options = {}) {
     'KernelLab assembles every Maraca Kernel input from canonical sources in an output-independent checkout'
   );
   context.assert(
-    kernelSourceIndependence.manifestArtifact.versionSource === 'source-package'
+    kernelSourceIndependence.manifestArtifact.versionSource === 'kernel-package'
       && kernelSourceIndependence.manifestArtifact.sourceManifestPath === 'xtendrmt/kernel/rmt-kernel-sources.json',
     'Maraca Kernel artifacts derive version and topology from canonical source metadata'
   );
@@ -1737,7 +1766,7 @@ async function runMaracaKernelOrchestrationSuite(options = {}) {
   const legacyResumeRuntimePath = resolveRepoPath(`${MARACA_KERNEL_ORCHESTRATION_OUT_DIR}/runtime/rmt-resume-runtime.js`, rootDir);
   const entrySource = entryPath && fs.existsSync(entryPath) ? fs.readFileSync(entryPath, 'utf8') : '';
   const browserHostAdapterSource = readText('xtend-maraca/browser-host-adapter.mjs', rootDir);
-  const kernelControllerSource = readText('xtendrmt/rmt-kernel-orchestration-controller.js', rootDir);
+  const kernelControllerSource = readText('xtendrmt/rmt-orchestration-controller.js', rootDir);
   const report = fs.existsSync(reportPath) ? readJson(`${MARACA_KERNEL_ORCHESTRATION_OUT_DIR}/xtend.maraca.report.json`, rootDir) : null;
   const cliIo = createCliIo();
   const cliStatus = await runCliAsync([
@@ -1878,7 +1907,10 @@ async function runMaracaKernelOrchestrationSuite(options = {}) {
     createAbortController: () => null,
     createCustomEvent: (name, init = {}) => ({ type: name, detail: init.detail || null })
   };
-  const sharedKernelScheduler = kernelSchedulerModule.createRmtKernelScheduler({ hostPort: kernelHostAdapter });
+  const schedulerHostModule = await import(pathToFileURL(resolveRepoPath('xtendrmt/rmt-scheduler-host.js', rootDir)).href);
+  const sharedKernelScheduler = kernelSchedulerModule.createRmtKernelScheduler({
+    hostPort: schedulerHostModule.createRmtSchedulerHostPort({ hostPort: kernelHostAdapter })
+  });
   const kernelCore = kernelRuntimeModule.createRmtCore({ hostAdapter: kernelHostAdapter, scheduler: sharedKernelScheduler, documentTarget: null, windowTarget: browserlessKernelWindowTarget });
   const kernelPerformance = kernelRuntimeModule.createRmtPerformanceRuntime({ hostAdapter: kernelHostAdapter, scheduler: sharedKernelScheduler, documentTarget: null, windowTarget: browserlessKernelWindowTarget });
   const schedulerBridge = kernelRuntimeModule.createRmtStateSchedulerDiagnosticsBridge({
@@ -3934,6 +3966,7 @@ function printMaracaSizeBudgetReport(result) {
 }
 
 module.exports = {
+  copyCanonicalKernelSourceCheckout,
   MARACA_SUITES,
   printMaracaBundleReport,
   printMaracaKernelIntegrityReport,

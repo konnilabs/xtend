@@ -1,5 +1,7 @@
 # Migrating the RMT kernel to XTend 0.8
 
+Mainline note (9 December 2026): [standalone scheduler-package migration](./rmt-kernel-mainline-migration.md) extends this retained 0.8 contract. New direct consumers use `@ccslabs/xtend-rmt-kernel` with an explicit host port; the existing Root/RMT entries shown here remain compatible facades.
+
 XTend 0.8 is a breaking pre-1.0 release. It replaces competing scheduling paths with one host-neutral kernel scheduler. The new boundary separates the microkernel in `xtendrmt/rmt-kernel-scheduler.js` from rendering, Product Surface, performance reports, and prewarm services. The [kernel topography](./rmt-kernel-topography-map.md) documents the complete module boundary and its rationale.
 
 ## Scheduling and return values

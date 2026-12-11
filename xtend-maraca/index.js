@@ -378,13 +378,85 @@ let rmtKernelFeatureAdoptionRegistryModule = null;
 let rmtKernelFeatureAdoptionRegistryModuleError = null;
 let rmtKernelPolicyParityModule = null;
 let rmtKernelPolicyParityModuleError = null;
-const rmtManifestCache = new Map();
 const jitManifestCache = new WeakMap();
 const jitFactoryCache = new WeakMap();
 const jitFactoryErrors = new WeakMap();
-const rmtPerformanceRuntimeFactories = new Map();
-const rmtPerformanceRuntimeFactoryErrors = new Map();
+const rmtPerformanceServiceFactories = new Map();
 const rmtKernelLabAssemblerCache = new Map();
+const rmtPlanSourceContexts = new WeakSet();
+
+// Invocation-local state is passed only as a private argument, never attached to
+// inputs, returned plans, helper reports or the factories compiled in the VM.
+function createRmtPlanSourceContext(rootDir, kernelSourceArtifacts) {
+  if (kernelSourceArtifacts) return null;
+  const sourceRoot = resolveRmtKernelSourceRoot(rootDir);
+  const assembler = loadRmtKernelLabAssembler(sourceRoot);
+  let snapshot;
+  let validation;
+  const context = {
+    sourceRoot,
+    assembler,
+    manifest: null,
+    factory: null,
+    error: null,
+    validatedSnapshot() {
+      if (!assembler || typeof assembler.createRmtKernelSourceSnapshot !== 'function'
+        || typeof assembler.validateKernelSourceSnapshot !== 'function') {
+        throw new Error('KernelLab canonical source validation is not available.');
+      }
+      snapshot ||= assembler.createRmtKernelSourceSnapshot({ rootDir: sourceRoot });
+      validation ||= assembler.validateKernelSourceSnapshot(snapshot);
+      if (!validation.ok || validation.mvcReport.legacyBundleModuleCount > 0) {
+        const diagnostic = validation.diagnostics[0];
+        const error = new Error(diagnostic && diagnostic.message || 'Canonical RMT source gates failed.');
+        error.code = diagnostic && diagnostic.code || 'xtend.maraca.kernel_source_validation_failed';
+        throw error;
+      }
+      return snapshot;
+    }
+  };
+  rmtPlanSourceContexts.add(context);
+  return context;
+}
+
+function createRmtPerformanceServiceFactory(context) {
+  const snapshot = context.validatedSnapshot();
+  const key = hashText(stableJson({ root: context.sourceRoot, manifest: snapshot.manifest,
+    sources: snapshot.sources, version: snapshot.versionInfo, architectureVersion: snapshot.architectureVersion }));
+  if (rmtPerformanceServiceFactories.has(key)) {
+    const factory = rmtPerformanceServiceFactories.get(key);
+    rmtPerformanceServiceFactories.delete(key);
+    rmtPerformanceServiceFactories.set(key, factory);
+    return factory;
+  }
+  const byId = new Map(snapshot.manifest.modules.map(entry => [entry.id, entry]));
+  const selected = new Set();
+  const sources = [];
+  const visit = id => {
+    if (selected.has(id)) return;
+    selected.add(id);
+    const entry = byId.get(id);
+    if (!entry || entry.sourceMode !== 'canonical' || typeof snapshot.sources[entry.sourcePath] !== 'string') {
+      throw new Error(`Canonical performance service source is missing: ${id}`);
+    }
+    (entry.dependsOn || []).forEach(visit);
+    const source = snapshot.sources[entry.sourcePath];
+    if (context.assembler.parseRmtKernelSource(source, entry.sourcePath).imports.length) {
+      throw new Error(`Performance registry module ${id} needs an unsupported import composition.`);
+    }
+    sources.push(context.assembler.assembleRmtKernelModuleSource(source, entry));
+  };
+  visit('rmt-performance-compatibility');
+  const sandbox = { console, setTimeout, clearTimeout,
+    performance: { now: () => 0, getEntries: () => [], getEntriesByType: () => [] } };
+  sandbox.globalThis = sandbox;
+  const factory = vm.runInNewContext(`const __XTENDRMT_GLOBAL__ = { AppModules: {} };\n${sources.join('\n\n')}\n__XTENDRMT_GLOBAL__.AppModules.createRmtPerformanceRuntime;`,
+    sandbox, { filename: 'kernel-lab-canonical-performance-services', timeout: 1000 });
+  if (typeof factory !== 'function') throw new Error('Canonical performance services did not provide createRmtPerformanceRuntime.');
+  rmtPerformanceServiceFactories.set(key, factory);
+  while (rmtPerformanceServiceFactories.size > 4) rmtPerformanceServiceFactories.delete(rmtPerformanceServiceFactories.keys().next().value);
+  return factory;
+}
 
 function resolveXtendPeerRoot() {
   try {
@@ -469,8 +541,20 @@ function assembleRmtSourceArtifact(rootDir, artifactPath, kernelSourceArtifacts)
   return result;
 }
 
-function loadRmtManifest(rootDir, kernelSourceArtifacts) {
-  const cache = kernelSourceArtifacts ? jitManifestCache : rmtManifestCache;
+function loadRmtManifest(rootDir, kernelSourceArtifacts, sourceContext = null) {
+  if (!kernelSourceArtifacts) {
+    const context = rmtPlanSourceContexts.has(sourceContext) ? sourceContext : createRmtPlanSourceContext(rootDir);
+    if (context.manifest) return context.manifest;
+    try {
+      const snapshot = context.validatedSnapshot();
+      const artifact = context.assembler.createRmtKernelSourceArtifact({ rootDir: context.sourceRoot,
+        artifactPath: 'xtendrmt/rmt-manifest.json', snapshot });
+      if (!artifact.ok) throw new Error(artifact.diagnostics[0]?.message || 'Canonical RMT manifest assembly failed.');
+      context.manifest = JSON.parse(artifact.content);
+      return context.manifest;
+    } catch (error) { context.error = error; return null; }
+  }
+  const cache = jitManifestCache;
   const sourceRoot = resolveRmtKernelSourceRoot(rootDir);
   const key = kernelSourceArtifacts || sourceRoot;
   if (cache.has(key)) return cache.get(key);
@@ -484,9 +568,15 @@ function loadRmtManifest(rootDir, kernelSourceArtifacts) {
   }
 }
 
-function loadRmtPerformanceRuntimeFactory(rootDir, kernelSourceArtifacts) {
-  const cache = kernelSourceArtifacts ? jitFactoryCache : rmtPerformanceRuntimeFactories;
-  const errors = kernelSourceArtifacts ? jitFactoryErrors : rmtPerformanceRuntimeFactoryErrors;
+function loadRmtPerformanceRuntimeFactory(rootDir, kernelSourceArtifacts, sourceContext = null) {
+  if (!kernelSourceArtifacts) {
+    const context = rmtPlanSourceContexts.has(sourceContext) ? sourceContext : createRmtPlanSourceContext(rootDir);
+    if (context.factory) return context.factory;
+    try { context.factory = createRmtPerformanceServiceFactory(context); return context.factory; }
+    catch (error) { context.error = error; return null; }
+  }
+  const cache = jitFactoryCache;
+  const errors = jitFactoryErrors;
   const sourceRoot = resolveRmtKernelSourceRoot(rootDir);
   const key = kernelSourceArtifacts || sourceRoot;
   if (cache.has(key)) return cache.get(key);
@@ -522,8 +612,9 @@ function loadRmtPerformanceRuntimeFactory(rootDir, kernelSourceArtifacts) {
   }
 }
 
-function getRmtPerformanceRuntimeFactoryError(rootDir, kernelSourceArtifacts) {
-  return (kernelSourceArtifacts ? jitFactoryErrors.get(kernelSourceArtifacts) : rmtPerformanceRuntimeFactoryErrors.get(resolveRmtKernelSourceRoot(rootDir))) || null;
+function getRmtPerformanceRuntimeFactoryError(rootDir, kernelSourceArtifacts, sourceContext = null) {
+  return (kernelSourceArtifacts ? jitFactoryErrors.get(kernelSourceArtifacts)
+    : rmtPlanSourceContexts.has(sourceContext) ? sourceContext.error : null) || null;
 }
 
 function loadUmdEsmHybridModule(modulePath, globalName) {
@@ -624,7 +715,7 @@ function createFallbackKernelFeatureAdoptionReport() {
   };
 }
 
-function createMaracaKernelFeatureAdoptionReport(options = {}) {
+function createMaracaKernelFeatureAdoptionReport(options = {}, sourceContext = null) {
   const rootDir = options.rootDir || process.cwd();
   const registryModule = loadRmtKernelFeatureAdoptionRegistry(rootDir);
   if (!registryModule || typeof registryModule.createRmtKernelFeatureAdoptionRegistry !== 'function') {
@@ -654,7 +745,7 @@ function createMaracaKernelFeatureAdoptionReport(options = {}) {
       : enabled
   };
   const registry = registryModule.createRmtKernelFeatureAdoptionRegistry({
-    manifest: options.manifest || loadRmtManifest(rootDir, options.kernelSourceArtifacts),
+    manifest: options.manifest || loadRmtManifest(rootDir, options.kernelSourceArtifacts, sourceContext),
     kernelApi: options.kernelApi || null,
     runtimeModules: options.runtimeModules || [],
     planFeatureAdoption: options.planFeatureAdoption || null,
@@ -669,10 +760,10 @@ function createFallbackOptionalCompat() {
   };
 }
 
-function createMaracaKernelProductSurfaceReport(options = {}) {
+function createMaracaKernelProductSurfaceReport(options = {}, sourceContext = null) {
   const bootMode = VALID_KERNEL_BOOT_MODES.has(options.bootMode) ? options.bootMode : 'direct';
   const diagnostics = [];
-  const manifest = options.manifest || loadRmtManifest(options.rootDir, options.kernelSourceArtifacts);
+  const manifest = options.manifest || loadRmtManifest(options.rootDir, options.kernelSourceArtifacts, sourceContext);
   const productSurface = options.productSurface || null;
   let entryPoints = [];
   let optionalCompat = createFallbackOptionalCompat();
@@ -1528,8 +1619,8 @@ function createMaracaTemplateArtifactBundle(documentArtifacts, options = {}) {
   };
 }
 
-function createMaracaTemplateArtifactsReport(input = {}) {
-  const manifest = input.manifest || loadRmtManifest(input.rootDir, input.kernelSourceArtifacts);
+function createMaracaTemplateArtifactsReport(input = {}, sourceContext = null) {
+  const manifest = input.manifest || loadRmtManifest(input.rootDir, input.kernelSourceArtifacts, sourceContext);
   const factories = manifest && manifest.entryPoints && manifest.entryPoints.appModulesFactories || {};
   const diagnostics = [];
   const runtimeProfileHints = DEFAULT_TEMPLATE_RUNTIME_PROFILE_HINTS.slice();
@@ -1722,13 +1813,14 @@ function summarizePerformanceFileArtifact(fileArtifact) {
   };
 }
 
-function createMaracaPerformanceReport(input = {}) {
+function createMaracaPerformanceReport(input = {}, sourceContext = null) {
   const diagnostics = [];
   const rootDir = input.rootDir || process.cwd();
-  const manifest = input.manifest || loadRmtManifest(rootDir, input.kernelSourceArtifacts);
+  sourceContext = rmtPlanSourceContexts.has(sourceContext) ? sourceContext : createRmtPlanSourceContext(rootDir, input.kernelSourceArtifacts);
+  const manifest = input.manifest || loadRmtManifest(rootDir, input.kernelSourceArtifacts, sourceContext);
   const factories = manifest && manifest.entryPoints && manifest.entryPoints.appModulesFactories || {};
-  const factory = loadRmtPerformanceRuntimeFactory(rootDir, input.kernelSourceArtifacts);
-  const factoryError = getRmtPerformanceRuntimeFactoryError(rootDir, input.kernelSourceArtifacts);
+  const factory = loadRmtPerformanceRuntimeFactory(rootDir, input.kernelSourceArtifacts, sourceContext);
+  const factoryError = getRmtPerformanceRuntimeFactoryError(rootDir, input.kernelSourceArtifacts, sourceContext);
   const supported = typeof factory === 'function';
   const documentId = input.coreDocument && input.coreDocument.manifest && input.coreDocument.manifest.documentId
     ? String(input.coreDocument.manifest.documentId)
@@ -3209,7 +3301,7 @@ function createMaracaPolicyParityReport(options = {}) {
   };
 }
 
-function createBaseKernelPlan(mode, status, message, options = {}) {
+function createBaseKernelPlan(mode, status, message, options = {}, sourceContext = null) {
   const diagnostics = message ? [{
     code: status === 'disabled' ? 'xtend.maraca.kernel_disabled' : KERNEL_MISSING_CODE,
     severity: mode === 'strict' && status !== 'disabled' ? 'error' : 'info',
@@ -3219,7 +3311,7 @@ function createBaseKernelPlan(mode, status, message, options = {}) {
     rootDir: options.rootDir,
     kernelSourceArtifacts: options.kernelSourceArtifacts,
     bootMode: options.kernelBootMode
-  });
+  }, sourceContext);
   const prewarmWorker = createMaracaPrewarmWorkerRuntimeReport({
     enabled: false,
     runtimeModules: KERNEL_RUNTIME_MODULES.slice()
@@ -3239,7 +3331,7 @@ function createBaseKernelPlan(mode, status, message, options = {}) {
       panicRecovery: false,
       policyParity: false
     }
-  });
+  }, sourceContext);
   const panicRecovery = createMaracaPanicRecoveryReport({
     enabled: false,
     runtimeModules: KERNEL_RUNTIME_MODULES.slice()
@@ -3497,12 +3589,12 @@ function transitionDiagnostic(code, severity, message, details = {}) {
   };
 }
 
-function createMaracaKernelPlan(compileResult, orchestrationPlan, options) {
+function createMaracaKernelPlan(compileResult, orchestrationPlan, options, sourceContext = null) {
   const mode = options.kernel || 'auto';
   const strict = mode === 'strict';
 
   if (mode === 'off') {
-    return createBaseKernelPlan(mode, 'disabled', 'Maraca RMT kernel integration is disabled for this build.', options);
+    return createBaseKernelPlan(mode, 'disabled', 'Maraca RMT kernel integration is disabled for this build.', options, sourceContext);
   }
 
   if (!orchestrationPlan || !orchestrationPlan.enabled) {
@@ -3510,7 +3602,8 @@ function createMaracaKernelPlan(compileResult, orchestrationPlan, options) {
       mode,
       strict ? 'blocked' : 'fallback',
       'Maraca RMT kernel integration needs enabled app orchestration.',
-      options
+      options,
+      sourceContext
     );
   }
 
@@ -3524,7 +3617,8 @@ function createMaracaKernelPlan(compileResult, orchestrationPlan, options) {
       mode,
       strict ? 'blocked' : 'fallback',
       'RMT source did not emit kernel records for Maraca orchestration.',
-      options
+      options,
+      sourceContext
     );
   }
 
@@ -3586,7 +3680,7 @@ function createMaracaKernelPlan(compileResult, orchestrationPlan, options) {
     rootDir: options.rootDir,
     kernelSourceArtifacts: options.kernelSourceArtifacts,
     bootMode: options.kernelBootMode
-  });
+  }, sourceContext);
   const prewarmWorker = createMaracaPrewarmWorkerRuntimeReport({
     enabled: !hasErrors,
     runtimeModules: KERNEL_RUNTIME_MODULES.slice()
@@ -3624,7 +3718,7 @@ function createMaracaKernelPlan(compileResult, orchestrationPlan, options) {
       panicRecovery: true,
       policyParity: policyParity.ok === true
     }
-  });
+  }, sourceContext);
   const security = {
     schema: 'xtend.maraca.kernel-security-report.v1',
     supported: true,
@@ -4602,6 +4696,7 @@ function enrichTailwindCssBuildPlan(cssBuild, normalized, sourceText, descriptor
 function createMaracaBuildPlan(input = {}, options = {}) {
   const normalized = normalizeOptions(input, options);
   if (options.kernelSourceArtifacts) normalized.kernelSourceArtifacts = options.kernelSourceArtifacts;
+  const sourceContext = createRmtPlanSourceContext(normalized.rootDir, normalized.kernelSourceArtifacts);
   let integrated = Object.hasOwn(normalized, 'xtensionComposition');
   let planSchema = normalized.rmtxSyntaxVersion === '8.0.0' ? MARACA_RMTX_MANAGED_BUILD_PLAN_SCHEMA : normalized.rmtxSyntaxVersion === '7.0.0' ? MARACA_RMTX_ORCHESTRATED_BUILD_PLAN_SCHEMA : normalized.rmtxSyntaxVersion === '6.0.0' ? MARACA_RMTX_LIFECYCLE_BUILD_PLAN_SCHEMA : normalized.rmtxSyntaxVersion === '5.0.0' ? MARACA_RMTX_NATIVE_BUILD_PLAN_SCHEMA : Object.hasOwn(normalized, 'rmtxProviders') ? MARACA_RMTX_BUILD_PLAN_SCHEMA : integrated ? normalized.xtensionComposition?.schema === 'xtend.maraca.xtension-composition-manifest.v7' ? MARACA_SCOPED_COMPONENT_BUILD_PLAN_SCHEMA : normalized.xtensionComposition?.schema === 'xtend.maraca.xtension-composition-manifest.v6' ? MARACA_COMPONENT_BUILD_PLAN_SCHEMA : MARACA_XTENSION_BUILD_PLAN_SCHEMA : MARACA_BUILD_PLAN_SCHEMA;
   const diagnostics = normalized.buildConfigDiagnostics.slice();
@@ -4612,11 +4707,11 @@ function createMaracaBuildPlan(input = {}, options = {}) {
     const templateArtifacts = createMaracaTemplateArtifactsReport({
       rootDir: normalized.rootDir,
       status: 'source_missing'
-    });
+    }, sourceContext);
     const performance = createMaracaPerformanceReport({
       rootDir: normalized.rootDir,
       status: 'source_missing'
-    });
+    }, sourceContext);
     const webAppManifest = createMaracaWebAppManifestPlan(normalized);
     const pwa = createMaracaPwaServiceWorkerPlan({
       ...normalized,
@@ -4668,7 +4763,7 @@ function createMaracaBuildPlan(input = {}, options = {}) {
         ...normalized,
         templateArtifacts,
         performance
-      }),
+      }, sourceContext),
       hydration: createBaseHydrationPlan(normalized.hydration, 'unavailable', 'RMT source file is missing.'),
       warmReentry: createMaracaWarmReentryReport(null, null, null, null, normalized),
       uiCoprocessor: createMaracaUiCoprocessorPlan(null, null, createBaseHydrationPlan(normalized.hydration, 'unavailable', 'RMT source file is missing.'), createMaracaWarmReentryReport(null, null, null, null, normalized), {
@@ -4702,13 +4797,13 @@ function createMaracaBuildPlan(input = {}, options = {}) {
       sourceText,
       compileResult,
       status: 'compile_failed'
-    });
+    }, sourceContext);
     const performance = createMaracaPerformanceReport({
       ...normalized,
       sourceText,
       compileResult,
       status: 'compile_failed'
-    });
+    }, sourceContext);
     const webAppManifest = createMaracaWebAppManifestPlan(normalized);
     const pwa = createMaracaPwaServiceWorkerPlan({
       ...normalized,
@@ -4761,7 +4856,7 @@ function createMaracaBuildPlan(input = {}, options = {}) {
         ...normalized,
         templateArtifacts,
         performance
-      }),
+      }, sourceContext),
       hydration: createBaseHydrationPlan(normalized.hydration, 'unavailable', 'RMT source did not compile.'),
       warmReentry: createMaracaWarmReentryReport(compileResult, null, null, null, normalized),
       uiCoprocessor: createMaracaUiCoprocessorPlan(compileResult, null, createBaseHydrationPlan(normalized.hydration, 'unavailable', 'RMT source did not compile.'), createMaracaWarmReentryReport(compileResult, null, null, null, normalized), {
@@ -4781,13 +4876,13 @@ function createMaracaBuildPlan(input = {}, options = {}) {
     sourceText,
     compileResult,
     coreDocument
-  });
+  }, sourceContext);
   const performance = createMaracaPerformanceReport({
     ...normalized,
     sourceText,
     compileResult,
     coreDocument
-  });
+  }, sourceContext);
   const componentManifest = loadComponentManifest(normalized.rootDir);
   const surfaces = collectSurfaces(coreDocument);
   const renderDescriptors = compileResult.orchestrationArtifacts
@@ -4810,7 +4905,7 @@ function createMaracaBuildPlan(input = {}, options = {}) {
     ...normalized,
     templateArtifacts,
     performance
-  });
+  }, sourceContext);
   if (kernel.enabled) {
     runtimeModules = Array.from(new Set(runtimeModules.concat(KERNEL_RUNTIME_MODULES))).sort();
   }
@@ -6069,9 +6164,11 @@ function copyPlanRuntimeAsset(plan) {
     fileName: PLAN_RUNTIME_BUNDLE_FILE,
     path: targetPath,
     bytes: fs.statSync(targetPath).size,
+    sha256: hashText(fs.readFileSync(targetPath)),
+    sourceSha256: hashText(fs.readFileSync(sourcePath)),
     isEntry: false,
     isDynamicEntry: false,
-    imports: ['runtime/abort-boundary.mjs', 'runtime/fastpass-contract.js', 'runtime/fastpass.mjs', 'runtime/native-owned-io-runtime.mjs'],
+    imports: ['runtime/abort-boundary.mjs', 'runtime/fastpass.mjs', 'runtime/native-owned-io-runtime.mjs'],
     dynamicImports: []
   };
 }
@@ -6106,45 +6203,60 @@ async function minifyCopiedMaracaRuntimeAssets(plan, files) {
   }
 }
 
+function copyRelativeRuntimeAssets(plan, sourceRoot, entryNames, convertJavaScript = false) {
+  const assembler = loadRmtKernelLabAssembler(path.dirname(sourceRoot));
+  if (!assembler || typeof assembler.createRmtKernelSourceClosure !== 'function') {
+    throw new Error('Maraca requires the KernelLab AST source-closure assembler.');
+  }
+  const graph = assembler.createRmtKernelSourceClosure({ rootDir: sourceRoot, entryPaths: [...entryNames.keys()] });
+  if (!graph.ok || graph.edges.some(edge => edge.external || edge.kind === 'require')) {
+    const error = new Error('Copied runtime assets require a closed native ESM source graph.');
+    error.code = 'xtend.maraca.runtime_source_closure_invalid';
+    error.report = graph;
+    throw error;
+  }
+  const names = new Map(graph.paths.map(sourceId => [sourceId, entryNames.get(path.resolve(sourceRoot, sourceId))
+    || path.posix.join('runtime', convertJavaScript ? sourceId.replace(/\.js$/u, '.mjs') : sourceId)]));
+  if (new Set(names.values()).size !== names.size) throw new Error('Runtime asset filenames collide.');
+  return graph.paths.map(sourceId => {
+    const fileName = names.get(sourceId);
+    const edges = graph.edges.filter(edge => edge.from === sourceId);
+    let source = graph.sources[sourceId];
+    for (const edge of edges.toSorted((a, b) => b.start - a.start)) {
+      let specifier = path.posix.relative(path.posix.dirname(fileName), names.get(edge.to));
+      if (!specifier.startsWith('.')) specifier = './' + specifier;
+      source = source.slice(0, edge.start) + JSON.stringify(specifier) + source.slice(edge.end);
+    }
+    const target = path.join(plan.outputDir, fileName);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    if (convertJavaScript) removeLegacyGeneratedEsmAsset(target);
+    fs.writeFileSync(target, source);
+    return { type: 'asset', fileName, path: target, bytes: Buffer.byteLength(source),
+      sha256: hashText(source), sourceSha256: hashText(graph.sources[sourceId]),
+      isEntry: false, isDynamicEntry: false,
+      imports: [...new Set(edges.filter(edge => edge.kind !== 'dynamic-import').map(edge => names.get(edge.to)))],
+      dynamicImports: [...new Set(edges.filter(edge => edge.kind === 'dynamic-import').map(edge => names.get(edge.to)))] };
+  });
+}
+
 function copyMaracaBrowserRuntimeAssets(plan) {
   if (!plan) return [];
   const packageRoot = path.dirname(path.dirname(__filename));
-  return [
-    ...['abort-boundary.mjs', 'fastpass-contract.js', 'fastpass.mjs', 'fastpass.schema.json', 'native-owned-io-runtime.mjs'].map(name => ({
-      sourceCandidates: [path.resolve(plan.rootDir || packageRoot, 'xtend-maraca', name), path.resolve(__dirname, name)],
-      fileName: 'runtime/' + name
-    })),
-    {
-      sourceCandidates: [
-        path.resolve(plan.rootDir || packageRoot, 'xtend-maraca/browser-composition-runtime.mjs'),
-        path.resolve(__dirname, 'browser-composition-runtime.mjs')
-      ],
-      fileName: BROWSER_COMPOSITION_RUNTIME_BUNDLE_FILE
-    },
-    {
-      sourceCandidates: [
-        path.resolve(plan.rootDir || packageRoot, 'xtend-maraca/browser-host-adapter.mjs'),
-        path.resolve(__dirname, 'browser-host-adapter.mjs')
-      ],
-      fileName: BROWSER_HOST_ADAPTER_BUNDLE_FILE
-    }
-  ].map((record) => {
-    const sourcePath = record.sourceCandidates.find((candidate) => fs.existsSync(candidate));
-    if (!sourcePath) return null;
-    const targetPath = path.join(plan.outputDir, record.fileName);
-    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-    fs.copyFileSync(sourcePath, targetPath);
-    return {
-      type: 'asset',
-      fileName: record.fileName,
-      path: targetPath,
-      bytes: fs.statSync(targetPath).size,
-      isEntry: false,
-      isDynamicEntry: false,
-      imports: [],
-      dynamicImports: []
-    };
-  }).filter(Boolean);
+  const candidates = [path.resolve(plan.rootDir || packageRoot, 'xtend-maraca'), __dirname];
+  const sourceRoot = candidates.find(directory => fs.existsSync(path.join(directory, 'browser-composition-runtime.mjs')));
+  if (!sourceRoot) throw new Error('Maraca browser composition source is missing.');
+  const entries = new Map(['abort-boundary.mjs', 'fastpass-contract.js', 'fastpass.mjs', 'native-owned-io-runtime.mjs']
+    .map(name => [path.join(sourceRoot, name), 'runtime/' + name]));
+  entries.set(path.join(sourceRoot, 'browser-composition-runtime.mjs'), BROWSER_COMPOSITION_RUNTIME_BUNDLE_FILE);
+  entries.set(path.join(sourceRoot, 'browser-host-adapter.mjs'), BROWSER_HOST_ADAPTER_BUNDLE_FILE);
+  const files = copyRelativeRuntimeAssets(plan, sourceRoot, entries);
+  const schemaSource = path.join(sourceRoot, 'fastpass.schema.json');
+  const schemaTarget = path.join(plan.outputDir, 'runtime/fastpass.schema.json');
+  fs.copyFileSync(schemaSource, schemaTarget);
+  files.push({ type: 'asset', fileName: 'runtime/fastpass.schema.json', path: schemaTarget,
+    bytes: fs.statSync(schemaTarget).size, sha256: hashText(fs.readFileSync(schemaTarget)),
+    isEntry: false, isDynamicEntry: false, imports: [], dynamicImports: [] });
+  return files;
 }
 
 function copyKernelRuntimeAsset(plan) {
@@ -6156,18 +6268,26 @@ function copyKernelRuntimeAsset(plan) {
     fs.mkdirSync(path.dirname(targetPath), { recursive: true });
     removeLegacyGeneratedEsmAsset(targetPath);
     fs.writeFileSync(targetPath, content);
+    const graph = loadRmtKernelLabAssembler(plan.rootDir).parseRmtKernelSource(content, KERNEL_RUNTIME_BUNDLE_FILE);
+    if (graph.syntaxErrors.length || graph.imports.some(edge => !edge.specifier || !edge.specifier.startsWith('.'))) {
+      throw new Error('Assembled Runtime assets must have explicit relative native imports.');
+    }
+    const imported = kind => [...new Set(graph.imports.filter(edge => (edge.kind === 'dynamic-import') === kind)
+      .map(edge => path.posix.normalize(path.posix.join(path.posix.dirname(KERNEL_RUNTIME_BUNDLE_FILE), edge.specifier))))];
     return {
       type: 'asset',
       fileName: KERNEL_RUNTIME_BUNDLE_FILE,
       path: targetPath,
       bytes: fs.statSync(targetPath).size,
       integrity: `sha256:${hashText(content)}`,
+      sha256: hashText(content),
+      sourceSha256: hashText(artifact.content),
       sourceManifest: artifact.sourceManifestPath,
       sourceModuleCount: artifact.sourceModuleCount,
       isEntry: false,
       isDynamicEntry: false,
-      imports: [],
-      dynamicImports: []
+      imports: imported(false),
+      dynamicImports: imported(true)
     };
   } catch (error) {
     if (Array.isArray(plan.diagnostics)) {
@@ -6177,7 +6297,9 @@ function copyKernelRuntimeAsset(plan) {
         message: error && error.message ? error.message : String(error)
       });
     }
-    return null;
+    // The enabled bootstrap imports this asset unconditionally. Missing source
+    // or failed gates must fail the build, rather than a later page import.
+    throw error;
   }
 }
 
@@ -6195,33 +6317,6 @@ function removeLegacyGeneratedEsmAsset(targetPath) {
   }
 }
 
-function collectRelativeEsmSourceClosure(entryPath, sourceRoot) {
-  const resolvedRoot = path.resolve(sourceRoot);
-  const queue = [path.resolve(entryPath)];
-  const visited = new Set();
-  const ordered = [];
-  const importPattern = /\b(?:import|export)\s+(?:[^'";]*?\s+from\s+)?['"](\.[^'"]+)['"]/gu;
-  while (queue.length > 0) {
-    const sourcePath = queue.shift();
-    if (visited.has(sourcePath)) continue;
-    if (sourcePath !== resolvedRoot && !sourcePath.startsWith(`${resolvedRoot}${path.sep}`)) {
-      throw new Error(`Maraca runtime source dependency escapes its canonical source root: ${sourcePath}`);
-    }
-    if (!fs.existsSync(sourcePath) || !fs.statSync(sourcePath).isFile()) {
-      throw new Error(`Maraca runtime source dependency is missing: ${sourcePath}`);
-    }
-    visited.add(sourcePath);
-    ordered.push(sourcePath);
-    const source = fs.readFileSync(sourcePath, 'utf8');
-    let match;
-    while ((match = importPattern.exec(source)) !== null) {
-      const dependencyPath = path.resolve(path.dirname(sourcePath), match[1]);
-      if (!visited.has(dependencyPath)) queue.push(dependencyPath);
-    }
-  }
-  return ordered;
-}
-
 function copyKernelResumeRuntimeAssets(plan) {
   if (!plan || !plan.kernel || !plan.kernel.enabled) return [];
   const packageRoot = path.dirname(path.dirname(__filename));
@@ -6230,29 +6325,9 @@ function copyKernelResumeRuntimeAssets(plan) {
     path.resolve(packageRoot, 'xtendrmt/rmt-resume-runtime.js'),
     resolveXtendPeerRoot() && path.resolve(resolveXtendPeerRoot(), 'xtendrmt/rmt-resume-runtime.js')
   ];
-  const sourcePath = candidates.find((candidate) => candidate && fs.existsSync(candidate));
-  if (!sourcePath) return [];
-  const sourceRoot = path.dirname(sourcePath);
-  return collectRelativeEsmSourceClosure(sourcePath, sourceRoot).map((dependencyPath) => {
-    const relativePath = path.relative(sourceRoot, dependencyPath);
-    const relativeAssetPath = relativePath.split(path.sep).join('/').replace(/\.js$/u, '.mjs');
-    const fileName = path.posix.join(path.posix.dirname(KERNEL_RESUME_RUNTIME_BUNDLE_FILE), relativeAssetPath);
-    const targetPath = path.join(plan.outputDir, fileName);
-    const content = rewriteRelativeEsmImportsToMjs(fs.readFileSync(dependencyPath, 'utf8'));
-    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-    removeLegacyGeneratedEsmAsset(targetPath);
-    fs.writeFileSync(targetPath, content);
-    return {
-      type: 'asset',
-      fileName,
-      path: targetPath,
-      bytes: fs.statSync(targetPath).size,
-      isEntry: false,
-      isDynamicEntry: false,
-      imports: [],
-      dynamicImports: []
-    };
-  });
+  const sourcePath = candidates.find(candidate => candidate && fs.existsSync(candidate));
+  if (!sourcePath) throw new Error('Enabled kernel resume source is missing.');
+  return copyRelativeRuntimeAssets(plan, path.dirname(sourcePath), new Map([[sourcePath, KERNEL_RESUME_RUNTIME_BUNDLE_FILE]]), true);
 }
 
 function copyKernelControllerRuntimeAssets(plan) {
@@ -6264,36 +6339,66 @@ function copyKernelControllerRuntimeAssets(plan) {
     resolveXtendPeerRoot() && path.resolve(resolveXtendPeerRoot(), 'xtendrmt/rmt-kernel-orchestration-controller.js')
   ];
   const sourcePath = candidates.find((candidate) => candidate && fs.existsSync(candidate));
-  if (!sourcePath) return [];
-  const targetPath = path.join(plan.outputDir, KERNEL_CONTROLLER_BUNDLE_FILE);
-  fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-  removeLegacyGeneratedEsmAsset(targetPath);
-  fs.writeFileSync(targetPath, rewriteRelativeEsmImportsToMjs(fs.readFileSync(sourcePath, 'utf8')));
-  const controllerAsset = {
-    type: 'asset',
-    fileName: KERNEL_CONTROLLER_BUNDLE_FILE,
-    path: targetPath,
-    bytes: fs.statSync(targetPath).size,
-    isEntry: false,
-    isDynamicEntry: false,
-    imports: [],
-    dynamicImports: []
-  };
-  const schedulerSourcePath = path.resolve(path.dirname(sourcePath), 'rmt-kernel-scheduler.js');
-  if (!fs.existsSync(schedulerSourcePath)) return [controllerAsset];
-  const schedulerTargetPath = path.join(plan.outputDir, KERNEL_SCHEDULER_BUNDLE_FILE);
-  removeLegacyGeneratedEsmAsset(schedulerTargetPath);
-  fs.writeFileSync(schedulerTargetPath, rewriteRelativeEsmImportsToMjs(fs.readFileSync(schedulerSourcePath, 'utf8')));
-  return [controllerAsset, {
-    type: 'asset',
-    fileName: KERNEL_SCHEDULER_BUNDLE_FILE,
-    path: schedulerTargetPath,
-    bytes: fs.statSync(schedulerTargetPath).size,
-    isEntry: false,
-    isDynamicEntry: false,
-    imports: [],
-    dynamicImports: []
-  }];
+  if (!sourcePath) throw new Error('Enabled kernel controller source is missing.');
+  const sourceRoot = path.dirname(path.dirname(sourcePath));
+  const assembler = loadRmtKernelLabAssembler(sourceRoot);
+  if (!assembler || typeof assembler.createRmtKernelSourceClosure !== 'function') {
+    throw new Error('Maraca requires the KernelLab source-closure assembler for scheduler assets.');
+  }
+  // Resolve the installed package as well as a monorepo source checkout. A
+  // relative sibling package path would fail for independently packed peers.
+  const kernelEntry = createRequire(path.join(sourceRoot, 'package.json')).resolve('@ccslabs/xtend-rmt-kernel');
+  const kernelRoot = path.dirname(path.dirname(kernelEntry));
+  const kernelPackage = JSON.parse(fs.readFileSync(path.join(kernelRoot, 'package.json'), 'utf8'));
+  if (kernelPackage.name !== '@ccslabs/xtend-rmt-kernel') throw new Error('Unexpected scheduler package identity.');
+  const graph = assembler.createRmtKernelSourceClosure({
+    rootDir: sourceRoot,
+    entryPaths: [sourcePath],
+    packageMappings: { '@ccslabs/xtend-rmt-kernel': kernelEntry },
+    allowedRoots: [kernelRoot]
+  });
+  if (!graph.ok || graph.edges.some((edge) => edge.external || edge.kind === 'require')) {
+    const error = new Error('Maraca scheduler assets require a closed native ESM source graph.');
+    error.code = 'xtend.maraca.kernel_runtime_closure_invalid';
+    error.report = graph;
+    throw error;
+  }
+  const outputNames = new Map(graph.paths.map((sourceId) => {
+    const absolute = path.resolve(sourceRoot, sourceId);
+    if (absolute === sourcePath) return [sourceId, KERNEL_CONTROLLER_BUNDLE_FILE];
+    if (absolute === kernelEntry) return [sourceId, KERNEL_SCHEDULER_BUNDLE_FILE];
+    const relative = path.relative(path.dirname(sourcePath), absolute);
+    if (!relative.startsWith('..') && !path.isAbsolute(relative)) {
+      return [sourceId, path.posix.join('runtime', relative.split(path.sep).join('/').replace(/\.js$/u, '.mjs'))];
+    }
+    const kernelRelative = path.relative(path.dirname(kernelEntry), absolute);
+    if (kernelRelative.startsWith('..') || path.isAbsolute(kernelRelative)) {
+      throw new Error(`Unexpected scheduler source dependency: ${sourceId}`);
+    }
+    return [sourceId, path.posix.join('runtime/kernel', kernelRelative.split(path.sep).join('/').replace(/\.js$/u, '.mjs'))];
+  }));
+  if (new Set(outputNames.values()).size !== outputNames.size) throw new Error('Scheduler asset filenames collide.');
+  return graph.paths.map((sourceId) => {
+    const fileName = outputNames.get(sourceId);
+    const edges = graph.edges.filter((edge) => edge.from === sourceId);
+    let content = graph.sources[sourceId];
+    for (const edge of edges.toSorted((left, right) => right.start - left.start)) {
+      let specifier = path.posix.relative(path.posix.dirname(fileName), outputNames.get(edge.to));
+      if (!specifier.startsWith('.')) specifier = './' + specifier;
+      content = content.slice(0, edge.start) + JSON.stringify(specifier) + content.slice(edge.end);
+    }
+    const targetPath = path.join(plan.outputDir, fileName);
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+    removeLegacyGeneratedEsmAsset(targetPath);
+    fs.writeFileSync(targetPath, content);
+    return {
+      type: 'asset', fileName, path: targetPath, bytes: Buffer.byteLength(content),
+      sha256: hashText(content), sourceSha256: hashText(graph.sources[sourceId]),
+      isEntry: false, isDynamicEntry: false,
+      imports: [...new Set(edges.filter((edge) => edge.kind !== 'dynamic-import').map((edge) => outputNames.get(edge.to)))],
+      dynamicImports: [...new Set(edges.filter((edge) => edge.kind === 'dynamic-import').map((edge) => outputNames.get(edge.to)))]
+    };
+  });
 }
 
 function sourceFingerprintForPlan(plan, repoRoot) {
@@ -7164,6 +7269,9 @@ function createBundleReport(plan, bundleFiles, sizeBudgetReport, options = {}) {
       fileName: file.fileName,
       path: repoRelative(file.path, repoRoot),
       bytes: file.bytes,
+      ...(file.sha256 ? { sha256: file.sha256 } : {}),
+      ...(file.sourceSha256 ? { sourceSha256: file.sourceSha256 } : {}),
+      ...(file.sourceManifest ? { sourceManifest: file.sourceManifest, sourceModuleCount: file.sourceModuleCount } : {}),
       isEntry: file.isEntry,
       isDynamicEntry: file.isDynamicEntry,
       imports: file.imports,

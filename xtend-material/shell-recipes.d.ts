@@ -13,7 +13,7 @@ export interface MaterialShellRecipe extends MaterialRecipe {
   };
   boundaries: { shadowRootAccess: false; manualHostDomWiring: false; rawTailwindAuthoring: false };
 }
-export interface MaterialShellBreakpoint { name: 'mobile' | 'tablet' | 'desktop'; query: string; layout: string; navigation: string; detail: string }
+export interface MaterialShellBreakpoint extends Record<string, string> { name: 'mobile' | 'tablet' | 'desktop'; query: string; layout: string; navigation: string; detail: string }
 export interface MaterialShellRecipeReport { schema: 'xtend.material.shell-recipe-report.v1'; ok: boolean; status: 'accepted' | 'blocked'; errors: string[]; recipeCount: number }
 export declare const BREAKPOINTS: readonly MaterialShellBreakpoint[];
 export declare const MATERIAL_SHELL_RECIPES: readonly MaterialShellRecipe[];

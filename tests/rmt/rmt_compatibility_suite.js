@@ -148,7 +148,7 @@ function createRmtAppModulesFromBundle(context, rootDir) {
 }
 
 function createCanonicalStateTelemetryAppModules(context, rootDir) {
-  const sourcePath = 'xtendrmt/kernel/modules/rmt-state-telemetry-adapter.js';
+  const sourcePath = 'xtendrmt/runtime/modules/rmt-state-telemetry-adapter.js';
   const sandbox = { AppModules: {} };
   sandbox.__XTENDRMT_GLOBAL__ = sandbox;
   try {
@@ -166,11 +166,11 @@ function createCanonicalStateTelemetryAppModules(context, rootDir) {
 
 function createCanonicalTemplateAppModules(context, rootDir) {
   const sourcePaths = [
-    'xtendrmt/kernel/modules/rmt-format.js',
-    'xtendrmt/kernel/modules/rmt-template-registry.js',
-    'xtendrmt/kernel/modules/rmt-template-binding-model.js',
-    'xtendrmt/kernel/modules/rmt-template-compiler.js',
-    'xtendrmt/kernel/modules/rmt-template-artifacts.js'
+    'xtendrmt/runtime/modules/rmt-format.js',
+    'xtendrmt/runtime/modules/rmt-template-registry.js',
+    'xtendrmt/runtime/modules/rmt-template-binding-model.js',
+    'xtendrmt/runtime/modules/rmt-template-compiler.js',
+    'xtendrmt/runtime/modules/rmt-template-artifacts.js'
   ];
   const sandbox = { AppModules: {} };
   sandbox.__XTENDRMT_GLOBAL__ = sandbox;
@@ -309,7 +309,7 @@ function assertTypingPreviewExtensionScenario(context, modules, input) {
 
 function assertRmtSchemaAndDemo(context, rootDir) {
   const schema = readJson('xtendrmt/rmt.schema.json', rootDir);
-  const canonicalSchema = readJson('xtendrmt/kernel/templates/rmt.schema.json', rootDir);
+  const canonicalSchema = readJson('xtendrmt/runtime/templates/rmt.schema.json', rootDir);
   const manifest = readJson('xtendrmt/rmt-manifest.json', rootDir);
   const bestcaseDemo = readBestcaseVNextDemo(rootDir);
   const demo = bestcaseDemo.projection;
@@ -317,7 +317,7 @@ function assertRmtSchemaAndDemo(context, rootDir) {
   const demoSource = bestcaseDemo.source;
   const demoJs = readText('demos/xtendrmt/examples/flagship/generated/app.js', rootDir);
   const coreTypes = readText('xtendrmt/rmt-core.d.ts', rootDir);
-  const canonicalCoreTypes = readText('xtendrmt/kernel/templates/rmt-core.d.ts', rootDir);
+  const canonicalCoreTypes = readText('xtendrmt/runtime/templates/rmt-core.d.ts', rootDir);
   const scaffoldBindings = schema['x-xtendrmt'] && schema['x-xtendrmt'].scaffoldCompatibilityBindings;
   const pilotModels = schema['x-xtendrmt'] && schema['x-xtendrmt'].templatePilotFlowModels;
   const hostAdapterLifecycleContracts = schema['x-xtendrmt'] && schema['x-xtendrmt'].hostAdapterLifecycleContracts;

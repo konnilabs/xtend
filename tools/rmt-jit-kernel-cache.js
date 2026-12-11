@@ -108,6 +108,14 @@ async function prepareRmtJitKernelCache(options = {}) {
   const frameworkRoot = path.resolve(path.dirname(assemblerPath), '../..');
   const rootDir = fs.realpathSync(fs.existsSync(path.join(requestedRoot, 'xtendrmt')) ? requestedRoot : frameworkRoot);
   const snapshot = assembler.createRmtKernelSourceSnapshot({ rootDir, version: options.version });
+  // A version option asserts the canonical source package; it cannot relabel
+  // either a newly assembled artifact or a previously persisted generation.
+  if (!snapshot.versionInfo.ok) {
+    const diagnostic = snapshot.versionInfo.diagnostics[0];
+    const error = new Error(diagnostic && diagnostic.message || 'Canonical kernel source version is invalid.');
+    error.code = diagnostic && diagnostic.code || 'xtend.rmt.jit.kernel_invalid';
+    throw error;
+  }
   const key = fingerprint(snapshot, options);
   const configured = options.cacheDir || process.env.XTEND_RMT_JIT_CACHE_DIR;
   const directory = path.resolve(configured || path.join(os.tmpdir(), 'xtend-rmt-jit-' + (process.getuid ? process.getuid() : 'user') + '-' + hash(rootDir).slice(0, 16)));

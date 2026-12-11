@@ -25,6 +25,10 @@ const {
   KERNEL_SOURCE_INPUTS,
   MICROKERNEL_PATH,
   MICROKERNEL_TYPES_PATH,
+  MICROKERNEL_PACKAGE_PATH,
+  MICROKERNEL_DIST_PATH,
+  MICROKERNEL_DIST_TYPES_PATH,
+  MICROKERNEL_OUTPUT_MANIFEST_PATH,
   MODULE_MANIFEST_PATH,
   SOURCE_MANIFEST_PATH,
   RMT_KERNEL_LAB_ANALYSIS_SCHEMA,
@@ -90,22 +94,22 @@ function runScaffoldKernelLabSuite(options = {}) {
     'xtend-builder/generators/rmt-kernel-lab-dom-commit.js',
     'xtend-builder/generators/registry.js',
     'xtend-builder/lib/cli.js',
-    'xtendrmt/kernel/modules/rmt-format.js',
-    'xtendrmt/kernel/modules/rmt-input-routing-controller.js',
-    'xtendrmt/kernel/modules/rmt-xtend-component-adapter.js',
-    'xtendrmt/kernel/modules/rmt-surface-adapter.js',
-    'xtendrmt/kernel/modules/rmt-state-telemetry-adapter.js',
-    'xtendrmt/kernel/modules/rmt-template-binding-model.js',
-    'xtendrmt/kernel/modules/rmt-template-trust-model.js',
-    'xtendrmt/kernel/modules/rmt-template-recovery-model.js',
-    'xtendrmt/kernel/modules/rmt-template-execution-model.js',
-    'xtendrmt/kernel/modules/rmt-template-interaction-adapter.js',
-    'xtendrmt/kernel/modules/rmt-template-execution-controller.js',
-    'xtendrmt/kernel/modules/rmt-template-execution-path.js',
-    'xtendrmt/kernel/modules/rmt-generic-host-adapter.js',
-    'xtendrmt/kernel/modules/rmt-dom-compat-view-adapter.js',
-    'xtendrmt/kernel/modules/rmt-public-island-controller.js',
-    'xtendrmt/kernel/modules/rmt-public-api.js',
+    'xtendrmt/runtime/modules/rmt-format.js',
+    'xtendrmt/runtime/modules/rmt-input-routing-controller.js',
+    'xtendrmt/runtime/modules/rmt-xtend-component-adapter.js',
+    'xtendrmt/runtime/modules/rmt-surface-adapter.js',
+    'xtendrmt/runtime/modules/rmt-state-telemetry-adapter.js',
+    'xtendrmt/runtime/modules/rmt-template-binding-model.js',
+    'xtendrmt/runtime/modules/rmt-template-trust-model.js',
+    'xtendrmt/runtime/modules/rmt-template-recovery-model.js',
+    'xtendrmt/runtime/modules/rmt-template-execution-model.js',
+    'xtendrmt/runtime/modules/rmt-template-interaction-adapter.js',
+    'xtendrmt/runtime/modules/rmt-template-execution-controller.js',
+    'xtendrmt/runtime/modules/rmt-template-execution-path.js',
+    'xtendrmt/runtime/modules/rmt-generic-host-adapter.js',
+    'xtendrmt/runtime/modules/rmt-dom-compat-view-adapter.js',
+    'xtendrmt/runtime/modules/rmt-public-island-controller.js',
+    'xtendrmt/runtime/modules/rmt-public-api.js',
     'tests/builder/scaffold_kernel_lab_suite.js'
   ].forEach((relativePath) => {
     const syntax = syntaxCheckFile(relativePath, { rootDir, extension: '.js' });
@@ -727,7 +731,7 @@ function runScaffoldKernelLabSuite(options = {}) {
   const engineController = architectureEntries.get('rmt-engine-controller');
   const commandBusController = architectureEntries.get('rmt-command-bus');
   const actionController = architectureEntries.get('rmt-action-effect-runtime-source');
-  const orchestrationController = architectureEntries.get('rmt-kernel-orchestration-controller-source');
+  const orchestrationController = architectureEntries.get('rmt-orchestration-controller');
   const surfaceController = architectureEntries.get('xtend-surface-controller-source');
   context.assert(engineComposition
     && engineComposition.mvcRole === 'composition'
@@ -758,7 +762,7 @@ function runScaffoldKernelLabSuite(options = {}) {
   context.assert(analysis.architectureReport.globalMirrorCompatibilityCount === 0, 'KernelLab has no global factory-mirror compatibility exceptions');
   context.assert(analysis.architectureReport.entries.every((entry) => !entry.compatibility && !entry.compatibilityShell), 'KernelLab source topology contains no removeBy 0.7 compatibility records');
   context.assert(!sourceManifest.modules.some((entry) => entry.id === 'rmt-priority-queue'), 'KernelLab topology contains no legacy kernel queue module');
-  const engineControllerSource = readText('xtendrmt/kernel/modules/rmt-engine-controller.js', rootDir);
+  const engineControllerSource = readText('xtendrmt/runtime/modules/rmt-engine-controller.js', rootDir);
   context.assert(
     engineControllerSource.includes('schedulerAuthority.schedule(')
       && !/\b(?:createRmtQueue|priorityQueue|scheduledJobs|runScheduledJob)\b/u.test(engineControllerSource),
@@ -824,13 +828,13 @@ function runScaffoldKernelLabSuite(options = {}) {
   context.assert(analysis.artifacts.filter((artifact) => artifact.kind !== 'module-manifest').every((artifact) => artifact.dashboardSymbols.length === 0), 'KernelLab analysis sees clean standard artifacts');
   context.assert(analysis.artifacts.every((artifact) => artifact.deprecatedBrandingCount === 0), 'KernelLab analysis sees deprecated-branding-free artifacts');
   context.assert(analysis.microkernelReport && analysis.microkernelReport.ok, 'KernelLab validates the separate microkernel target');
-  context.assert(analysis.microkernelReport.rawBytes <= 160 * 1024 && analysis.microkernelReport.gzipBytes <= 32 * 1024, 'KernelLab enforces microkernel raw and gzip budgets');
+  context.assert(analysis.microkernelReport.rawBytes <= 32 * 1024 && analysis.microkernelReport.gzipBytes <= 8 * 1024, 'KernelLab enforces microkernel raw and gzip budgets');
   context.assert(analysis.microkernelReport.compositionEdges.length === 0 && analysis.microkernelReport.runtimePortEdges.length >= 4, 'KernelLab separates composition edges from injected runtime-port edges');
   context.assert(analysis.microkernelReport.forbiddenImports.length === 0 && analysis.microkernelReport.duplicateFunctionBodies.length === 0, 'Microkernel contains no service imports or duplicated function bodies');
 
   const microkernelBuild = createRmtKernelLabBuild({ rootDir, profile: 'microkernel' });
-  context.assert(microkernelBuild.ok && microkernelBuild.status === 'current', 'KernelLab microkernel build target verifies the standalone scheduler artifact');
-  context.assert(microkernelBuild.outputs.some((entry) => entry.path === MICROKERNEL_PATH) && microkernelBuild.outputs.some((entry) => entry.path === MICROKERNEL_TYPES_PATH), 'Microkernel build target covers runtime and TypeScript artifacts');
+  context.assert(microkernelBuild.ok && microkernelBuild.status === 'planned', 'KernelLab microkernel build target verifies the standalone scheduler artifact');
+  context.assert(microkernelBuild.outputs.some((entry) => entry.path === MICROKERNEL_DIST_PATH) && microkernelBuild.outputs.some((entry) => entry.path === MICROKERNEL_DIST_TYPES_PATH), 'Microkernel build target covers runtime and TypeScript artifacts');
 
   const missingPortManifest = JSON.parse(JSON.stringify(sourceManifest));
   delete missingPortManifest.microkernel.runtimePortProviders.clock;
@@ -858,10 +862,10 @@ function runScaffoldKernelLabSuite(options = {}) {
   context.assert(dryRun.ok, 'KernelLab clean build dry-run succeeds');
   context.assert(dryRun.schema === RMT_KERNEL_LAB_BUILD_SCHEMA, 'KernelLab build uses build schema');
   context.assert(dryRun.kernelVersion === readJson('xtendrmt/rmt-manifest.json', rootDir).version, 'KernelLab build infers version from product manifest by default');
-  context.assert(dryRun.versionSource === 'manifest', 'KernelLab build reports manifest as default version source');
+  context.assert(dryRun.versionSource === 'kernel-package', 'KernelLab build uses the canonical kernel package as version source');
   context.assert(dryRun.status === 'planned', 'KernelLab dry-run reports planned status');
   context.assert(dryRun.architectureReport.canonicalModuleCount >= 47 && dryRun.architectureReport.legacyBundleModuleCount === 0, 'KernelLab release plan is fully canonical');
-  context.assert(dryRun.outputs.length === 7, 'KernelLab build covers runtime artifacts, types, schema, manifest and module manifest');
+  context.assert(dryRun.outputs.length === 10, 'KernelLab build covers runtime artifacts, types, schema, manifest and module manifest');
   context.assert(
     dryRun.domSourceReport
       && dryRun.domSourceReport.renderer.path === 'xtendrmt/rmt-dom-descriptor-renderer.js'
@@ -975,7 +979,7 @@ function runScaffoldKernelLabSuite(options = {}) {
   const expectedPublicSourceModules = sourceManifest.bundle.moduleOrder.map((moduleId) => {
     if (moduleId === 'rmt-dom-descriptor-renderer') return DOM_RENDERER_MODULE_PATH;
     const sourceEntry = sourceManifest.modules.find((entry) => entry.id === moduleId);
-    return sourceEntry.sourcePath.slice('xtendrmt/kernel/'.length);
+    return sourceEntry.bundleModulePath || `modules/${path.posix.basename(sourceEntry.sourcePath)}`;
   });
   context.assert(
     generatedPublicManifest.entryPoints.buildTargets.every((target) => JSON.stringify(target.sourceModules) === JSON.stringify(expectedPublicSourceModules))
@@ -1034,9 +1038,12 @@ function runScaffoldKernelLabSuite(options = {}) {
 
   const versionRoot = tempRoot();
   KERNEL_SOURCE_INPUTS.forEach((target) => copyTempFile(rootDir, versionRoot, target.path));
+  const versionPackage = readJson(MICROKERNEL_PACKAGE_PATH, versionRoot);
+  versionPackage.version = '0.4.0';
+  fs.writeFileSync(tempPath(versionRoot, MICROKERNEL_PACKAGE_PATH), `${JSON.stringify(versionPackage, null, 2)}\n`);
   const versionWrite = createRmtKernelLabBuild({ rootDir: versionRoot, profile: 'clean', version: '0.4.0', write: true });
   context.assert(versionWrite.ok && versionWrite.kernelVersion === '0.4.0', 'KernelLab --version writes explicit kernel version');
-  context.assert(versionWrite.versionSource === 'flag', 'KernelLab --version reports flag as version source');
+  context.assert(versionWrite.versionSource === 'kernel-package', 'KernelLab --version asserts the canonical package version');
   context.assert(readText('xtendrmt/rmt-core.esm.js', versionRoot).includes('XTendRMT 0.4.0'), 'KernelLab --version updates JS header in temp root');
   context.assert(readText('xtendrmt/rmt-core.esm.js', versionRoot).includes("const PUBLIC_API_VERSION = '0.4.0';"), 'KernelLab --version updates runtime API version in temp root');
   context.assert(readText('xtendrmt/rmt-core.d.ts', versionRoot).includes('XTendRMT 0.4.0 type definitions'), 'KernelLab --version updates type header in temp root');

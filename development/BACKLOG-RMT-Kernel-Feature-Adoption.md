@@ -8,6 +8,10 @@
 - Report Target: `xtend.rmt-kernel-feature-adoption-report.v1`
 - Leitlinie: `runtime-first`, `observable-by-default`, `contracts-over-heuristics`
 
+## Geschlossene Historie und Mainline-Nachfolger
+
+RKFA-00 bis RKFA-13 bleiben abgeschlossen. Die folgenden Aufgabenlisten, Reihenfolgen und Evidence-Daten dokumentieren die Adoption bis 0.8; sie sind keine offenen Mainline-Pakete. Die eigenständige Scheduler-Paketgrenze und verbleibende Vertragslücken werden seit dem 9. Dezember 2026 im [Mainline-Contract](XTendRMT-Kernel-Mainline-Contract.md) geführt. Sensitive Trust-/Recovery-Payloads verbleiben in den zuständigen Runtime-Services, nicht im Scheduler-only-Paket.
+
 ## Zielbild
 
 Der XTend-Stack nutzt die bisher untergenutzten RMT-Kernel-Module gezielt dort, wo sie Framework-Stabilität, Performance, Telemetry, Source-to-Sea-Evidence und Produktionsdiagnostik verbessern. Die Adoption erfolgt bewusst gestaffelt:
@@ -615,7 +619,7 @@ node scripts/run_xtend_tests.js maraca-bundle-report rmt-stack-docs epic14-rmt-t
 - Gate: `node scripts/run_xtend_tests.js maraca-bundle-report rmt-stack-docs epic14-rmt-tooling-release-gates --json` passed am 2026-06-19.
 - Extra: `node scripts/run_xtend_tests.js maraca-kernel-orchestration --json` passed am 2026-06-19.
 
-## Empfohlene Umsetzungsschritte
+## Historische Umsetzungsreihenfolge (abgeschlossen)
 
 1. RKFA-00, RKFA-01 und RKFA-02 zusammen starten, weil sie Evidence liefern und kaum Laufzeitrisiko tragen.
 2. RKFA-03 ergänzen, sobald Maraca und Fabric dieselben Capability Keys nutzen.
