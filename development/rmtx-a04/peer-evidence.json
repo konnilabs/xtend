@@ -44,15 +44,15 @@
   ],
   "sizes": {
     "react": {
-      "frameworkBytes": 1706601,
+      "frameworkBytes": 1725863,
       "xtensionRuntimeBytes": 181702
     },
     "vue": {
-      "frameworkBytes": 1705135,
+      "frameworkBytes": 1724397,
       "xtensionRuntimeBytes": 180462
     },
     "mixed": {
-      "frameworkBytes": 1744426,
+      "frameworkBytes": 1763688,
       "xtensionRuntimeBytes": 200643
     }
   },
@@ -66,14 +66,14 @@
     "xtend-maraca/xtension-size-budget.js": "61f22885757a9015fc9c74e5de6a4dc4b7763770b9d29a454604b35ed1992767",
     "xtend-maraca/browser-composition-runtime.mjs": "ba77037d2808286704e7630ccb846560c2efe9fecf385ddb02202bd0dd3cb86f",
     "xtend-maraca/browser-composition-runtime.d.ts": "6cf7d2dcf19cdbff7ec48692cf15c7411b2c08134d03a4e4a09eb8ef1032281a",
-    "xtend-maraca/plan-runtime.mjs": "24d30881804372f94a205e3deffacf1a0bbe647d995a5f9e6d35a67269d2b08e",
+    "xtend-maraca/plan-runtime.mjs": "01901af95f96f3a2cf729f98a9a4a0f7845ccf92a7f2d2d132f4b4e33ddd434d",
     "xtend-maraca/plan-runtime.d.ts": "f55096e4f4fe1d7e5473bc4e48f8794cecda532159ced4f7bdba9beb68660191",
     "development/rmtx-a04/peer-inspect.cjs": "fcd0cfea1e6dd9942c31c62dfd28c327a4c01d5da3a287b808bd36410b1036fa",
     "development/rmtx-a04/integration-reference.cjs": "4afca056014d8db37cbfda75541d8c80c69f124873111989680acbec7c0b3863",
     "scripts/test_xtensions_runtime_adapters.cjs": "d9df3dfd883ea4e46c87bb94359b4728602ca15d1c535205fcaa5755a42a39b8",
     "tests/xtensions/integrated-composition-acceptance.js": "dd939eaa421e398354a4a1b78c20e7edaa896b991fb7105bd1bfa11381bd1d68",
     "tests/xtensions/xtensions_runtime_gate_suite.js": "314787f8eff29d10e0b5abff1461326fe35c98ede61443eace7488ed18dd7bbd",
-    "tests/xtensions/xtensions_consumer_package_suite.js": "322b10f9a8e1a9b05794515dfac3f55f895d34de2d013a143ade7a8f12123d9d",
+    "tests/xtensions/xtensions_consumer_package_suite.js": "233b55da88c526d2f0578072fc4fa7dcc28e470c96acaf7d130644aa7e7565e4",
     "tests/types/xtensions_integrated_composition.mts": "0e7de34ce7c4324143fabf822ac6c83aba229f90f9368ac5b65250311bd2b601"
   }
 }

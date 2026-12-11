@@ -5,7 +5,7 @@
 - Workstream: `WS7`
 - Contract: `xtend.type-exports.drift-report.v1`
 - Gate: `node scripts/run_xtend_tests.js type-exports --json`
-- Release Gate: `node scripts/run_xtend_tests.js type-exports type-exports-loader type-exports-api type-exports-rmt type-exports-policy type-exports-builder type-exports-catalog type-exports-vendor --report .xtend-test-results/xtend-type-exports-report.json`
+- Release Gate: `node scripts/run_xtend_tests.js type-exports type-exports-loader type-exports-api type-exports-rmt type-exports-policy type-exports-builder type-exports-catalog type-exports-vendor rmt-kernel-mainline --report .xtend-test-results/xtend-type-exports-report.json`
 - Report: `.xtend-test-results/xtend-type-exports-report.json`
 - Boundary: `types-only-no-runtime-imports`
 - Boundary: `no-rmt-kernel-import-of-xtend-types`

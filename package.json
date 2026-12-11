@@ -16006,7 +16006,7 @@
       "releaseWorkpackage": "WP-TypeExports-09",
       "releaseStatus": "accepted-productive-type-exports-release-gate",
       "releaseTargetReadiness": "productive-type-exports-release-gate-ready",
-      "releaseLocalGate": "node scripts/run_xtend_tests.js type-exports type-exports-loader type-exports-api type-exports-rmt type-exports-policy type-exports-builder type-exports-catalog type-exports-vendor --report .xtend-test-results/xtend-type-exports-report.json",
+      "releaseLocalGate": "node scripts/run_xtend_tests.js type-exports type-exports-loader type-exports-api type-exports-rmt type-exports-policy type-exports-builder type-exports-catalog type-exports-vendor rmt-kernel-mainline --report .xtend-test-results/xtend-type-exports-report.json",
       "releasePackageScript": "npm run test:type-exports:release",
       "releaseGateBundle": [
         "npm run test:type-exports",

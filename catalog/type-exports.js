@@ -28,7 +28,7 @@ const TYPE_EXPORTS_RELEASE_WORKPACKAGE = 'WP-TypeExports-09';
 const TYPE_EXPORTS_RELEASE_STATUS = 'accepted-productive-type-exports-release-gate';
 const TYPE_EXPORTS_RELEASE_TARGET = 'productive-type-exports-release-gate-ready';
 const TYPE_EXPORTS_RELEASE_PACKAGE_SCRIPT = 'npm run test:type-exports:release';
-const TYPE_EXPORTS_RELEASE_LOCAL_GATE = 'node scripts/run_xtend_tests.js type-exports type-exports-loader type-exports-api type-exports-rmt type-exports-policy type-exports-builder type-exports-catalog type-exports-vendor --report .xtend-test-results/xtend-type-exports-report.json';
+const TYPE_EXPORTS_RELEASE_LOCAL_GATE = 'node scripts/run_xtend_tests.js type-exports type-exports-loader type-exports-api type-exports-rmt type-exports-policy type-exports-builder type-exports-catalog type-exports-vendor rmt-kernel-mainline --report .xtend-test-results/xtend-type-exports-report.json';
 const TYPE_EXPORTS_LOCKED_EXPORT_COUNT = 247;
 const TYPE_EXPORTS_LOCKED_EXPORT_FINGERPRINT = "6b95f369cc7f52e0619a8cb07352126ff78db59bae1bf9b2607e043c7e9a2f54";
 

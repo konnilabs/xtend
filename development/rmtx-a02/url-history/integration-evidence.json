@@ -21,7 +21,7 @@
     "tools/xtensions/url-state-contracts/state.v1.schema.json": "8a569847a037c463aa26b8cfa46f660a20b3a0afc7ede5de1dbd57bfa32a57d8",
     "tools/xtensions/url-state-contracts/restore-plan.v1.schema.json": "57d5ea6e30f2378a66f418e5d601e201ac2bc552b719be1bd8d94d03877aeab0",
     "tools/xtensions/url-state-contracts/history-proposal.v1.schema.json": "63aadd491141cd781ebcacaf4a903421e079cdedae89689531efd41c65d8f1b0",
-    "xtend-maraca/plan-runtime.mjs": "24d30881804372f94a205e3deffacf1a0bbe647d995a5f9e6d35a67269d2b08e",
+    "xtend-maraca/plan-runtime.mjs": "01901af95f96f3a2cf729f98a9a4a0f7845ccf92a7f2d2d132f4b4e33ddd434d",
     "xtend-maraca/plan-runtime.d.ts": "f55096e4f4fe1d7e5473bc4e48f8794cecda532159ced4f7bdba9beb68660191",
     "xtend-maraca/plan-runtime.v6.d.ts": "7b67cdeaba29fafe8512571ac9d05b0e04073c207b2b78fb8a2ff7593f98530d",
     "xtend-maraca/browser-composition-runtime.mjs": "ba77037d2808286704e7630ccb846560c2efe9fecf385ddb02202bd0dd3cb86f",
