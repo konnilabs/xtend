@@ -83,3 +83,66 @@ workflow acceptance or product browser evidence. The clean committed source
 capture, strict scanner and both Node registration suites above are additionally
 required to validate the changed binding. Hosted acceptance and the currently
 infrastructure-blocked strict browser gate remain separate evidence requirements.
+
+## 0.9.1 first publication review (pending)
+
+[Run 695](https://github.com/konnilabs/xtend/actions/runs/48879301650)
+qualified commit `308b49126e7b31be591a28591a524813ada53afd` for preparation.
+Keep artifact `16579902426` as evidence for that commit only. Its bootstrap
+allowlist is empty. A different commit must receive its own seal.
+
+Run `node scripts/release/cli.cjs review-first-release` from the checkout.
+The command reads the public registry and the local policy and reports all
+packages in dependency order. Exit 2 indicates outstanding decisions. Exit 1
+indicates a failed check or lookup. Even exit 0 only completes this review.
+The command cannot confirm private permissions or OIDC configuration.
+
+### Package decisions
+
+Public npm observations on 2026-12-12, subject to a fresh registry check.
+An absent public record does not establish ownership. Each pending decision
+requires an owner to verify the scope, name, public access and supported
+first-upload method. Record a concrete review reference for each approval.
+Keep pending rows out of [the active plan](../scripts/release/bootstrap-plan.json).
+
+| Package | Target | Registry and owner action |
+| --- | --- | --- |
+| `@ccslabs/xtend-rmt-kernel` | 0.9.1 | Absent, bootstrap pending |
+| `@ccslabs/xtend-rmt` | 0.9.1 | Absent, bootstrap pending |
+| `@ccslabs/xtend-fabric` | 0.9.1 | Absent, bootstrap pending |
+| `@ccslabs/xtend` | 0.9.1 | Existing, verify publisher and target version |
+| `@ccslabs/xtend-compiler` | 0.9.1 | Absent, bootstrap pending |
+| `@ccslabs/xtend-maraca` | 0.9.1 | Absent, bootstrap pending |
+| `@ccslabs/xtend-cli` | 0.9.1 | Absent, bootstrap pending |
+| `@ccslabs/xtend-xsurface-shard` | 0.9.1 | Absent, bootstrap pending |
+| `@xtend-material/core` | 0.1.0 | Absent, bootstrap pending |
+| `@xtend-material/maraca-tailwind` | 0.1.0 | Absent, bootstrap pending |
+| `@ccslabs/xtend-mcp` | 0.2.1 | Absent, bootstrap pending |
+
+For each reviewed direct bootstrap, place its exact `name`, confirmed
+`ownershipVerified` and `directPublishAllowed` booleans and an `approvedPlan`
+evidence reference in the active plan. If direct bootstrap is unavailable,
+resolve that package's registration path before the final capture. Never
+upload a placeholder at a target version. Check [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+for every package against `konnilabs/xtend`, `xtend-default-gates.yml` and
+the `npm-publish` environment. Keep provenance required.
+
+### Source decision and cutover
+
+1. Preserve the legacy v1 audit and its original release history. Review
+   the Core v2 declaration and authoritative set against a fresh authenticated
+   capture. The proposed set hash at the preparation checkpoint is
+   `sha256:70e71098aae9c9c2aef83cf0170d26276de38ff6309d9d518d21294638f03fd3`.
+   It is a comparison value only. The recorded release hash remains null.
+2. Before merging for publication, obtain separate source retirement review.
+   Retire the initial exception in the scanner and reconcile the candidate
+   decision, unreleased registrations, validators and projection digests
+   together. Preserve regression coverage for the pre-retirement state.
+   Changing the boolean alone leaves the registration checks inconsistent.
+3. Validate a clean committed capture on both pinned Node lanes, including
+   the schema, source, release and bootstrap checks. On final main, run
+   prepare-only with no resume ID and the full inventory. Verify the new
+   receipt, both consumers, the selected bootstrap list and all eleven archives.
+4. Only after explicit publication approval, use the new sealed ID at the
+   identical SHA. Reconcile any existing versions against the sealed bytes
+   and provenance before attempting uploads.

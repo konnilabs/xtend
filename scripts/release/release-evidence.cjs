@@ -1,5 +1,6 @@
 'use strict';
-const { check } = require('./inventory.cjs');
+const { isDeepStrictEqual } = require('node:util');
+const { check, reviewedBootstrap } = require('./inventory.cjs');
 const { PROFILE, ARTIFACT, coreContract } = require('./profile.cjs');
 // Dispatch by immutable contract identity, never by a caller-selected fallback.
 function evidenceContract(artifact) {
@@ -28,6 +29,8 @@ async function verifyPreflightAuthority(artifact) {
   const contract = evidenceContract(artifact);
   if (contract !== PROFILE) return; // Legacy publication retains its original union boundary.
   const binding = await require('./artifact.cjs').assertPreflightArtifact(artifact);
+  const names = reviewedBootstrap(binding.rootDir, artifact.inventory, artifact.order);
+  check(isDeepStrictEqual(artifact.manifest.bootstrapPackages, names), 'Bootstrap approval differs from source');
   if (binding.phase === 'sealed') {
     // Existing sealed CLI authentication remains valid, with original sealedAt.
     return verifyStoredReleaseEvidence(artifact, { directory: binding.directory });
