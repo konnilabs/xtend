@@ -57,3 +57,62 @@ test('public scanner API and portable ci-publish execute/verify guard remain can
   assert.match(cli, /options\.profile === 'ci-publish' \|\| options\.verify === 'ci-publish'/);
   assert.match(cli, /assertCandidateInitialAuthorityRetiredForRelease\(\)/);
 });
+
+test('first-release review covers every name without inferring authorization from npm', async () => {
+  const { reviewFirstRelease, main } = require('../../scripts/release/cli.cjs');
+  const report = await reviewFirstRelease(root, {
+    async package({ name }) {
+      return name === '@ccslabs/xtend' ? { name, versions: ['0.5.0'], 'dist-tags': { latest: '0.5.0' } } : null;
+    }
+  });
+  assert.equal(report.reviewOnly, true);
+  assert.equal(report.trustedPublisherVerified, false);
+  assert.equal(report.recordedReleaseHash, null);
+  assert.match(report.proposedAuthoritySetHash, /^sha256:[0-9a-f]{64}$/);
+  assert.ok(report.blockers.some(message => message.includes('source-level')));
+  assert.equal(report.packages.length, releasePackageCount);
+  assert.equal(report.packages.filter(row => row.status === 'absent').length, releasePackageCount - 1);
+  assert.ok(report.packages.every(row => !row.bootstrapApproved));
+  assert.equal(report.blockers.filter(message => message.startsWith('Ownership')).length, releasePackageCount - 1);
+  for (const option of ['--execute', '--groups=core', '--packages=@ccslabs/xtend']) {
+    await assert.rejects(main(['review-first-release', option]), /takes no options/);
+  }
+  await assert.rejects(reviewFirstRelease(root, { async package() { throw Error('registry unavailable'); } }),
+    /registry unavailable/);
+});
+
+test('bootstrap decisions require a known package, explicit rights and nonblank evidence', t => {
+  const { loadInventory, reviewedBootstrap } = require('../../scripts/release/inventory.cjs');
+  const { fixture, write } = require('./fixtures.cjs');
+  const { rootDir } = fixture(t);
+  const inventory = loadInventory(rootDir);
+  const plan = structuredClone(require('../../scripts/release/bootstrap-plan.json'));
+  const name = inventory.order[0];
+  const row = { name, ownershipVerified: true, directPublishAllowed: true, approvedPlan: 'controlled fixture' };
+  function read(packages, order = inventory.order) {
+    write(path.join(rootDir, 'scripts/release/bootstrap-plan.json'), { ...plan, packages });
+    return reviewedBootstrap(rootDir, inventory, order);
+  }
+  assert.deepEqual(read([row]), [name]);
+  assert.deepEqual(read([row], inventory.order.slice(1)), []);
+  for (const change of [{ name: 'foreign' }, { ownershipVerified: false }, { directPublishAllowed: false },
+    { approvedPlan: '   ' }]) assert.throws(() => read([{ ...row, ...change }]), /bootstrap plan/);
+  assert.throws(() => read([row, row]), /bootstrap plan/);
+});
+
+test('a caller cannot expand the bootstrap list even with a retired scanner fixture', async t => {
+  const f = await packedFixture(t), r = registryFixture(f.artifact);
+  await assert.rejects(loadPublisher().publishRelease({ artifact: f.artifact, ...r, ledgerFile: f.ledgerFile,
+    publish: true, bootstrapPackages: [f.artifact.order[0]] }), /Bootstrap options differ/);
+  assert.deepEqual(r.calls, []);
+});
+
+test('rehashing a candidate with extra bootstrap names cannot authorize it', async t => {
+  const { preparedFixture } = require('./core-fixture.cjs');
+  const f = await preparedFixture(t);
+  f.manifest.bootstrapPackages = [f.manifest.selection.packages[0]];
+  f.sync();
+  const artifact = await f.verify();
+  await assert.rejects(require('../../scripts/release/release-evidence.cjs').verifyPreflightAuthority(artifact),
+    /Bootstrap approval differs from source/);
+});

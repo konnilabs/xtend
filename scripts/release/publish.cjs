@@ -161,6 +161,12 @@ async function publishRelease({ artifact, registry, publisher, ledgerFile, lockF
         if (publish) require('../scan_schema_inventory').assertCandidateInitialAuthorityRetiredForRelease();
         await require('./release-evidence.cjs').verifyPreflightAuthority(artifact);
         if (publish) await require('./release-evidence.cjs').verifyPublicationEvidence(artifact);
+        if (artifact.manifest.profile === require('./profile.cjs').PROFILE) {
+          const approved = artifact.manifest.bootstrapPackages ?? [];
+          check(isDeepStrictEqual(bootstrapPackages, approved), 'Bootstrap options differ from verified artifact');
+          // Keep the verified names stable across asynchronous registry reads.
+          bootstrapPackages = [...approved];
+        }
         history = await loadPriorLedgers();
         check(Array.isArray(history), 'Authenticated upload history must be an array');
       }

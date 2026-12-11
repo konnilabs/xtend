@@ -83,4 +83,20 @@ function loadInventory(rootDir, specification = inventory) {
   const dependencyEdges = edges(packages);
   return { packages, edges: dependencyEdges, order: orderPackages(packages, dependencyEdges).map(entry => entry.name) };
 }
-module.exports = { REPOSITORY, check, readJson, relativePath, loadInventory, edges, orderPackages };
+// Pending decisions stay outside the allowlist. Resolve the names from the
+// checked-out plan, never from a caller's options or the public registry.
+function reviewedBootstrap(rootDir, inventory, order) {
+  const plan = readJson(path.join(rootDir, 'scripts/release/bootstrap-plan.json'));
+  check(plan.schema === ['xtend', 'release', 'bootstrap', 'v1'].join('.') &&
+    plan.repository === 'konnilabs/xtend' && Array.isArray(plan.packages), 'Invalid bootstrap plan');
+  const seen = new Set();
+  for (const entry of plan.packages) {
+    check(entry && inventory.packages.some(pkg => pkg.name === entry.name) && !seen.has(entry.name) &&
+      entry.directPublishAllowed === true && entry.ownershipVerified === true &&
+      typeof entry.approvedPlan === 'string' && entry.approvedPlan.trim().length > 0,
+    'Invalid reviewed first-publish bootstrap plan');
+    seen.add(entry.name);
+  }
+  return plan.packages.map(entry => entry.name).filter(name => order.includes(name));
+}
+module.exports = { reviewedBootstrap, REPOSITORY, check, readJson, relativePath, loadInventory, edges, orderPackages };
