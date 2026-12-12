@@ -12,9 +12,9 @@
 - Follow-up Gate Status: `passed (12/12, CLI-only plus interactive browser matrix)`
 - Initiative: `xtend-material-tailwind-fast-path`
 - Ticket-Prefix: `XTM`
-- NPM Scope Target: `@xtend-material`
-- Product Target: `@xtend-material/core`
-- Build Adapter Target: `@xtend-material/maraca-tailwind`
+- NPM Scope Target: `@ccslabs`
+- Product Target: `@ccslabs/xtend-material-core`
+- Build Adapter Target: `@ccslabs/xtend-material-maraca-tailwind`
 - Owner: `CCS Labs (ccslabs)`
 - Tailwind Baseline: `4.3.2`
 - CSS Provider Contract Target: `xtend.maraca.css-provider.v1`
@@ -63,8 +63,8 @@ Der Fast Path soll die Zeit von einer neuen `.rmt` App bis zu einer responsiven,
 |---------|---------|-----------------------------|
 | XTendRMT | semantische App-Struktur, State, Actions, Surfaces, Recipes und Scheduling | Tailwind-Konfiguration, freie Utility-Strings oder CSS-Compiler-Lifecycle |
 | XTend Components | Verhalten, A11y, Slots, Parts, Variants und component-scoped Tokens | Tailwind als interne oder oeffentliche Komponentenpflicht |
-| `@xtend-material/core` | visuelle Sprache, Token-Mapping, Theme Packs, Recipes und App-Shell-Presets | parallelen Button-/Dialog-/Form-Component-Catalog |
-| `@xtend-material/maraca-tailwind` | Tailwind-Kompilierung, Source-Inventar, Diagnostics und CSS-Evidence | Runtime-Orchestrierung oder Designsemantik |
+| `@ccslabs/xtend-material-core` | visuelle Sprache, Token-Mapping, Theme Packs, Recipes und App-Shell-Presets | parallelen Button-/Dialog-/Form-Component-Catalog |
+| `@ccslabs/xtend-material-maraca-tailwind` | Tailwind-Kompilierung, Source-Inventar, Diagnostics und CSS-Evidence | Runtime-Orchestrierung oder Designsemantik |
 | Maraca | Provider-Planung, Build-Reihenfolge, Artefakt-Provenance, Budget und Output | Tailwind-spezifische Sonderlogik im Kernel oder Component Loader |
 | Scaffold | explizite Auswahl des Fast Paths und Erzeugung editierbarer App-Dateien | stilles Aktivieren von Tailwind fuer bestehende Apps |
 
@@ -216,8 +216,8 @@ Ein XTM-Ticket darf gestartet werden, wenn:
   - `tests/material/xtend_material_architecture_suite.js`
   - Runner- und Package-Script-Anschluss
 - Implementierungsentscheidung:
-  - `@xtend-material` ist der kanonische npm Scope und die Produktfamilie; npm verlangt fuer installierbare Pakete die vollstaendige Form `@scope/package`.
-  - Das initiale Kernpaket heisst deshalb `@xtend-material/core`, der getrennte Maraca Adapter `@xtend-material/maraca-tailwind`.
+  - `@ccslabs` ist der kanonische npm Scope; die Produktfamilie verwendet den Paketnamen-Praefix `xtend-material-`; npm verlangt fuer installierbare Pakete die vollstaendige Form `@scope/package`.
+  - Das initiale Kernpaket heisst deshalb `@ccslabs/xtend-material-core`, der getrennte Maraca Adapter `@ccslabs/xtend-material-maraca-tailwind`.
   - CCS Labs besitzt Produkt-, Architektur- und Publishing-Verantwortung fuer den Scope.
   - `tailwindcss` `4.3.2` ist die verifizierte stabile Baseline und wird im Kernpaket als exakt gepinnte direkte Dependency vorgesehen.
   - Die Upgrade-Policy lautet `latest-stable-reviewed-exact-pin`; bewegliche `latest`-Manifestwerte und Registry-Abfragen in Standard-Gates bleiben blockiert.
@@ -228,7 +228,7 @@ Ein XTM-Ticket darf gestartet werden, wenn:
   - keine offene Ownership-Frage zwischen Maraca, Material Kit, Adapter und Scaffold;
   - Tailwind ist als Build-Dependency klassifiziert und als Runtime-Dependency blockiert;
   - Preflight-, Source-, Versionierungs- und Exit-Policy sind reviewbar;
-  - `@xtend-material` ist der kanonische Scope und `@xtend-material/core` der kanonische initiale Paketname; Aliasnamen werden nicht parallel eingefuehrt.
+  - `@ccslabs` ist der kanonische Scope und `@ccslabs/xtend-material-core` der kanonische initiale Paketname; Aliasnamen werden nicht parallel eingefuehrt.
 
 ### XTM-01 - Generischen Maraca CSS Provider Contract definieren
 
@@ -320,7 +320,7 @@ Ein XTM-Ticket darf gestartet werden, wenn:
 - Ziel:
   - Einen lokalen Tailwind-v4-Adapter bereitstellen, der den generischen CSS Provider implementiert und keine Browser-Runtime erzeugt.
 - Scope:
-  - separates Paket `@xtend-material/maraca-tailwind`;
+  - separates Paket `@ccslabs/xtend-material-maraca-tailwind`;
   - lokal installierte, versionierte Tailwind Toolchain ohne `npx`-Download zur Buildzeit;
   - CSS-first Input mit explizitem Source Root;
   - automatische Monorepo-Suche standardmaessig deaktivieren;
@@ -348,7 +348,7 @@ Ein XTM-Ticket darf gestartet werden, wenn:
 
 #### Implementierungsnachweis
 
-- Workspace-Paket `@xtend-material/maraca-tailwind` stellt Provider- und Toolchain-Endpunkte getrennt bereit.
+- Workspace-Paket `@ccslabs/xtend-material-maraca-tailwind` stellt Provider- und Toolchain-Endpunkte getrennt bereit.
 - `tailwindcss` und `@tailwindcss/node` sind auf `4.3.2` exakt gepinnt und mit Registry-Integrity im Root-Lockfile verankert.
 - Der Toolchain-Endpunkt `inspect()` prueft lokale Verfuegbarkeit und exakte Versionen; `compile()` kompiliert CSS-first Inputs und explizite Sources; `dispose()` bestaetigt den speicherinternen Temp-/Cache-Vertrag.
 - Builds verwenden weder `npx` noch CLI-Subprozesse, Registry, CDN, `fetch`, HTTP oder HTTPS. Nicht gepinnte Imports und ausfuehrbare JavaScript-Plugins/-Configs werden vor der Kompilierung blockiert.
@@ -443,7 +443,7 @@ Ein XTM-Ticket darf gestartet werden, wenn:
 - Ziel:
   - Das Design Kit als versioniertes, eigenstaendiges Produktpaket mit stabiler semantischer Oberflaeche etablieren.
 - Scope:
-  - Package `@xtend-material/core`;
+  - Package `@ccslabs/xtend-material-core`;
   - Designprinzipien fuer Surface, Hierarchy, Typography, Shape, Density, Motion und Status;
   - Recipe Contract mit ID, Version, Slots, Components, Tokens, Utilities, responsive Verhalten, A11y und Fallback;
   - Exports fuer CSS, Token Mapping, Recipes, Maraca Preset und Types;
@@ -456,7 +456,7 @@ Ein XTM-Ticket darf gestartet werden, wenn:
   - `styles.css`, `tokens.css`, Recipe Registry und Maraca Preset
   - `tests/material/material_design_kit_contract_suite.js`
 - Umsetzung:
-  - eigenstaendiges Workspace- und Public Package `@xtend-material/core` mit CSS-, Recipe-, Maraca-Preset- und TypeScript-Exports;
+  - eigenstaendiges Workspace- und Public Package `@ccslabs/xtend-material-core` mit CSS-, Recipe-, Maraca-Preset- und TypeScript-Exports;
   - Design-Kit-Contract `xtend.material.design-kit.v1` fuer ruhige Surface-Hierarchie, task-first Information Architecture, kompakte Typografie, kontrollierte Shape, adaptive Density, funktionale Motion und semantischen Status;
   - 15 versionierte Foundation-Recipes auf `xtend.material.recipe.v1` mit Slots, bekannten nativen beziehungsweise XTend-Komponenten, XTend-Tokens, geschlossenen Utilities, Responsive-Degradation, A11y und Native-CSS-Fallback;
   - kanonische Recipe Registry im Core Package; der Maraca Tailwind Adapter konsumiert diese Registry und besitzt keine parallele Recipe-Definition mehr;
@@ -659,7 +659,7 @@ Ein XTM-Ticket darf gestartet werden, wenn:
   - Anti-Monkeypatching-Audit fuer Prototype-/Registry-Mutationen, private Shadow Roots, unsichere DOM-Sinks, globale Style-Injection und Tailwind Runtime Imports inklusive sechs negativer Blocking Fixtures;
   - geschuetzte Ownership-Hashes fuer Component Manifest, RMT Browser Runtime und CSS Provider Contract vor und nach dem Build;
   - Supply-Chain-Evidence fuer exakte Toolchain-Versionen, npm Integrity, Lockfile-Hash, Lizenzen und Provenance;
-  - lokale Package-Surface-Dry-Runs fuer `@xtend-material/core` und `@xtend-material/maraca-tailwind` gegen explizite File-Contracts ohne Subprozess oder Netzwerk;
+  - lokale Package-Surface-Dry-Runs fuer `@ccslabs/xtend-material-core` und `@ccslabs/xtend-material-maraca-tailwind` gegen explizite File-Contracts ohne Subprozess oder Netzwerk;
   - nativer Provider Exit Test mit semantischem Material CSS, null Tailwind Runtime Bytes und unveraenderten RMT Business Records.
 - Lokaler Gate:
   - `node scripts/run_xtend_tests.js xtend-material-performance maraca-size-budget supply-chain pack-dry-run --json`
@@ -890,7 +890,7 @@ Alle Tickets `XTM-00` bis `XTM-14` sind abgeschlossen. Das post-release Validati
 
 | Abschlussbereich | Ergebnis |
 |------------------|----------|
-| Package Surface | `@xtend-material/core` und `@xtend-material/maraca-tailwind` in Version `0.1.0` mit Changelog |
+| Package Surface | `@ccslabs/xtend-material-core` und `@ccslabs/xtend-material-maraca-tailwind` in Version `0.1.0` mit Changelog |
 | Public Docs | vier umfangreiche DE-/EN-Artikel, 168 zweisprachige Developer-Center-Routen, null Stub-Artikel |
 | Recipes | 26 semantische `xtm-*`-Recipes ohne oeffentliche Tailwind-Utility-API |
 | Browser Evidence | 384 Matrixzellen, vier Baseline-Viewports, Catfooding-Screenshots und blockierender Computed-Style-Contract |

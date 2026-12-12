@@ -4,7 +4,7 @@
   "repository": "konnilabs/xtend",
   "status": "reviewed-core-owned-projection",
   "inventoryFile": "tests/schemas/core-release-inventory.json",
-  "inventorySha256": "77a98e33072ad181966f389eb80cc3cbbefb5eda2a1b67d77537caaed89dfe54",
+  "inventorySha256": "07f77e6e09996611946474d593a7bd4d5dde2bcdd72676a010d6d13682fc5c41",
   "sourceMembershipSha256": "a2a457e2f541f0c76cb2ae09efcfa30d2e3dd893cf4c9575a762bd635254f7ac",
   "reviewProposal": "development/core-projection-review.json.gz",
   "profileRegistry": {
@@ -160,7 +160,7 @@
           },
           {
             "path": "development/XTend-Scoped-Npm-Release-Runbook.md",
-            "sha256": "d34437482c8d6124f7d6da3b53f59e0d1e7787444e2a5b53c624195c48a358d3"
+            "sha256": "835553cef0c9da15cb3d889a0082b7e6ad03d147447f07854a6a30e0963d5a0c"
           },
           {
             "path": "development/core-release-contracts.md",
@@ -615,7 +615,7 @@
         },
         {
           "path": "package.json",
-          "sha256": "5b09cf498f8aee0af709c3ccff6f4426819d334e7a63d662fb05f691be9e610e"
+          "sha256": "4586cb7b8977bb3b468060bc5e0e97070526777689f3bfef34aadffcc836dd8b"
         },
         {
           "path": "scripts/generate_rmt_classic_contract.js",

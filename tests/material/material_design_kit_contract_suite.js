@@ -63,7 +63,7 @@ function runMaterialDesignKitContractSuite(options = {}) {
 
   context.assert(kit.schema === XTEND_MATERIAL_DESIGN_KIT_SCHEMA && validation.schema === XTEND_MATERIAL_DESIGN_KIT_REPORT_SCHEMA, 'design kit and report expose stable schemas');
   context.assert(validation.ok && validation.status === 'accepted', 'generated design kit passes its validator');
-  context.assert(kit.packageName === '@xtend-material/core' && kit.owner === 'CCS Labs (ccslabs)', 'package identity and ownership are stable');
+  context.assert(kit.packageName === '@ccslabs/xtend-material-core' && kit.owner === 'CCS Labs (ccslabs)', 'package identity and ownership are stable');
   context.assert(kit.designIntent === 'modern-minimal-enterprise-app-shells', 'design intent targets modern enterprise shells');
   ['surface', 'hierarchy', 'typography', 'shape', 'density', 'motion', 'status'].forEach((id) => context.assert(DESIGN_PRINCIPLES.some((entry) => entry.id === id), `design principle exists: ${id}`));
   context.assert(registry.schema === MATERIAL_RECIPE_REGISTRY_SCHEMA && registry.records.length >= 15, 'single registry preserves the useful foundation vocabulary');
@@ -71,7 +71,7 @@ function runMaterialDesignKitContractSuite(options = {}) {
   context.assert(registry.records.every((recipe) => recipe.slots.some((slot) => slot.name === 'root' && slot.required)), 'every recipe has a required root slot');
   context.assert(registry.records.every((recipe) => recipe.responsive.strategy && recipe.responsive.degradation), 'every recipe defines responsive behavior and degradation');
   context.assert(registry.records.every((recipe) => recipe.accessibility.reducedMotion && recipe.accessibility.forcedColors), 'every recipe defines reduced-motion and forced-colors behavior');
-  context.assert(registry.records.every((recipe) => recipe.fallback.provider === 'native-css' && recipe.fallback.stylesheet === '@xtend-material/core/styles.css'), 'every recipe has the native CSS exit path');
+  context.assert(registry.records.every((recipe) => recipe.fallback.provider === 'native-css' && recipe.fallback.stylesheet === '@ccslabs/xtend-material-core/styles.css'), 'every recipe has the native CSS exit path');
   context.assert(registry.records.every((recipe) => recipe.components.every((component) => !component.startsWith('x-') || componentManifest[component])), 'recipes reference only existing XTend components');
   const knownTokens = new Set(TOKEN_DEFINITIONS.concat(GLOBAL_ALIASES).map((entry) => entry.name));
   Object.values(COMPONENT_ALIAS_GROUPS).forEach((group) => group.aliases.forEach((entry) => knownTokens.add(entry.name)));
@@ -91,7 +91,7 @@ function runMaterialDesignKitContractSuite(options = {}) {
   invalidBoundary.boundaries = { ...invalidBoundary.boundaries, componentRegistry: true };
   context.assert(!validateXtendMaterialDesignKit(invalidBoundary, { rootDir }).ok, 'validator blocks a parallel component registry');
 
-  context.assert(manifest.name === '@xtend-material/core' && manifest.private !== true, 'core is a public scoped package');
+  context.assert(manifest.name === '@ccslabs/xtend-material-core' && manifest.private !== true, 'core is a public scoped package');
   context.assert(manifest.dependencies.tailwindcss === '4.3.2', 'core pins the accepted Tailwind baseline exactly');
   context.assert(manifest.peerDependencies['@ccslabs/xtend'] === rootManifest.version, 'core declares the synchronized XTend release version as its semantic peer');
   context.assert(manifest.peerDependenciesMeta['@ccslabs/xtend'].optional === true, 'core keeps the host-owned XTend peer optional for workspace and consumer installs');
@@ -105,16 +105,16 @@ function runMaterialDesignKitContractSuite(options = {}) {
   context.assert(styles.includes('@media (prefers-reduced-motion: reduce)') && styles.includes('@media (forced-colors: active)') && styles.includes(':focus-visible'), 'native CSS includes accessibility defaults');
   context.assert(Array.from((styles + tokens).matchAll(/var\((--xtend-[a-z0-9-]+),/giu)).every((match) => knownTokens.has(match[1])), 'CSS references only known XTend tokens with fallbacks');
 
-  context.assert(preset.schema === 'xtend.material.maraca-preset.v1' && preset.designKit === '@xtend-material/core', 'Maraca preset identifies the design kit');
+  context.assert(preset.schema === 'xtend.material.maraca-preset.v1' && preset.designKit === '@ccslabs/xtend-material-core', 'Maraca preset identifies the design kit');
   context.assert(preset.materialPack === 'enterprise' && preset.density === 'comfortable', 'Maraca preset selects the enterprise-readable default');
   context.assert(preset.cssPreflight === 'disabled' && preset.runtimeTailwind === false && preset.nativeFallback, 'Maraca preset keeps build and fallback boundaries');
-  context.assert(adapterInventory.includes("require('@xtend-material/core/recipes')") && !adapterInventory.includes("{ className: 'xtm-app-shell'"), 'adapter consumes the canonical core Recipe Registry');
+  context.assert(adapterInventory.includes("require('@ccslabs/xtend-material-core/recipes')") && !adapterInventory.includes("{ className: 'xtm-app-shell'"), 'adapter consumes the canonical core Recipe Registry');
   context.assert(adapterProvider.includes('loadDesignKitStyles') && adapterProvider.includes('stylesFingerprint'), 'provider includes design-kit CSS and Evidence');
   context.assert(types.includes('XtendMaterialDesignKit') && types.includes('validateXtendMaterialDesignKit'), 'TypeScript surface describes contract and validator');
   context.assert(!indexSource.includes('xtend-maraca-css-tailwind'), 'core can be introspected independently from the Tailwind adapter');
 
   context.assert(rootManifest.workspaces.includes('xtend-material'), 'root workspace includes Material core');
-  context.assert(rootManifest.scopedPackages.some((entry) => entry.name === '@xtend-material/core' && entry.path === 'xtend-material'), 'scoped package inventory exposes Material core');
+  context.assert(rootManifest.scopedPackages.some((entry) => entry.name === '@ccslabs/xtend-material-core' && entry.path === 'xtend-material'), 'scoped package inventory exposes Material core');
   context.assert(rootManifest.xtend.materialDesignKit.schema === XTEND_MATERIAL_DESIGN_KIT_SCHEMA, 'root metadata exposes the design kit contract');
   context.assert(contractSource.includes(LOCAL_GATE) && contractSource.includes('keine zweite Component Registry'), 'contract documents gate and component boundary');
   context.assert(backlog.includes('| `XTM-06` | P1 | completed | WS3 |'), 'backlog marks XTM-06 completed');

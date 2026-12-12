@@ -4519,7 +4519,7 @@ function resolveCssProvider(normalized) {
   let implementation = normalized.cssProviderImplementation;
   if (requestedProvider === 'tailwind' && !implementation) {
     try {
-      const adapter = require('@xtend-material/maraca-tailwind');
+      const adapter = require('@ccslabs/xtend-material-maraca-tailwind');
       implementation = adapter.createTailwindCssProvider({ rootDir: normalized.rootDir });
     } catch (error) {
       diagnostics.push({
@@ -4634,7 +4634,7 @@ function createMaracaCssBuildPlan(normalized, sourceText = null) {
 function enrichTailwindCssBuildPlan(cssBuild, normalized, sourceText, descriptors) {
   if (!cssBuild || cssBuild.resolvedProvider !== 'tailwind') return cssBuild;
   try {
-    const inventoryApi = require('@xtend-material/maraca-tailwind/source-inventory');
+    const inventoryApi = require('@ccslabs/xtend-material-maraca-tailwind/source-inventory');
     const sourceDiagnostics = [];
     if (normalized.cssPreflight !== 'disabled') sourceDiagnostics.push({
       code: CSS_PROVIDER_SOURCE_BLOCKED_CODE,

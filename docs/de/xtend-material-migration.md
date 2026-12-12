@@ -9,7 +9,7 @@ Migrationsvertrag: `xtend.material.migration.v1`
 Dieser Leitfaden behandelt zwei unabhängige Änderungen:
 
 - **Design Kit einführen:** Ersetze handgeschriebenes Shell- und Flow-Layout-CSS durch öffentliche `xtm-*`-Recipes und kompiliere diese Recipes mit dem lokalen Maraca Tailwind Provider.
-- **Zum nativen CSS zurückkehren:** Behalte semantische Recipes und RMT-Business-Records, entferne den Tailwind Adapter und lade das native Stylesheet aus `@xtend-material/core`.
+- **Zum nativen CSS zurückkehren:** Behalte semantische Recipes und RMT-Business-Records, entferne den Tailwind Adapter und lade das native Stylesheet aus `@ccslabs/xtend-material-core`.
 
 Keine Richtung verlangt Änderungen an Component APIs, State-IDs, Selectors, Actions, Validierungs- oder Transition-Records. Behandle eine Verhaltensänderung während dieser Migration als unabhängige App-Änderung und prüfe sie getrennt.
 
@@ -51,7 +51,7 @@ Ordne einen Selektor nicht allein aufgrund eines ähnlichen Screenshots zu. Lies
 Installiere exakt kompatible Paketlinien. Committe den Lockfile in derselben Änderung.
 
 ```bash
-npm install @xtend-material/core@0.1 @xtend-material/maraca-tailwind@0.1 @ccslabs/xtend-maraca@^0.8.0
+npm install @ccslabs/xtend-material-core@0.1 @ccslabs/xtend-material-maraca-tailwind@0.1 @ccslabs/xtend-maraca@^0.8.0
 ```
 
 Tailwind ist bereits eine Paketabhängigkeit von Design Kit und Adapter. Ergänze weder Browser-Script noch CDN-Stylesheet, `npx`-Buildschritt oder eine zweite Tailwind-Konfiguration.
@@ -150,15 +150,15 @@ Der Exit-Pfad ist absichtlich kürzer als die Einführung. Er weist nach, dass T
 
 ### 1. Semantische Klassen behalten
 
-Schreibe `xtm-app-shell`, `xtm-dashboard` und andere öffentliche Recipes nicht um. `@xtend-material/core/styles.css` implementiert dieselbe semantische Oberfläche als nativen Fallback.
+Schreibe `xtm-app-shell`, `xtm-dashboard` und andere öffentliche Recipes nicht um. `@ccslabs/xtend-material-core/styles.css` implementiert dieselbe semantische Oberfläche als nativen Fallback.
 
 ### 2. Öffentliche native Styles laden
 
 Importiere Token Bridge und natives Stylesheet über die CSS-Pipeline des Hosts:
 
 ```css
-@import "@xtend-material/core/tokens.css";
-@import "@xtend-material/core/styles.css";
+@import "@ccslabs/xtend-material-core/tokens.css";
+@import "@ccslabs/xtend-material-core/styles.css";
 ```
 
 ### 3. Tailwind-Provider-Optionen entfernen
@@ -168,10 +168,10 @@ Entferne `cssProvider: "tailwind"`, `cssInput`, `cssSources`, `cssPreflight` und
 ### 4. Adapter entfernen
 
 ```bash
-npm uninstall @xtend-material/maraca-tailwind
+npm uninstall @ccslabs/xtend-material-maraca-tailwind
 ```
 
-Behalte `@xtend-material/core`, denn dieses Paket besitzt Recipe-Metadaten, Tokens und natives Stylesheet. Entferne eine direkte `tailwindcss`-Abhängigkeit nur dann, wenn kein anderes lokales Build-Werkzeug sie verwendet.
+Behalte `@ccslabs/xtend-material-core`, denn dieses Paket besitzt Recipe-Metadaten, Tokens und natives Stylesheet. Entferne eine direkte `tailwindcss`-Abhängigkeit nur dann, wenn kein anderes lokales Build-Werkzeug sie verwendet.
 
 ### 5. Parität nachweisen
 

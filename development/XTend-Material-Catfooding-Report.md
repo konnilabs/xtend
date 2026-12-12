@@ -41,7 +41,7 @@ Der initiale `xt maraca tune`-Run hat alle 12 Kombinationen akzeptiert und deter
 
 | Lesson | Klassifikation | Entscheidung | Owner | Ziel |
 | --- | --- | --- | --- | --- |
-| `XTM12-L01` | `design-kit-local` | Native Recipe-Fallback fuer MVP behalten | `@xtend-material/core` | `XTM-13/tree-shaking-guidance` |
+| `XTM12-L01` | `design-kit-local` | Native Recipe-Fallback fuer MVP behalten | `@ccslabs/xtend-material-core` | `XTM-13/tree-shaking-guidance` |
 | `XTM12-L02` | `app-local` | Evidence-Projektion bleibt Produktlogik | Workbench | `src/data/evidence.json` |
 | `XTM12-L03` | `rejected` | kein spezielles KPI-Recipe einfuehren | `XTM-12` | - |
 

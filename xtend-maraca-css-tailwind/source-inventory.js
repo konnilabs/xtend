@@ -3,7 +3,7 @@
 const crypto = require('crypto');
 let materialCore;
 try {
-  materialCore = require('@xtend-material/core/recipes');
+  materialCore = require('@ccslabs/xtend-material-core/recipes');
 } catch (_error) {
   materialCore = require('../xtend-material/recipes');
 }

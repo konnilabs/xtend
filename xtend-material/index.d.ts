@@ -9,7 +9,7 @@ export interface XtendMaterialDesignKit {
   schema: 'xtend.material.design-kit.v1';
   reportSchema: 'xtend.material.design-kit-report.v1';
   name: 'XTend Material';
-  packageName: '@xtend-material/core';
+  packageName: '@ccslabs/xtend-material-core';
   version: '0.1.0';
   owner: 'CCS Labs (ccslabs)';
   designIntent: 'modern-minimal-enterprise-app-shells';

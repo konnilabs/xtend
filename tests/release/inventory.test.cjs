@@ -69,11 +69,11 @@ test('group selection retains complete inventory but computes required-only tran
   assert.deepEqual(mcp.order, ['@ccslabs/xtend-mcp']);
   assert.deepEqual(mcp.registryDependencyNames, ['@ccslabs/xtend-rmt-kernel', '@ccslabs/xtend-rmt', '@ccslabs/xtend-compiler', '@ccslabs/xtend-maraca']);
   const material = selectRelease(inventory, { groups: ['material'] });
-  assert.deepEqual(material.order, ['@xtend-material/core', '@xtend-material/maraca-tailwind']);
+  assert.deepEqual(material.order, ['@ccslabs/xtend-material-core', '@ccslabs/xtend-material-maraca-tailwind']);
   assert.deepEqual(material.registryDependencyNames, ['@ccslabs/xtend-maraca']);
   assert.equal(inventory.packages.length, releasePackageCount);
-  const tailwind = selectRelease(inventory, { packages: ['@xtend-material/maraca-tailwind'] });
-  assert.deepEqual(tailwind.registryDependencyNames, ['@ccslabs/xtend-maraca', '@xtend-material/core']);
+  const tailwind = selectRelease(inventory, { packages: ['@ccslabs/xtend-material-maraca-tailwind'] });
+  assert.deepEqual(tailwind.registryDependencyNames, ['@ccslabs/xtend-maraca', '@ccslabs/xtend-material-core']);
   const combined = selectRelease(inventory, { groups: ['core', 'mcp'] });
   assert.equal(combined.order.length, inventory.packages.filter(entry => ['core', 'mcp'].includes(entry.group)).length); assert.deepEqual(combined.registryDependencyNames, []);
 });

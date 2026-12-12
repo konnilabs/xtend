@@ -9,9 +9,9 @@ const {
 
 const ADR_PATH = 'development/XTend-Material-Tailwind-Architecture-Decision.md';
 const BACKLOG_PATH = 'development/BACKLOG-XTend-Material-Tailwind-CSS-Fast-Path.md';
-const PACKAGE_SCOPE = '@xtend-material';
-const CORE_PACKAGE = '@xtend-material/core';
-const MARACA_ADAPTER_PACKAGE = '@xtend-material/maraca-tailwind';
+const PACKAGE_SCOPE = '@ccslabs';
+const CORE_PACKAGE = '@ccslabs/xtend-material-core';
+const MARACA_ADAPTER_PACKAGE = '@ccslabs/xtend-material-maraca-tailwind';
 const TAILWIND_BASELINE = '4.3.2';
 
 function readText(rootDir, relativePath) {
@@ -39,12 +39,12 @@ function runXtendMaterialArchitectureSuite(options = {}) {
   context.assert(/^@[a-z0-9-]+$/u.test(PACKAGE_SCOPE), 'canonical product identity is a valid npm scope');
   context.assert(/^@[a-z0-9-]+\/[a-z0-9-]+$/u.test(CORE_PACKAGE), 'core distribution uses a complete scoped npm package name');
   context.assert(/^@[a-z0-9-]+\/[a-z0-9-]+$/u.test(MARACA_ADAPTER_PACKAGE), 'Maraca adapter uses a complete scoped npm package name');
-  context.assert(CORE_PACKAGE.startsWith(`${PACKAGE_SCOPE}/`) && MARACA_ADAPTER_PACKAGE.startsWith(`${PACKAGE_SCOPE}/`), 'core and adapter share the @xtend-material scope');
+  context.assert(CORE_PACKAGE.startsWith(`${PACKAGE_SCOPE}/`) && MARACA_ADAPTER_PACKAGE.startsWith(`${PACKAGE_SCOPE}/`), 'core and adapter share the @ccslabs scope');
 
   context.assert(adr.includes('Status: `accepted-by-XTM-00`'), 'ADR is accepted by XTM-00');
   context.assert(adr.includes('Owner: `CCS Labs (ccslabs)`'), 'ADR records CCS Labs upstream ownership');
-  context.assert(adr.includes('Initial Package: `@xtend-material/core`'), 'ADR records the installable core package');
-  context.assert(adr.includes('Maraca Adapter Target: `@xtend-material/maraca-tailwind`'), 'ADR records the adapter package');
+  context.assert(adr.includes('Initial Package: `@ccslabs/xtend-material-core`'), 'ADR records the installable core package');
+  context.assert(adr.includes('Maraca Adapter Target: `@ccslabs/xtend-material-maraca-tailwind`'), 'ADR records the adapter package');
   context.assert(adr.includes('"tailwindcss": "4.3.2"'), 'ADR pins Tailwind 4.3.2 as direct package dependency');
   context.assert(adr.includes('`latest-stable-reviewed`'), 'ADR defines reviewed latest-stable upgrades');
   context.assert(adr.includes('Tailwind Preflight ist fuer den MVP deaktiviert'), 'ADR disables Tailwind Preflight for the MVP');
@@ -55,7 +55,7 @@ function runXtendMaterialArchitectureSuite(options = {}) {
 
   context.assert(metadata && metadata.schema === 'xtend.material.architecture-decision.v1', 'package metadata exposes the architecture decision schema');
   context.assert(metadata && metadata.status === 'accepted-by-XTM-00', 'package metadata marks XTM-00 accepted');
-  context.assert(metadata && metadata.scope === PACKAGE_SCOPE, 'package metadata records the @xtend-material scope');
+  context.assert(metadata && metadata.scope === PACKAGE_SCOPE, 'package metadata records the @ccslabs scope');
   context.assert(metadata && metadata.corePackage === CORE_PACKAGE, 'package metadata records the core package');
   context.assert(metadata && metadata.maracaAdapterPackage === MARACA_ADAPTER_PACKAGE, 'package metadata records the Maraca adapter package');
   context.assert(metadata && metadata.owner === 'CCS Labs (ccslabs)', 'package metadata records CCS Labs ownership');
@@ -74,9 +74,9 @@ function runXtendMaterialArchitectureSuite(options = {}) {
 
   context.assert(rootDependencySections.every((section) => !section.tailwindcss && !section['@tailwindcss/node'] && !section['@tailwindcss/cli']), 'XTend root package has no Tailwind dependency');
   context.assert(backlog.includes('| `XTM-00` | P0 | completed | WS0 |'), 'backlog marks XTM-00 completed');
-  context.assert(backlog.includes('Product Target: `@xtend-material/core`'), 'backlog uses the complete core package target');
-  context.assert(backlog.includes('NPM Scope Target: `@xtend-material`'), 'backlog records the requested npm scope');
-  context.assert(backlog.includes('Build Adapter Target: `@xtend-material/maraca-tailwind`'), 'backlog keeps adapter in the same product scope');
+  context.assert(backlog.includes('Product Target: `@ccslabs/xtend-material-core`'), 'backlog uses the complete core package target');
+  context.assert(backlog.includes('NPM Scope Target: `@ccslabs`'), 'backlog records the requested npm scope');
+  context.assert(backlog.includes('Build Adapter Target: `@ccslabs/xtend-material-maraca-tailwind`'), 'backlog keeps adapter in the same product scope');
   context.assert(runner.hasSuite('xtend-material-architecture'), 'test runner exposes the XTM-00 gate');
   context.assert(packageManifest.scripts['test:xtend-material-architecture'] === 'node scripts/run_xtend_tests.js xtend-material-architecture', 'package exposes the isolated XTM-00 gate');
 

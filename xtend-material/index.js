@@ -78,7 +78,7 @@ function createXtendMaterialDesignKit(options = {}) {
     schema: XTEND_MATERIAL_DESIGN_KIT_SCHEMA,
     reportSchema: XTEND_MATERIAL_DESIGN_KIT_REPORT_SCHEMA,
     name: 'XTend Material',
-    packageName: '@xtend-material/core',
+    packageName: '@ccslabs/xtend-material-core',
     version: XTEND_MATERIAL_VERSION,
     owner: 'CCS Labs (ccslabs)',
     designIntent: 'modern-minimal-enterprise-app-shells',
@@ -107,7 +107,7 @@ function validateXtendMaterialDesignKit(input, options = {}) {
   const knownComponents = options.knownComponents || loadKnownComponents(options.rootDir);
   const knownTokens = options.knownTokens || loadKnownTokens();
   if (kit.schema !== XTEND_MATERIAL_DESIGN_KIT_SCHEMA) errors.push('invalid design kit schema');
-  if (kit.packageName !== '@xtend-material/core') errors.push('invalid package identity');
+  if (kit.packageName !== '@ccslabs/xtend-material-core') errors.push('invalid package identity');
   if (!Array.isArray(kit.principles) || DESIGN_PRINCIPLES.some((principle) => !kit.principles.some((entry) => entry.id === principle.id))) errors.push('incomplete design principles');
   const ids = new Set();
   const classes = new Set();

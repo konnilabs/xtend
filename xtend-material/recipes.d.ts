@@ -12,7 +12,7 @@ export interface MaterialRecipe {
   utilities: string[];
   responsive: { strategy: string; breakpoints: Array<string | Record<string, string>>; degradation: string; containerName?: string };
   accessibility: { semanticRole: string; visibleFocus: boolean; reducedMotion: boolean; forcedColors: boolean };
-  fallback: { provider: 'native-css'; stylesheet: '@xtend-material/core/styles.css'; className: string };
+  fallback: { provider: 'native-css'; stylesheet: '@ccslabs/xtend-material-core/styles.css'; className: string };
   parts?: string[];
   composition?: Array<{ component: string; slot: string; componentSlot?: string; required: boolean }>;
   boundaries?: Record<string, boolean>;

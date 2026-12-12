@@ -5,7 +5,7 @@
 - Schema: `xtend.material.design-kit.v1`
 - Recipe Schema: `xtend.material.recipe.v1`
 - Recipe Registry: `xtend.material.recipe-registry.v1`
-- Package: `@xtend-material/core`
+- Package: `@ccslabs/xtend-material-core`
 - Owner: `CCS Labs (ccslabs)`
 - Local Gate: `node scripts/run_xtend_tests.js xtend-material-contract scoped-package-readmes package-exports --json`
 
@@ -38,7 +38,7 @@ Jedes `xtend.material.recipe.v1` Recipe enthält:
 - eine geschlossene private Utility-Menge ohne arbitrary values oder Varianten;
 - intrinsische Responsive-Strategie und definierte Degradation;
 - Forced-Colors-, Reduced-Motion- und Focus-Angaben;
-- nativen CSS-Fallback über `@xtend-material/core/styles.css`.
+- nativen CSS-Fallback über `@ccslabs/xtend-material-core/styles.css`.
 
 Die Foundation-Recipes werden durch die fünf in XTM-07 akzeptierten Shell-Recipes und die sieben in XTM-08 akzeptierten Flow-Recipes ergänzt. XTM-08 umfasst Form, Feedback, Dashboard, Content, Settings, Empty State und Confirmation. Validation und interaktive Zustände bleiben Component-/RMT-Verhalten; es entsteht keine zweite Recipe- oder Component-Wahrheit.
 
@@ -46,13 +46,13 @@ Die Foundation-Recipes werden durch die fünf in XTM-07 akzeptierten Shell-Recip
 
 | Export | Rolle |
 |--------|-------|
-| `@xtend-material/core` | Design-Kit-Contract, Validator und Metadaten |
-| `@xtend-material/core/recipes` | kanonische Recipe Registry |
-| `@xtend-material/core/shell-recipes` | typisierte XTM-07 Shell Composition |
-| `@xtend-material/core/flow-recipes` | typisierte XTM-08 Form-, Feedback-, Dashboard- und Content-Composition |
-| `@xtend-material/core/maraca-preset` | deklarative, mutationsfreie Maraca Defaults |
-| `@xtend-material/core/tokens.css` | Delegation an XTend Token- und Theme-Verträge |
-| `@xtend-material/core/styles.css` | native semantische Darstellung und Exit Path |
+| `@ccslabs/xtend-material-core` | Design-Kit-Contract, Validator und Metadaten |
+| `@ccslabs/xtend-material-core/recipes` | kanonische Recipe Registry |
+| `@ccslabs/xtend-material-core/shell-recipes` | typisierte XTM-07 Shell Composition |
+| `@ccslabs/xtend-material-core/flow-recipes` | typisierte XTM-08 Form-, Feedback-, Dashboard- und Content-Composition |
+| `@ccslabs/xtend-material-core/maraca-preset` | deklarative, mutationsfreie Maraca Defaults |
+| `@ccslabs/xtend-material-core/tokens.css` | Delegation an XTend Token- und Theme-Verträge |
+| `@ccslabs/xtend-material-core/styles.css` | native semantische Darstellung und Exit Path |
 
 JavaScript-Exports sind introspektierbar und erzeugen keine DOM-Side-Effects. CSS registriert keine Komponenten und importiert keine Tailwind-Browser-Runtime.
 
@@ -80,7 +80,7 @@ JavaScript-Exports sind introspektierbar und erzeugen keine DOM-Side-Effects. CS
 
 ```bash
 node scripts/run_xtend_tests.js xtend-material-contract scoped-package-readmes package-exports --json
-npm pack --dry-run --workspace @xtend-material/core
+npm pack --dry-run --workspace @ccslabs/xtend-material-core
 ```
 
 Der Gate validiert Package Surface, Designprinzipien, alle Recipe-Felder, bekannte Component-Referenzen, XTend-Token-Namespace, sichere Utility-Mengen, native Fallbacks, TypeScript-Deklarationen, CSS-Boundaries und Pack-Inhalt.
