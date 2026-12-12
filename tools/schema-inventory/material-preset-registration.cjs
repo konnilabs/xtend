@@ -45,7 +45,8 @@ function draft({ inventory, scan, readCurrent }) {
     && equal(entry.lifecycle, { status: 'active', rollout: 'planned' })
     && entry.aliasOf === null && entry.replacedBy === null && !entry.replacementDecision
     && entry.releasedFingerprintSetHash === null && entry.shapePolicy.releasedFingerprintSetHash === null
-    && !(entry.history || []).length && !(entry.releaseHistory || []).length
+    && (!Object.hasOwn(entry, 'history') || equal(entry.history, []))
+    && (!Object.hasOwn(entry, 'releaseHistory') || equal(entry.releaseHistory, []))
     && !(inventory.releaseRecords || []).some(row => row.schemaId === ID)
     && !inventory.entries.some(row => row.aliasOf === ID || row.aliasOf === LEGACY_ID), 'v2 must remain unaliased and unreleased');
   check(equal(entry.canonicalDefinition, canonical) && equal(observed.canonicalDefinition, canonical)

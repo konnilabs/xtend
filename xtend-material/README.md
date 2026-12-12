@@ -16,18 +16,18 @@ Install the package together with the XTend stack:
 npm install @ccslabs/xtend-material-core @ccslabs/xtend
 ```
 
-The primary API is intentionally small. `createXtendMaterialDesignKit` returns the introspectable product contract, `createMaterialRecipeRegistry` exposes the single canonical foundation-recipe registry, and `createMaterialMaracaPreset` provides build defaults without mutating Maraca. Every recipe includes slots, compatible native or XTend components, token dependencies, private utility expansion, responsive degradation, accessibility behavior and a native-CSS fallback.
+The primary API is intentionally small. `createXtendMaterialDesignKit` returns the introspectable product contract, `createMaterialRecipeRegistry` exposes the single canonical foundation-recipe registry, and `createMaterialMaracaPresetV2` provides build defaults without mutating Maraca. Every recipe includes slots, compatible native or XTend components, token dependencies, private utility expansion, responsive degradation, accessibility behavior and a native-CSS fallback.
 
 ```js
 const {
-  createMaterialMaracaPreset,
+  createMaterialMaracaPresetV2,
   createMaterialRecipeRegistry,
   createXtendMaterialDesignKit
 } = require('@ccslabs/xtend-material-core');
 
 const kit = createXtendMaterialDesignKit();
 const recipes = createMaterialRecipeRegistry();
-const preset = createMaterialMaracaPreset();
+const preset = createMaterialMaracaPresetV2();
 console.log(kit.schema, recipes.records.length, preset.cssProvider);
 ```
 
@@ -58,18 +58,18 @@ Installiere das Paket gemeinsam mit dem XTend Stack:
 npm install @ccslabs/xtend-material-core @ccslabs/xtend
 ```
 
-Die primäre API bleibt bewusst klein. `createXtendMaterialDesignKit` liefert den introspektierbaren Produktvertrag, `createMaterialRecipeRegistry` stellt die einzige kanonische Foundation-Recipe-Registry bereit und `createMaterialMaracaPreset` liefert Build-Vorgaben ohne Maraca zu verändern. Jedes Recipe beschreibt Slots, kompatible native oder XTend-Komponenten, Token-Abhängigkeiten, private Utility-Expansion, responsive Degradation, Accessibility-Verhalten und einen nativen CSS-Fallback.
+Die primäre API bleibt bewusst klein. `createXtendMaterialDesignKit` liefert den introspektierbaren Produktvertrag, `createMaterialRecipeRegistry` stellt die einzige kanonische Foundation-Recipe-Registry bereit und `createMaterialMaracaPresetV2` liefert Build-Vorgaben ohne Maraca zu verändern. Jedes Recipe beschreibt Slots, kompatible native oder XTend-Komponenten, Token-Abhängigkeiten, private Utility-Expansion, responsive Degradation, Accessibility-Verhalten und einen nativen CSS-Fallback.
 
 ```js
 const {
-  createMaterialMaracaPreset,
+  createMaterialMaracaPresetV2,
   createMaterialRecipeRegistry,
   createXtendMaterialDesignKit
 } = require('@ccslabs/xtend-material-core');
 
 const kit = createXtendMaterialDesignKit();
 const recipes = createMaterialRecipeRegistry();
-const preset = createMaterialMaracaPreset();
+const preset = createMaterialMaracaPresetV2();
 console.log(kit.schema, recipes.records.length, preset.cssProvider);
 ```
 

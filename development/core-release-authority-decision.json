@@ -4,7 +4,7 @@
   "repository": "konnilabs/xtend",
   "status": "reviewed-core-owned-projection",
   "inventoryFile": "tests/schemas/core-release-inventory.json",
-  "inventorySha256": "07f77e6e09996611946474d593a7bd4d5dde2bcdd72676a010d6d13682fc5c41",
+  "inventorySha256": "05127224269325689cd75c4969337fc0c11185f0abb91816f37479fecd6e8823",
   "sourceMembershipSha256": "3b7d53cb443f9560d5450957dd3a9cf9e1ece54b07314a2368c41abb77cd68d4",
   "reviewProposal": "development/core-projection-review.json.gz",
   "profileRegistry": {
@@ -79544,5 +79544,150 @@
       "freshFinalAuthenticatedCaptureRequired": true,
       "exactCandidateByteApprovalRequiredBeforeOriginalApply": true
     }
-  ]
+  ],
+  "materialPresetV2Review": {
+    "format": 1,
+    "status": "reviewed-unreleased-material-preset",
+    "schemaId": "xtend.material.maraca-preset.v2",
+    "familyId": "xtend.material.maraca-preset",
+    "version": 2,
+    "released": false,
+    "publicationGuardRetired": false,
+    "historicalInventorySha256": "0c1ca03e989f4c1cfa5e07b2296e163ddda0090fd138677bc410feafce9661f3",
+    "retainedSchemaId": "xtend.material.maraca-preset.v1",
+    "retainedReleasedFingerprintSetHash": "sha256:52ab02003f66a1152f2dbf9775448592cb798ed174db9022ad15a80dcbe4050a",
+    "canonicalDefinition": {
+      "path": "xtend-material/maraca-preset-v2.js",
+      "symbol": "XTEND_MATERIAL_MARACA_PRESET_V2_SCHEMA",
+      "definitionType": "constant",
+      "role": "definition",
+      "visibility": "internal"
+    },
+    "observedFingerprints": [
+      "sha256:b212d20592bae977f76bc0e26d1b2969993002e4ca666b84f26a02f50ac364c8",
+      "sha256:c1332c63e414d3b56d00187af40c768c3322ab6b3d9b42b79ec672f8cfdf24b9"
+    ],
+    "authoritativeFingerprints": [
+      "sha256:b212d20592bae977f76bc0e26d1b2969993002e4ca666b84f26a02f50ac364c8"
+    ],
+    "releasedFingerprintSetHash": null,
+    "sources": [
+      {
+        "path": "tests/material/material_design_kit_contract_suite.js",
+        "sha256": "707897e45ac2faea7d6e01758e71f81171dc9b412554d4b38f2c05429313f6ba"
+      },
+      {
+        "path": "tests/schemas/schema_inventory_suite.js",
+        "sha256": "a30c69cce64cf7f0f25f77a98b09ad5c677ca982c297460d25db7760657eae31"
+      },
+      {
+        "path": "tools/schema-inventory/engine.cjs",
+        "sha256": "690d41a281f1b8bbdd9437fc4af14013aabf29de112b1c16798b6c369a3902d0"
+      },
+      {
+        "path": "tools/schema-inventory/material-preset-registration.cjs",
+        "sha256": "9bfc77a8305e3b67a2602c16f546e2436a45b2f3a725b83c3fefef7773a950cc"
+      },
+      {
+        "path": "xtend-material/maraca-preset-v2.d.ts",
+        "sha256": "1f5f721d4a25a194aeb1f9617f10f427ed9e722cf6f8fd9c78d3f55cddc60611"
+      },
+      {
+        "path": "xtend-material/maraca-preset-v2.js",
+        "sha256": "668a80faf4f606eeb2f7aad3f2760d52f0a418011ddb3e188b24c91e84aabe36"
+      },
+      {
+        "path": "xtend-material/maraca-preset.d.ts",
+        "sha256": "4fbc134d3d45b38c3ecc6edc7979fd12182d5167c7a892cd4c9ad7d6ddde7391"
+      },
+      {
+        "path": "xtend-material/maraca-preset.js",
+        "sha256": "fa4084273afcc4e5cca380ad87297841295aca041cacba3865947a0ed4ee916b"
+      }
+    ]
+  },
+  "materialPackageMigrationReview": {
+    "status": "user-authorized-versioned-material-successor",
+    "sourceBase": "46eaf6355763d38c138180ba10933c02255925d3",
+    "packageNames": [
+      "@ccslabs/xtend-material-core",
+      "@ccslabs/xtend-material-maraca-tailwind"
+    ],
+    "npmVersion": "0.1.0",
+    "currentReferenceSchemaIds": [
+      "xtend.maraca.css-provider.v1",
+      "xtend.material.design-kit-report.v1",
+      "xtend.material.design-kit.v1",
+      "xtend.material.flow-recipe-report.v1",
+      "xtend.material.maraca-preset.v1",
+      "xtend.material.maraca-tailwind-package.v1",
+      "xtend.material.monkeypatch-audit.v1",
+      "xtend.material.performance-report.v1",
+      "xtend.material.performance-validation.v1",
+      "xtend.material.quality-policy.v1",
+      "xtend.material.recipe-registry.v1",
+      "xtend.material.recipe.v1",
+      "xtend.material.shell-recipe-report.v1",
+      "xtend.material.tailwind-compile-request.v1",
+      "xtend.material.tailwind-compile-result.v1",
+      "xtend.material.tailwind-supply-chain-evidence.v1",
+      "xtend.material.tailwind-token-bridge.v1",
+      "xtend.material.tailwind-toolchain.v1",
+      "xtend.rmt.css-source-inventory.v1"
+    ],
+    "nonAuthoritativeObservationChanges": [
+      {
+        "schemaId": "xtend.material.design-kit.v1",
+        "previousFingerprints": [
+          "sha256:3fe87b6a16bb67b2c825518a73c4f36aaf18de60d56ab2ddbb748ffa9fac8afc",
+          "sha256:4395059c6f27ccd76d1e98e77ef6d0e4159e6982097e644b053a2a04f4ff509c",
+          "sha256:c82f1ace2dc4106e1bccf09cf9278140b826337484af17ee7ed01832b5cdfbbf",
+          "sha256:cec53ed404ec5109cfdf6c07a620c60be372dec6fa836173c446f876babc0e70",
+          "sha256:f14f8327d50c088ad8ae4f55ddcf0b63256eda6c6a1881aaa85921422006cfd4"
+        ],
+        "currentFingerprints": [
+          "sha256:3fe87b6a16bb67b2c825518a73c4f36aaf18de60d56ab2ddbb748ffa9fac8afc",
+          "sha256:4395059c6f27ccd76d1e98e77ef6d0e4159e6982097e644b053a2a04f4ff509c",
+          "sha256:b67e77b3d6a2ed9cf3d1f1e493047909a6c1af04a4058fab1c7392462cefa13a",
+          "sha256:c82f1ace2dc4106e1bccf09cf9278140b826337484af17ee7ed01832b5cdfbbf",
+          "sha256:f14f8327d50c088ad8ae4f55ddcf0b63256eda6c6a1881aaa85921422006cfd4"
+        ]
+      },
+      {
+        "schemaId": "xtend.material.recipe-registry.v1",
+        "previousFingerprints": [
+          "sha256:b347c4abb67d8d6c48ddf05fc7d2342b9470f36cff304143305a9d484af4d776",
+          "sha256:b3e4bf9507bc35238b404f26df1803d483a4d0278b2f895997da48192f3bd514",
+          "sha256:d30f17a45d873b7be517323d691eb457cfcdd9f1b731853093f0d8502413d41b"
+        ],
+        "currentFingerprints": [
+          "sha256:7e2ee3d53eb9afd54b2874bcf55d8f7869c3cebcfd016452d0f4251ba2091a8b",
+          "sha256:b347c4abb67d8d6c48ddf05fc7d2342b9470f36cff304143305a9d484af4d776",
+          "sha256:b3e4bf9507bc35238b404f26df1803d483a4d0278b2f895997da48192f3bd514"
+        ]
+      },
+      {
+        "schemaId": "xtend.material.recipe.v1",
+        "previousFingerprints": [
+          "sha256:40e4c028f1fd1945335d7115fcfce32901c4b49befc763b823aa642fd7fd89bf",
+          "sha256:5b1d2202bd2cba3c8964c313e001baeed8b5491cf495d041c7c8829d8c6a36ac",
+          "sha256:b3848594d4425863835e9bebe69f89cdaddfa9e62a9d18e345672195886c0195",
+          "sha256:c31c054c9f499de900bd6068c746d4b08e659cf0a8655cb34b1c564b96d3dc3b",
+          "sha256:eca8f9986c40b3c77a2d7c02ee234b951c87abac79171e316da974718b401936"
+        ],
+        "currentFingerprints": [
+          "sha256:40e4c028f1fd1945335d7115fcfce32901c4b49befc763b823aa642fd7fd89bf",
+          "sha256:5b1d2202bd2cba3c8964c313e001baeed8b5491cf495d041c7c8829d8c6a36ac",
+          "sha256:b3848594d4425863835e9bebe69f89cdaddfa9e62a9d18e345672195886c0195",
+          "sha256:b60b6ab5bee7d7560f1ffcc352ce748fde80ea1db6d69ee5e7942177a8c0ec27",
+          "sha256:fcc5ede082afddacb0e73a5a93b2fbbca2eb0d8b13e1a89339f9a0b2e7590110"
+        ]
+      }
+    ],
+    "observationSourceSha": "cca9dbb1335f872b13086ac1401a4295b1c4ef90",
+    "observationSha256": "8d69060657a6e8ffe146afe79383672558360529ed44714f69274b44cba6c271",
+    "scope": "Retain the original v1 source, shape policy and released lock; register the exact v2 successor as unreleased. Update current package references and three non-authoritative observations only. Final authenticated source validation remains mandatory.",
+    "publicationGuardRetired": false,
+    "publicationAuthorized": false
+  }
 }
