@@ -1,7 +1,7 @@
 {
   "status": "reviewed-core-owned-projection",
   "inventoryFile": "tests/schemas/core-release-inventory.json",
-  "inventorySha256": "77a98e33072ad181966f389eb80cc3cbbefb5eda2a1b67d77537caaed89dfe54",
+  "inventorySha256": "05127224269325689cd75c4969337fc0c11185f0abb91816f37479fecd6e8823",
   "productivePaths": [
     ".codex",
     ".comments/XScaler ATC.png.xml",
@@ -4798,6 +4798,7 @@
     "tools/schema-inventory/form-validation-lexical-overlay.json",
     "tools/schema-inventory/index.cjs",
     "tools/schema-inventory/index.d.ts",
+    "tools/schema-inventory/material-preset-registration.cjs",
     "tools/schema-inventory/ownership-ledger.json.gz",
     "tools/schema-inventory/ownership.cjs",
     "tools/schema-inventory/profile-registry.cjs",
@@ -5278,6 +5279,8 @@
     "xtend-material/flow-recipes.js",
     "xtend-material/index.d.ts",
     "xtend-material/index.js",
+    "xtend-material/maraca-preset-v2.d.ts",
+    "xtend-material/maraca-preset-v2.js",
     "xtend-material/maraca-preset.d.ts",
     "xtend-material/maraca-preset.js",
     "xtend-material/package.json",
@@ -5459,7 +5462,7 @@
     "xtendrmt/runtime/templates/rmt-manifest.json",
     "xtendrmt/runtime/templates/rmt.schema.json"
   ],
-  "authorityDecisionSha256": "04ad12ca7eda6abff55965eeeb108ad6b0b39a57ce96ae8edb992469c35a4993",
+  "authorityDecisionSha256": "98e94d59a9ac09dd393a04a29c98b8a18f1bd1ac87457e0b1b0c65adc3e02d1a",
   "note": "Draft Core source projection for explicit Source8 managed native catalog2. Source1–7, historical authority/release sets and publication guards are retained; new partial contracts receive no invented authority or lock. Root review and final post-capture validation remain required. Security update candidate 0.9.1 adds bounded input/expansion and private test installations; final source-bound two-lane and browser qualification remains required.",
   "coreCandidateAuthoritySha256": "68a4aab10c8dec4844137f2a499ed7ad0b51703efaa3effa201a9f467419b79a"
 }

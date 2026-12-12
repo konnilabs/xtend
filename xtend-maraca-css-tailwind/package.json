@@ -1,5 +1,5 @@
 {
-  "name": "@xtend-material/maraca-tailwind",
+  "name": "@ccslabs/xtend-material-maraca-tailwind",
   "version": "0.1.0",
   "private": false,
   "description": "Air-gapped Tailwind CSS v4 build-time provider for XTend Maraca.",
@@ -33,7 +33,7 @@
     "source-inventory.d.ts"
   ],
   "dependencies": {
-    "@xtend-material/core": "0.1.0",
+    "@ccslabs/xtend-material-core": "0.1.0",
     "@tailwindcss/node": "4.3.2",
     "tailwindcss": "4.3.2"
   },

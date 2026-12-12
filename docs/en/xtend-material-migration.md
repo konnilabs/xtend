@@ -9,7 +9,7 @@ Migration contract: `xtend.material.migration.v1`
 This guide covers two independent changes:
 
 - **Adopt the design kit:** replace handwritten shell and flow layout CSS with public `xtm-*` recipes, then compile those recipes through the local Maraca Tailwind provider.
-- **Return to native CSS:** keep the semantic recipes and RMT business records, remove the Tailwind adapter, and load the native stylesheet from `@xtend-material/core`.
+- **Return to native CSS:** keep the semantic recipes and RMT business records, remove the Tailwind adapter, and load the native stylesheet from `@ccslabs/xtend-material-core`.
 
 Neither direction requires changing component APIs, state identifiers, selectors, actions, validation records or transition records. Treat a behavioral change during this migration as a separate application change and review it independently.
 
@@ -51,7 +51,7 @@ Do not map a selector merely because the screenshots look similar. Read the reci
 Install exact compatible package lines. Keep the lockfile in the same change.
 
 ```bash
-npm install @xtend-material/core@0.1 @xtend-material/maraca-tailwind@0.1 @ccslabs/xtend-maraca@^0.8.0
+npm install @ccslabs/xtend-material-core@0.1 @ccslabs/xtend-material-maraca-tailwind@0.1 @ccslabs/xtend-maraca@^0.8.0
 ```
 
 Tailwind is already a package dependency of the design kit and adapter. Do not add a browser script, CDN stylesheet, `npx` build step or a second Tailwind configuration.
@@ -150,15 +150,15 @@ The exit path is intentionally smaller than adoption. It proves that Tailwind is
 
 ### 1. Keep semantic classes
 
-Do not rewrite `xtm-app-shell`, `xtm-dashboard` or other public recipes. `@xtend-material/core/styles.css` implements the same semantic surface as a native fallback.
+Do not rewrite `xtm-app-shell`, `xtm-dashboard` or other public recipes. `@ccslabs/xtend-material-core/styles.css` implements the same semantic surface as a native fallback.
 
 ### 2. Load public native styles
 
 Import the token bridge and native stylesheet through the host CSS pipeline:
 
 ```css
-@import "@xtend-material/core/tokens.css";
-@import "@xtend-material/core/styles.css";
+@import "@ccslabs/xtend-material-core/tokens.css";
+@import "@ccslabs/xtend-material-core/styles.css";
 ```
 
 ### 3. Remove Tailwind provider options
@@ -168,10 +168,10 @@ Remove `cssProvider: "tailwind"`, `cssInput`, `cssSources`, `cssPreflight` and t
 ### 4. Remove the adapter
 
 ```bash
-npm uninstall @xtend-material/maraca-tailwind
+npm uninstall @ccslabs/xtend-material-maraca-tailwind
 ```
 
-Keep `@xtend-material/core` because it owns the recipe metadata, tokens and native stylesheet. Remove a direct `tailwindcss` dependency only when no other local build tool uses it.
+Keep `@ccslabs/xtend-material-core` because it owns the recipe metadata, tokens and native stylesheet. Remove a direct `tailwindcss` dependency only when no other local build tool uses it.
 
 ### 5. Prove parity
 

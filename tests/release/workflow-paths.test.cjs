@@ -80,8 +80,8 @@ test('every relevant workflow job exports the verified installed CLI after the p
 });
 const cases = [
   { label: 'groups-only', groups: 'mcp', packages: '', expected: ['@ccslabs/xtend-mcp'] },
-  { label: 'packages-only', groups: '', packages: '@xtend-material/core', expected: ['@xtend-material/core'] },
-  { label: 'both', groups: 'mcp', packages: '@xtend-material/core', expected: ['@xtend-material/core', '@ccslabs/xtend-mcp'] },
+  { label: 'packages-only', groups: '', packages: '@ccslabs/xtend-material-core', expected: ['@ccslabs/xtend-material-core'] },
+  { label: 'both', groups: 'mcp', packages: '@ccslabs/xtend-material-core', expected: ['@ccslabs/xtend-material-core', '@ccslabs/xtend-mcp'] },
   { label: 'neither', groups: '', packages: '', expected: require('../../scripts/release/inventory.json').packages.map(p => p.name) }
 ];
 for (const resume of [false, true]) for (const item of cases) test(`actual workflow shell and CLI selection: ${item.label}, resume=${resume}`, t => {

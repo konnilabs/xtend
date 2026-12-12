@@ -1,5 +1,5 @@
 {
-  "name": "@xtend-material/core",
+  "name": "@ccslabs/xtend-material-core",
   "version": "0.1.0",
   "private": false,
   "description": "Minimal, enterprise-ready XTend Material design kit for elegant application shells and surfaces.",
@@ -34,7 +34,11 @@
     },
     "./styles.css": "./styles.css",
     "./tokens.css": "./tokens.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./maraca-preset-v2": {
+      "types": "./maraca-preset-v2.d.ts",
+      "default": "./maraca-preset-v2.js"
+    }
   },
   "files": [
     "README.md",
@@ -52,7 +56,9 @@
     "maraca-preset.js",
     "maraca-preset.d.ts",
     "styles.css",
-    "tokens.css"
+    "tokens.css",
+    "maraca-preset-v2.js",
+    "maraca-preset-v2.d.ts"
   ],
   "sideEffects": [
     "*.css"

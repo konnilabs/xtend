@@ -48,7 +48,7 @@ function titleFromPackageName(packageName) {
 function adapterAvailable(rootDir, resolver) {
   if (typeof resolver === 'function') return resolver(rootDir) === true;
   try {
-    require.resolve('@xtend-material/maraca-tailwind/package.json', { paths: [rootDir, __dirname] });
+    require.resolve('@ccslabs/xtend-material-maraca-tailwind/package.json', { paths: [rootDir, __dirname] });
     return true;
   } catch (_error) {
     return fs.existsSync(path.resolve(rootDir, 'xtend-maraca-css-tailwind/package.json'));
@@ -63,6 +63,8 @@ function createMaterialAppEntries(outputDir, values) {
       const manifest = JSON.parse(rendered.content);
       for (const section of ['dependencies', 'devDependencies']) {
         for (const name of Object.keys(manifest[section] || {})) {
+          // Material ships its own release line even though it shares the npm scope.
+          if (name === '@ccslabs/xtend-material-core' || name === '@ccslabs/xtend-material-maraca-tailwind') continue;
           if (name === '@ccslabs/xtend' || name.startsWith('@ccslabs/xtend-')) manifest[section][name] = CLI_RELEASE_VERSION;
         }
       }
@@ -103,7 +105,7 @@ function createMaterialAppScaffold(input = {}, options = {}) {
     diagnostics.push({
       code: 'xtend.scaffold.material_adapter_missing',
       severity: 'warning',
-      message: 'The local @xtend-material/maraca-tailwind adapter is not installed yet.',
+      message: 'The local @ccslabs/xtend-material-maraca-tailwind adapter is not installed yet.',
       repairHint: 'Run npm install in the generated app before plan, build or tune.'
     });
   }

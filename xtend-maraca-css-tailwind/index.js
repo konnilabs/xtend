@@ -52,7 +52,7 @@ function loadDesignKitStyles(rootDir, suppliedStyles) {
   const workspaceStyles = path.resolve(__dirname, '..', 'xtend-material', 'styles.css');
   if (fs.existsSync(workspaceStyles)) return fs.readFileSync(workspaceStyles, 'utf8');
   try {
-    return fs.readFileSync(require.resolve('@xtend-material/core/styles.css', { paths: [rootDir, __dirname] }), 'utf8');
+    return fs.readFileSync(require.resolve('@ccslabs/xtend-material-core/styles.css', { paths: [rootDir, __dirname] }), 'utf8');
   } catch (_error) {
     return '';
   }
@@ -134,7 +134,7 @@ function createTailwindCssProvider(options = {}) {
           densityPacks: tokenBridge.densityPacks,
           experiencePacks: tokenBridge.experiencePacks
         } : null,
-        designKit: designKitStyles ? { schema: 'xtend.material.design-kit.v1', package: '@xtend-material/core', version: '0.1.0', stylesFingerprint: designKitFingerprint } : null,
+        designKit: designKitStyles ? { schema: 'xtend.material.design-kit.v1', package: '@ccslabs/xtend-material-core', version: '0.1.0', stylesFingerprint: designKitFingerprint } : null,
         diagnostics
       };
     },
@@ -184,12 +184,12 @@ function createTailwindCssProvider(options = {}) {
       const resolvedToolchain = lastCompileResult && lastCompileResult.toolchain || toolchain.inspect();
       const evidence = {
         ...base,
-        adapter: { name: '@xtend-material/maraca-tailwind', version: TAILWIND_ADAPTER_VERSION },
+        adapter: { name: '@ccslabs/xtend-material-maraca-tailwind', version: TAILWIND_ADAPTER_VERSION },
         toolchain: resolvedToolchain,
         supplyChain: {
           schema: 'xtend.material.tailwind-supply-chain-evidence.v1',
-          adapter: { name: '@xtend-material/maraca-tailwind', version: TAILWIND_ADAPTER_VERSION, license: 'Apache-2.0', provenance: true },
-          designKit: { name: '@xtend-material/core', version: '0.1.0', license: 'Apache-2.0', provenance: true },
+          adapter: { name: '@ccslabs/xtend-material-maraca-tailwind', version: TAILWIND_ADAPTER_VERSION, license: 'Apache-2.0', provenance: true },
+          designKit: { name: '@ccslabs/xtend-material-core', version: '0.1.0', license: 'Apache-2.0', provenance: true },
           packages: (resolvedToolchain.packages || []).map((entry) => ({ name: entry.name, version: entry.version, license: entry.license, integrity: entry.integrity })),
           lockfileIntegrityRequired: true
         },
@@ -206,7 +206,7 @@ function createTailwindCssProvider(options = {}) {
           experiencePacks: tokenBridge.experiencePacks,
           capabilities: tokenBridge.capabilities
         } : null,
-        designKit: designKitStyles ? { schema: 'xtend.material.design-kit.v1', package: '@xtend-material/core', version: '0.1.0', stylesFingerprint: designKitFingerprint } : null,
+        designKit: designKitStyles ? { schema: 'xtend.material.design-kit.v1', package: '@ccslabs/xtend-material-core', version: '0.1.0', stylesFingerprint: designKitFingerprint } : null,
         airGap: lastCompileResult && lastCompileResult.airGap || {
           networkAccess: false,
           automaticDiscovery: false,
