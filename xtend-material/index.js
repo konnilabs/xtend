@@ -9,6 +9,7 @@ const {
   createMaterialRecipeRegistry
 } = require('./recipes');
 const { createMaterialMaracaPreset } = require('./maraca-preset');
+const { createMaterialMaracaPresetV2 } = require('./maraca-preset-v2');
 const { MATERIAL_SHELL_RECIPES, MATERIAL_SHELL_RECIPE_REPORT_SCHEMA, validateMaterialShellRecipes } = require('./shell-recipes');
 const { MATERIAL_FLOW_RECIPES, MATERIAL_FLOW_RECIPE_REPORT_SCHEMA, validateMaterialFlowRecipes } = require('./flow-recipes');
 const {
@@ -89,7 +90,7 @@ function createXtendMaterialDesignKit(options = {}) {
     densityPacks: ['comfortable', 'compact', 'dense'],
     experiencePacks: ['enterprise', 'utility'],
     compatibility: COMPATIBILITY,
-    exports: ['.', './recipes', './shell-recipes', './flow-recipes', './maraca-preset', './performance-contract', './styles.css', './tokens.css'],
+    exports: ['.', './recipes', './shell-recipes', './flow-recipes', './maraca-preset', './maraca-preset-v2', './performance-contract', './styles.css', './tokens.css'],
     boundaries: {
       browserTailwindRuntime: false,
       componentDefinitions: false,
@@ -97,7 +98,7 @@ function createXtendMaterialDesignKit(options = {}) {
       tokenSourceOfTruth: '--xtend-*',
       rmtKernelImport: false
     },
-    maracaPreset: createMaterialMaracaPreset()
+    maracaPreset: createMaterialMaracaPresetV2()
   };
 }
 
@@ -152,6 +153,7 @@ module.exports = {
   XTEND_MATERIAL_DESIGN_KIT_SCHEMA,
   XTEND_MATERIAL_VERSION,
   createMaterialMaracaPreset,
+  createMaterialMaracaPresetV2,
   createMaterialRecipeRegistry,
   createXtendMaterialDesignKit,
   validateMaterialShellRecipes,

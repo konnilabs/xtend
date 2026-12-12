@@ -6,7 +6,7 @@ function createMaterialMaracaPreset(overrides = {}) {
   return Object.freeze({
     schema: XTEND_MATERIAL_MARACA_PRESET_SCHEMA,
     id: 'material.enterprise-shell',
-    designKit: '@ccslabs/xtend-material-core',
+    designKit: '@xtend-material/core',
     cssProvider: 'tailwind',
     cssPreflight: 'disabled',
     cssMode: 'external',
@@ -14,7 +14,7 @@ function createMaterialMaracaPreset(overrides = {}) {
     materialPack: 'enterprise',
     theme: 'light',
     density: 'comfortable',
-    nativeFallback: '@ccslabs/xtend-material-core/styles.css',
+    nativeFallback: '@xtend-material/core/styles.css',
     runtimeTailwind: false,
     ...overrides
   });

@@ -835,12 +835,14 @@ function validateSchemaFamilies(inventory, entries) {
   if (!Array.isArray(inventory && inventory.schemaFamilies)) return ['schemaFamilies must be an array'];
   const issues = [];
   let coreUnreleasedRegistration = null;
+  let materialPresetRegistration = null;
   if (coreContext) {
     try {
       // Only the original branded context and its own scanner may authenticate
       // the exact reviewed supplement. Pure relation results and caller options
       // are not authority for otherwise forbidden multi-current families.
       require('../../scripts/release/core-source.cjs').assertCoreSchemaContext(coreContext);
+      materialPresetRegistration = coreContext.scanner.assertMaterialPresetRegistration(inventory, coreContext.scan, sourceProvider);
       coreUnreleasedRegistration = coreContext.scanner.assertCoreUnreleasedContracts(
         inventory, coreContext.scan, sourceProvider
       );
@@ -890,7 +892,10 @@ function validateSchemaFamilies(inventory, entries) {
     const reviewedRuntimeProfile = coreUnreleasedRegistration?.runtimeProfiles?.find(
       (selection) => selection.familyId === family.familyId
     );
-    const reviewedActiveIds = reviewedCoreCoexistence
+    const reviewedMaterialPreset = materialPresetRegistration?.familyId === family.familyId;
+    const reviewedActiveIds = reviewedMaterialPreset
+      ? [materialPresetRegistration.retainedSchemaId, materialPresetRegistration.schemaId]
+      : reviewedCoreCoexistence
       ? ['xtend.release.core-evidence.v1', 'xtend.release.core-evidence.v2']
       : reviewedRuntimeProfile ? Object.values(reviewedRuntimeProfile.profileSelections) : null;
     const reviewedCoexistence = reviewedActiveIds !== null
@@ -899,7 +904,8 @@ function validateSchemaFamilies(inventory, entries) {
       issues.push(`${label} must have exactly one current non-alias schema`);
     }
     const activeEntry = entryById.get(family.activeSchemaId);
-    const reviewedCurrentId = reviewedCoreCoexistence ? 'xtend.release.core-evidence.v2'
+    const reviewedCurrentId = reviewedMaterialPreset ? materialPresetRegistration.schemaId
+      : reviewedCoreCoexistence ? 'xtend.release.core-evidence.v2'
       : reviewedRuntimeProfile?.profileSelections.ssr;
     if (reviewedCurrentId && family.activeSchemaId !== reviewedCurrentId) {
       issues.push(`${label}.activeSchemaId must identify the authenticated current profile schema`);
@@ -2207,6 +2213,36 @@ function runSchemaInventorySuite(options = {}) {
     const result = validateInventoryDocument(changed, scan, { rootDir, sourceProvider });
     context.assert(!result.valid && result.errors.some(error => error.code === 'core-classic-input-registration'),
       'unreleased Classic registration rejects a forged caller registration and release claim');
+  }
+
+  if (coreContext) {
+    const registration = coreContext.scanner.assertMaterialPresetRegistration(inventory, scan, sourceProvider);
+    if (registration) {
+      const material = coreContext.modules.load('tools/schema-inventory/material-preset-registration.cjs');
+      const review = readJson('development/core-release-authority-decision.json', rootDir).materialPresetV2Review;
+      const sourceContext = { inventory, scan, readCurrent: file => sourceProvider.readCurrent(file) };
+      context.assert(material.validate(review, sourceContext).released === false, 'Material v2 registration remains unreleased with retained v1 authority');
+      const negativeCases = [
+        ['v1 lock rewrite', value => { value.inventory.entries.find(row => row.schemaId === material.LEGACY_ID).releasedFingerprintSetHash = null; }],
+        ['v2 invented release', value => { value.inventory.entries.find(row => row.schemaId === material.ID).releasedFingerprintSetHash = 'sha256:' + '0'.repeat(64); }],
+        ['v2 authority substitution', value => { value.inventory.entries.find(row => row.schemaId === material.ID).shapePolicy.authoritativeFingerprints = []; }],
+        ['guard retirement', value => { value.review.publicationGuardRetired = true; }],
+        ['missing source binding', value => { value.review.sources.pop(); }],
+        ['unknown registration scope', value => { value.review.schemaId = 'unrelated.contract.v1'; }]
+      ];
+      for (const [label, mutate] of negativeCases) {
+        const value = { inventory: JSON.parse(JSON.stringify(inventory)), review: JSON.parse(JSON.stringify(review)) };
+        mutate(value);
+        let rejected = false;
+        try { material.validate(value.review, { ...sourceContext, inventory: value.inventory }); } catch { rejected = true; }
+        context.assert(rejected, 'Material registration rejects ' + label);
+      }
+      for (const [label, suppliedScan, suppliedProvider] of [['cloned scan', { ...scan }, sourceProvider], ['forged provider', scan, { ...sourceProvider }]]) {
+        let rejected = false;
+        try { coreContext.scanner.assertMaterialPresetRegistration(inventory, suppliedScan, suppliedProvider); } catch { rejected = true; }
+        context.assert(rejected, 'Material registration rejects ' + label);
+      }
+    }
   }
 
   const warnings = Array.isArray(validation && validation.warnings) ? validation.warnings : [];

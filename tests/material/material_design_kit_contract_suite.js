@@ -12,6 +12,7 @@ const {
   XTEND_MATERIAL_DESIGN_KIT_REPORT_SCHEMA,
   XTEND_MATERIAL_DESIGN_KIT_SCHEMA,
   createMaterialMaracaPreset,
+  createMaterialMaracaPresetV2,
   createMaterialRecipeRegistry,
   createXtendMaterialDesignKit,
   validateXtendMaterialDesignKit
@@ -30,7 +31,7 @@ function runXtendMaterialPackageExportsSuite(options = {}) {
   const rootDir = options.rootDir || path.resolve(__dirname, '..', '..');
   const context = createSuiteContext({ id: 'package-exports', label: 'XTend Material Package Exports' });
   const manifest = JSON.parse(read(rootDir, PACKAGE_PATH));
-  const required = ['.', './recipes', './shell-recipes', './flow-recipes', './maraca-preset', './performance-contract', './styles.css', './tokens.css', './package.json'];
+  const required = ['.', './recipes', './shell-recipes', './flow-recipes', './maraca-preset', './maraca-preset-v2', './performance-contract', './styles.css', './tokens.css', './package.json'];
   required.forEach((entry) => context.assert(Boolean(manifest.exports[entry]), `core package exports ${entry}`));
   manifest.files.forEach((file) => context.assert(fs.existsSync(path.resolve(rootDir, 'xtend-material', file)), `pack file exists: ${file}`));
   context.assert(require('../../xtend-material').XTEND_MATERIAL_DESIGN_KIT_SCHEMA === XTEND_MATERIAL_DESIGN_KIT_SCHEMA, 'root CommonJS export resolves');
@@ -59,7 +60,7 @@ function runMaterialDesignKitContractSuite(options = {}) {
   const kit = createXtendMaterialDesignKit();
   const validation = validateXtendMaterialDesignKit(kit, { rootDir });
   const registry = createMaterialRecipeRegistry();
-  const preset = createMaterialMaracaPreset();
+  const preset = createMaterialMaracaPresetV2();
 
   context.assert(kit.schema === XTEND_MATERIAL_DESIGN_KIT_SCHEMA && validation.schema === XTEND_MATERIAL_DESIGN_KIT_REPORT_SCHEMA, 'design kit and report expose stable schemas');
   context.assert(validation.ok && validation.status === 'accepted', 'generated design kit passes its validator');
@@ -105,7 +106,19 @@ function runMaterialDesignKitContractSuite(options = {}) {
   context.assert(styles.includes('@media (prefers-reduced-motion: reduce)') && styles.includes('@media (forced-colors: active)') && styles.includes(':focus-visible'), 'native CSS includes accessibility defaults');
   context.assert(Array.from((styles + tokens).matchAll(/var\((--xtend-[a-z0-9-]+),/giu)).every((match) => knownTokens.has(match[1])), 'CSS references only known XTend tokens with fallbacks');
 
-  context.assert(preset.schema === 'xtend.material.maraca-preset.v1' && preset.designKit === '@ccslabs/xtend-material-core', 'Maraca preset identifies the design kit');
+  context.assert(createMaterialMaracaPreset().schema === 'xtend.material.maraca-preset.v1' && createMaterialMaracaPreset().designKit === '@xtend-material/core', 'v1 factory retains the original package identity and schema');
+  context.assert(kit.maracaPreset.schema === 'xtend.material.maraca-preset.v2', 'renamed design kit selects the new preset contract');
+  const legacyPreset = createMaterialMaracaPreset();
+  context.assert(legacyPreset.nativeFallback === '@xtend-material/core/styles.css' && Object.isFrozen(legacyPreset), 'v1 retains its native fallback and frozen output');
+  context.assert(preset.nativeFallback === '@ccslabs/xtend-material-core/styles.css' && Object.isFrozen(preset), 'v2 uses the renamed native fallback and frozen output');
+  context.assert(JSON.stringify({ ...legacyPreset, schema: preset.schema, designKit: preset.designKit, nativeFallback: preset.nativeFallback }) === JSON.stringify(preset), 'v2 changes only schema and the two package-name fields');
+  context.assert(createMaterialMaracaPresetV2({ density: 'compact', theme: 'dark' }).density === 'compact' && createMaterialMaracaPreset({ density: 'dense' }).density === 'dense', 'both explicit preset versions preserve supported overrides');
+  for (const [source, expected] of [['maraca-preset.js', 'fa4084273afcc4e5cca380ad87297841295aca041cacba3865947a0ed4ee916b'], ['maraca-preset.d.ts', '4fbc134d3d45b38c3ecc6edc7979fd12182d5167c7a892cd4c9ad7d6ddde7391']]) {
+    context.assert(require('node:crypto').createHash('sha256').update(read(rootDir, 'xtend-material/' + source)).digest('hex') === expected, 'v1 artifact bytes remain unchanged: ' + source);
+  }
+  context.assert(manifest.version === '0.1.0' && require('../../xtend-maraca-css-tailwind/package.json').version === '0.1.0', 'schema v2 does not advance the independent Material npm version');
+
+  context.assert(preset.schema === 'xtend.material.maraca-preset.v2' && preset.designKit === '@ccslabs/xtend-material-core', 'Maraca preset identifies the design kit');
   context.assert(preset.materialPack === 'enterprise' && preset.density === 'comfortable', 'Maraca preset selects the enterprise-readable default');
   context.assert(preset.cssPreflight === 'disabled' && preset.runtimeTailwind === false && preset.nativeFallback, 'Maraca preset keeps build and fallback boundaries');
   context.assert(adapterInventory.includes("require('@ccslabs/xtend-material-core/recipes')") && !adapterInventory.includes("{ className: 'xtm-app-shell'"), 'adapter consumes the canonical core Recipe Registry');

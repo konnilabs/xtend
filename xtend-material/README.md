@@ -85,3 +85,9 @@ npm run test:scoped-package-readmes
 Das Paket enthält zusätzlich zum Foundation-Vokabular fünf zusammengesetzte XTM-07-Shell-Recipes und sieben XTM-08-Flow-Recipes für Formulare, Feedback, Dashboards, Content, Settings, Empty States und Bestätigungen. Validation und interaktive Zustände bleiben Component-/RMT-Verhalten; DataGrid-, Autocomplete- und Command-Palette-Parität sind explizite Nicht-Claims. Tailwind 4.3.2 ist als Build-Time-Dependency fest gepinnt; Utilities bleiben private Implementierungsdetails.
 
 Der Export `./performance-contract` stellt die blockierenden Budgets aus `xtend.material.quality-policy.v1`, den Report-Validator und den XTM-11-Anti-Monkeypatching-Audit bereit. Tailwind-Imports im Browser, private Shadow-Root-Zugriffe, Plattform-Prototyp-Mutationen und Runtime-Style-Injection werden blockiert.
+
+## Versioned Maraca presets
+
+The renamed `@ccslabs/xtend-material-core` package provides `createMaterialMaracaPresetV2` from its root and `./maraca-preset-v2` subpath. The design kit selects this v2 preset, with `designKit` and `nativeFallback` pointing to the new package name. Both Material npm packages remain at `0.1.0`; the v2 contract is registered as unreleased.
+
+`createMaterialMaracaPreset` and `./maraca-preset` retain the original v1 implementation, declaration and package-name literals for compatibility. The historical v1 authority and released fingerprint lock remain unchanged. Existing v1 consumers can select v2 explicitly when migrating package references. No schema alias or automatic reinterpretation of v1 payloads is introduced.
