@@ -79,7 +79,7 @@
     }
   },
   "sources": {
-    "xtend-maraca/index.js": "f4985e1fa1fba9f36d4e83af6902b90be2cdf2c9d9d8ab4ae2df037ef8a85080",
+    "xtend-maraca/index.js": "22f2adc7d03c63adfe0bd6cf16ac09d81981b396a96f0512dccc18666c511b31",
     "xtend-maraca/index.d.ts": "863de20e80704dc901be60d794ad11bb6e2e93dde394cad090c70a40825c26c3",
     "xtend-maraca/package.json": "2e882d5f154e65429057c375f0b92e82b571aac317ba19d7445458a2956dbe9b",
     "xtend-maraca/xtension-platform-build.js": "cdc0598ed6dfc67ab3cbdfdaa2f64f416232716881c459e7f2837c9a26d2635a",
