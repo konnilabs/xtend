@@ -6,157 +6,75 @@
 
 ## English
 
-XTend is a native-first Web Component, XTendRMT, Fabric, Maraca, XScaler, and XSurface Shard application-orchestration toolkit. It gives teams browser-native primitives, owned UI components, auditable contracts, and a path from small HTML hosts to declarative RMT-driven application shells without requiring a heavyweight UI framework.
+XTend is a native-first toolkit for building web application shells. Use its Web Components directly in HTML, import just the JavaScript modules you need, or build a declarative application with RMTX and Maraca. You don't need React or Vue to use XTend.
 
-The current source version is **0.9.1**, with **RMTX and XTensions 2.0 implemented**. Start with [RMTX](docs/en/learn-rmtx.md), or retain supported [RMT Classic](docs/en/learn-rmt.md) sources. See [changes and migration](docs/en/changelog.md) and [feature scope and qualification](docs/en/release-0-9.md). Source version, final candidate qualification and publication are distinct.
+**This repository describes the 0.9.1 source line.** Check [npm](https://www.npmjs.com/package/@ccslabs/xtend) for published versions and the [0.9.1 scope](./docs/en/release-0-9.md) for what the source supports. A version in the repository is not an npm release.
 
-### Package portfolio
+### Choose a starting point
 
-| Package | Use it for |
-|---|---|
-| `@ccslabs/xtend` | The complete stack: loader, components, RMT, Fabric, Maraca, CLI, compiler, XSurface Shard, and documentation. |
-| `@ccslabs/xtend-rmt` | RMT runtime, browser bridge, app runtime, SSR adapter, core types, schema, and manifest. |
-| `@ccslabs/xtend-fabric` | Diagnostics, reporters, fibers, runtime lanes, hydration policies, and RMT lane mapping. |
-| `@ccslabs/xtend-cli` | Component scaffolding, RMT tooling, Maraca builds, and verification plans. |
-| `@ccslabs/xtend-compiler` | RMT compiler, parser, linter, language server, and App Platform tooling. |
-| `@ccslabs/xtend-maraca` | RMT-to-app planning, bundling, hydration, transitions, PWA, and production evidence. |
-| `@ccslabs/xtend-xsurface-shard` | Server-side remote-surface sharding and XScaler ATC-compatible handoffs. |
+| If you want to … | Start here |
+| --- | --- |
+| Add browser-native components to an HTML page without an XTend build | [XTend Classic](./docs/en/xtend-classic.md), with `xtend-loader.js` and the component manifest |
+| Use selected APIs from JavaScript or TypeScript | [ESM Registry](./docs/en/esm-registry.md), with named imports and explicit startup |
+| Build a new declarative application | [RMTX Quick Start](./docs/en/rmtx-quick-start.md), with the XTend CLI and `xt maraca build` |
+| Keep existing `.rmt` sources or add React/Vue islands | [RMT Classic](./docs/en/learn-rmt.md) · [XTensions migration and coexistence](./docs/en/xtensions-migration-coexistence-guide.md) |
 
-### Installation
+RMTX uses TSX-style syntax for declarative UI, state and actions; it does not run as React JSX. Maraca builds the application and connects typed AppServices. Start with native components and add framework islands only where you need them. [AppServices](./docs/en/maraca-app-services.md) · [RMTX SSR and resume](./docs/en/rmtx-ssr-resume.md)
+
+### Install a published version
+
+For the current package on npm, use the command below. It installs npm’s default version, not necessarily the source version described here. Use the source checkout for changes that haven’t been published.
 
 ```bash
 npm install @ccslabs/xtend
 ```
 
-For a local checkout:
+### Try the source
+
+From a repository checkout, use Node **24.18.0** with npm **11.17.0**. Node **26.5.0** is a separate CI compatibility lane.
 
 ```bash
-npm install
+npm ci
 npm run dev:local
 ```
 
-Node.js 24 or newer is required by the public scoped packages. Repository development pins Node `24.18.0` and npm `11.17.0`; Node `26.5.0` is the required compatibility lane until the separately gated Node-26 LTS cutover. Electron and VS Code report their upstream-owned embedded Node runtimes separately.
+The [Quick Start](./docs/en/quick-start-guide.md) gives working HTML and ESM examples. For a new RMTX app, use the [RMTX Quick Start](./docs/en/rmtx-quick-start.md) with a CLI matching the source version. The Material preset is for RMT Classic; the RMTX starter uses `--design-kit none`.
 
-### ESM registry
+### Package portfolio
 
-The package root is the concise ESM entry point for XTend applications. Importing it is side-effect-free; call `await readyXTend()` once to boot the default RMT orchestration kernel, or configure `{ orchestration: 'lightweight' }` for the synchronous minimal path.
+The versions below are the **targets in this source tree**, not an npm availability list.
 
-Scheduler-only integrations use the standalone `@ccslabs/xtend-rmt-kernel` package with an explicit host port from `@ccslabs/xtend-rmt/scheduler-host`. State, rendering, rich text, motion and performance reporting remain external services; existing `rmt/kernel-scheduler` imports remain compatible facades. See [mainline migration](./docs/en/rmt-kernel-mainline-migration.md).
+| Package | Target | What it provides |
+| --- | --- | --- |
+| `@ccslabs/xtend` | 0.9.1 | Web Components, explicit Classic loader and the main ESM entry |
+| `@ccslabs/xtend-rmt-kernel` | 0.9.1 | Standalone scheduler and job contracts |
+| `@ccslabs/xtend-rmt` | 0.9.1 | RMT runtime, host integration and SSR adapters |
+| `@ccslabs/xtend-fabric` | 0.9.1 | Scheduling lanes, hydration policies and diagnostics |
+| `@ccslabs/xtend-compiler` | 0.9.1 | RMT compiler, parser, linter and language server |
+| `@ccslabs/xtend-maraca` | 0.9.1 | App planning, ESM builds, AppServices and build evidence |
+| `@ccslabs/xtend-cli` | 0.9.1 | The `xt` command for scaffolding, checking and building |
+| `@ccslabs/xtend-xsurface-shard` | 0.9.1 | Server-side sharding of remote surfaces |
+| `@ccslabs/xtend-material-core` | 0.1.0 | Opt-in styles, tokens and design-kit recipes |
+| `@ccslabs/xtend-material-maraca-tailwind` | 0.1.0 | Opt-in Tailwind provider for Maraca, build-time only |
+| `@ccslabs/xtend-mcp` | 0.2.1 | Local MCP server with docs, recipes and XTend tooling for editors and agents |
 
-```js
-import { readyXTend, schedule, render, createApp, createStore } from '@ccslabs/xtend';
+### Documentation and release status
 
-await readyXTend();
-const app = createApp();
-const store = createStore();
-const job = schedule(() => render(document.querySelector('#app'), {
-  type: 'element',
-  tag: 'p',
-  children: [{ type: 'text', text: 'Hello XTend' }]
-}));
-```
+[Developer Center](./docs/en/README.md) · [Components](./docs/en/components.md) · [Changelog](./docs/en/changelog.md) · [Kernel migration](./docs/en/rmt-kernel-mainline-migration.md) · [XScaler protocol](./docs/en/xscaler-protocol.md)
 
-`schedule()` returns a thenable `RmtJobHandle`: use `await job` for its result and `job.cancel()` for cancellation.
+The [release inventory](./scripts/release/inventory.json) is authoritative for registered package names and groups. CI, sealing a specific source commit, and publishing to npm are separate steps. See the [Core release contract](./development/XTend-Core-Only-Release.md) for verification and publication requirements.
 
-Node and SSR can import the same names without browser globals. Configure a DOM implementation before rendering; DOM-neutral factories work without it.
+To verify the bilingual package READMEs in a checkout, run `npm run test:scoped-package-readmes`.
 
-```js
-import { configureXTend, readyXTend, render, createApp } from '@ccslabs/xtend';
+Full product apps live in [xtend-demos](https://github.com/konnilabs/xtend-demos). Runnable documentation examples, test fixtures and the local XTend MCP package stay in this repository. Demo app results do not gate Core npm publishing.
 
-configureXTend({ documentTarget: serverDocument });
-await readyXTend();
-const app = createApp();
-render(serverRoot, descriptor);
-```
+### Release evidence
 
-Existing Classic applications must import `@ccslabs/xtend/loader` or include `xtend-loader.js` explicitly. The package root no longer starts the Classic loader.
+Package metadata in `xtend.epic13PackageExportLock` records the public export contract. See [visual snapshot automation](./docs/en/visual-snapshot-automation.md) for visual release evidence and [Trusted DOM and sanitizing](./docs/en/trusted-dom-sanitizing.md) for DOM boundaries.
 
-### XTend Classic
+Offline-safe network evidence contracts are exposed as `xtend.epic13ConditionalNetworkEvidence` (`xtend.epic13.conditional-network-evidence.v1`) and `xtend.epic13ConditionalNetworkEvidenceCi` (`xtend.epic13.conditional-network-evidence-ci.v1`). Check their local structure with `npm run test:epic13-conditional-network-evidence-ci`; Audit/SBOM capture remains an explicit CI or release-owner action.
 
-XTend Classic is the supported HTML- and JavaScript-first delivery path. It uses the runtime manifest and `xtend-loader.js` without requiring an XTend application build. A host bundler, TypeScript, a local server, or optional XTend CLI usage can still be part of a Classic project.
-
-```html
-<script type="module" src="/xtend-loader.js" data-manifest="/components/manifest.json"></script>
-
-<x-section label="Quick Start">
-  <h1>Hello XTend</h1>
-  <x-button variant="primary">Start</x-button>
-</x-section>
-```
-
-The loader reads `components/manifest.json`, loads requested custom elements, and keeps the runtime path local. Public package entry points include the loader, `api.js`, component modules, design tokens, Fabric, RMT, Maraca, XSurface Shard, accessibility policies, security policies, and catalog reports.
-
-| XTend Classic | XTend Maraca |
-|---|---|
-| HTML-/JavaScript-first | RMT-/build-first |
-| Runtime manifest and `xtend-loader.js` | Static inline registry and generated ESM bundle |
-| No XTend-required application build | Plan, build, tune, and evidence pipeline |
-| Dynamic catalogs and progressive enhancement | Optimized app graphs, SSR/hydration, PWA, and production reports |
-
-### XTendRMT and Maraca
-
-[XTend 0.8.0 release overview](./docs/en/changelog.md): shared kernel scheduling, Maraca FastPass, presentation Abort Boundaries and demand-driven diagnostics; opt-in Hydrangea JIT and independent Node/Laravel page hosts with Page Wire.
-
-XTendRMT keeps state, selectors, actions, events, resources, surfaces, and scheduling in `.rmt` source. Host adapters connect compiled records to XTend UI, XRouter, Fabric, browser APIs, and server rendering. Maraca turns that source into loaderless modern ESM application bundles and emits reviewable production evidence.
-
-The existing declarative authoring language is **RMT Classic** (formerly RMT vNext). RMTX is the declarative TSX frontend for `.rmtx` sources, including native managed components. Both can target the versioned [Classic compiler contract](./docs/en/rmt-classic-contract.md). New integrations use `@ccslabs/xtend/rmt-language/classic-parser` and `classic-compiler`; existing `vnext-*` APIs, artifact discriminators and documentation URLs remain compatible.
-
-```bash
-xt rmt lint app.rmt --json
-xt maraca plan app.rmt --json
-xt maraca build app.rmt --out dist --profile production --lazy route --css inline --json
-xt rmt build app.rmt --bundle maraca --out dist --json
-```
-
-New Maraca apps use AppServices instead of product-owned boot or datasource wiring: RMT declares the service ID and mode, `src/services.ts` supplies browser logic or a server proxy, and optional Node/PHP entries implement backend work. The TypeScript provider checks the complete program, builds isolated browser/server graphs through Rollup, and emits a shared manifest plus typed service IDs. Start with the [AppServices guide](./docs/en/maraca-app-services.md).
-
-### XScaler and XSurface Shard
-
-XScaler evaluates a side-effect-free Preflight before remote code may enter a runtime slot. Accepted remote-surface plans can be partitioned and lifecycle-managed by XSurface Shard, which emits XScaler ATC-compatible handoffs and JSON-safe stream fragments. Neither layer turns the RMT kernel into a remote-code executor.
-
-The public contracts are available from `@ccslabs/xtend/xscaler`; only AppServices with `target: 'remote-surface'` enter the preflight/SRI/ATC path. Local and ordinary HTTP/NDJSON services do not.
-
-### Native-first boundary
-
-- Prefer native dialog, popover, focus, form, navigation, and media behavior before framework abstraction.
-- Keep UI primitives, collection views, data display, commands, and search sources owned by XTend.
-- Make component, RMT, security, and package contracts auditable through deterministic local gates.
-- Keep the default build and verification path dependency-conscious and reproducible.
-
-### Documentation
-
-The bilingual Developer Center lives in `docs/en` and `docs/de`.
-
-- [English start page](./docs/en/README.md)
-- [German start page](./docs/de/README.md)
-- [Quick Start](./docs/en/quick-start-guide.md)
-- [XTend Classic](./docs/en/xtend-classic.md)
-- [XTendRMT overview](./docs/en/xtendrmt-overview.md)
-- [Native-first RMT recipes](./docs/en/native-first-rmt-recipes.md)
-- [Component reference](./docs/en/components.md)
-- [Trusted DOM and sanitizing](./docs/en/trusted-dom-sanitizing.md)
-- [Maraca AppServices](./docs/en/maraca-app-services.md)
-- [XScaler protocol](./docs/en/xscaler-protocol.md)
-
-### Verification and publishing
-
-```bash
-npm run test:scoped-package-readmes
-npm run test:pr:report
-npm run test:release:full:report
-npm run release:sync-versions:check
-npm run pack:dry-run
-```
-
-Release metadata and gates are anchored in `package.json#xtend`. GitHub Releases can publish `@ccslabs/xtend` to npm with provenance after release evidence, package dry runs, conditional-network evidence, and the Native-First/RMT-Owned aggregate pass.
-
-The offline-safe network-evidence contracts are exposed as `xtend.epic13ConditionalNetworkEvidence` (`xtend.epic13.conditional-network-evidence.v1`) and `xtend.epic13ConditionalNetworkEvidenceCi` (`xtend.epic13.conditional-network-evidence-ci.v1`). Validate their local structure with `npm run test:epic13-conditional-network-evidence-ci`; actual Audit/SBOM capture remains an explicit CI or release-owner action.
-
-### License
-
-XTend is licensed under the Apache License 2.0. See [LICENSE](./LICENSE).
-
-[Back to top](#xtend) · [Deutsch](#deutsch)
+[Deutsch](#deutsch) · [Apache License 2.0](./LICENSE)
 
 ---
 
@@ -164,160 +82,74 @@ XTend is licensed under the Apache License 2.0. See [LICENSE](./LICENSE).
 
 ## Deutsch
 
-[English](#english) | **Deutsch**
+[English](#english) · **Deutsch**
 
-XTend ist ein Native-First-Toolkit für die App-Orchestrierung mit Web Components, XTendRMT, Fabric, Maraca, XScaler und XSurface Shard. Es bietet Teams browsernative Primitiven, eigene UI-Komponenten, prüfbare Verträge und einen Weg von kleinen HTML-Hosts zu deklarativen, RMT-gesteuerten App-Shells, ohne ein schwergewichtiges UI-Framework vorauszusetzen.
+XTend ist ein Native-First-Toolkit für Web-App-Shells. Du kannst seine Web Components direkt in HTML einbinden, gezielt JavaScript-Module importieren oder mit RMTX und Maraca eine deklarative Anwendung bauen. React und Vue sind dafür keine Voraussetzung.
 
-Der aktuelle Quellstand ist **0.9.1**. **RMTX und XTensions 2.0 sind implementiert**. Für neue deklarative Anwendungen beginne mit [RMTX lernen](./docs/de/learn-rmtx.md); [RMT Classic](./docs/de/learn-rmt.md) bleibt unterstützt. [Änderungen](./docs/de/changelog.md) und [Funktionsumfang](./docs/de/release-0-9.md) unterscheiden Quellstand, Kandidatenqualifikation und Veröffentlichung.
+**Dieses Repository dokumentiert den Quellstand 0.9.1.** Welche Versionen veröffentlicht sind, siehst du auf [npm](https://www.npmjs.com/package/@ccslabs/xtend). Was der Quellstand unterstützt, steht im [Funktionsumfang von 0.9.1](./docs/de/release-0-9.md). Eine Versionsnummer im Repository ist noch kein npm-Release.
 
-### Paketportfolio
+### Welcher Einstieg passt?
 
-| Paket | Einsatzgebiet |
-|---|---|
-| `@ccslabs/xtend` | Der vollständige Stack: Loader, Komponenten, RMT, Fabric, Maraca, CLI, Compiler, XSurface Shard und Dokumentation. |
-| `@ccslabs/xtend-rmt` | RMT-Runtime, Browser-Bridge, App Runtime, SSR-Adapter, Core-Typen, Schema und Manifest. |
-| `@ccslabs/xtend-fabric` | Diagnosen, Reporter, Fibers, Runtime-Lanes, Hydration Policies und RMT-Lane-Mapping. |
-| `@ccslabs/xtend-cli` | Komponenten-Scaffolding, RMT-Tooling, Maraca-Builds und Prüfpläne. |
-| `@ccslabs/xtend-compiler` | RMT-Compiler, Parser, Linter, Language Server und App-Platform-Tooling. |
-| `@ccslabs/xtend-maraca` | RMT-zu-App-Planung, Bundling, Hydration, Transitions, PWA und Produktionsnachweise. |
-| `@ccslabs/xtend-xsurface-shard` | Serverseitiges Remote-Surface-Sharding und XScaler-ATC-kompatible Handoffs. |
+| Wenn du … | Fang hier an |
+| --- | --- |
+| Browsernative Komponenten ohne XTend-Build in HTML einbinden willst | [XTend Classic](./docs/de/xtend-classic.md), mit `xtend-loader.js` und dem Komponentenmanifest |
+| Einzelne APIs in JavaScript oder TypeScript nutzen willst | [ESM-Registry](./docs/de/esm-registry.md), mit benannten Importen und explizitem Start |
+| Eine neue deklarative Anwendung bauen willst | [RMTX-Schnellstart](./docs/de/rmtx-quick-start.md), mit XTend CLI und `xt maraca build` |
+| Bestehende `.rmt`-Quellen behalten oder React-/Vue-Inseln einbinden willst | [RMT Classic](./docs/de/learn-rmt.md) · [XTensions-Migration und Koexistenz](./docs/de/xtensions-migration-coexistence-guide.md) |
 
-### Installation
+RMTX nutzt TSX-ähnliche Syntax für deklarative Oberflächen, State und Actions; es wird nicht als React JSX ausgeführt. Maraca baut die Anwendung und bindet typisierte AppServices an. Native Komponenten sind der Einstieg; Framework-Inseln kannst du bei Bedarf ergänzen. [AppServices](./docs/de/maraca-app-services.md) · [RMTX SSR und Resume](./docs/de/rmtx-ssr-resume.md)
+
+### Veröffentlichte Version installieren
+
+Der folgende Befehl installiert die aktuelle Standardversion auf npm, nicht unbedingt den hier beschriebenen Quellstand. Für noch nicht veröffentlichte Änderungen verwende den lokalen Checkout.
 
 ```bash
 npm install @ccslabs/xtend
 ```
 
-Für einen lokalen Checkout:
+### Quellstand ausprobieren
+
+Verwende im lokalen Checkout Node **24.18.0** mit npm **11.17.0**. Node **26.5.0** wird separat in der CI auf Kompatibilität geprüft.
 
 ```bash
-npm install
+npm ci
 npm run dev:local
 ```
 
-Die öffentlichen Scoped Packages benötigen Node.js 24 oder neuer. Die Repository-Entwicklung pinnt Node `24.18.0` und npm `11.17.0`; Node `26.5.0` bleibt bis zum separat freizugebenden Node-26-LTS-Cutover die verpflichtende Kompatibilitäts-Lane. Electron und VS Code weisen ihre upstream-eigenen eingebetteten Node-Runtimes getrennt aus.
+Der [Schnellstart](./docs/de/quick-start-guide.md) zeigt lauffähige HTML- und ESM-Beispiele. Für eine neue RMTX-App folge dem [RMTX-Schnellstart](./docs/de/rmtx-quick-start.md) mit einer zum Quellstand passenden CLI. Das Material-Preset ist für RMT Classic; der RMTX-Einstieg verwendet `--design-kit none`.
 
-### ESM-Registry
+### Paketportfolio
 
-Der Paket-Root ist der kompakte ESM-Einstieg für XTend-Apps. Der Import ist side-effect-free; `await readyXTend()` bootet einmalig den standardmäßigen RMT-Orchestrierungskernel, alternativ erhält `{ orchestration: 'lightweight' }` den synchronen Minimalpfad.
+Die Versionen sind **Ziele dieses Quellstands**, keine Liste bereits verfügbarer npm-Versionen.
 
-Scheduler-only-Integrationen verwenden das eigene Paket `@ccslabs/xtend-rmt-kernel` mit explizitem Host-Port aus `@ccslabs/xtend-rmt/scheduler-host`. State, Rendering, Rich Text, Motion und Performance-Reporting bleiben externe Services; bisherige `rmt/kernel-scheduler`-Importe bleiben kompatible Fassaden. Siehe [Mainline-Migration](./docs/de/rmt-kernel-mainline-migration.md).
+| Paket | Ziel | Einsatzgebiet |
+| --- | --- | --- |
+| `@ccslabs/xtend` | 0.9.1 | Web Components, expliziter Classic-Loader und zentraler ESM-Einstieg |
+| `@ccslabs/xtend-rmt-kernel` | 0.9.1 | Eigenständiger Scheduler und Job-Verträge |
+| `@ccslabs/xtend-rmt` | 0.9.1 | RMT-Runtime, Host-Integration und SSR-Adapter |
+| `@ccslabs/xtend-fabric` | 0.9.1 | Scheduling-Lanes, Hydration-Regeln und Diagnosen |
+| `@ccslabs/xtend-compiler` | 0.9.1 | RMT-Compiler, Parser, Linter und Language Server |
+| `@ccslabs/xtend-maraca` | 0.9.1 | App-Planung, ESM-Builds, AppServices und Build-Nachweise |
+| `@ccslabs/xtend-cli` | 0.9.1 | Der Befehl `xt` zum Anlegen, Prüfen und Bauen von Apps |
+| `@ccslabs/xtend-xsurface-shard` | 0.9.1 | Serverseitige Aufteilung entfernter Surfaces |
+| `@ccslabs/xtend-material-core` | 0.1.0 | Optionale Styles, Tokens und Design-Kit-Rezepte |
+| `@ccslabs/xtend-material-maraca-tailwind` | 0.1.0 | Optionaler Tailwind-Provider für Maraca, nur zur Build-Zeit |
+| `@ccslabs/xtend-mcp` | 0.2.1 | Lokaler MCP-Server mit Doku, Rezepten und XTend-Werkzeugen für Editoren und Agenten |
 
-```js
-import { readyXTend, schedule, render, createApp, createStore } from '@ccslabs/xtend';
+### Dokumentation und Release-Status
 
-await readyXTend();
-const app = createApp();
-const store = createStore();
-const job = schedule(() => render(document.querySelector('#app'), {
-  type: 'element',
-  tag: 'p',
-  children: [{ type: 'text', text: 'Hello XTend' }]
-}));
-```
+[Developer Center](./docs/de/README.md) · [Komponenten](./docs/de/components.md) · [Changelog](./docs/de/changelog.md) · [Kernel-Migration](./docs/de/rmt-kernel-mainline-migration.md) · [XScaler-Protokoll](./docs/de/xscaler-protocol.md)
 
-Node und SSR können dieselben Namen ohne Browser-Globals importieren. Vor DOM-Rendering wird ein DOM-Host mit `configureXTend({ documentTarget })` injiziert.
+Das [Release-Inventar](./scripts/release/inventory.json) definiert die registrierten Paketnamen und Gruppen. CI, das Versiegeln eines konkreten Quellstands und der npm-Publish sind getrennte Schritte. Die Anforderungen stehen im [Core-Release-Vertrag](./development/XTend-Core-Only-Release.md).
 
-```js
-import { configureXTend, readyXTend, render, createApp } from '@ccslabs/xtend';
+Die zweisprachigen Paket-READMEs prüfst du im Checkout mit `npm run test:scoped-package-readmes`.
 
-configureXTend({ documentTarget: serverDocument });
-await readyXTend();
-const app = createApp();
-render(serverRoot, descriptor);
-```
+Die vollständigen Produkt-Apps liegen in [xtend-demos](https://github.com/konnilabs/xtend-demos). Ausführbare Doku-Beispiele, Test-Fixtures und das lokale XTend-MCP-Paket bleiben hier. Prüfungen der Demo-Apps sind keine Voraussetzung für den Core-Publish auf npm.
 
-Bestehende Classic-Apps importieren künftig `@ccslabs/xtend/loader` oder binden `xtend-loader.js` explizit ein; der Paket-Root startet den Loader nicht mehr.
+### Release-Nachweise
 
-TypeScript-Apps können State und Descriptoren opt-in strikt typisieren. Die ausführbare Vite-PoC liegt unter [`demos/ts-app`](./demos/ts-app/README.md); `npm run demo:ts:typecheck` und `npm run demo:ts:build` prüfen sie. NodeNext verwendet einen separaten DOM-neutralen Typvertrag, sodass reine SSR-Projekte keine `DOM`-Library benötigen.
+Die Paketmetadaten unter `xtend.epic13PackageExportLock` halten den öffentlichen Exportvertrag fest. Die [Visual-Snapshot-Automation](./docs/de/visual-snapshot-automation.md) beschreibt visuelle Release-Nachweise; [Trusted DOM und Sanitizing](./docs/de/trusted-dom-sanitizing.md) erklärt die DOM-Grenzen.
 
-Die veröffentlichte Oberfläche wird durch den Package-Metadatenvertrag `xtend.epic13PackageExportLock` geschützt.
+Die offline prüfbaren Verträge für Netzwerknachweise liegen unter `xtend.epic13ConditionalNetworkEvidence` (`xtend.epic13.conditional-network-evidence.v1`) und `xtend.epic13ConditionalNetworkEvidenceCi` (`xtend.epic13.conditional-network-evidence-ci.v1`). Ihre lokale Struktur prüfst du mit `npm run test:epic13-conditional-network-evidence-ci`; Audit-/SBOM-Nachweise werden weiterhin nur ausdrücklich durch CI oder Release-Verantwortliche erfasst.
 
-Visuelle Release-Evidence und lokale Capture-Abläufe sind in der [Visual-Snapshot-Automation](./docs/en/visual-snapshot-automation.md) dokumentiert.
-
-### XTend Classic
-
-XTend Classic ist der unterstützte HTML- und JavaScript-first-Delivery-Pfad. Er verwendet das Runtime-Manifest und `xtend-loader.js`, ohne einen XTend-Application-Build zu verlangen. Ein Host-Bundler, TypeScript, ein lokaler Server oder die optionale XTend CLI können trotzdem Teil eines Classic-Projekts sein.
-
-```html
-<script type="module" src="/xtend-loader.js" data-manifest="/components/manifest.json"></script>
-
-<x-section label="Quick Start">
-  <h1>Hello XTend</h1>
-  <x-button variant="primary">Start</x-button>
-</x-section>
-```
-
-Der Loader liest `components/manifest.json`, lädt angeforderte Custom Elements und hält den Runtime-Pfad lokal. Öffentliche Paket-Einstiege umfassen den Loader, `api.js`, Komponentenmodule, Design Tokens, Fabric, RMT, Maraca, XSurface Shard, Accessibility Policies, Security Policies und Katalogberichte.
-
-| XTend Classic | XTend Maraca |
-|---|---|
-| HTML-/JavaScript-first | RMT-/Build-first |
-| Runtime-Manifest und `xtend-loader.js` | Statische Inline Registry und generiertes ESM-Bundle |
-| Kein durch XTend erforderlicher Application-Build | Plan-, Build-, Tune- und Evidence-Pipeline |
-| Dynamische Kataloge und Progressive Enhancement | Optimierte App-Graphen, SSR/Hydration, PWA und Produktionsreports |
-
-### XTendRMT und Maraca
-
-[XTend 0.8.0 im Überblick](./docs/de/changelog.md): gemeinsamer Kernel-Scheduler, Maraca FastPass, Präsentations-Abort-Boundaries und bedarfsgesteuerte Diagnosen; opt-in Hydrangea JIT und unabhängige Node-/Laravel-Seitenhosts mit Page Wire.
-
-XTendRMT hält State, Selektoren, Actions, Events, Ressourcen, Surfaces und Scheduling in einer `.rmt`-Quelle. Host-Adapter verbinden kompilierte Records mit XTend UI, XRouter, Fabric, Browser-APIs und Server-Rendering. Maraca erzeugt daraus loaderlose Modern-ESM-App-Bundles und prüfbare Produktionsnachweise.
-
-```bash
-xt rmt lint app.rmt --json
-xt maraca plan app.rmt --json
-xt maraca build app.rmt --out dist --profile production --lazy route --css inline --json
-xt rmt build app.rmt --bundle maraca --out dist --json
-```
-
-Neue Maraca-Apps verwenden AppServices statt produktseitigem Boot- oder Datasource-Wiring: RMT deklariert Service-ID und Modus, `src/services.ts` liefert Browserlogik oder einen Server-Proxy, optionale Node-/PHP-Einstiege implementieren Backendarbeit. Der TypeScript-Provider prüft das vollständige Programm, baut getrennte Browser-/Servergraphen über Rollup und erzeugt ein gemeinsames Manifest samt typisierten Service-IDs. Der Einstieg steht im [AppServices-Leitfaden](./docs/de/maraca-app-services.md).
-
-### XScaler und XSurface Shard
-
-XScaler bewertet einen seiteneffektfreien Preflight, bevor Remote-Code einen Runtime-Slot belegen darf. Akzeptierte Remote-Surface-Pläne können durch XSurface Shard partitioniert und im Lifecycle verwaltet werden; dabei entstehen XScaler-ATC-kompatible Handoffs und JSON-sichere Stream-Fragmente. Keine der beiden Schichten macht den RMT-Kernel zu einem Remote-Code-Executor.
-
-Die öffentlichen Verträge liegen unter `@ccslabs/xtend/xscaler`; nur AppServices mit `target: 'remote-surface'` durchlaufen Preflight, SRI und ATC. Lokale und normale HTTP-/NDJSON-Services tun das nicht.
-
-### Native-First-Grenze
-
-- Native Dialog-, Popover-, Fokus-, Formular-, Navigations- und Medienfunktionen haben Vorrang vor Framework-Abstraktionen.
-- UI-Primitiven, Collection Views, Datendarstellung, Commands und Suchquellen bleiben im Besitz von XTend.
-- Komponenten-, RMT-, Security- und Paketverträge bleiben durch deterministische lokale Gates prüfbar.
-- Der Standardpfad für Build und Verifikation bleibt abhängigkeitsbewusst und reproduzierbar.
-
-### Dokumentation
-
-Das zweisprachige Developer Center liegt unter `docs/en` und `docs/de`.
-
-- [Englische Startseite](./docs/en/README.md)
-- [Deutsche Startseite](./docs/de/README.md)
-- [Schnellstart](./docs/de/quick-start-guide.md)
-- [XTend Classic](./docs/de/xtend-classic.md)
-- [XTendRMT-Übersicht](./docs/de/xtendrmt-overview.md)
-- [Native-First-RMT-Rezepte](./docs/de/native-first-rmt-recipes.md)
-- [Komponentenreferenz](./docs/de/components.md)
-- [Trusted DOM und Sanitizing](./docs/de/trusted-dom-sanitizing.md)
-- [Maraca AppServices](./docs/de/maraca-app-services.md)
-- [XScaler-Protokoll](./docs/de/xscaler-protocol.md)
-
-### Verifikation und Veröffentlichung
-
-```bash
-npm run test:scoped-package-readmes
-npm run test:pr:report
-npm run test:release:full:report
-npm run release:sync-versions:check
-npm run pack:dry-run
-```
-
-Release-Metadaten und Gates sind in `package.json#xtend` verankert. GitHub Releases können `@ccslabs/xtend` mit Provenance auf npm veröffentlichen, nachdem Release-Nachweise, Package-Dry-Runs, Conditional-Network-Nachweise und das Native-First/RMT-Owned-Aggregat bestanden wurden.
-
-### Lizenz
-
-XTend steht unter der Apache License 2.0. Siehe [LICENSE](./LICENSE).
-
-[Nach oben](#xtend) · [English](#english)
-
-## Product applications
-
-The seven complete product applications are maintained in [xtend-demos](https://github.com/konnilabs/xtend-demos). Deterministic framework fixtures, runnable Core documentation examples and XTend MCP remain here. See the [Core-only release contract](development/XTend-Core-Only-Release.md) for required Core gates and pending authority decisions, and the [migration runbook](development/Product-Demo-Migration.md) for the independent Demo audit and candidate installation. Demo Electron results do not gate Core npm publication.
+[English](#english) · [Apache License 2.0](./LICENSE)
