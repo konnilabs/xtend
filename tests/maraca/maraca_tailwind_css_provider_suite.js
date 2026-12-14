@@ -37,7 +37,7 @@ async function runMaracaTailwindCssProviderSuite(options = {}) {
   const lock = JSON.parse(fs.readFileSync(path.join(rootDir, 'package-lock.json'), 'utf8'));
   const backlog = fs.readFileSync(path.join(rootDir, 'development/BACKLOG-XTend-Material-Tailwind-CSS-Fast-Path.md'), 'utf8');
 
-  context.assert(manifest.name === '@xtend-material/maraca-tailwind', 'adapter uses the accepted scoped package name');
+  context.assert(manifest.name === '@ccslabs/xtend-material-maraca-tailwind', 'adapter uses the accepted scoped package name');
   context.assert(manifest.dependencies.tailwindcss === '4.3.2' && manifest.dependencies['@tailwindcss/node'] === '4.3.2', 'adapter pins the complete Node toolchain exactly');
   context.assert(!manifest.dependencies['@tailwindcss/cli'] && !manifest.dependencies['@tailwindcss/oxide'], 'adapter avoids CLI subprocess and Node-20-only direct scanner dependency');
   context.assert(lock.packages['node_modules/tailwindcss'].version === '4.3.2' && Boolean(lock.packages['node_modules/tailwindcss'].integrity), 'lockfile pins Tailwind with integrity');
@@ -145,9 +145,9 @@ async function runMaracaTailwindCssProviderSuite(options = {}) {
   }));
   context.assert(providerResult.ok && providerResult.lifecycle.join(',') === 'inspect,plan,build,report,dispose', 'Tailwind adapter implements the full Maraca lifecycle');
   context.assert(providerResult.evidence.toolchain.versions.tailwindcss === '4.3.2', 'provider evidence contains Tailwind toolchain version');
-  context.assert(providerResult.evidence.adapter.name === '@xtend-material/maraca-tailwind', 'provider evidence identifies the adapter package');
+  context.assert(providerResult.evidence.adapter.name === '@ccslabs/xtend-material-maraca-tailwind', 'provider evidence identifies the adapter package');
   context.assert(providerResult.evidence.airGap.networkAccess === false && providerResult.evidence.compileFingerprint, 'provider evidence contains air-gap and compiler fingerprints');
-  context.assert(providerResult.evidence.designKit.schema === 'xtend.material.design-kit.v1' && providerResult.evidence.designKit.package === '@xtend-material/core', 'provider evidence identifies the XTM-06 design kit');
+  context.assert(providerResult.evidence.designKit.schema === 'xtend.material.design-kit.v1' && providerResult.evidence.designKit.package === '@ccslabs/xtend-material-core', 'provider evidence identifies the XTM-06 design kit');
   context.assert(Boolean(providerResult.evidence.designKit.stylesFingerprint), 'provider evidence fingerprints the native design-kit stylesheet');
 
   const untrustedRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'xtend-maraca-tailwind-untrusted-'));

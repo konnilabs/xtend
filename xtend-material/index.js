@@ -9,6 +9,7 @@ const {
   createMaterialRecipeRegistry
 } = require('./recipes');
 const { createMaterialMaracaPreset } = require('./maraca-preset');
+const { createMaterialMaracaPresetV2 } = require('./maraca-preset-v2');
 const { MATERIAL_SHELL_RECIPES, MATERIAL_SHELL_RECIPE_REPORT_SCHEMA, validateMaterialShellRecipes } = require('./shell-recipes');
 const { MATERIAL_FLOW_RECIPES, MATERIAL_FLOW_RECIPE_REPORT_SCHEMA, validateMaterialFlowRecipes } = require('./flow-recipes');
 const {
@@ -78,7 +79,7 @@ function createXtendMaterialDesignKit(options = {}) {
     schema: XTEND_MATERIAL_DESIGN_KIT_SCHEMA,
     reportSchema: XTEND_MATERIAL_DESIGN_KIT_REPORT_SCHEMA,
     name: 'XTend Material',
-    packageName: '@xtend-material/core',
+    packageName: '@ccslabs/xtend-material-core',
     version: XTEND_MATERIAL_VERSION,
     owner: 'CCS Labs (ccslabs)',
     designIntent: 'modern-minimal-enterprise-app-shells',
@@ -89,7 +90,7 @@ function createXtendMaterialDesignKit(options = {}) {
     densityPacks: ['comfortable', 'compact', 'dense'],
     experiencePacks: ['enterprise', 'utility'],
     compatibility: COMPATIBILITY,
-    exports: ['.', './recipes', './shell-recipes', './flow-recipes', './maraca-preset', './performance-contract', './styles.css', './tokens.css'],
+    exports: ['.', './recipes', './shell-recipes', './flow-recipes', './maraca-preset', './maraca-preset-v2', './performance-contract', './styles.css', './tokens.css'],
     boundaries: {
       browserTailwindRuntime: false,
       componentDefinitions: false,
@@ -97,7 +98,7 @@ function createXtendMaterialDesignKit(options = {}) {
       tokenSourceOfTruth: '--xtend-*',
       rmtKernelImport: false
     },
-    maracaPreset: createMaterialMaracaPreset()
+    maracaPreset: createMaterialMaracaPresetV2()
   };
 }
 
@@ -107,7 +108,7 @@ function validateXtendMaterialDesignKit(input, options = {}) {
   const knownComponents = options.knownComponents || loadKnownComponents(options.rootDir);
   const knownTokens = options.knownTokens || loadKnownTokens();
   if (kit.schema !== XTEND_MATERIAL_DESIGN_KIT_SCHEMA) errors.push('invalid design kit schema');
-  if (kit.packageName !== '@xtend-material/core') errors.push('invalid package identity');
+  if (kit.packageName !== '@ccslabs/xtend-material-core') errors.push('invalid package identity');
   if (!Array.isArray(kit.principles) || DESIGN_PRINCIPLES.some((principle) => !kit.principles.some((entry) => entry.id === principle.id))) errors.push('incomplete design principles');
   const ids = new Set();
   const classes = new Set();
@@ -152,6 +153,7 @@ module.exports = {
   XTEND_MATERIAL_DESIGN_KIT_SCHEMA,
   XTEND_MATERIAL_VERSION,
   createMaterialMaracaPreset,
+  createMaterialMaracaPresetV2,
   createMaterialRecipeRegistry,
   createXtendMaterialDesignKit,
   validateMaterialShellRecipes,

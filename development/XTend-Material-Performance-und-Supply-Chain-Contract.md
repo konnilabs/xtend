@@ -44,7 +44,7 @@ Jede Referenz-App wird zweimal mit identischen Inputs gebaut. CSS-Inhalt und Out
 
 ## Supply Chain und Package Surface
 
-Der Report fuehrt Adapter-, Tailwind- und Node-API-Version, Lockfile-Hash, npm Integrity, Lizenz und Provenance. `@xtend-material/core` und `@xtend-material/maraca-tailwind` werden lokal gegen ihre expliziten `files`-Contracts geprueft: jede deklarierte Datei muss existieren, verbotene Pfade duerfen nicht Teil der Paketoberflaeche sein. Tests, Development-Artefakte, Build-Caches und Node Modules sind im Paket blockiert; der Gate benoetigt weder einen npm-Subprozess noch Netzwerkzugriff.
+Der Report fuehrt Adapter-, Tailwind- und Node-API-Version, Lockfile-Hash, npm Integrity, Lizenz und Provenance. `@ccslabs/xtend-material-core` und `@ccslabs/xtend-material-maraca-tailwind` werden lokal gegen ihre expliziten `files`-Contracts geprueft: jede deklarierte Datei muss existieren, verbotene Pfade duerfen nicht Teil der Paketoberflaeche sein. Tests, Development-Artefakte, Build-Caches und Node Modules sind im Paket blockiert; der Gate benoetigt weder einen npm-Subprozess noch Netzwerkzugriff.
 
 ## Provider Exit
 

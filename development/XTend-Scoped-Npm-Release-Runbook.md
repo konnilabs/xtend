@@ -65,8 +65,8 @@ plan. Workspace globs require an explicit discovery extension and review.
 | @ccslabs/xtend-maraca | xtend-maraca | core | 0.9.0 |
 | @ccslabs/xtend-xsurface-shard | xsurface-shard | core | 0.9.0 |
 | @ccslabs/xtend-mcp | products/xtend-mcp | mcp | 0.1.0 |
-| @xtend-material/core | xtend-material | material | 0.1.0 |
-| @xtend-material/maraca-tailwind | xtend-maraca-css-tailwind | material | 0.1.0 |
+| @ccslabs/xtend-material-core | xtend-material | material | 0.1.0 |
+| @ccslabs/xtend-material-maraca-tailwind | xtend-maraca-css-tailwind | material | 0.1.0 |
 
 The seven Core versions remain shared. MCP stays independent and Material keeps
 its own two-package group. `SCOPED_RELEASE_PACKAGES` remains the legacy seven
@@ -418,8 +418,7 @@ case-sensitive values:
 | Allowed direct publishing | `npm publish` explicitly allowed |
 
 The GitHub organization value is not the npm scope. Confirm ownership and
-maintainer rights separately for **both `@ccslabs` and `@xtend-material`** and
-every package name. Trusted publishing requires Node >=22.14 and npm >=11.5.1
+maintainer rights under **`@ccslabs`** for every package name. Trusted publishing requires Node >=22.14 and npm >=11.5.1
 on supported hosted runners; the current pins meet these requirements. The
 existing workflow filename, `npm-publish` environment and OIDC permissions
 remain unchanged. Introduce no token secret or alternative authentication.

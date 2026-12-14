@@ -7,7 +7,7 @@ function resolveProductAsset(relative) {
   const parts = relative.split('/');
   if (parts.some(part => part === '..' || part === '.') || !(ASSET_ROOTS.has(parts[0]) || relative === 'xtend.css')) throw new Error('Asset is not a public product asset');
   let target = path.resolve(__dirname, relative);
-  if(!fs.existsSync(target)&&parts[0]==='xtend-material'){const material=path.dirname(require.resolve('@xtend-material/core/package.json'));target=path.resolve(material, ...parts.slice(1));}
+  if(!fs.existsSync(target)&&parts[0]==='xtend-material'){const material=path.dirname(require.resolve('@ccslabs/xtend-material-core/package.json'));target=path.resolve(material, ...parts.slice(1));}
   if (!fs.existsSync(target)) throw new Error(`Public product asset missing: ${relative}`);
   return target;
 }

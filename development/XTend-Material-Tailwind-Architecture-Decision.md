@@ -5,9 +5,9 @@
 - Workpackage: `XTM-00`
 - Decision Schema: `xtend.material.architecture-decision.v1`
 - Product Identity: `XTend Material`
-- NPM Scope: `@xtend-material`
-- Initial Package: `@xtend-material/core`
-- Maraca Adapter Target: `@xtend-material/maraca-tailwind`
+- NPM Scope: `@ccslabs`
+- Initial Package: `@ccslabs/xtend-material-core`
+- Maraca Adapter Target: `@ccslabs/xtend-material-maraca-tailwind`
 - Owner: `CCS Labs (ccslabs)`
 - Tailwind Baseline: `4.3.2`
 - Local Gate: `node scripts/run_xtend_tests.js xtend-material-architecture --json`
@@ -26,21 +26,21 @@ Tailwind CSS stellt den Utility- und CSS-Build-Unterbau des Kits bereit. Es besi
 
 ## Naming und Registry-Identitaet
 
-`@xtend-material` ist der kanonische Scope und die oeffentliche Produktfamilie. Ein npm Scope allein ist kein installierbarer Paketname; npm verlangt die Form `@scope/package`. Deshalb wird das erste veroeffentlichbare Paket als `@xtend-material/core` festgelegt.
+Der kanonische npm Scope ist `@ccslabs`; die Produktfamilie XTend Material wird durch den Paketnamen-Praefix `xtend-material-` gruppiert, nicht durch einen Unter-Scope. Ein npm Scope allein ist kein installierbarer Paketname; npm verlangt die Form `@scope/package`. Deshalb wird das erste veroeffentlichbare Paket als `@ccslabs/xtend-material-core` festgelegt.
 
 | Rolle | Kanonischer Name |
 |-------|------------------|
 | Produktfamilie | `XTend Material` |
-| npm Scope | `@xtend-material` |
-| Kernpaket | `@xtend-material/core` |
-| Maraca Build Adapter | `@xtend-material/maraca-tailwind` |
+| npm Scope | `@ccslabs` |
+| Kernpaket | `@ccslabs/xtend-material-core` |
+| Maraca Build Adapter | `@ccslabs/xtend-material-maraca-tailwind` |
 | lokale Repository-Pfade | `xtend-material/`, `xtend-maraca-css-tailwind/` |
 
-Die Einfuehrung eines parallelen Alias wie `@ccslabs/xtend-material` ist blockiert. Vor der ersten Veroeffentlichung muss der npm Scope beziehungsweise die gleichnamige Organisation `xtend-material` eingerichtet und nachweislich durch CCS Labs administriert werden.
+Die Einfuehrung eines parallelen Alias wie `@ccslabs/xtend-material` ist blockiert. Vor der ersten Veroeffentlichung muessen die Anlagerechte fuer beide exakten Namen in der Organisation `ccslabs` bestaetigt werden. Der bisher geplante Scope `@xtend-material` wird fuer diese Erstveroeffentlichung nicht verwendet.
 
 ## Ownership
 
-CCS Labs als Autor und Maintainer des XTend-Upstreams besitzt die Produkt-, Architektur- und Release-Verantwortung fuer den gesamten Scope `@xtend-material`.
+CCS Labs als Autor und Maintainer des XTend-Upstreams besitzt die Produkt-, Architektur- und Release-Verantwortung fuer den gesamten Scope `@ccslabs`.
 
 | Bereich | Owner | Verantwortung |
 |---------|-------|----------------|
@@ -51,7 +51,7 @@ CCS Labs als Autor und Maintainer des XTend-Upstreams besitzt die Produkt-, Arch
 | RMT Recipes | CCS Labs RMT/App Platform Ownership | semantische Recipes, Source Maps und Diagnostics |
 | Tailwind Upstream | Tailwind Labs | Tailwind Engine und Upstream-Releases; keine XTend-Produktverantwortung |
 
-Contributor duerfen Aenderungen vorbereiten. Publishing-Rechte und die finale Freigabe fuer Pakete im Scope `@xtend-material` verbleiben bei CCS Labs beziehungsweise explizit durch CCS Labs autorisierten Maintainer-Teams.
+Contributor duerfen Aenderungen vorbereiten. Publishing-Rechte und die finale Freigabe fuer Pakete im Scope `@ccslabs` verbleiben bei CCS Labs beziehungsweise explizit durch CCS Labs autorisierten Maintainer-Teams.
 
 ## Bedeutung von Material
 
@@ -70,11 +70,11 @@ XTend Material darf Material-Design-Prinzipien als Inspiration verwenden, defini
 
 Am 16. Juli 2026 ist `tailwindcss` `4.3.2` die aktuelle stabile npm-Version. XTM-00 friert diese Version als erste Implementierungsbaseline ein.
 
-Das Zielmanifest fuer `@xtend-material/core` muss mindestens enthalten:
+Das Zielmanifest fuer `@ccslabs/xtend-material-core` muss mindestens enthalten:
 
 ```json
 {
-  "name": "@xtend-material/core",
+  "name": "@ccslabs/xtend-material-core",
   "dependencies": {
     "tailwindcss": "4.3.2"
   }
@@ -85,7 +85,7 @@ Die Dependency wird wie folgt klassifiziert:
 
 | Eigenschaft | Entscheidung |
 |-------------|--------------|
-| Package Section | direkte `dependencies` von `@xtend-material/core` |
+| Package Section | direkte `dependencies` von `@ccslabs/xtend-material-core` |
 | Lifecycle | build-time-only |
 | Browser Bundle | nicht erlaubt |
 | RMT Kernel Import | nicht erlaubt |
@@ -94,7 +94,7 @@ Die Dependency wird wie folgt klassifiziert:
 | CDN/Remote Load | nicht erlaubt |
 | Lock und Evidence | exakte aufgeloeste Version und Integrity erforderlich |
 
-XTM-03 pinnt `@tailwindcss/node` `4.3.2` im Adapter `@xtend-material/maraca-tailwind`. Die Node-API liefert den lokalen Compiler, CSS-Import-Resolver und Lightning-CSS-Optimierer. `@tailwindcss/cli` wird nicht installiert, weil Maraca weder `npx` noch Build-Subprozesse benoetigt. `@tailwindcss/oxide` bleibt trotz der Stage-A-Floor Node 24 keine direkte Adapter-Abhaengigkeit: Native Scanner-Ownership, Lock- und Plattform-Evidence bleiben beim Upstream-Paket; die owned RMT-Source-Inventarisierung folgt in XTM-04.
+XTM-03 pinnt `@tailwindcss/node` `4.3.2` im Adapter `@ccslabs/xtend-material-maraca-tailwind`. Die Node-API liefert den lokalen Compiler, CSS-Import-Resolver und Lightning-CSS-Optimierer. `@tailwindcss/cli` wird nicht installiert, weil Maraca weder `npx` noch Build-Subprozesse benoetigt. `@tailwindcss/oxide` bleibt trotz der Stage-A-Floor Node 24 keine direkte Adapter-Abhaengigkeit: Native Scanner-Ownership, Lock- und Plattform-Evidence bleiben beim Upstream-Paket; die owned RMT-Source-Inventarisierung folgt in XTM-04.
 
 ## Latest-Stable Policy
 

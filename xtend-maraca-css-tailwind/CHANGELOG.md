@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `@xtend-material/maraca-tailwind` are documented here.
+All notable changes to `@ccslabs/xtend-material-maraca-tailwind` are documented here.
 
 ## 0.1.0 - 2026-07-16
 

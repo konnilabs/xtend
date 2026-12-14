@@ -19,8 +19,8 @@ const PACKAGE_ANCHORS = {
   '@ccslabs/xtend-compiler': ['compileRmtVNextSource', 'parseRmtVNextSource', 'xtend-rmt-lint'],
   '@ccslabs/xtend-mcp': ['xtend_knowledge_search', 'xtend_rmt_diagnostics', 'xtend_rmt_apply_safe_repairs'],
   '@ccslabs/xtend-maraca': ['createMaracaBuildPlan', 'buildMaracaBundleAsync', 'tuneMaracaBuild'],
-  '@xtend-material/core': ['createXtendMaterialDesignKit', 'createMaterialRecipeRegistry', 'createMaterialMaracaPreset'],
-  '@xtend-material/maraca-tailwind': ['createTailwindCssProvider', 'createTailwindToolchainApi', 'createRmtCssSourceInventory'],
+  '@ccslabs/xtend-material-core': ['createXtendMaterialDesignKit', 'createMaterialRecipeRegistry', 'createMaterialMaracaPreset'],
+  '@ccslabs/xtend-material-maraca-tailwind': ['createTailwindCssProvider', 'createTailwindToolchainApi', 'createRmtCssSourceInventory'],
   '@ccslabs/xtend-xsurface-shard': ['createXSurfaceShardPlan', 'createXSurfaceShardServer', 'publishFragment()']
 };
 

@@ -26,7 +26,7 @@ Die Entscheidung macht XTend Material weder zum Standard-CSS-Provider noch zu ei
 
 ## Öffentliche Surface
 
-### `@xtend-material/core` 0.1.x
+### `@ccslabs/xtend-material-core` 0.1.x
 
 - Root API: Design-Kit-Vertrag, Foundation-/Shell-/Flow-Registry und Maraca Preset;
 - Subpaths: `./recipes`, `./shell-recipes`, `./flow-recipes`, `./performance-contract`, `./maraca-preset`;
@@ -35,7 +35,7 @@ Die Entscheidung macht XTend Material weder zum Standard-CSS-Provider noch zu ei
 - Side Effects: ausschließlich CSS;
 - Runtime Boundary: CSS und Metadaten, keine Component Registry, keine Tailwind Browser Runtime.
 
-### `@xtend-material/maraca-tailwind` 0.1.x
+### `@ccslabs/xtend-material-maraca-tailwind` 0.1.x
 
 - Root API: Maraca CSS Provider;
 - Subpaths: `./toolchain`, `./source-inventory`, `./package.json`;
@@ -56,7 +56,7 @@ Die Entscheidung macht XTend Material weder zum Standard-CSS-Provider noch zu ei
 | Density | comfortable, compact, dense | Accessibility-Budgets bleiben bindend |
 | Material Packs | enterprise, utility | Produktintention, keine zweite Token-Wahrheit |
 | Browser Runtime | XTend/RMT/Maraca | null Tailwind Runtime Bytes |
-| Native Exit | `@xtend-material/core/styles.css` | RMT Business Records bleiben identisch |
+| Native Exit | `@ccslabs/xtend-material-core/styles.css` | RMT Business Records bleiben identisch |
 
 ## SemVer Policy
 

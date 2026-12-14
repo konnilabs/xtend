@@ -73,7 +73,7 @@
         },
         {
           "path": "tools/schema-inventory/engine.cjs",
-          "sha256": "812aa3444b071659ad9db60ca73ac0bc28299d230fb85c3d61ae4d27ef89b2a7"
+          "sha256": "690d41a281f1b8bbdd9437fc4af14013aabf29de112b1c16798b6c369a3902d0"
         },
         {
           "path": "tools/schema-inventory/rmtx-release-registration.cjs",
@@ -146,7 +146,7 @@
         },
         {
           "path": "tools/schema-inventory/engine.cjs",
-          "sha256": "812aa3444b071659ad9db60ca73ac0bc28299d230fb85c3d61ae4d27ef89b2a7"
+          "sha256": "690d41a281f1b8bbdd9437fc4af14013aabf29de112b1c16798b6c369a3902d0"
         },
         {
           "path": "tools/schema-inventory/rmtx-release-registration.cjs",
@@ -804,7 +804,7 @@
         },
         {
           "path": "tools/schema-inventory/engine.cjs",
-          "sha256": "812aa3444b071659ad9db60ca73ac0bc28299d230fb85c3d61ae4d27ef89b2a7"
+          "sha256": "690d41a281f1b8bbdd9437fc4af14013aabf29de112b1c16798b6c369a3902d0"
         },
         {
           "path": "tools/schema-inventory/rmtx-release-registration.cjs",
@@ -1219,7 +1219,7 @@
         },
         {
           "path": "tools/schema-inventory/engine.cjs",
-          "sha256": "812aa3444b071659ad9db60ca73ac0bc28299d230fb85c3d61ae4d27ef89b2a7"
+          "sha256": "690d41a281f1b8bbdd9437fc4af14013aabf29de112b1c16798b6c369a3902d0"
         },
         {
           "path": "tools/schema-inventory/rmtx-release-registration.cjs",

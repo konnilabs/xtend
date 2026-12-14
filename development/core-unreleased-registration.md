@@ -115,8 +115,8 @@ Keep pending rows out of [the active plan](../scripts/release/bootstrap-plan.jso
 | `@ccslabs/xtend-maraca` | 0.9.1 | Absent, bootstrap pending |
 | `@ccslabs/xtend-cli` | 0.9.1 | Absent, bootstrap pending |
 | `@ccslabs/xtend-xsurface-shard` | 0.9.1 | Absent, bootstrap pending |
-| `@xtend-material/core` | 0.1.0 | Absent, bootstrap pending |
-| `@xtend-material/maraca-tailwind` | 0.1.0 | Absent, bootstrap pending |
+| `@ccslabs/xtend-material-core` | 0.1.0 | Absent, bootstrap pending |
+| `@ccslabs/xtend-material-maraca-tailwind` | 0.1.0 | Absent, bootstrap pending |
 | `@ccslabs/xtend-mcp` | 0.2.1 | Absent, bootstrap pending |
 
 For each reviewed direct bootstrap, place its exact `name`, confirmed

@@ -281,7 +281,7 @@ for (const group of ['mcp', 'material']) {
     const f = await packedFixture(t, { selection: { groups: [group] }, beforePack(fixture) {
       for (const entry of fixture.specification.packages.filter(item => item.group === group)) fixture.mutate(entry.path, manifest => {
         manifest.version = '1.2.0';
-        if (entry.name === '@xtend-material/maraca-tailwind') manifest.dependencies['@xtend-material/core'] = '1.2.0';
+        if (entry.name === '@ccslabs/xtend-material-maraca-tailwind') manifest.dependencies['@ccslabs/xtend-material-core'] = '1.2.0';
       });
     } });
     const r = registryFixture(f.artifact);

@@ -40,7 +40,7 @@ npm run serve
 npm test
 ```
 
-Das erzeugte Paket verwendet `@xtend-material/core`, `@xtend-material/maraca-tailwind`, `@ccslabs/xtend-maraca` und die XTend CLI. Die Datei `maraca.config.json` deklariert jede CSS-Quelle ausdrücklich, deaktiviert Tailwind Preflight und blockiert einen stillen Provider-Fallback:
+Das erzeugte Paket verwendet `@ccslabs/xtend-material-core`, `@ccslabs/xtend-material-maraca-tailwind`, `@ccslabs/xtend-maraca` und die XTend CLI. Die Datei `maraca.config.json` deklariert jede CSS-Quelle ausdrücklich, deaktiviert Tailwind Preflight und blockiert einen stillen Provider-Fallback:
 
 ```json
 {
@@ -114,8 +114,8 @@ Recipes erzeugen kein Interaktionsverhalten. Ein `xtm-form-flow` benötigt weite
 `--xtend-*`-Custom-Properties sind die einzige produktive Token-Quelle. XTend Material bildet seine Recipes darauf ab und führt keine unabhängige Palette ein. Lade bei Verwendung des nativen Pfads oder einer Host-CSS-Pipeline beide öffentlichen Stylesheets:
 
 ```css
-@import "@xtend-material/core/tokens.css";
-@import "@xtend-material/core/styles.css";
+@import "@ccslabs/xtend-material-core/tokens.css";
+@import "@ccslabs/xtend-material-core/styles.css";
 ```
 
 Wähle Präsentationspaket und Dichte an einem stabilen App-Vorfahren:
@@ -176,8 +176,8 @@ Wenn ein Produkt ein wiederverwendbares visuelles Muster benötigt, das der Regi
 | --- | --- |
 | Node.js | 24 oder neuer |
 | Tailwind CSS | exakt geprüfte Baseline `4.3.2` |
-| XTend Material | `@xtend-material/core` `0.1.x` |
-| Maraca Adapter | `@xtend-material/maraca-tailwind` `0.1.x` |
+| XTend Material | `@ccslabs/xtend-material-core` `0.1.x` |
+| Maraca Adapter | `@ccslabs/xtend-material-maraca-tailwind` `0.1.x` |
 | XTend-/Maraca-Peers | `^0.8.0` |
 | Tailwind-Browser-Runtime | nicht unterstützt |
 | Tailwind Preflight | deaktiviert |
@@ -190,7 +190,7 @@ Version `0.1.x` bedeutet, dass das Paket über die dokumentierte Oberfläche ein
 
 **Der Plan meldet eine unbekannte Material-Klasse.** Prüfe die Schreibweise und vergleiche die Klasse mit den Tabellen oben. Ergänze keine Tailwind-Safelist. Verwende ein öffentliches Recipe oder schlage ein owned Recipe mit nativem Fallback vor.
 
-**Der Adapter wird nicht aufgelöst.** Installiere `@xtend-material/maraca-tailwind` neben der Anwendung und kontrolliere, ob `tailwind` als Provider konfiguriert ist. Das Framework lädt oder ersetzt den Adapter niemals still aus dem Netzwerk.
+**Der Adapter wird nicht aufgelöst.** Installiere `@ccslabs/xtend-material-maraca-tailwind` neben der Anwendung und kontrolliere, ob `tailwind` als Provider konfiguriert ist. Das Framework lädt oder ersetzt den Adapter niemals still aus dem Netzwerk.
 
 **Eine RMT-Klasse erzeugt kein CSS.** Kontrolliere, ob RMT- und CSS-Pfad beide unter `cssSources` stehen, innerhalb des Projektverzeichnisses liegen und `src/app.css` die Tailwind-Layer für Theme und Utilities importiert.
 

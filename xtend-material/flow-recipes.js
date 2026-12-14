@@ -46,7 +46,7 @@ function flowRecipe(input) {
       materialScope: 'layout-and-visual-composition-only'
     }),
     claims: Object.freeze({ blockedParity: BLOCKED_PARITY_CLAIMS }),
-    fallback: Object.freeze({ provider: 'native-css', stylesheet: '@xtend-material/core/styles.css', className: input.className }),
+    fallback: Object.freeze({ provider: 'native-css', stylesheet: '@ccslabs/xtend-material-core/styles.css', className: input.className }),
     boundaries: Object.freeze({ shadowRootAccess: false, manualHostDomWiring: false, rawTailwindAuthoring: false })
   });
 }

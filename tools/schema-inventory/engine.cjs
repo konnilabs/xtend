@@ -1318,6 +1318,19 @@ function assertCoreUnreleasedContracts(inventory, scan, provider) {
     ...(rmtxSupplement ? { runtimeProfiles: rmtxSupplement.runtimeProfiles } : {}) };
 }
 
+// One explicitly approved successor; never a general null-release exemption.
+function assertMaterialPresetRegistration(inventory, scan, provider) {
+  require('./source-provider.cjs').assertSourceProvider(provider);
+  if (provider.provenance().profile !== CORE_CANDIDATE_PROFILE || scanProviders.get(scan) !== provider
+    || providerScanContent.get(scan) !== sha256(JSON.stringify(scan))) throw Error('Material preset requires the same authenticated unmodified Core scan');
+  const registration = require('./material-preset-registration.cjs');
+  if (!scan.entries.some(row => row.schemaId === registration.ID)) return null;
+  const reviewed = require('./profile-registry.cjs').assertReviewedProfileRegistry(provider);
+  if (!stableEqual(inventory, reviewed.inventory)) throw Error('Material preset inventory differs from reviewed Core bytes');
+  const decision = JSON.parse(provider.readCurrent('development/core-release-authority-decision.json'));
+  return registration.validate(decision.materialPresetV2Review, { inventory, scan, readCurrent: file => provider.readCurrent(file) });
+}
+
 function selectCanonicalDefinition(record, provider) {
   const coreSymbol = record.schemaId === 'xtend.product-candidates.v1' ? 'CandidateManifest'
     : record.schemaId === 'xtend.product-candidates.v2' ? 'CoreCandidateManifest' : null;
@@ -2248,11 +2261,14 @@ function validateInventoryDocument(inventory, scan, options = {}) {
   let coreCandidateRegistration = null;
   let coreUnreleasedRegistration = null;
   let classicInputRegistration = null;
+  let materialPresetRegistration = null;
   if (providerProfile === CORE_CANDIDATE_PROFILE) {
     try { coreCandidateRegistration = assertCoreCandidateAuthority(inventory, scan, provider); }
     catch (error) { errors.push(issue('core-candidate-authority', error.message)); }
     try { coreUnreleasedRegistration = assertCoreUnreleasedContracts(inventory, scan, provider); }
     catch (error) { errors.push(issue('core-unreleased-contract-registration', error.message)); }
+    try { materialPresetRegistration = assertMaterialPresetRegistration(inventory, scan, provider); }
+    catch (error) { errors.push(issue('material-preset-registration', error.message)); }
     if (provider.hasCurrent('tools/rmt-language/classic-compiler.js')) {
       try { classicInputRegistration = require('./classic-input-contract.cjs').assertClassicInputContract(inventory, scan, provider); }
       catch (error) { errors.push(issue('core-classic-input-registration', error.message)); }
@@ -2396,7 +2412,10 @@ function validateInventoryDocument(inventory, scan, options = {}) {
       && coreUnreleasedRegistration.schemaIds.includes(entry.schemaId) && entry.releasedFingerprintSetHash === null;
     const mayRegisterClassicInput = classicInputRegistration !== null
       && classicInputRegistration.schemaId === entry.schemaId && entry.releasedFingerprintSetHash === null;
+    const mayRegisterMaterialPreset = materialPresetRegistration !== null
+      && entry.schemaId === materialPresetRegistration.schemaId && entry.releasedFingerprintSetHash === null;
     if (entry.releasedFingerprintSetHash !== currentReleasedHash && !mayRetainHistoricalReleasedHash
+      && !mayRegisterMaterialPreset
       && !mayRetainCoreV1Continuity
       && !mayRegisterCoreUnreleasedContract
       && !mayRegisterClassicInput
@@ -2477,8 +2496,11 @@ function validateInventoryDocument(inventory, scan, options = {}) {
         && coreUnreleasedRegistration !== null
         && coreUnreleasedRegistration.schemaIds.includes('xtend.release.core-evidence.v2');
       const reviewedRuntimeProfile = coreUnreleasedRegistration?.runtimeProfiles?.find((selection) => selection.familyId === family.familyId);
-      if (activeVersions.length > 1 && !reviewedCoreCoexistence && !reviewedRuntimeProfile) errors.push(issue('multiple-current-family-version', 'A family may have only one active/current version.', { familyId: family.familyId }));
-      const current = reviewedCoreCoexistence
+      const reviewedMaterialPreset = materialPresetRegistration?.familyId === family.familyId;
+      if (activeVersions.length > 1 && !reviewedCoreCoexistence && !reviewedRuntimeProfile && !reviewedMaterialPreset) errors.push(issue('multiple-current-family-version', 'A family may have only one active/current version.', { familyId: family.familyId }));
+      const current = reviewedMaterialPreset
+        ? expectedEntries.find(entry => entry.schemaId === materialPresetRegistration.schemaId)
+        : reviewedCoreCoexistence
         ? expectedEntries.find((entry) => entry.schemaId === 'xtend.release.core-evidence.v2')
         : reviewedRuntimeProfile
           ? expectedEntries.find((entry) => entry.schemaId === reviewedRuntimeProfile.profileSelections.ssr)
@@ -2772,6 +2794,7 @@ return {
   assertCandidateInitialAuthorityRetiredForRelease,
   assertCoreCandidateAuthority,
   assertCoreUnreleasedContracts,
+  assertMaterialPresetRegistration,
   FORMAL_RMT_SCHEMA_FAMILY_ID,
   FORMAL_RMT_SCHEMA_ID,
   INVENTORY_PATH,

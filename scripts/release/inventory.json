@@ -9,8 +9,8 @@
     { "name": "@ccslabs/xtend-maraca", "path": "xtend-maraca", "group": "core" },
     { "name": "@ccslabs/xtend-cli", "path": "xtend-builder", "group": "core" },
     { "name": "@ccslabs/xtend-xsurface-shard", "path": "xsurface-shard", "group": "core" },
-    { "name": "@xtend-material/core", "path": "xtend-material", "group": "material" },
-    { "name": "@xtend-material/maraca-tailwind", "path": "xtend-maraca-css-tailwind", "group": "material" },
+    { "name": "@ccslabs/xtend-material-core", "path": "xtend-material", "group": "material" },
+    { "name": "@ccslabs/xtend-material-maraca-tailwind", "path": "xtend-maraca-css-tailwind", "group": "material" },
     { "name": "@ccslabs/xtend-mcp", "path": "products/xtend-mcp", "group": "mcp" }
   ]
 }

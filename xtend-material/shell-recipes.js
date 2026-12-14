@@ -35,7 +35,7 @@ function shellRecipe(input) {
       reducedMotion: true,
       forcedColors: true
     }),
-    fallback: Object.freeze({ provider: 'native-css', stylesheet: '@xtend-material/core/styles.css', className: input.className }),
+    fallback: Object.freeze({ provider: 'native-css', stylesheet: '@ccslabs/xtend-material-core/styles.css', className: input.className }),
     boundaries: Object.freeze({ shadowRootAccess: false, manualHostDomWiring: false, rawTailwindAuthoring: false }),
     id: input.id,
     className: input.className

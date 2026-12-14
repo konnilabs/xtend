@@ -10,8 +10,8 @@ const canonical=fs.readFileSync(path.join(root,'xtend-maraca/plan-runtime.mjs'),
 // Frozen migration and Demo observations have independent pins below.
 const currentCoreGeneration = Object.freeze({
   canonicalSha256: '01901af95f96f3a2cf729f98a9a4a0f7845ccf92a7f2d2d132f4b4e33ddd434d',
-  builderSha256: 'f4985e1fa1fba9f36d4e83af6902b90be2cdf2c9d9d8ab4ae2df037ef8a85080',
-  packageLockSha256: '310d1ed1d1c84fbb19136c9410fe877e8f20b33eecf53c4505e9bd9e5c008f47',
+  builderSha256: '22f2adc7d03c63adfe0bd6cf16ac09d81981b396a96f0512dccc18666c511b31',
+  packageLockSha256: '12defced060e539bebb65e5159832eda183ece61010e9d91477b53ee66766f4d',
   terserVersion: '5.51.3',
   typescriptVersion: '5.9.3',
   outputSha256: '87fc15146ccbac288c8cec81c7d82deddf842b7ad9a6b33152582a78c1ae3788'

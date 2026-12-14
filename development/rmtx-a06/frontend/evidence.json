@@ -35,8 +35,8 @@
     "development/rmtx-a06/frontend/runtime-test.cjs": "9868b02fc9a14ff9765a3bbadaae882a2c1efcae2fbd964b2c23d35026971913",
     "development/rmtx-a06/frontend/two-host.rmt": "3fcf6cd15a5d53712380313a1a06977436b6fe10012b36325a0ce6f73fd96c96",
     "development/rmtx-a06/frontend/two-host.rmtx": "c3fc93e6982969a03a7d4b839f3733348be9b390b8ae267d2708e896fdb1cca5",
-    "package-lock.json": "310d1ed1d1c84fbb19136c9410fe877e8f20b33eecf53c4505e9bd9e5c008f47",
-    "package.json": "5b09cf498f8aee0af709c3ccff6f4426819d334e7a63d662fb05f691be9e610e",
+    "package-lock.json": "12defced060e539bebb65e5159832eda183ece61010e9d91477b53ee66766f4d",
+    "package.json": "4586cb7b8977bb3b468060bc5e0e97070526777689f3bfef34aadffcc836dd8b",
     "scripts/check_release_preparation.cjs": "1eb7f652f9cdbed339d31ce0e21c07a90fa831b46b2fbc542ec319e00d38a10a",
     "tests/release/preparation-gates.test.cjs": "8d338556bf0e0324e2df6a1c3288a4ed059eafa6e2bed036a6c0d46812c28544",
     "tests/rmt-language/backend-ast-result.test.cjs": "42a0f3a7b56c698dbc7492eab5010d48a6a769ffb190eea174a2d32054017b17",
@@ -61,6 +61,6 @@
     "tools/rmt-language/vnext-compiler.js": "ebf054eb7abaf839be7a609cce2e4c570e30a64effe69c1a96c98e96f8dc2071",
     "tools/xtensions/state-binding-artifact.js": "fd4435ffb4b1034adb76cda66a2dea7cfb439cd76ad947a128fa698d6735f907",
     "xtend-maraca/index.d.ts": "863de20e80704dc901be60d794ad11bb6e2e93dde394cad090c70a40825c26c3",
-    "xtend-maraca/index.js": "f4985e1fa1fba9f36d4e83af6902b90be2cdf2c9d9d8ab4ae2df037ef8a85080"
+    "xtend-maraca/index.js": "22f2adc7d03c63adfe0bd6cf16ac09d81981b396a96f0512dccc18666c511b31"
   }
 }

@@ -1,15 +1,16 @@
 export * from './recipes';
 export * from './maraca-preset';
+export * from './maraca-preset-v2';
 export * from './shell-recipes';
 export * from './flow-recipes';
 export * from './performance-contract';
 import type { MaterialRecipe, MaterialRecipeRegistry } from './recipes';
-import type { MaterialMaracaPreset } from './maraca-preset';
+import type { MaterialMaracaPresetV2 } from './maraca-preset-v2';
 export interface XtendMaterialDesignKit {
   schema: 'xtend.material.design-kit.v1';
   reportSchema: 'xtend.material.design-kit-report.v1';
   name: 'XTend Material';
-  packageName: '@xtend-material/core';
+  packageName: '@ccslabs/xtend-material-core';
   version: '0.1.0';
   owner: 'CCS Labs (ccslabs)';
   designIntent: 'modern-minimal-enterprise-app-shells';
@@ -22,7 +23,7 @@ export interface XtendMaterialDesignKit {
   compatibility: Record<string, string>;
   exports: string[];
   boundaries: { browserTailwindRuntime: false; componentDefinitions: false; componentRegistry: false; tokenSourceOfTruth: '--xtend-*'; rmtKernelImport: false };
-  maracaPreset: MaterialMaracaPreset;
+  maracaPreset: MaterialMaracaPresetV2;
 }
 export interface XtendMaterialDesignKitReport { schema: 'xtend.material.design-kit-report.v1'; ok: boolean; status: 'accepted' | 'blocked'; errors: string[]; recipeCount: number; principleCount: number; componentDefinitionCount: number }
 export declare const XTEND_MATERIAL_DESIGN_KIT_SCHEMA: 'xtend.material.design-kit.v1';

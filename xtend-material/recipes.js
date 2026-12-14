@@ -55,7 +55,7 @@ function foundationRecipe(definition) {
     utilities: Object.freeze(utilities.slice()),
     responsive: Object.freeze({ strategy: 'intrinsic-first', breakpoints: Object.freeze([]), degradation: 'single-column-readable-flow' }),
     accessibility: Object.freeze({ semanticRole, visibleFocus: category === 'action', reducedMotion: true, forcedColors: true }),
-    fallback: Object.freeze({ provider: 'native-css', stylesheet: '@xtend-material/core/styles.css', className })
+    fallback: Object.freeze({ provider: 'native-css', stylesheet: '@ccslabs/xtend-material-core/styles.css', className })
   });
 }
 
@@ -80,7 +80,7 @@ function normalizeExtension(input) {
     utilities,
     responsive: recipe.responsive || { strategy: 'intrinsic-first', breakpoints: [], degradation: 'readable-flow' },
     accessibility: recipe.accessibility || { semanticRole: 'group', visibleFocus: false, reducedMotion: true, forcedColors: true },
-    fallback: recipe.fallback || { provider: 'native-css', stylesheet: '@xtend-material/core/styles.css', className }
+    fallback: recipe.fallback || { provider: 'native-css', stylesheet: '@ccslabs/xtend-material-core/styles.css', className }
   };
 }
 

@@ -6,14 +6,14 @@
 
 ## English
 
-`@xtend-material/maraca-tailwind` is the build-time-only Tailwind CSS 4.3.2 provider for XTend Maraca. It compiles the semantic classes owned by `@xtend-material/core`, records source and token evidence, and adds no Tailwind JavaScript to browser bundles. The provider uses explicit sources, memory-only compilation, disabled Preflight and a network-forbidden policy.
+`@ccslabs/xtend-material-maraca-tailwind` is the build-time-only Tailwind CSS 4.3.2 provider for XTend Maraca. It compiles the semantic classes owned by `@ccslabs/xtend-material-core`, records source and token evidence, and adds no Tailwind JavaScript to browser bundles. The provider uses explicit sources, memory-only compilation, disabled Preflight and a network-forbidden policy.
 
 Support status is `supported-opt-in`; applications activate the provider explicitly. XTend and Maraca defaults remain native. See [CHANGELOG.md](./CHANGELOG.md) for the supported `0.1.x` surface.
 
 Install the adapter next to Maraca and the Material design kit:
 
 ```bash
-npm install @xtend-material/maraca-tailwind @xtend-material/core @ccslabs/xtend-maraca
+npm install @ccslabs/xtend-material-maraca-tailwind @ccslabs/xtend-material-core @ccslabs/xtend-maraca
 ```
 
 `createTailwindCssProvider` exposes the provider lifecycle, `createTailwindToolchainApi` offers the lower-level air-gapped compiler endpoint, and `createRmtCssSourceInventory` validates the public `xtm-*` authoring surface. Applications never need raw Tailwind utilities. Dynamic class construction, arbitrary values, variants, slash modifiers, unknown recipes and sources outside the declared project root are blocked before compilation.
@@ -23,7 +23,7 @@ const {
   createRmtCssSourceInventory,
   createTailwindCssProvider,
   createTailwindToolchainApi
-} = require('@xtend-material/maraca-tailwind');
+} = require('@ccslabs/xtend-material-maraca-tailwind');
 
 const inventory = createRmtCssSourceInventory({ sourceText: 'class "xtm-card"' });
 const provider = createTailwindCssProvider({ rootDir: process.cwd() });
@@ -46,14 +46,14 @@ The adapter never invokes `npx`, subprocesses, a CDN, registry lookup, `fetch`, 
 
 ## Deutsch
 
-`@xtend-material/maraca-tailwind` ist der ausschließlich zur Build-Zeit aktive Tailwind-CSS-4.3.2-Provider für XTend Maraca. Er kompiliert die semantischen Klassen aus `@xtend-material/core`, dokumentiert Source- und Token-Evidence und fügt Browser-Bundles kein Tailwind-JavaScript hinzu. Der Provider verwendet explizite Quellen, speicherinterne Kompilierung, deaktiviertes Preflight und eine Policy ohne Netzwerkzugriff.
+`@ccslabs/xtend-material-maraca-tailwind` ist der ausschließlich zur Build-Zeit aktive Tailwind-CSS-4.3.2-Provider für XTend Maraca. Er kompiliert die semantischen Klassen aus `@ccslabs/xtend-material-core`, dokumentiert Source- und Token-Evidence und fügt Browser-Bundles kein Tailwind-JavaScript hinzu. Der Provider verwendet explizite Quellen, speicherinterne Kompilierung, deaktiviertes Preflight und eine Policy ohne Netzwerkzugriff.
 
 Der Supportstatus lautet `supported-opt-in`; Anwendungen aktivieren den Provider ausdrücklich. Die Defaults von XTend und Maraca bleiben nativ. Die unterstützte `0.1.x`-Oberfläche steht in [CHANGELOG.md](./CHANGELOG.md).
 
 Installiere den Adapter gemeinsam mit Maraca und dem Material Design Kit:
 
 ```bash
-npm install @xtend-material/maraca-tailwind @xtend-material/core @ccslabs/xtend-maraca
+npm install @ccslabs/xtend-material-maraca-tailwind @ccslabs/xtend-material-core @ccslabs/xtend-maraca
 ```
 
 `createTailwindCssProvider` stellt den Provider-Lifecycle bereit, `createTailwindToolchainApi` bietet den niedrigeren air-gapped Compiler-Endpunkt und `createRmtCssSourceInventory` validiert die öffentliche `xtm-*`-Authoring-Oberfläche. Anwendungen benötigen keine rohen Tailwind-Utilities. Dynamische Klassenerzeugung, arbitrary values, Varianten, Slash-Modifikatoren, unbekannte Recipes und Quellen außerhalb des deklarierten Projektpfads werden vor der Kompilierung blockiert.
@@ -63,7 +63,7 @@ const {
   createRmtCssSourceInventory,
   createTailwindCssProvider,
   createTailwindToolchainApi
-} = require('@xtend-material/maraca-tailwind');
+} = require('@ccslabs/xtend-material-maraca-tailwind');
 
 const inventory = createRmtCssSourceInventory({ sourceText: 'class "xtm-card"' });
 const provider = createTailwindCssProvider({ rootDir: process.cwd() });
