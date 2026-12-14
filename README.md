@@ -68,6 +68,12 @@ To verify the bilingual package READMEs in a checkout, run `npm run test:scoped-
 
 Full product apps live in [xtend-demos](https://github.com/konnilabs/xtend-demos). Runnable documentation examples, test fixtures and the local XTend MCP package stay in this repository. Demo app results do not gate Core npm publishing.
 
+### Release evidence
+
+Package metadata in `xtend.epic13PackageExportLock` records the public export contract. See [visual snapshot automation](./docs/en/visual-snapshot-automation.md) for visual release evidence and [Trusted DOM and sanitizing](./docs/en/trusted-dom-sanitizing.md) for DOM boundaries.
+
+Offline-safe network evidence contracts are exposed as `xtend.epic13ConditionalNetworkEvidence` (`xtend.epic13.conditional-network-evidence.v1`) and `xtend.epic13ConditionalNetworkEvidenceCi` (`xtend.epic13.conditional-network-evidence-ci.v1`). Check their local structure with `npm run test:epic13-conditional-network-evidence-ci`; Audit/SBOM capture remains an explicit CI or release-owner action.
+
 [Deutsch](#deutsch) · [Apache License 2.0](./LICENSE)
 
 ---
@@ -139,5 +145,11 @@ Das [Release-Inventar](./scripts/release/inventory.json) definiert die registrie
 Die zweisprachigen Paket-READMEs prüfst du im Checkout mit `npm run test:scoped-package-readmes`.
 
 Die vollständigen Produkt-Apps liegen in [xtend-demos](https://github.com/konnilabs/xtend-demos). Ausführbare Doku-Beispiele, Test-Fixtures und das lokale XTend-MCP-Paket bleiben hier. Prüfungen der Demo-Apps sind keine Voraussetzung für den Core-Publish auf npm.
+
+### Release-Nachweise
+
+Die Paketmetadaten unter `xtend.epic13PackageExportLock` halten den öffentlichen Exportvertrag fest. Die [Visual-Snapshot-Automation](./docs/de/visual-snapshot-automation.md) beschreibt visuelle Release-Nachweise; [Trusted DOM und Sanitizing](./docs/de/trusted-dom-sanitizing.md) erklärt die DOM-Grenzen.
+
+Die offline prüfbaren Verträge für Netzwerknachweise liegen unter `xtend.epic13ConditionalNetworkEvidence` (`xtend.epic13.conditional-network-evidence.v1`) und `xtend.epic13ConditionalNetworkEvidenceCi` (`xtend.epic13.conditional-network-evidence-ci.v1`). Ihre lokale Struktur prüfst du mit `npm run test:epic13-conditional-network-evidence-ci`; Audit-/SBOM-Nachweise werden weiterhin nur ausdrücklich durch CI oder Release-Verantwortliche erfasst.
 
 [English](#english) · [Apache License 2.0](./LICENSE)
