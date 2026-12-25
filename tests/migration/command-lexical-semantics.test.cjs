@@ -11,7 +11,7 @@ const canonical=fs.readFileSync(path.join(root,'xtend-maraca/plan-runtime.mjs'),
 const currentCoreGeneration = Object.freeze({
   canonicalSha256: '01901af95f96f3a2cf729f98a9a4a0f7845ccf92a7f2d2d132f4b4e33ddd434d',
   builderSha256: '22f2adc7d03c63adfe0bd6cf16ac09d81981b396a96f0512dccc18666c511b31',
-  packageLockSha256: 'b9601659a8bcbcd4361b3b8dd71edc1ac249e20c2d39bb575a70db3648ee7561',
+  packageLockSha256: '2e754798a474ccdbc1646e229bbc1e355018e8fd15ddeb149c092cbeda0b6cd4',
   terserVersion: '5.51.3',
   typescriptVersion: '5.9.3',
   outputSha256: '87fc15146ccbac288c8cec81c7d82deddf842b7ad9a6b33152582a78c1ae3788'

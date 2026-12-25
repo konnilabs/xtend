@@ -7,6 +7,7 @@ import { XUtils } from '../../components/xutils.definition.js';
 import { createRmtAnimationEngineRuntime } from '../../xtendrmt/rmt-animation-engine-runtime.js';
 import { createRmtSurfaceTransitionRuntime } from '../../xtendrmt/rmt-surface-transition-runtime.js';
 import { createPageClient } from '../../xtendrmt/page-client.mjs';
+import { RMT_ANIMATION_ENGINE_SCHEMA } from '../../tools/rmt-language/vnext-compiler.js';
 import { JSDOM } from 'jsdom';
 
 function host() {
@@ -343,7 +344,8 @@ async function observePhase(record, phase) {
 }
 
 test('v1 demo covers the complete animation preset matrix', () => {
-  assert.equal(animationPlan.schema, 'xtend.rmt.animation-engine.v1');
+  assert.equal(animationPlan.schema, RMT_ANIMATION_ENGINE_SCHEMA);
+  assert.match(animationPlan.schema, /\.v1$/);
   assert.deepEqual(animationPlan.transitions.map(entry => entry.effect).sort(), Object.keys(expectedFrames).sort());
 });
 
