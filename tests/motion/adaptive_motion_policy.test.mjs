@@ -35,8 +35,8 @@ function target(native = false) {
     getAnimations() { throw new Error('Unscoped animation enumeration is forbidden'); },
     animations
   };
-  if (native) element.animate = () => {
-    const a = { finish() { a.onfinish?.(); }, cancel() { a.cancelled = true; a.oncancel?.(); } };
+  if (native) element.animate = (keyframes, options) => {
+    const a = { keyframes, options, finish() { a.onfinish?.(); }, cancel() { a.cancelled = true; a.oncancel?.(); } };
     animations.push(a); return a;
   };
   return element;
@@ -263,6 +263,211 @@ test('promise-only custom runner degrades in-flight finishing and still skips ne
   release({ status: 'complete' }); await work;
   assert.equal((await runtime.runTransition({ target: target(), transition })).effectiveDurationMs, 0);
   runtime.dispose(); policy.dispose();
+});
+
+// XMOT-01: pin the v1 contract at the browser boundary before extracting shared animation code.
+const { animationPlan } = JSON.parse(readFileSync(
+  new URL('../../docs/generated/rmt-animation-engine-demo.plan.json', import.meta.url), 'utf8'
+));
+const demoTransition = effect => animationPlan.transitions.find(entry => entry.effect === effect);
+
+// Each pair is [enter, exit]. Only symmetric presets reverse their keyframes.
+function reversible(first, last) {
+  return [[first, last], [last, first]];
+}
+const fadeFrames = reversible({ opacity: 0 }, { opacity: 1 });
+const transformFrames = (from, to, out = from) => [
+  [{ opacity: 0, transform: from }, { opacity: 1, transform: to }],
+  [{ opacity: 1, transform: to }, { opacity: 0, transform: out }]
+];
+const expandFrames = reversible(
+  { opacity: 0, transform: 'scaleY(0.96)', transformOrigin: 'top center' },
+  { opacity: 1, transform: 'scaleY(1)', transformOrigin: 'top center' }
+);
+const layoutFrames = transformFrames('translate(0, 8px) scale(0.98)', 'translate(0, 0) scale(1)', 'translate(0, -8px) scale(0.98)');
+const expectedFrames = {
+  fade: fadeFrames,
+  crossfade: fadeFrames,
+  'slide-left': transformFrames('translateX(-16px)', 'translate(0, 0)'),
+  'slide-right': transformFrames('translateX(16px)', 'translate(0, 0)'),
+  'slide-up': transformFrames('translateY(-16px)', 'translate(0, 0)'),
+  'slide-down': transformFrames('translateY(16px)', 'translate(0, 0)'),
+  scale: transformFrames('scale(0.98)', 'scale(1)'),
+  pop: [
+    [{ opacity: 0, transform: 'scale(.92)', offset: 0 }, { opacity: 1, transform: 'scale(1)', offset: 1 }],
+    [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.94)' }]
+  ],
+  zoom: transformFrames('scale(0.92)', 'scale(1)', 'scale(1.06)'),
+  flip: transformFrames('perspective(800px) rotateY(-14deg)', 'perspective(800px) rotateY(0deg)', 'perspective(800px) rotateY(14deg)'),
+  rotate: transformFrames('rotate(-4deg) scale(0.98)', 'rotate(0deg) scale(1)', 'rotate(4deg) scale(0.98)'),
+  expand: expandFrames,
+  collapse: [expandFrames[1], expandFrames[0]],
+  'fade-blur': [
+    [{ opacity: 0, filter: 'blur(6px)', offset: 0 }, { opacity: 1, filter: 'blur(0px)', offset: 1 }],
+    [{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(6px)' }]
+  ],
+  'shared-element': layoutFrames,
+  'layout-flip': layoutFrames,
+  none: [null, null]
+};
+
+async function observePhase(record, phase) {
+  const element = target(true), events = new EventTarget(), order = [];
+  events.CustomEvent = CustomEvent;
+  for (const name of ['start', 'phase', 'complete', 'fallback', 'interrupt']) {
+    events.addEventListener(`xtend-rmt:animation-${name}`, () => order.push(name));
+  }
+  const runtime = engine(null, { animationPlan, windowTarget: events });
+  try {
+    const pending = runtime.runSurfaceTransitionPhase({ target: element, transition: record, phase });
+    const [animation] = element.animations;
+    animation?.finish();
+    const result = await pending;
+    assert.equal(result.transition, record.id);
+    assert.equal(result.phase, phase);
+    assert.equal(element.animations.length, record.effect === 'none' ? 0 : 1);
+    assert.deepEqual(runtime.listActiveAnimations(), []);
+    assert.deepEqual(runtime.listDiagnostics(), []);
+    if (!animation) {
+      assert.equal(result.status, 'fallback');
+      assert.equal(result.result.disabledBy, 'xt-ui-effects');
+      assert.deepEqual(order, ['start', 'phase', 'fallback']);
+      return null;
+    }
+    assert.equal(result.status, 'complete');
+    assert.equal(result.result.timedOut, false);
+    assert.equal(animation.cancelled, true);
+    assert.deepEqual(order, ['start', 'phase', 'complete']);
+    return { keyframes: animation.keyframes, options: animation.options };
+  } finally { runtime.dispose(); }
+}
+
+test('v1 demo covers the complete animation preset matrix', () => {
+  assert.equal(animationPlan.schema, 'xtend.rmt.animation-engine.v1');
+  assert.deepEqual(animationPlan.transitions.map(entry => entry.effect).sort(), Object.keys(expectedFrames).sort());
+});
+
+for (const [effect, frames] of Object.entries(expectedFrames)) {
+  test(`v1 ${effect} preserves enter/exit keyframes, timing, events and release`, async () => {
+    const record = demoTransition(effect);
+    for (const [index, phase] of ['enter', 'exit'].entries()) {
+      const observed = await observePhase(record, phase);
+      assert.deepEqual(observed, frames[index] && {
+        keyframes: frames[index], options: { duration: record.durationMs, easing: record.easing, fill: 'both' }
+      }, phase);
+    }
+  });
+}
+
+test('v1 built-in pop and blur keyframes remain distinct from the demo overrides', async () => {
+  const pop = await observePhase({ ...demoTransition('pop'), keyframes: [] }, 'enter');
+  assert.deepEqual(pop.keyframes, [
+    { opacity: 0, transform: 'scale(0.88)' },
+    { opacity: 1, transform: 'scale(1.03)', offset: 0.7 },
+    { opacity: 1, transform: 'scale(1)' }
+  ]);
+  const blur = await observePhase({ ...demoTransition('fade-blur'), keyframes: [] }, 'enter');
+  assert.deepEqual(blur.keyframes, [
+    { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)' }
+  ]);
+  const fade = await observePhase({ ...demoTransition('fade'), keyframes: demoTransition('fade-blur').keyframes }, 'enter');
+  assert.deepEqual(fade.keyframes, [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 1 }]);
+});
+
+test('v1 timeline and spring metadata do not retime or resample the native animation', async () => {
+  const crossfade = demoTransition('crossfade'), pop = demoTransition('pop');
+  assert.equal(crossfade.timeline.mode, 'parallel');
+  assert.equal(pop.springSamples.length, 13);
+  for (const phase of ['enter', 'exit']) {
+    assert.deepEqual(await observePhase(crossfade, phase), await observePhase({ ...crossfade, timeline: null }, phase));
+    assert.deepEqual(await observePhase(pop, phase), await observePhase({ ...pop, spring: null, springSamples: [] }, phase));
+  }
+});
+
+for (const effect of ['fade', 'crossfade']) {
+  test(`v1 ${effect} preserves surface visibility and phase ordering`, async t => {
+    const record = demoTransition(effect), animation = engine(null, { animationPlan });
+    const surfaces = createRmtSurfaceTransitionRuntime({
+      transitionPlan: animationPlan, animationEngine: animation, domRenderer: renderer, strict: true
+    });
+    t.after(() => { surfaces.dispose(); animation.dispose(); });
+    const outgoing = target(true), incoming = target(true);
+    incoming.setAttribute('hidden', '');
+    const exit = surfaces.applyVisibilityPatch({
+      surface: record.from[0], element: outgoing, previousHidden: false, nextHidden: true, transition: record
+    });
+    const enter = surfaces.applyVisibilityPatch({
+      surface: record.to[0], element: incoming, previousHidden: true, nextHidden: false, transition: record
+    });
+    // Let pending work start, but keep the exit animation under test control.
+    await Promise.resolve();
+    assert.equal(outgoing.hasAttribute('hidden'), false);
+    assert.equal(outgoing.getAttribute('data-xt-surface-transitioning'), 'true');
+    assert.equal(incoming.hasAttribute('hidden'), effect !== 'crossfade');
+    assert.equal(incoming.animations.length, effect === 'crossfade' ? 1 : 0);
+    outgoing.animations[0].finish();
+    assert.equal((await exit).status, 'complete');
+    assert.equal(outgoing.hasAttribute('hidden'), true);
+    assert.equal(incoming.animations.length, 1);
+    assert.equal(incoming.getAttribute('data-xt-surface-transitioning'), 'true');
+    incoming.animations[0].finish();
+    assert.equal((await enter).status, 'complete');
+    assert.equal(incoming.hasAttribute('hidden'), false);
+    for (const element of [outgoing, incoming]) {
+      assert.equal(element.hasAttribute('data-xt-surface-transitioning'), false);
+      assert.equal(element.animations[0].cancelled, true);
+    }
+    assert.deepEqual(animation.listActiveAnimations(), []);
+  });
+}
+
+test('v1 replay restores the original presentation and releases both animations', async t => {
+  const runtime = engine(null, { animationPlan });
+  t.after(() => runtime.dispose());
+  const element = target(true), exitTarget = target(true);
+  element.style.opacity = '.65';
+  element.style.transform = 'scale(.9)';
+  const replay = runtime.replaySurfaceTransition({
+    target: element, exitTarget, transition: demoTransition('pop')
+  });
+  element.style.opacity = '0';
+  element.style.transform = 'none';
+  exitTarget.animations[0].finish();
+  element.animations[0].finish();
+  const result = await replay;
+  assert.equal(result.exit.status, 'complete');
+  assert.equal(result.enter.status, 'complete');
+  assert.equal(element.style.opacity, '.65');
+  assert.equal(element.style.transform, 'scale(.9)');
+  assert.ok(element.animations[0].cancelled && exitTarget.animations[0].cancelled);
+  assert.deepEqual(runtime.listActiveAnimations(), []);
+});
+
+test('v1 cancel interrupt releases the previous target without cancelling its replacement', async t => {
+  const runtime = engine(null, { animationPlan }), element = target(true);
+  t.after(() => runtime.dispose());
+  const first = runtime.runTransition({ target: element, transitionId: demoTransition('fade').id });
+  const next = runtime.runTransition({ target: element, transition: { ...demoTransition('pop'), interrupt: 'cancel' } });
+  assert.equal((await first).status, 'cancelled');
+  assert.equal(element.animations[0].cancelled, true);
+  assert.equal(runtime.listActiveAnimations().length, 1);
+  element.animations[1].finish();
+  assert.equal((await next).status, 'complete');
+  assert.deepEqual(runtime.listActiveAnimations(), []);
+});
+
+test('v1 late runner completion after dispose cannot publish a successful transition', async () => {
+  const deferred = Promise.withResolvers(), events = new EventTarget();
+  events.CustomEvent = CustomEvent;
+  const completed = [];
+  events.addEventListener('xtend-rmt:animation-complete', event => completed.push(event.detail));
+  const runtime = engine(null, { windowTarget: events, xUtils: { runUiTransition: () => deferred.promise } });
+  const work = runtime.runTransition({ target: target(), transition });
+  assert.equal(runtime.dispose().cancelledCount, 1);
+  deferred.resolve({ status: 'complete' });
+  assert.equal((await work).status, 'cancelled');
+  assert.deepEqual(completed, []);
+  assert.deepEqual(runtime.listActiveAnimations(), []);
 });
 
 const page = name => ({ schema: 'xtend.page-response.v1', kind: 'page', version: '1', contextKey: 'alice',
