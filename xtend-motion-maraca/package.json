@@ -8,9 +8,10 @@
   "sideEffects": false,
   "types": "./index.d.ts",
   "exports": {
-    ".": { "types": "./index.d.ts", "import": "./index.js" }
+    ".": { "types": "./index.d.ts", "import": "./index.js" },
+    "./build": { "types": "./build.d.ts", "import": "./build.js" }
   },
-  "files": ["index.js", "index.d.ts"],
+  "files": ["index.js", "index.d.ts", "grants.js", "build.js", "build.d.ts", "presets.js"],
   "dependencies": {
     "@ccslabs/xtend-animation-engine": "0.9.1",
     "@ccslabs/xtend-motion": "0.9.1"
