@@ -32,6 +32,27 @@ Bei 42 % steht der Zeiger auf 99°, bei 85 % auf 180°. Vier Sekunden warten und
 die Bewegung reduzieren, weiterscrollen und erneut einschalten. Kapitel und Fokus
 bleiben nutzbar. Über einen Kapitel-Link und die Zurück-Taste den Restore prüfen.
 
+### Portabler Szenenplan v1
+
+`@ccslabs/xtend-motion/scene-plan` validiert reine JSON-Daten und liefert eine
+tief eingefrorene Kopie. Die [Orbit-Quelle](../examples/xtend-motion/orbit.motion.json)
+zeigt einen vollständigen Plan. Die Kapitel und Spuren einer validierten Szene
+passen direkt zu `createMotionScene`. Die Anwendung stellt Quelle und Ziele bereit.
+
+```js
+import { validateMotionScenePlan } from '@ccslabs/xtend-motion/scene-plan';
+
+const document = validateMotionScenePlan(JSON.parse(text));
+const wire = JSON.stringify(document);
+const orbit = document.scenes.find(scene => scene.id === 'orbit');
+```
+
+- `xtend.motion.scene-plan.v1` verlangt eindeutige Szenen-IDs. Jede Szene hat eine manuelle Quelle oder eine Scrollquelle mit `document` oder `app` als Root. `reducedMotion: "static"` belässt die Darstellung bei den statischen Host-Styles. Die Kapitel bleiben aktiv.
+- `targets` benennt lokale Schreibziele. Jedes Ziel hat genau eine Eigenschaft. Direkt aneinander anschließende Spuren sind erlaubt. Kapitel teilen das gesamte Intervall von 0 bis 1 lückenlos auf.
+- `rotate` verwendet `deg`, `translateX` und `translateY` verwenden `px`, `scale` und `opacity` verwenden `number`. Für Deckkraft gilt der Bereich 0 bis 1. `rotateY`, CSS-Ausdrücke, Selektoren, Callbacks und Host-Rechte sind ausgeschlossen.
+- Entweder `from` und `to` oder numerische `frames` mit streng steigenden Offsets von 0 bis 1 angeben. Die Ausgabe enthält immer Frames. Easing unterstützt `linear`, `ease-in-out` (Smoothstep) und numerische Samples von 0 bis 1.
+- `MotionScenePlanError.code` und `.path` zeigen auf die ursprüngliche Eingabe per JSON Pointer. Die [Maraca-Anbindung](../xtend-motion-maraca/README.md) ergänzt Quellbereiche und prüft die Surface-Freigaben.
+
 ### Manuelle Position
 
 ```js
@@ -110,7 +131,24 @@ element or RMT links above. Seek to 42%, then 85%, wait four seconds and return 
 42%. Expect 99°, 180°, 99°. Toggle reduced motion in the host, scroll, restore full
 motion and check history navigation with Back.
 
-The first JS example drives a scene manually. Chapters partition the unit interval,
+### Portable scene plan v1
+
+Use `validateMotionScenePlan` from `@ccslabs/xtend-motion/scene-plan` on parsed
+JSON. See [Orbit](../examples/xtend-motion/orbit.motion.json) and the validation
+snippet above. The result is a frozen, canonical `xtend.motion.scene-plan.v1`
+document. Pass a selected scene directly to `createMotionScene` with local source
+and output bindings. Scroll roots are `document` or `app`. Manual scenes use a
+host-supplied source. Static reduction keeps the underlying styles and chapter
+navigation. No host capabilities travel with a scene.
+
+Each target represents a single property with disjoint track intervals. Use
+`deg` for rotate, `px` for translateX/Y and `number` for scale or opacity (0–1).
+Supply either endpoints or ordered numeric keyframes. Endpoint shorthand expands
+to frames. Unsupported versions, selectors, 3D rotations and executable fields
+fail with a diagnostic code and JSON Pointer into the original input. The
+[Maraca adapter](../xtend-motion-maraca/README.md) checks host grants separately.
+
+The manual example drives a scene without scrolling. Chapters partition the unit interval,
 include their start and exclude their end except for 1. The initial chapter is
 reported once. Jumps report only the destination if it changed. Each target is a
 local factory for a single property. Tracks sharing one target must not overlap.
