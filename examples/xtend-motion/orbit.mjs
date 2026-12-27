@@ -38,8 +38,24 @@ const scene = createMotionScene(plan, {
   }
 });
 await host?.attach(scene);
+
+// The standalone demo owns its nested viewport. Save it on chapter navigation
+// only. The browser owns document scroll and PageClient owns the RMT case.
+const lifetime = new AbortController();
+if (!host && root === viewport) {
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || !event.target.closest?.('a[href^="#"]')) return;
+    history.replaceState({ ...history.state, orbitScrollTop: viewport.scrollTop }, '');
+  }, { signal: lifetime.signal });
+  window.addEventListener('popstate', event => {
+    const top = event.state?.orbitScrollTop;
+    if (Number.isFinite(top)) viewport.scrollTop = top;
+  }, { signal: lifetime.signal });
+}
 window.addEventListener('pagehide', event => {
   if (event.persisted) return;
+  lifetime.abort();
   scene.release();
   host?.dispose();
-});
+}, { signal: lifetime.signal });

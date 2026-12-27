@@ -135,7 +135,14 @@ for (const mode of ['', 'root=element', 'host=rmt', 'host=rmt&root=element']) {
     const back = await inspect(0.42);
     assertMotion(back, 0.42);
     assert.equal(initial.glow, back.glow);
-    if (!mode || integrated) {
+    if (mode === 'root=element') {
+      // Native history restores the document but does not generally save the
+      // position of an overflow element. Exercise the demo's actual chapter link.
+      await execute(() => document.querySelector('nav a[href="#details"]').click());
+      assert.equal((await inspect()).chapter, 'details');
+      await command('/back');
+      assertMotion(await inspect(), 0.42);
+    } else {
       // The standalone page uses native restoration. The integrated case
       // deliberately leaves restoration to PageClient for both scroll roots.
       await execute(manual => {
@@ -187,6 +194,77 @@ for (const mode of ['', 'root=element', 'host=rmt', 'host=rmt&root=element']) {
     assert.deepEqual(logs.filter(entry => entry.level === 'SEVERE'), []);
   });
 }
+
+test('three RMT mounts coalesce frames, keep chapter work sparse and release only owned effects', async t => {
+  const { load, execute } = await browser(t);
+  await load('?start=0.42');
+  const runs = await execute(async () => {
+    // Reuse the demo HTML after releasing its initial standalone binding.
+    window.dispatchEvent(new PageTransitionEvent('pagehide'));
+    const { createHost } = await import('./rmt.mjs');
+    const { plan } = await import('./plan.mjs');
+    const { createMotionScene } = await import('@ccslabs/xtend-motion');
+    const { createScrollSource } = await import('@ccslabs/xtend-motion/scroll');
+    const { createStyleOutput } = await import('@ccslabs/xtend-animation-engine');
+    const container = document.getElementById('scene'), dial = document.getElementById('dial');
+    const other = dial.animate([{ color: 'red' }, { color: 'blue' }], { duration: 500, iterations: Infinity });
+    const seek = async p => {
+      scrollTo(0, p * (container.getBoundingClientRect().height - document.documentElement.clientHeight));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    };
+    const results = [];
+    for (let i = 0; i < 3; i++) {
+      await seek(0.42);
+      const host = createHost(document.getElementById('viewport'));
+      const chapters = [], pending = new Set();
+      let writes = 0;
+      const source = createScrollSource({ container, frame: {
+        requestFrame(fn) {
+          const id = host.frame.requestFrame(time => { pending.delete(id); fn(time); });
+          pending.add(id);
+          return id;
+        },
+        cancelFrame(id) { pending.delete(id); host.frame.cancelFrame(id); }
+      } });
+      const target = (element, name) => () => {
+        const output = createStyleOutput(host.styleTarget(element), name);
+        return { write(value) { writes++; output.write(value); }, release: output.release };
+      };
+      const scene = createMotionScene(plan, {
+        source, motionPolicy: host.policy, diagnostics: true,
+        targets: { angle: target(dial, 'rotate'), glow: target(document.getElementById('glow'), 'opacity') },
+        onChapter(id) { chapters.push(id); host.reportChapter(id); }
+      });
+      await host.attach(scene);
+      await seek(0.43);
+      const angle = parseFloat(dial.style.rotate);
+      for (let j = 0; j < 20; j++) document.dispatchEvent(new Event('scroll'));
+      const queued = pending.size;
+      host.policy.setMode('reduced');
+      const stopped = writes;
+      await seek(0.85);
+      const quiet = writes === stopped && dial.style.rotate === '';
+      host.policy.setMode('full');
+      const resumed = dial.style.rotate;
+      document.dispatchEvent(new Event('scroll'));
+      host.dispose(); // PageClient must release the registered resource.
+      const count = writes;
+      await seek(0.1);
+      results.push({ chapters, angle, queued, quiet, resumed, active: scene.getDiagnostics().activeBindings,
+        waiting: pending.size, late: writes - count, inline: dial.style.rotate, other: other.playState });
+    }
+    other.cancel();
+    return results;
+  });
+  assert.equal(runs.length, 3);
+  for (const { angle, ...run } of runs) {
+    assert.ok(Math.abs(angle - 103.5) < 1, 'Expected 43% progress within one degree of pixel rounding');
+    assert.deepEqual(run, {
+      chapters: ['product', 'details'], queued: 1, quiet: true, resumed: '180deg',
+      active: 0, waiting: 0, late: 0, inline: '', other: 'running'
+    });
+  }
+});
 
 test('initial reduced motion never writes decorative inline styles', async t => {
   const { cdp, load, execute } = await browser(t);
