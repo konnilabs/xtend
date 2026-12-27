@@ -6,7 +6,8 @@ const os = require('node:os');
 function runAdaptiveMotionPolicySuite(options = {}) {
   const rootDir = options.rootDir || path.resolve(__dirname, '../..');
   const run = spawnSync(process.execPath, ['--test', '--test-isolation=none', '--test-reporter=tap', 'tests/motion/adaptive_motion_policy.test.mjs',
-    'tests/motion/animation_engine.test.mjs', 'tests/motion/motion_scene.test.mjs', 'tests/motion/scroll_source.test.mjs'], {
+    'tests/motion/animation_engine.test.mjs', 'tests/motion/motion_scene.test.mjs', 'tests/motion/scroll_source.test.mjs',
+    'tests/motion/maraca_host.test.mjs'], {
     cwd: rootDir, encoding: 'utf8', timeout: 30000
   });
   const output = `${run.stdout || ''}${run.stderr || ''}`;

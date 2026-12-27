@@ -5,7 +5,9 @@ import { createRmtMotionPolicyRuntime as createScopedPolicy } from '@ccslabs/xte
 import type { RmtAnimationEngineRuntimeOptions } from '@ccslabs/xtend/rmt/animation-engine-runtime';
 import type { RmtSurfaceTransitionRuntimeOptions } from '@ccslabs/xtend/rmt/surface-transition-runtime';
 import type { PageClientOptions } from '@ccslabs/xtend/rmt/page-client';
-import type { MaracaPlanRuntimeOptions } from '../../xtend-maraca/plan-runtime.js';
+import { createMaracaPlanRuntime, type MaracaPlanRuntimeOptions } from '../../xtend-maraca/plan-runtime.js';
+import { createMaracaBrowserCompositionRoot } from '../../xtend-maraca/browser-composition-runtime.js';
+import { createMaracaMotionHost } from '../../xtend-motion-maraca/index.js';
 import type { XUtilsUiEffectsInput } from '../../components/xutils.js';
 
 const policy = createRmtMotionPolicyRuntime({ mode: 'auto', performancePort: createRmtPerformanceRuntime() });
@@ -28,4 +30,21 @@ export function bindScenes(plan: MotionPlan, policy: ReturnType<typeof createRmt
     createMotionScene(plan, { ...options, motionPolicy: policy }),
     createMotionScene(plan, { ...options, motionPolicy: reader })
   ];
+}
+
+// Check the real overloaded Plan factory and the booted browser facade, without casts.
+export async function bindMaraca(plan: MotionPlan, root: HTMLElement, motionPolicy: RmtMotionPolicyReadPort) {
+  const host = createMaracaMotionHost(createMaracaPlanRuntime);
+  const createPlanRuntime: typeof createMaracaPlanRuntime = host.createPlanRuntime;
+  const app = createMaracaBrowserCompositionRoot({}, { createPlanRuntime });
+  await app.boot({ root, motionPolicy });
+  const handle = host.mount(app.facade, {
+    id: 'orbit', plan, source: { kind: 'scroll', root: 'document' },
+    targets: {
+      angle: { surfaceId: 'demo.dial', property: 'rotate' },
+      glow: { surfaceId: 'demo.glow', property: 'scale' }
+    }
+  });
+  await handle.ready;
+  return handle;
 }

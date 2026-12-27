@@ -1,0 +1,39 @@
+template orbit {
+  portal surface.root root "#xtend-maraca-root" layer surface
+
+  state orbit.glow type object preserve {
+    initial {
+      id "glow"
+      hidden false
+    }
+  }
+  selector orbit.glow from state orbit.glow {
+    output InstrumentPart
+  }
+  surface orbit.glow kind card component div {
+    source selector orbit.glow
+    key glow.id
+    portal surface.root
+    lane visible weight 80 {
+      mount glow from selector orbit.glow
+    }
+  }
+
+  state orbit.dial type object preserve {
+    initial {
+      id "dial"
+      hidden false
+    }
+  }
+  selector orbit.dial from state orbit.dial {
+    output InstrumentPart
+  }
+  surface orbit.dial kind card component div {
+    source selector orbit.dial
+    key dial.id
+    portal surface.root
+    lane visible weight 80 {
+      mount dial from selector orbit.dial
+    }
+  }
+}
