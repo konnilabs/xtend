@@ -5,7 +5,8 @@ const os = require('node:os');
 
 function runAdaptiveMotionPolicySuite(options = {}) {
   const rootDir = options.rootDir || path.resolve(__dirname, '../..');
-  const run = spawnSync(process.execPath, ['--test', '--test-isolation=none', '--test-reporter=tap', 'tests/motion/adaptive_motion_policy.test.mjs'], {
+  const run = spawnSync(process.execPath, ['--test', '--test-isolation=none', '--test-reporter=tap', 'tests/motion/adaptive_motion_policy.test.mjs',
+    'tests/motion/animation_engine.test.mjs', 'tests/motion/motion_scene.test.mjs', 'tests/motion/scroll_source.test.mjs'], {
     cwd: rootDir, encoding: 'utf8', timeout: 30000
   });
   const output = `${run.stdout || ''}${run.stderr || ''}`;
@@ -14,7 +15,10 @@ function runAdaptiveMotionPolicySuite(options = {}) {
   // Sibling workspace declarations import the root package. npm does not link
   // the root package into its own node_modules; derive the test resolver from
   // the actual export maps rather than relying on a machine-local symlink.
-  const paths = {};
+  const paths = {
+    '@ccslabs/xtend-animation-engine': [path.resolve(rootDir, 'xtend-animation-engine/index.d.ts')],
+    '@ccslabs/xtend-motion': [path.resolve(rootDir, 'xtend-motion/index.d.ts')]
+  };
   for (const [file, name, directory] of [['package.json', '@ccslabs/xtend', rootDir],
     ['xtendrmt/package.json', '@ccslabs/xtend-rmt', path.join(rootDir, 'xtendrmt')]]) {
     const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, file), 'utf8'));

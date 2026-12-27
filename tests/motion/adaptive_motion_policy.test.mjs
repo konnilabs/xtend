@@ -9,6 +9,8 @@ import { createRmtSurfaceTransitionRuntime } from '../../xtendrmt/rmt-surface-tr
 import { createPageClient } from '../../xtendrmt/page-client.mjs';
 import { RMT_ANIMATION_ENGINE_SCHEMA } from '../../tools/rmt-language/vnext-compiler.js';
 import { JSDOM } from 'jsdom';
+import { createManualSource, createMotionScene } from './source.mjs';
+import { plan as motionPlan } from '../../examples/xtend-motion/plan.mjs';
 
 function host() {
   let time = 0, id = 0;
@@ -506,4 +508,63 @@ test('reduced pages bypass new custom transition hooks without replaying commits
     await client.commit(page('second'), { transition: true });
     assert.equal(hooks, 1); assert.equal(renders, 2);
   } finally { client.dispose(); policy.dispose(); }
+});
+
+test('two portable scenes and a real transition share one app policy across reduction, pressure and resume', async () => {
+  const h = host();
+  const policy = createRmtMotionPolicyRuntime({ mode: 'reduced', hostPort: h });
+  const runtime = engine(policy);
+  const source = createManualSource(0.42), angles = [], chapters = [];
+  const options = {
+    motionPolicy: policy, source, diagnostics: true,
+    targets: {
+      angle: () => ({ write: angle => angles.push(Math.round(angle)), release: () => angles.push('static') }),
+      glow: () => ({ write() {} })
+    }
+  };
+  const scene = createMotionScene(motionPlan, { ...options, onChapter: id => chapters.push(id) });
+  const other = createMotionScene(motionPlan, { ...options, targets: {
+    ...options.targets, angle: () => ({ write() {} })
+  } });
+  try {
+    assert.deepEqual(angles, []);
+    assert.deepEqual(chapters, ['product']);
+    policy.setMode('full');
+    assert.deepEqual(angles, [99]);
+    const element = target(true);
+    const running = runtime.runTransition({ target: element, transition });
+    policy.setMode('reduced');
+    assert.equal((await running).motionReason, 'user');
+    assert.equal(runtime.listActiveAnimations().length, 0);
+    source.setProgress(0.85);
+    assert.deepEqual(angles, [99, 'static']);
+    assert.equal(scene.chapter, 'details');
+    policy.setMode('full');
+    assert.equal(angles.at(-1), 180);
+    h.change({ systemReduced: true });
+    assert.equal(scene.getDiagnostics().reductionReason, 'system');
+    assert.equal(angles.at(-1), 'static');
+    h.change({ systemReduced: false });
+    policy.setMode('auto');
+    advance(h, 650, 50);
+    assert.equal(scene.getDiagnostics().reductionReason, 'sustained-frame-pressure');
+    assert.equal(h.counts().frames, 1);
+    source.setProgress(0.42);
+    advance(h, 5200);
+    assert.equal(angles.at(-1), 99);
+    h.change({ visible: false });
+    source.setProgress(0);
+    assert.equal(angles.at(-1), 99);
+    h.change({ visible: true });
+    assert.equal(angles.at(-1), 0);
+    scene.release();
+    source.setProgress(0.85);
+    assert.equal(other.chapter, 'details');
+    assert.equal(policy.getSnapshot().disposed, false);
+    assert.equal(angles.at(-1), 'static');
+    policy.setMode('reduced');
+    assert.equal(other.getDiagnostics().activeBindings, 0);
+    assert.equal((await runtime.runTransition({ target: target(true), transition })).effectiveDurationMs, 0);
+  } finally { scene.release(); other.release(); runtime.dispose(); policy.dispose(); }
+  assert.deepEqual(h.counts(), { frames: 0, environments: 0, signals: 0 });
 });

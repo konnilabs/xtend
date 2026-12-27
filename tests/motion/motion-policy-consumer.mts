@@ -1,3 +1,4 @@
+import { createManualSource, createMotionScene, type MotionPlan } from '@ccslabs/xtend-motion';
 import { createRmtPerformanceRuntime } from '@ccslabs/xtend/rmt';
 import { createRmtMotionPolicyRuntime, type RmtMotionPolicyReadPort } from '@ccslabs/xtend/rmt/motion-policy-runtime';
 import { createRmtMotionPolicyRuntime as createScopedPolicy } from '@ccslabs/xtend-rmt/motion-policy-runtime';
@@ -19,3 +20,12 @@ reader.setMode('auto');
 // @ts-expect-error Invalid persisted settings must be validated by the app.
 policy.setMode('automatic');
 policy.dispose(); scoped.dispose(); void consumers; void effects;
+
+// Both forms of the application-owned policy satisfy the portable, read-only contract.
+export function bindScenes(plan: MotionPlan, policy: ReturnType<typeof createRmtMotionPolicyRuntime>, reader: RmtMotionPolicyReadPort) {
+  const options = { targets: { angle: () => ({ write(value: number) { void value; } }) }, source: createManualSource() };
+  return [
+    createMotionScene(plan, { ...options, motionPolicy: policy }),
+    createMotionScene(plan, { ...options, motionPolicy: reader })
+  ];
+}
