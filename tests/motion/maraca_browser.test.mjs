@@ -99,6 +99,45 @@ test('production Orbit demo follows native scroll and the Maraca policy button',
   assert.deepEqual(states.resumed, states.end);
 });
 
+// Hold the component resolver inside the real boot. A rejected import and a
+// successful resolution after app disposal must both leave the facade unbound.
+async function interruptedBoot(abort) {
+  const { createXtendMaraca } = await import('./xtend.maraca.mjs');
+  const { createMaracaPlanRuntime } = await import('./runtime/xtend-maraca-plan-runtime.mjs');
+  const { createMaracaMotionHost } = await import('@ccslabs/xtend-motion-maraca');
+  const { plan } = await import('./modules/examples/xtend-motion/plan.mjs');
+  const pending = Promise.withResolvers(), started = Promise.withResolvers();
+  const root = document.getElementById('xtend-maraca-root');
+  let lifetime;
+  const host = createMaracaMotionHost(options => {
+    const runtime = createMaracaPlanRuntime(options);
+    lifetime = runtime.getSurfaceBoundary('');
+    return runtime;
+  });
+  const app = createXtendMaraca({ createPlanRuntime: host.createPlanRuntime });
+  function bind() {
+    try {
+      const handle = host.mount(app.facade, {
+        id: 'early', plan, source: { kind: 'scroll', root: 'document' },
+        targets: { angle: { surfaceId: 'demo.dial', property: 'rotate' }, glow: { surfaceId: 'demo.glow', property: 'scale' } }
+      });
+      handle.dispose();
+      return 'mounted';
+    } catch (error) { return error.message; }
+  }
+  const attempt = app.boot({ root, componentRegistry: {
+    ensureTags() { started.resolve(); return pending.promise; }
+  } }).then(() => 'promoted', error => error.message);
+  await Promise.race([started.promise, attempt]);
+  const before = bind();
+  if (abort) { app.dispose(); pending.resolve([]); }
+  else pending.reject(new Error('Component import failed'));
+  const outcome = await attempt;
+  const after = bind(), released = lifetime?.disposed;
+  app.dispose();
+  return { before, after, outcome, released };
+}
+
 // Executed in Chromium against the generated entry point and real plan runtime.
 async function exercise(enabled) {
   const { createXtendMaraca } = await import('./xtend.maraca.mjs');
@@ -237,6 +276,16 @@ for (const transitions of ['off', 'strict']) {
       assert.deepEqual(run.restored, ['', '']);
       assert.equal(run.closed.status, 'disposed');
       assert.equal(run.closed.pendingJobs + run.closed.pendingFrames + run.closed.activeBindings, 0);
+      if (transitions === 'off') {
+        for (const abort of [true, false]) {
+          await load('');
+          const interrupted = await execute(interruptedBoot, abort);
+          assert.match(interrupted.before, /not booted|booted facade/i);
+          assert.match(interrupted.after, /not booted|booted facade/i);
+          assert.equal(interrupted.released, true, JSON.stringify(interrupted));
+          assert.match(interrupted.outcome, abort ? /disposed|superseded|aborted/i : /Component import failed/i);
+        }
+      }
     });
   }
 }
