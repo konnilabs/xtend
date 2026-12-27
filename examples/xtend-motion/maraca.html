@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit 01 · XTend Motion mit Maraca</title>
+  <link rel="stylesheet" data-maraca-style="external" href="./.xtend-build/xtend.maraca.css">
+  <link rel="stylesheet" href="./orbit.css">
+  <style>
+    .instrument { isolation: isolate }
+    #xtend-maraca-root { display: contents }
+    #glow { z-index: -1 }
+    #scene::after {
+      content: ""; pointer-events: none; position: fixed; inset: 0 auto 0 0; width: 46vw;
+      background: linear-gradient(var(--ink) 8%, transparent 13%, transparent 88%, var(--ink) 92%);
+    }
+    @media (max-width: 740px), (max-height: 600px) { #scene::after { display: none } }
+  </style>
+  <script type="importmap">
+    {"imports":{
+      "@ccslabs/xtend-animation-engine":"../../xtend-animation-engine/index.js",
+      "@ccslabs/xtend-motion":"../../xtend-motion/index.js",
+      "@ccslabs/xtend-motion/scroll":"../../xtend-motion/scroll.js",
+      "@ccslabs/xtend-motion-maraca":"../../xtend-motion-maraca/index.js"
+    }}
+  </script>
+  <script type="module" src="./maraca.mjs"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#intro">XTend <span>Motion</span></a>
+    <button id="reduce" type="button" aria-pressed="false" hidden>Bewegung reduzieren</button>
+  </header>
+  <main>
+    <article id="scene">
+      <figure aria-hidden="true">
+        <div class="instrument">
+          <div class="case">
+            <div class="ticks"></div>
+            <div id="xtend-maraca-root" data-maraca-root>
+              <div id="glow"></div>
+              <div id="dial"></div>
+            </div>
+            <div class="hub"></div>
+          </div>
+        </div>
+      </figure>
+      <section id="intro">
+        <small>01 &nbsp; / &nbsp; Maraca</small>
+        <h1>Orbit<span> 01</span></h1>
+        <p>Der Zeiger und der Lichtkranz sind zwei RMT-Surfaces. Eine gemeinsame Szene folgt deiner Scrollposition.</p>
+        <a href="#product">Zur Drehung ↓</a>
+      </section>
+      <section id="product">
+        <small>02 &nbsp; / &nbsp; Bewegung</small>
+        <h2>Halbe <br>Umdrehung.</h2>
+        <p>Zwischen 20 und 60 Prozent des Wegs dreht sich der Zeiger von 0° auf 180°. Bei 42 Prozent steht er auf 99°.</p>
+        <a href="#details">Zum Endpunkt ↓</a>
+      </section>
+      <section id="details">
+        <small>03 &nbsp; / &nbsp; Position</small>
+        <h2>Und wieder <br>zurück.</h2>
+        <p>Scrolle zurück oder reduziere die Bewegung. Auch bei ruhendem Zeiger folgt die Navigation dem aktiven Kapitel.</p>
+        <a href="#intro">Zum Anfang ↑</a>
+      </section>
+    </article>
+  </main>
+  <nav aria-label="Kapitel"><a href="#intro">01</a><a href="#product">02</a><a href="#details">03</a></nav>
+</body>
+</html>
