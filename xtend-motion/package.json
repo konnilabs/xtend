@@ -1,0 +1,18 @@
+{
+  "name": "@ccslabs/xtend-motion",
+  "version": "0.9.1",
+  "description": "Optional position-driven scenes for XTend and standalone ESM sites",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["index.js", "index.d.ts", "scroll.js", "scroll.d.ts"],
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "import": "./index.js" },
+    "./scroll": { "types": "./scroll.d.ts", "import": "./scroll.js" }
+  },
+  "dependencies": {
+    "@ccslabs/xtend-animation-engine": "0.9.1"
+  }
+}
