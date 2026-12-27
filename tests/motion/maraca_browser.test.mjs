@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import maraca from '../../xtend-maraca/index.js';
 import { browser } from './chromium.mjs';
+import { buildOrbit } from '../../examples/xtend-motion/build.mjs';
 
 const rootDir = resolve(import.meta.dirname, '../..');
 const fixture = await readFile(join(rootDir, 'tests/rmt-language/fixtures/maraca-transitions-app.rmt'), 'utf8');
@@ -32,6 +33,7 @@ const targets = ['dial', 'glow'].map(name => `
 const imports = {
   '@ccslabs/xtend-motion-maraca': '/modules/xtend-motion-maraca/index.js',
   '@ccslabs/xtend-motion': '/modules/xtend-motion/index.js',
+  '@ccslabs/xtend-motion/scene-plan': '/modules/xtend-motion/scene-plan.js',
   '@ccslabs/xtend-motion/scroll': '/modules/xtend-motion/scroll.js',
   '@ccslabs/xtend-animation-engine': '/modules/xtend-animation-engine/index.js'
 };
@@ -39,6 +41,7 @@ const imports = {
 async function copyMotion(directory, extra = []) {
   const modules = [
     ...Object.values(imports).map(url => url.slice('/modules/'.length)), 'examples/xtend-motion/plan.mjs',
+    'examples/xtend-motion/orbit.motion.json', 'xtend-motion-maraca/grants.js',
     ...['runtime', 'model', 'controller', 'browser-adapter'].map(name => `xtendrmt/rmt-motion-policy-${name}.js`),
     ...extra
   ];
@@ -60,13 +63,10 @@ test('production Orbit demo follows native scroll and the Maraca policy button',
   const directory = await mkdtemp(join(tmpdir(), 'maraca-orbit-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const demo = 'examples/xtend-motion';
-  const build = await maraca.buildMaracaBundleAsync({
-    source: demo + '/orbit.rmt', out: join(directory, demo, '.xtend-build'),
-    profile: 'production', lazy: 'none', css: 'external', orchestration: 'strict',
-    kernel: 'strict', hydration: 'strict', validation: 'off', transitions: 'off'
-  }, { rootDir });
+  const build = await buildOrbit(join(directory, demo, '.xtend-build'));
   assert.equal(build.ok, true, JSON.stringify(build.diagnostics));
-  await copyMotion(directory, ['maraca.html', 'maraca.mjs', 'orbit.css'].map(file => demo + '/' + file));
+  assert.equal(build.motion.plan.schema, 'xtend.motion.scene-plan.v1');
+  await copyMotion(directory, ['maraca.html', 'maraca.mjs', 'bindings.mjs', 'orbit.css'].map(file => demo + '/' + file));
   const { command, execute, load } = await browser(t, { directory, entry: '/' + demo + '/maraca.html' });
   await command('/window/rect', { width: 1100, height: 800 });
   await load('');
@@ -90,6 +90,9 @@ test('production Orbit demo follows native scroll and the Maraca policy button',
     return { first, end, back, reduced, resumed: await seek(0.85, '#details'), hidden: button.hidden };
   });
   assert.deepEqual((await command('/log', { type: 'browser' })).filter(row => row.level === 'SEVERE'), []);
+  const assets = await execute(() => performance.getEntriesByType('resource').map(e => new URL(e.name).pathname));
+  assert.ok(assets.includes('/' + demo + '/.xtend-build/' + build.motion.plan.fileName));
+  assert.ok(!assets.some(file => file.endsWith('/plan.mjs') || file.endsWith('/orbit.motion.json')));
   assert.equal(states.hidden, false);
   assert.equal(states.first[0], '#product');
   assert.ok(Math.abs(parseFloat(states.first[1]) - 99) < 1, JSON.stringify(states));
