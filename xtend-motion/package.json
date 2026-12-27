@@ -6,11 +6,12 @@
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
-  "files": ["index.js", "index.d.ts", "scroll.js", "scroll.d.ts"],
+  "files": ["index.js", "index.d.ts", "scroll.js", "scroll.d.ts", "scene-plan.js", "scene-plan.d.ts"],
   "types": "./index.d.ts",
   "exports": {
     ".": { "types": "./index.d.ts", "import": "./index.js" },
-    "./scroll": { "types": "./scroll.d.ts", "import": "./scroll.js" }
+    "./scroll": { "types": "./scroll.d.ts", "import": "./scroll.js" },
+    "./scene-plan": { "types": "./scene-plan.d.ts", "import": "./scene-plan.js" }
   },
   "dependencies": {
     "@ccslabs/xtend-animation-engine": "0.9.1"
