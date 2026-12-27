@@ -1,0 +1,18 @@
+{
+  "name": "@ccslabs/xtend-motion-maraca",
+  "version": "0.9.1",
+  "private": true,
+  "description": "Optional XTend Motion bindings for a booted Maraca application",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "import": "./index.js" }
+  },
+  "files": ["index.js", "index.d.ts"],
+  "dependencies": {
+    "@ccslabs/xtend-animation-engine": "0.9.1",
+    "@ccslabs/xtend-motion": "0.9.1"
+  }
+}

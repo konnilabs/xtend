@@ -9,10 +9,35 @@ import ts from 'typescript';
 import { resolveNpmCli } from '../../scripts/release/toolchain.cjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
+const release = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
 const engine = '@ccslabs/xtend-animation-engine';
 const motion = '@ccslabs/xtend-motion';
+const adapter = '@ccslabs/xtend-motion-maraca';
 const kernel = '@ccslabs/xtend-rmt-kernel';
 const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');
+
+// Check every shipped module and declaration, including code not reached on import.
+const allowedImports = {
+  [engine]: [],
+  [kernel]: [],
+  [motion]: [engine, './index.js'],
+  [adapter]: [engine, motion, motion + '/scroll']
+};
+function checkEdges(name, file, code) {
+  const refs = ts.preProcessFile(code, true, true);
+  assert.deepEqual([...refs.referencedFiles, ...refs.typeReferenceDirectives], []);
+  for (const { fileName } of refs.importedFiles) {
+    assert.ok(allowedImports[name].includes(fileName), `Unexpected import in ${name}/${file}: ${fileName}`);
+  }
+  if (name === kernel) assert.doesNotMatch(code, /xtend-motion|xtend-animation-engine|createMotionScene|createScrollSource|createAnimationSampler/);
+}
+
+test('portable entry points reject an injected host dependency even when it is type-only', () => {
+  const code = fs.readFileSync(path.join(root, 'xtend-motion/index.d.ts'), 'utf8');
+  checkEdges(motion, 'index.d.ts', code);
+  const injected = code + `\nimport type { createMaracaMotionHost } from '${adapter}';`;
+  assert.throws(() => checkEdges(motion, 'index.d.ts', injected), /Unexpected import .*xtend-motion-maraca/);
+});
 
 // Compile and run this same example from the installed packages, with no repository aliases.
 const example = `
@@ -47,7 +72,25 @@ export function attach(container: HTMLElement, target: HTMLElement) {
 }
 `;
 
-const checkImports = `
+const adapterExample = `
+import { createMaracaMotionHost } from '@ccslabs/xtend-motion-maraca';
+const host = createMaracaMotionHost(() => { throw Error('Unexpected Plan runtime creation before boot'); });
+if (typeof host.createPlanRuntime !== 'function' || typeof host.mount !== 'function') throw Error('Missing host adapter');
+export async function attachMaraca(facade: Parameters<typeof host.mount>[0]) {
+  const handle = host.mount(facade, {
+    id: 'orbit', plan, source: { kind: 'scroll', root: 'document' },
+    targets: { angle: { surfaceId: 'demo.dial', property: 'rotate' } },
+    onChapter(id) { void id.toUpperCase(); }
+  });
+  await handle.ready;
+  handle.snapshot();
+  handle.suspend();
+  await handle.resume();
+  handle.dispose();
+}
+`;
+
+const checkImports = entries => `
 import assert from 'node:assert/strict';
 assert.equal(typeof window, 'undefined');
 assert.equal(typeof document, 'undefined');
@@ -56,7 +99,7 @@ for (const name of ['setTimeout', 'setInterval', 'setImmediate', 'queueMicrotask
   globalThis[name] = () => calls.push(name);
 }
 const globals = Reflect.ownKeys(globalThis);
-for (const name of ['${engine}', '${motion}', '${motion}/scroll']) {
+for (const name of ${JSON.stringify(entries)}) {
   const file = name.endsWith('/scroll') ? '${motion}/scroll.js' : name + '/index.js';
   assert.equal(import.meta.resolve(name), new URL('node_modules/' + file, import.meta.url).href);
   await import(name);
@@ -102,37 +145,49 @@ test('packed ESM consumers run offline without workspace links or implicit host 
       const location = path.join(cwd, relative);
       const manifest = JSON.parse(fs.readFileSync(path.join(location, 'package.json'), 'utf8'));
       assert.equal(relative, 'node_modules/' + manifest.name);
-      if (manifest.name !== kernel) assert.equal(manifest.private, true);
-      const isMotion = manifest.name === motion;
-      assert.deepEqual(manifest.dependencies ?? {}, isMotion ? { [engine]: manifest.version } : {});
+      if (manifest.name !== kernel) {
+        assert.equal(manifest.private, true);
+        assert.equal(manifest.sideEffects, false);
+        assert.equal(manifest.version, release);
+      }
+      const dependencies = {
+        [engine]: {}, [kernel]: {},
+        [motion]: { [engine]: manifest.version },
+        [adapter]: { [engine]: manifest.version, [motion]: manifest.version }
+      };
+      assert.deepEqual(manifest.dependencies ?? {}, dependencies[manifest.name]);
       for (const key of ['peerDependencies', 'optionalDependencies']) assert.deepEqual(manifest[key] ?? {}, {});
       for (const file of fs.readdirSync(location, { recursive: true }).filter(f => /\.(?:js|d\.ts)$/.test(f))) {
         const code = fs.readFileSync(path.join(location, file), 'utf8');
-        const refs = ts.preProcessFile(code, true, true);
-        assert.deepEqual([...refs.referencedFiles, ...refs.typeReferenceDirectives], []);
-        for (const { fileName } of refs.importedFiles) {
-          assert.ok(isMotion && [engine, './index.js'].includes(fileName), `Unexpected import in ${file}: ${fileName}`);
-        }
-        if (manifest.name === kernel) assert.doesNotMatch(code, /xtend-motion|xtend-animation-engine|createMotionScene|createScrollSource|createAnimationSampler/);
+        checkEdges(manifest.name, file, code);
       }
     }
     return cwd;
   }
 
-  const consumer = install('standalone', {
+  function verifyConsumer(consumer, code, entries) {
+    fs.writeFileSync(path.join(consumer, 'example.mts'), code);
+    fs.writeFileSync(path.join(consumer, 'tsconfig.json'), JSON.stringify({
+      compilerOptions: { strict: true, module: 'NodeNext', target: 'ES2023', types: [], noEmitOnError: true },
+      files: ['example.mts']
+    }));
+    run(consumer, tsc, '-p', '.');
+    fs.writeFileSync(path.join(consumer, 'check.mjs'), checkImports(entries));
+    run(consumer, 'check.mjs');
+  }
+
+  const portable = {
     [engine]: pack('xtend-animation-engine', engine, ['index.js', 'index.d.ts']),
     [motion]: pack('xtend-motion', motion, ['index.js', 'index.d.ts', 'scroll.js', 'scroll.d.ts'])
-  });
-  fs.writeFileSync(path.join(consumer, 'example.mts'), example);
-  fs.writeFileSync(path.join(consumer, 'tsconfig.json'), JSON.stringify({
-    compilerOptions: { strict: true, module: 'NodeNext', target: 'ES2023', types: [], noEmitOnError: true },
-    files: ['example.mts']
-  }));
-  run(consumer, tsc, '-p', '.');
-  fs.writeFileSync(path.join(consumer, 'check.mjs'), checkImports);
-  run(consumer, 'check.mjs');
-
+  };
+  const entries = [engine, motion, motion + '/scroll'];
+  verifyConsumer(install('standalone', portable), example, entries);
   install('scheduler', {
     [kernel]: pack('rmt-kernel', kernel, ['dist/scheduler.js', 'dist/scheduler.d.ts', 'dist/output-manifest.json'])
   });
+  const integrated = install('with-adapter', {
+    ...portable,
+    [adapter]: pack('xtend-motion-maraca', adapter, ['index.js', 'index.d.ts'])
+  });
+  verifyConsumer(integrated, example + adapterExample, [...entries, adapter]);
 });
