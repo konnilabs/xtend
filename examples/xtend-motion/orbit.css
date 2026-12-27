@@ -1,0 +1,48 @@
+:root { color-scheme: dark; --mint: #a4ffdc; --ink: #080f13; background: var(--ink); color: #f2f7f5; font: 16px system-ui, sans-serif }
+* { box-sizing: border-box }
+body, figure, h1, h2 { margin: 0 }
+header, nav { position: fixed; z-index: 1; display: flex; align-items: center; left: 6vw; right: 6vw }
+header { top: 0; height: 11vh; justify-content: space-between }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .35em }
+a:focus-visible, button:focus-visible { outline: 3px solid #ffc07b; outline-offset: 6px }
+.brand { font-size: 1.15rem; font-weight: 720; text-decoration: none; letter-spacing: -.05em }
+span, small, section a { color: var(--mint) }
+button { border: 1px solid #63797e; background: #10191e; border-radius: 2rem; padding: .65em 1em; cursor: pointer }
+button[aria-pressed=true] { color: var(--ink); background: var(--mint) }
+#viewport.region { height: 100vh; overflow-y: auto }
+#scene { position: relative; display: grid; grid-template-columns: 46% 54%; grid-template-rows: auto auto auto }
+section { grid-column: 1; display: flex; min-height: 100vh; padding: 14vh 0 14vh 6vw; flex-direction: column; justify-content: center; align-items: start }
+#product { min-height: 136vh }
+#details { min-height: 104vh }
+small, nav, section a { font: 600 .78rem ui-monospace, monospace; letter-spacing: .08em }
+small { text-transform: uppercase; margin-bottom: 1.6rem }
+h1, h2 { letter-spacing: -.07em; font-weight: 520; font-size: clamp(2.2rem, 5.2vw, 8rem); line-height: 1 }
+h1 { font-size: clamp(3rem, 8vw, 12rem) }
+p { color: #bfced1; max-width: 34ch; font-size: clamp(1rem, 1.42vw, 1.5rem); line-height: 1.6; margin-bottom: 2rem }
+nav { bottom: 4vh; gap: .75rem; right: auto }
+nav a { text-decoration: none; color: #afbec1; padding: .6rem 1rem; border-bottom: 2px solid #385051 }
+nav [aria-current] { color: var(--mint); border-color: currentColor }
+figure { pointer-events: none; position: sticky; top: 0; align-self: start; grid-row: 1 / 4; grid-column: 2; height: 100vh; display: grid; place-items: center }
+.instrument { position: relative; width: min(42vw, 69vh); aspect-ratio: 1; margin-right: 6vw }
+.instrument div { position: absolute; border-radius: 50% }
+#glow { inset: -10%; background: radial-gradient(circle, #4ffac0 46%, #48d3aa50 58%, transparent 70%); opacity: .42 }
+.case { inset: 0; background: conic-gradient(from 25deg,#95aaa9,#2f454b 12%,#9fb2af 30%,#152328 43%,#8caba8 62%,#233439 73%,#e0f6ee 90%,#95aaa9); box-shadow: inset 0 0 0 2px #e0fffc55,0 24px 65px #0009 }
+.case::before { content: ''; position: absolute; border-radius: inherit; inset: 2.5%; background: radial-gradient(circle at 30% 18%,#243639,#090f12 70%); box-shadow: inset 0 0 16px #020508 }
+.ticks { inset: 6%; background: repeating-conic-gradient(#93bbbc 0 .45deg, transparent .45deg 3deg); mask: radial-gradient(transparent 65%, #000 65.2%) }
+#dial { inset: 12%; background: repeating-radial-gradient(circle,#151f23 0 2px,#213238 2.5px 3px); box-shadow: 0 1px 2px #8eadae, 0 12px 30px #000 }
+#dial::before { content: ''; position: absolute; inset: -8% 49% 47%; background: var(--mint); border-radius: 1em; box-shadow: 0 0 16px #77ffd6aa }
+#dial::after { content: ''; position: absolute; border-radius: 50%; inset: 80% 47% 14%; background: #ff9569 }
+.hub { inset: 43%; background: linear-gradient(140deg,#9fbdbb,#132027 65%); box-shadow: 0 4px 12px black }
+@media (max-width: 740px) {
+  #scene { display: block }
+  figure { height: 40vh; top: 10vh; margin-bottom: -40vh }
+  .instrument { width: min(66vw, 34vh); margin: 0 }
+  section { padding: 51vh 6vw 13vh; justify-content: start }
+  h2 br { display: none }
+  small { margin-bottom: .6rem }
+  p { margin: .7rem 0 1.2rem }
+}
+@media (max-height: 600px) {
+  header, nav { position: static; padding: 1rem 6vw; height: auto }
+  figure { top: 0 }
+}

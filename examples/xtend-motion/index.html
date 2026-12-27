@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit 01 · XTend Motion</title>
+  <link rel="stylesheet" href="./orbit.css">
+  <script type="importmap">
+    {"imports":{
+      "@ccslabs/xtend-animation-engine":"../../xtend-animation-engine/index.js",
+      "@ccslabs/xtend-motion":"../../xtend-motion/index.js",
+      "@ccslabs/xtend-motion/scroll":"../../xtend-motion/scroll.js",
+      "@ccslabs/xtend-rmt-kernel":"../../rmt-kernel/dist/scheduler.js"
+    }}
+  </script>
+  <script type="module" src="./orbit.mjs"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#intro">XTend <span>Motion</span></a>
+    <button id="reduce" type="button" aria-pressed="false" hidden>Bewegung reduzieren</button>
+  </header>
+  <main id="viewport" aria-label="Orbit 01">
+    <article id="scene">
+      <figure aria-hidden="true">
+        <div class="instrument">
+          <div id="glow"></div>
+          <div class="case">
+            <div class="ticks"></div>
+            <div id="dial"></div>
+            <div class="hub"></div>
+          </div>
+        </div>
+      </figure>
+      <section id="intro">
+        <small>01 &nbsp; / &nbsp; Instrument</small>
+        <h1>Orbit<span> 01</span></h1>
+        <p>Ein Drehrad für deine Scrollposition. Scrolle nach unten, um den Zeiger zu bewegen.</p>
+        <a href="#product">Zur Drehung ↓</a>
+      </section>
+      <section id="product">
+        <small>02 &nbsp; / &nbsp; Bewegung</small>
+        <h2>Halbe <br>Umdrehung.</h2>
+        <p>Zwischen 20 und 60 Prozent des Wegs dreht sich der Zeiger von 0° auf 180°. Bei 42 Prozent steht er auf 99°.</p>
+        <a href="#details">Zum Endpunkt ↓</a>
+      </section>
+      <section id="details">
+        <small>03 &nbsp; / &nbsp; Position</small>
+        <h2>Und wieder <br>zurück.</h2>
+        <p>Der Zeiger bleibt bei 180°. Scrolle zurück, um jeden Winkel erneut anzusteuern. Der Lichtkranz folgt einer eigenen Kurve.</p>
+        <a href="#intro">Zum Anfang ↑</a>
+      </section>
+    </article>
+  </main>
+  <nav aria-label="Kapitel"><a href="#intro">01</a><a href="#product">02</a><a href="#details">03</a></nav>
+</body>
+</html>

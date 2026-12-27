@@ -1,0 +1,20 @@
+{
+  "name": "@ccslabs/xtend-animation-engine",
+  "version": "0.9.1",
+  "private": true,
+  "description": "Deterministic numeric keyframe sampling and externally driven animation bindings.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ]
+}
