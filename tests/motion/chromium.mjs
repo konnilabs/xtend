@@ -15,7 +15,7 @@ const mime = { html: 'text/html', css: 'text/css', js: 'text/javascript', mjs: '
 async function serve(directory, request, response) {
   const { pathname } = new URL(request.url, 'http://127.0.0.1');
   if (pathname === '/favicon.ico') return response.writeHead(204).end();
-  if (directory === root && !/^\/(examples\/xtend-motion|xtend-motion|xtend-animation-engine|xtendrmt|rmt-kernel)\/[\w./-]+\.(js|mjs|css|html)$/.test(pathname)) {
+  if (directory === root && !/^\/(examples\/xtend-motion|xtend-motion|xtend-animation-engine|xtendrmt|rmt-kernel)\/[\w./-]+\.(js|mjs|css|html|json)$/.test(pathname)) {
     return response.writeHead(404).end();
   }
   try {

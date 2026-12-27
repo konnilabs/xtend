@@ -13,21 +13,31 @@ const release = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf
 const engine = '@ccslabs/xtend-animation-engine';
 const motion = '@ccslabs/xtend-motion';
 const adapter = '@ccslabs/xtend-motion-maraca';
+const scenePlan = motion + '/scene-plan';
 const kernel = '@ccslabs/xtend-rmt-kernel';
 const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');
 
-// Check every shipped module and declaration, including code not reached on import.
+// Check even code not reached on import. Unlisted files must be dependency-free.
 const allowedImports = {
-  [engine]: [],
-  [kernel]: [],
-  [motion]: [engine, './index.js'],
-  [adapter]: [engine, motion, motion + '/scroll']
+  [motion]: {
+    'index.js': [engine],
+    'index.d.ts': [engine],
+    'scroll.d.ts': ['./index.js'],
+    'scene-plan.d.ts': ['./index.js']
+  },
+  [adapter]: {
+    'index.js': [engine, motion, motion + '/scroll', scenePlan, './grants.js'],
+    'index.d.ts': [engine, motion],
+    'build.js': ['node:fs', 'node:path', 'node:crypto', './presets.js', './grants.js', scenePlan],
+    'build.d.ts': [scenePlan, './index.js']
+  }
 };
 function checkEdges(name, file, code) {
   const refs = ts.preProcessFile(code, true, true);
   assert.deepEqual([...refs.referencedFiles, ...refs.typeReferenceDirectives], []);
+  const allowed = allowedImports[name]?.[file] ?? [];
   for (const { fileName } of refs.importedFiles) {
-    assert.ok(allowedImports[name].includes(fileName), `Unexpected import in ${name}/${file}: ${fileName}`);
+    assert.ok(allowed.includes(fileName), `Unexpected import in ${name}/${file}: ${fileName}`);
   }
   if (name === kernel) assert.doesNotMatch(code, /xtend-motion|xtend-animation-engine|createMotionScene|createScrollSource|createAnimationSampler/);
 }
@@ -39,17 +49,28 @@ test('portable entry points reject an injected host dependency even when it is t
   assert.throws(() => checkEdges(motion, 'index.d.ts', injected), /Unexpected import .*xtend-motion-maraca/);
 });
 
+test('scene validation and the browser adapter cannot pull in the Node build path', () => {
+  assert.throws(() => checkEdges(motion, 'scene-plan.js', "import './index.js';"), /Unexpected import/);
+  assert.throws(() => checkEdges(adapter, 'index.js', "import './build.js';"), /Unexpected import/);
+  assert.throws(() => checkEdges(adapter, 'grants.js', "import 'node:fs';"), /Unexpected import/);
+});
+
 // Compile and run this same example from the installed packages, with no repository aliases.
 const example = `
 import { bindAnimation, createAnimationSampler, createStyleOutput } from '@ccslabs/xtend-animation-engine';
 import { createManualSource, createMotionScene, type MotionPlan } from '@ccslabs/xtend-motion';
 import { createScrollSource } from '@ccslabs/xtend-motion/scroll';
+import { MOTION_SCENE_PLAN_SCHEMA, validateMotionScenePlan, type MotionScenePlan } from '@ccslabs/xtend-motion/scene-plan';
 
-const plan: MotionPlan = {
-  chapters: [{ id: 'hero', range: [0, 1] }],
-  tracks: [{ id: 'turn', target: 'angle', range: [0.2, 0.6],
-    frames: [{ offset: 0, value: 0 }, { offset: 1, value: 180 }] }]
-};
+const documentPlan: MotionScenePlan = validateMotionScenePlan({
+  schema: MOTION_SCENE_PLAN_SCHEMA,
+  scenes: [{
+    id: 'orbit', source: { kind: 'manual' }, reducedMotion: 'static', targets: ['angle'],
+    chapters: [{ id: 'hero', range: [0, 1] }],
+    tracks: [{ id: 'turn', target: 'angle', property: 'rotate', unit: 'deg', range: [0.2, 0.6], from: 0, to: 180 }]
+  }]
+});
+const plan: MotionPlan = documentPlan.scenes[0];
 const source = createManualSource();
 const angles: number[] = [];
 const scene = createMotionScene(plan, { source, targets: { angle: () => ({ write: angle => angles.push(angle) }) } });
@@ -74,8 +95,11 @@ export function attach(container: HTMLElement, target: HTMLElement) {
 
 const adapterExample = `
 import { createMaracaMotionHost } from '@ccslabs/xtend-motion-maraca';
+import { buildMaracaMotionBundle } from '@ccslabs/xtend-motion-maraca/build';
+if (typeof buildMaracaMotionBundle !== 'function') throw Error('Missing build subpath');
 const host = createMaracaMotionHost(() => { throw Error('Unexpected Plan runtime creation before boot'); });
-if (typeof host.createPlanRuntime !== 'function' || typeof host.mount !== 'function') throw Error('Missing host adapter');
+if (typeof host.createPlanRuntime !== 'function' || typeof host.mount !== 'function' ||
+    typeof host.mountPlan !== 'function') throw Error('Missing host adapter');
 export async function attachMaraca(facade: Parameters<typeof host.mount>[0]) {
   const handle = host.mount(facade, {
     id: 'orbit', plan, source: { kind: 'scroll', root: 'document' },
@@ -87,6 +111,12 @@ export async function attachMaraca(facade: Parameters<typeof host.mount>[0]) {
   handle.suspend();
   await handle.resume();
   handle.dispose();
+  const fromPlan = host.mountPlan(facade, documentPlan, {
+    id: 'orbit', manualSource: source,
+    targets: { angle: { surfaceId: 'demo.dial', property: 'rotate' } }
+  });
+  await fromPlan.ready;
+  fromPlan.dispose();
 }
 `;
 
@@ -100,7 +130,8 @@ for (const name of ['setTimeout', 'setInterval', 'setImmediate', 'queueMicrotask
 }
 const globals = Reflect.ownKeys(globalThis);
 for (const name of ${JSON.stringify(entries)}) {
-  const file = name.endsWith('/scroll') ? '${motion}/scroll.js' : name + '/index.js';
+  const [scope, pkg, entry = 'index'] = name.split('/');
+  const file = [scope, pkg, entry + '.js'].join('/');
   assert.equal(import.meta.resolve(name), new URL('node_modules/' + file, import.meta.url).href);
   await import(name);
 }
@@ -178,16 +209,16 @@ test('packed ESM consumers run offline without workspace links or implicit host 
 
   const portable = {
     [engine]: pack('xtend-animation-engine', engine, ['index.js', 'index.d.ts']),
-    [motion]: pack('xtend-motion', motion, ['index.js', 'index.d.ts', 'scroll.js', 'scroll.d.ts'])
+    [motion]: pack('xtend-motion', motion, ['index.js', 'index.d.ts', 'scroll.js', 'scroll.d.ts', 'scene-plan.js', 'scene-plan.d.ts'])
   };
-  const entries = [engine, motion, motion + '/scroll'];
+  const entries = [engine, motion, motion + '/scroll', scenePlan];
   verifyConsumer(install('standalone', portable), example, entries);
   install('scheduler', {
     [kernel]: pack('rmt-kernel', kernel, ['dist/scheduler.js', 'dist/scheduler.d.ts', 'dist/output-manifest.json'])
   });
   const integrated = install('with-adapter', {
     ...portable,
-    [adapter]: pack('xtend-motion-maraca', adapter, ['index.js', 'index.d.ts'])
+    [adapter]: pack('xtend-motion-maraca', adapter, ['index.js', 'index.d.ts', 'grants.js', 'presets.js', 'build.js', 'build.d.ts'])
   });
-  verifyConsumer(integrated, example + adapterExample, [...entries, adapter]);
+  verifyConsumer(integrated, example + adapterExample, [...entries, adapter, adapter + '/build']);
 });

@@ -1,11 +1,9 @@
 import { createStyleOutput } from '@ccslabs/xtend-animation-engine';
 import { createMotionScene } from '@ccslabs/xtend-motion';
 import { createScrollSource } from '@ccslabs/xtend-motion/scroll';
+import { validateMotionScenePlan } from '@ccslabs/xtend-motion/scene-plan';
+import { motionChannel, validateMotionGrants } from './grants.js';
 
-const channels = new Map([
-  ['rotate', 'rotate'], ['scale', 'scale'], ['opacity', 'opacity'],
-  ['translateX', 'translate'], ['translateY', 'translate']
-]);
 // Separate documents can use the same DOM id and borrow the same scheduler.
 let nextInstance = 0;
 
@@ -25,7 +23,7 @@ export function createMaracaMotionHost(factory, ports = {}) {
     return runtime;
   }
 
-  function mount(facade, spec) {
+  function application(facade) {
     const app = applications.get(facade.getSurfaceBoundary(''));
     if (!app || app.lifetime.disposed || app.runtime.snapshot().phase !== 'ready') {
       throw new Error('Expected the booted facade of this Maraca Motion host');
@@ -39,12 +37,37 @@ export function createMaracaMotionHost(factory, ports = {}) {
         typeof domRenderer?.commit !== 'function' || typeof viewProjectionPort?.resolveSurface !== 'function') {
       throw new Error('Motion requires a connected, named root and the Maraca scheduler, renderer and projection ports');
     }
-    return bind(app, ports, spec);
+    return app;
   }
-  return Object.freeze({ createPlanRuntime, mount });
+
+  function mount(facade, spec) {
+    return bind(application(facade), ports, spec);
+  }
+
+  function mountPlan(facade, document, spec) {
+    // Validate the entire untrusted document before consulting any host capability.
+    const plan = validateMotionScenePlan(document).scenes.find(scene => scene.id === spec?.id);
+    if (!plan) throw new TypeError('Unknown Motion scene');
+    const targets = validateMotionGrants(plan, spec.targets);
+    const { manualSource, scrollContainer, signal, onChapter } = spec;
+    const { id, source } = plan;
+    if (source.kind === 'manual') {
+      if (scrollContainer !== undefined || typeof manualSource?.read !== 'function' ||
+          typeof manualSource.subscribe !== 'function') throw new TypeError('Expected a manual Motion source');
+    } else if (manualSource !== undefined || (source.root === 'app' && !scrollContainer)) {
+      throw new TypeError('Expected a scroll container for the selected Motion root');
+    }
+    const app = application(facade);
+    if (scrollContainer !== undefined && (scrollContainer?.nodeType !== 1 ||
+        !app.options.root.ownerDocument.contains(scrollContainer))) {
+      throw new TypeError('Expected a scroll container in the application document');
+    }
+    return bind(app, ports, { id, plan, source, targets, signal, onChapter }, { manualSource, scrollContainer });
+  }
+  return Object.freeze({ createPlanRuntime, mount, mountPlan });
 }
 
-function bind(app, ports, { id, plan, source, targets, onChapter, signal }) {
+function bind(app, ports, { id, plan, source, targets, onChapter, signal }, { manualSource, scrollContainer } = {}) {
   const { options, runtime, lifetime, ids, slots } = app;
   const { root, plan: build, kernelController: controller, domRenderer, viewProjectionPort, windowTarget } = options;
   const scheduler = controller.scheduler, rootId = root.id;
@@ -75,8 +98,7 @@ function bind(app, ports, { id, plan, source, targets, onChapter, signal }) {
   for (const name of new Set(plan.tracks.map(track => track.target))) {
     if (!Object.hasOwn(targets, name)) throw new TypeError('Missing Motion target: ' + name);
     const { surfaceId, property } = targets[name];
-    const channel = channels.get(property);
-    if (!channel || (transitions && channel === 'opacity')) throw new TypeError('Unsupported or reserved Motion property: ' + property);
+    const channel = motionChannel(property, transitions, '/targets/' + name + '/property');
     const ref = resolve(surfaceId);
     const slot = JSON.stringify([surfaceId, channel]);
     if (slots.has(slot) || claims.has(slot)) throw new Error('Motion property already reserved');
@@ -117,10 +139,10 @@ function bind(app, ports, { id, plan, source, targets, onChapter, signal }) {
       clock.cancelFrame(ticket.handle);
     }
   };
-  let input = source;
+  let input = manualSource ?? source;
   if (source.kind === 'scroll') {
     if (!['document', 'app'].includes(source.root)) throw new TypeError('Invalid Motion scroll root');
-    const container = source.containerId === undefined ? root : resolve(source.containerId).node;
+    const container = scrollContainer ?? (source.containerId === undefined ? root : resolve(source.containerId).node);
     input = createScrollSource({ container, root: source.root === 'app' ? root : root.ownerDocument, frame });
   }
   const motionPolicy = options.motionPolicy ?? input.motionPolicy;

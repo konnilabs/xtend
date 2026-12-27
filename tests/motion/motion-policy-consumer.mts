@@ -1,3 +1,7 @@
+import { buildMaracaBundleAsync } from '@ccslabs/xtend-maraca';
+import { createRmtSourceModel } from '@ccslabs/xtend-compiler/rmt-language/source-model';
+import { buildMaracaMotionBundle } from '../../xtend-motion-maraca/build.js';
+import { validateMotionScenePlan } from '@ccslabs/xtend-motion/scene-plan';
 import { createManualSource, createMotionScene, type MotionPlan } from '@ccslabs/xtend-motion';
 import { createRmtPerformanceRuntime } from '@ccslabs/xtend/rmt';
 import { createRmtMotionPolicyRuntime, type RmtMotionPolicyReadPort } from '@ccslabs/xtend/rmt/motion-policy-runtime';
@@ -47,4 +51,19 @@ export async function bindMaraca(plan: MotionPlan, root: HTMLElement, motionPoli
   });
   await handle.ready;
   return handle;
+}
+
+// The optional build entry accepts the real overloaded builder and source model.
+export function buildScene() {
+  const options = { source: 'hero.motion.json', bindings: {} };
+  const ports = { buildMaracaBundleAsync, createRmtSourceModel };
+  const result = buildMaracaMotionBundle(ports,
+    { source: 'hero.rmt', out: 'dist', profile: 'production', kernel: 'strict' }, options);
+  // @ts-expect-error The adapter must preserve the builder's closed profile values.
+  void buildMaracaMotionBundle(ports, { source: 'hero.rmt', out: 'dist', profile: 'unknown' }, options);
+  return result;
+}
+
+export function asPortablePlan(data: unknown): MotionPlan {
+  return validateMotionScenePlan(data).scenes[0];
 }

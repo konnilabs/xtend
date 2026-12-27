@@ -10,6 +10,8 @@ import { createRmtMaracaViewProjectionAdapter } from '../../xtendrmt/rmt-maraca-
 import { createRmtDomDescriptorRenderer } from '../../xtendrmt/rmt-dom-descriptor-renderer.js';
 import { createRmtMotionPolicyRuntime } from '../../xtendrmt/rmt-motion-policy-runtime.js';
 import { plan } from '../../examples/xtend-motion/plan.mjs';
+import { MOTION_SCENE_PLAN_SCHEMA } from '../../xtend-motion/scene-plan.js';
+import { validateMotionGrants } from '../../xtend-motion-maraca/grants.js';
 import { createManualSource } from './source.mjs';
 
 // Only this source checkout needs aliases. The pack test uses real npm resolution.
@@ -17,6 +19,7 @@ const adapter = new URL('../../xtend-motion-maraca/index.js', import.meta.url);
 const aliases = new Map([
   ['@ccslabs/xtend-motion', '../../xtend-motion/index.js'],
   ['@ccslabs/xtend-motion/scroll', '../../xtend-motion/scroll.js'],
+  ['@ccslabs/xtend-motion/scene-plan', '../../xtend-motion/scene-plan.js'],
   ['@ccslabs/xtend-animation-engine', '../../xtend-animation-engine/index.js']
 ]);
 const hooks = registerHooks({
@@ -70,7 +73,128 @@ function fixture(t, { rootId = 'shop', scheduler = authority(t).scheduler, trans
   assert.throws(() => mount(), /booted/);
   phase = 'ready';
   t.after(() => { lifetime.dispose(); policy.dispose(); dom.window.close(); });
-  return { root, projection, dial, halo, policy, lifetime, boundaries, options, quarantine, mount, source, targets, chapters };
+  return { root, projection, dial, halo, policy, lifetime, boundaries, options, quarantine, mount, source, targets, chapters,
+    host, runtime };
+}
+
+function documentPlan(source = { kind: 'manual' }) {
+  const { angle, glow } = Object.fromEntries(structuredClone(plan.tracks).map(track => [track.target, track]));
+  return { schema: MOTION_SCENE_PLAN_SCHEMA, scenes: [{
+    id: 'orbit', source, reducedMotion: 'static', targets: ['angle', 'glow'], chapters: plan.chapters,
+    tracks: [{ ...angle, property: 'rotate', unit: 'deg' }, { ...glow, property: 'scale', unit: 'number' }]
+  }] };
+}
+
+test('mountPlan rejects invalid documents, scene ids and mismatched grants before touching the facade', t => {
+  const a = fixture(t);
+  let lookups = 0;
+  const facade = { getSurfaceBoundary() { lookups++; return a.lifetime; } };
+  const mount = (doc, opts) => a.host.mountPlan(facade, doc, {
+    id: 'orbit', manualSource: a.source, targets: a.targets, ...opts
+  });
+  assert.throws(() => mount({ ...documentPlan(), schema: 'xtend.motion.scene-plan.v2' }),
+    { code: 'xtend.motion.unsupported_schema' });
+  const invalid = documentPlan();
+  invalid.scenes.push({ ...invalid.scenes[0], id: 'unused', selector: '#dial' });
+  assert.throws(() => mount(invalid), TypeError);
+  assert.throws(() => mount(documentPlan(), { id: 'missing' }), /Unknown Motion scene/);
+  assert.throws(() => mount(documentPlan(), { manualSource: undefined }), /manual/);
+  const { angle, glow } = a.targets;
+  assert.throws(() => mount(documentPlan(), { targets: {
+    angle, get glow() { assert.fail('Grant accessors must never run'); }
+  } }), { path: '/targets/glow' });
+  assert.throws(() => mount(documentPlan(), { targets: { angle, glow, 'extra~/': glow } }), { path: '/targets/extra~0~1' });
+  for (const targets of [
+    { angle }, { angle, glow, extra: glow }, { angle, glow: { ...glow, selector: '#halo' } },
+    { angle, glow: { ...glow, surfaceId: '#halo' } }, { angle, glow: { ...glow, property: 'opacity' } }
+  ]) assert.throws(() => mount(documentPlan(), { targets }), TypeError);
+  const doc = documentPlan();
+  Object.assign(doc.scenes[0].tracks[0], { property: 'translateX', unit: 'px' });
+  Object.assign(doc.scenes[0].tracks[1], { property: 'translateY', unit: 'px' });
+  assert.throws(() => mount(doc, { targets: {
+    angle: { surfaceId: 'dial', property: 'translateX' }, glow: { surfaceId: 'dial', property: 'translateY' }
+  } }), /already reserved/);
+  assert.equal(lookups, 0);
+});
+
+test('build and runtime restrict plan grants to declared surfaces and non-reserved channels', t => {
+  const a = fixture(t, { transitions: true });
+  const scope = { surfaces: new Set(['dial', 'halo']), transitions: true };
+  const doc = documentPlan(), scene = doc.scenes[0];
+  const mount = () => a.host.mountPlan(a.runtime, doc, { id: 'orbit', manualSource: a.source, targets: a.targets });
+  a.targets.glow.surfaceId = 'unknown';
+  assert.throws(() => validateMotionGrants(scene, a.targets, scope), { path: '/targets/glow/surfaceId' });
+  assert.throws(mount, /Undeclared/);
+  a.targets.glow.surfaceId = 'halo';
+  a.targets.glow.property = scene.tracks[1].property = 'opacity';
+  assert.throws(() => validateMotionGrants(scene, a.targets, scope), { path: '/targets/glow/property' });
+  assert.throws(mount, /reserved/);
+  assert.equal(a.options.kernelController.scheduler.snapshot().pendingJobIds.length, 0);
+});
+
+test('mountPlan snapshots the selected manual scene and grants, borrowing policy and abort lifetime', async t => {
+  const a = fixture(t), stop = new AbortController(), doc = documentPlan();
+  doc.scenes.unshift({ ...doc.scenes[0], id: 'other', source: { kind: 'scroll', root: 'app' } });
+  const scene = a.host.mountPlan(a.runtime, doc, {
+    id: 'orbit', targets: a.targets, manualSource: a.source, signal: stop.signal,
+    onChapter: id => a.chapters.push(id)
+  });
+  doc.scenes[1].tracks[0].frames[1].value = 0;
+  a.targets.angle.property = 'scale';
+  await scene.ready;
+  assert.equal(Math.round(parseFloat(a.dial.style.rotate)), 99);
+  assert.throws(() => a.mount({ id: 'other', targets: {
+    angle: { surfaceId: 'dial', property: 'rotate' }, glow: a.targets.glow
+  } }), /already reserved/);
+  a.policy.setMode('reduced');
+  a.source.setProgress(0.85);
+  await drain();
+  assert.deepEqual(a.chapters, ['product', 'details']);
+  assert.equal(a.dial.style.rotate, '');
+  a.policy.setMode('full');
+  assert.equal(a.dial.style.rotate, '180deg');
+  stop.abort();
+  assert.equal(scene.snapshot().status, 'disposed');
+  assert.equal(a.dial.style.rotate, '');
+});
+
+for (const root of ['document', 'app']) {
+  test('mountPlan measures the trusted ' + root + ' container with the host frame', async t => {
+    const frames = new Set();
+    const a = fixture(t, { frame: {
+      requestFrame(fn) { frames.add(fn); return fn; }, cancelFrame(fn) { frames.delete(fn); }
+    } });
+    const doc = documentPlan({ kind: 'scroll', root });
+    const mount = scrollContainer => a.host.mountPlan(a.runtime, doc, { id: 'orbit', targets: a.targets, scrollContainer });
+    const document = a.root.ownerDocument, page = root === 'document';
+    const container = page ? document.body : a.projection.resolveSurface('wrapper');
+    Object.defineProperties(page ? document.documentElement : a.root,
+      { clientHeight: { value: 300 }, scrollHeight: { value: 1300 } });
+    let top = -420;
+    container.getBoundingClientRect = () => ({ top, height: 1300 });
+    if (!page) {
+      assert.throws(() => mount(), /scroll container/);
+      assert.throws(() => mount(document.body), /containing scroll element/);
+    } else {
+      a.root.getBoundingClientRect = container.getBoundingClientRect;
+      const implicit = mount();
+      await implicit.ready;
+      assert.equal(implicit.snapshot().progress, 0.42);
+      implicit.dispose();
+    }
+    const scene = mount(container);
+    await scene.ready;
+    const scroll = () => (page ? document : a.root).dispatchEvent(new document.defaultView.Event('scroll'));
+    top = -850;
+    scroll(); scroll();
+    assert.equal(scene.snapshot().pendingFrames, 1);
+    const [frame] = frames; frames.clear(); frame();
+    assert.equal(a.dial.style.rotate, '180deg');
+    assert.equal(scene.snapshot().frames, 1);
+    scroll();
+    scene.dispose();
+    assert.equal(frames.size, 0);
+  });
 }
 
 test('two roots borrow one scheduler and deliver only chapter changes, even with identical scene names', async t => {
