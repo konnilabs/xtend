@@ -19,7 +19,7 @@ const LOCKFILE_CANDIDATES = [
 ];
 
 const ALLOWED_DEV_TOOLING_DEPENDENCIES = Object.freeze([
-  { name: 'semver', section: 'devDependencies', versionRange: '7.8.5', purpose: 'release-internal-dependency-satisfiability', runtime: false },
+  { name: 'semver', section: 'devDependencies', versionRange: '7.8.6', purpose: 'release-internal-dependency-satisfiability', runtime: false },
   { name: 'tar', section: 'devDependencies', versionRange: '8.0.2', purpose: 'read-only-release-tarball-inspection', runtime: false },
   {
     name: 'acorn',
