@@ -4,7 +4,7 @@
   "repository": "konnilabs/xtend",
   "status": "reviewed-core-owned-projection",
   "inventoryFile": "tests/schemas/core-release-inventory.json",
-  "inventorySha256": "6c619052c8c76f59a2d658cc3408ac3c2fb3d4d5992b8915d6279439c6d1af48",
+  "inventorySha256": "916e5b7a7535b036b91610e8b34b60562ac0c00e1071cded4ce7c4434a6ae49b",
   "sourceMembershipSha256": "a0710c376fd1d7107822ce71f891360d07260de119a10cde92b73efc2b3321e5",
   "reviewProposal": "development/core-projection-review.json.gz",
   "profileRegistry": {
@@ -615,7 +615,7 @@
         },
         {
           "path": "package.json",
-          "sha256": "4586cb7b8977bb3b468060bc5e0e97070526777689f3bfef34aadffcc836dd8b"
+          "sha256": "c29d7015aed54462ba561edfc978243116cdb2b4743db7bd7feeb3825564cc69"
         },
         {
           "path": "scripts/generate_rmt_classic_contract.js",

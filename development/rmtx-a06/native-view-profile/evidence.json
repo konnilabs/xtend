@@ -85,7 +85,7 @@
     "development/rmtx-a06/scoped-reference.cjs": "23a6501789126f50650f41bd67075a97391746b960097203874f00090365bf19",
     "development/rmtx-a06/two-host-reference.cjs": "64084cf748ed44586bb0eecd3a8e15fcbc4b7e967ca0c4e1b96ad00b3c7fcc08",
     "fabric/xtend-fabric.js": "ea7fa64431048e724a336ecd3117c90c6bb8a0ab2871e1ba618d8381ed3f822d",
-    "package.json": "4586cb7b8977bb3b468060bc5e0e97070526777689f3bfef34aadffcc836dd8b",
+    "package.json": "c29d7015aed54462ba561edfc978243116cdb2b4743db7bd7feeb3825564cc69",
     "scripts/check_release_preparation.cjs": "1eb7f652f9cdbed339d31ce0e21c07a90fa831b46b2fbc542ec319e00d38a10a",
     "scripts/sync_rmt_compiler_contracts.cjs": "1764f0adb1e20edde7979fae5dce6784bd01b08772df48c3acd1c309033412cc",
     "scripts/test-runner/catalog.json": "4a565b4ccd9ef5fd87954c9aeca8118b2f59afe44375030cccf574f806f18d86",
